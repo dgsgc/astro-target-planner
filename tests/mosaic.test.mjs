@@ -190,10 +190,10 @@ test('parsing coordinates people type', () => {
 });
 
 test('Star Adventurer controller address becomes its /plan URL', () => {
-  assert.equal(rigPlanUrl(''), 'http://rig.local/plan');
-  assert.equal(rigPlanUrl(undefined), 'http://rig.local/plan');
-  assert.equal(rigPlanUrl('rig.local'), 'http://rig.local/plan');
-  assert.equal(rigPlanUrl(' http://rig.local/ '), 'http://rig.local/plan');
+  assert.equal(rigPlanUrl(''), 'http://tracker.local/plan');
+  assert.equal(rigPlanUrl(undefined), 'http://tracker.local/plan');
+  assert.equal(rigPlanUrl('tracker.local'), 'http://tracker.local/plan');
+  assert.equal(rigPlanUrl(' http://tracker.local/ '), 'http://tracker.local/plan');
   assert.equal(rigPlanUrl('10.0.0.5:8080'), 'http://10.0.0.5:8080/plan');
   assert.equal(rigPlanUrl('http://10.0.0.5:8080/plan'), 'http://10.0.0.5:8080/plan');
   assert.equal(rigPlanUrl('HTTPS://example.test'), 'HTTPS://example.test/plan');

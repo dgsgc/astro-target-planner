@@ -388,12 +388,12 @@ export function senderFile(plans, { rig = null, created = new Date().toISOString
 
 /**
  * Where a Star Tracker Controller takes plans: its address plus /plan.
- * Accepts "rig.local", "http://rig.local", "http://192.168.1.50:8080/" and so on.
+ * Accepts "tracker.local", "http://tracker.local", "http://192.168.1.50:8080/" and so on.
  * The controller receives the same send file as the ASIAIR Plan Sender, by HTTP POST.
  */
 export function rigPlanUrl(address) {
   let a = String(address || '').trim();
-  if (!a) a = 'rig.local';
+  if (!a) a = 'tracker.local';
   if (!/^https?:\/\//i.test(a)) a = `http://${a}`;
   a = a.replace(/\/+$/, '');
   if (!/\/plan$/.test(a)) a += '/plan';

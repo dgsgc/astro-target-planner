@@ -984,7 +984,7 @@ function showControllerFields() {
   addr.hidden = ctl !== 'star-adventurer' && ctl !== 'nina-ts' && ctl !== 'asiair';
   addr.querySelector('.addr-label').textContent = ctl === 'nina-ts' ? 'N.I.N.A. PC' : ctl === 'asiair' ? 'ASIAIR' : 'Address';
   form.elements.address.placeholder = ctl === 'nina-ts' ? '192.168.1.20 (for Send to Target Scheduler)'
-    : ctl === 'asiair' ? '192.168.1.10 (for direct send)' : 'http://rig.local';
+    : ctl === 'asiair' ? '192.168.1.10 (for direct send)' : 'http://tracker.local';
   // Switching to or from N.I.N.A. keeps the same camera angle, written the other way.
   const was = form.dataset.controller;
   const angle = parseFloat(form.elements.angle.value);

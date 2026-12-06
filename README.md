@@ -112,7 +112,7 @@ plans come from a template target you pick when importing).
 ### Star Tracker Controller
 
 For the [Star Tracker Controller](https://github.com/dgsgc/star-tracker-controller): set the rig's **Address** (for
-example `http://rig.local`). **Send** opens the controller's page in a new tab with the plan; press **Save plan**
+example `http://tracker.local`). **Send** opens the controller's page in a new tab with the plan; press **Save plan**
 there. It stores the panels and the first Light line; nothing moves until you start it on the controller.
 
 ## More features
