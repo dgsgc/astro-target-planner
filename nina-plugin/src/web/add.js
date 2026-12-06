@@ -77,6 +77,28 @@ function rememberedMap(profileId) {
   try { return JSON.parse(localStorage.getItem(mapKey(profileId)) || '{}') || {}; } catch { return {}; }
 }
 
+const BIG_DB = 250 * 1024 * 1024;
+
+function size(bytes) {
+  return bytes >= 1024 ** 3 ? `${(bytes / 1024 ** 3).toFixed(1)} GB` : `${Math.max(1, Math.round(bytes / 1024 ** 2))} MB`;
+}
+
+// A big Target Scheduler database means big safety copies; too little free space means the bridge will refuse to add.
+function showDisk(d) {
+  if (!d || !(d.dbBytes > 0)) return;
+  const el = $('disk');
+  const lowSpace = d.freeBytes >= 0 && d.freeBytes < d.neededBytes;
+  if (lowSpace) {
+    el.textContent = `Not enough free disk space: the bridge copies Target Scheduler's database (${size(d.dbBytes)}) before adding, and needs ${size(d.neededBytes)} free, but there's only ${size(d.freeBytes)}. Free up some space, then press Add. Old copies are in ${d.backupDir}.`;
+    el.className = 'bad';
+    el.hidden = false;
+  } else if (d.dbBytes >= BIG_DB) {
+    el.textContent = `Target Scheduler's database is large (${size(d.dbBytes)}). The bridge keeps a copy from before each of the last ${d.keepBackups} sends, which can take up to about ${size(d.dbBytes * d.keepBackups)} (${size(d.backupsBytes)} now, ${size(d.freeBytes)} free). They're in ${d.backupDir}; you can delete old ones there.`;
+    el.className = 'warn';
+    el.hidden = false;
+  }
+}
+
 async function start() {
   const plan = fromLink();
   let status;
@@ -89,6 +111,7 @@ async function start() {
   }
   const profile = status.profiles.find((p) => p.id === status.profileId)?.name ?? 'the active profile';
   $('conn').textContent = `N.I.N.A. profile “${profile}”${status.filters?.length ? `, filters ${status.filters.join(', ')}` : ''}`;
+  showDisk(status.disk);
   if (!status.schemaOk) {
     $('intro').textContent = `Target Scheduler's database is a version this plugin doesn't know (${status.schema}), so it won't write to it. Update the Mosaic Planner Bridge plugin.`;
     $('intro').className = 'bad';

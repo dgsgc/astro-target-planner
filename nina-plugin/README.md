@@ -75,7 +75,8 @@ during the day; when you open the planner at dusk it reminds you, and **Send now
 - **It only adds.** Nothing already in Target Scheduler is changed or deleted, and it never touches your sequences
   or equipment.
 - **It backs up first.** Before every send, the Target Scheduler database is copied to
-  `%LOCALAPPDATA%\NINA\SchedulerPlugin\mosaic-planner-backups\` (the newest 10 are kept).
+  `%LOCALAPPDATA%\NINA\SchedulerPlugin\mosaic-planner-backups\` (the newest 10 are kept). If there isn't room
+  for the copy, with 500 MB to spare, it adds nothing and says so.
 - **All or nothing.** Each send is saved in one go, so a failed send leaves nothing half-added.
 - **It knows its limits.** If Target Scheduler's database is a version it hasn't been checked against, it refuses
   to write and says so.
@@ -105,6 +106,11 @@ during the day; when you open the planner at dusk it reminds you, and **Send now
   unblocked before extracting, and restart N.I.N.A.
 - **"Target Scheduler's database is a version this plugin doesn't know":** Target Scheduler has changed. Nothing
   was written. Check for a newer version of this plugin.
+- **"Target Scheduler's database is large":** each backup is a full copy, so 10 of them take about 10 times the
+  database's size. The Add page shows this once the database passes 250 MB. Delete old copies from
+  `mosaic-planner-backups` if you need the space; Target Scheduler doesn't use them.
+- **"Not enough free disk space":** the drive can't hold another copy of the database with 500 MB to spare.
+  Nothing was added. Free up some space (old copies in `mosaic-planner-backups` can go), then press **Add** again.
 - **"Choose a filter for …":** the plugin couldn't tell which of your N.I.N.A. filters to use (none matched, or
   two did, such as "Ha 3nm" and "Ha 7nm"). Pick it in the Filters list; it's remembered next time. If the list is
   empty, the N.I.N.A. profile has no filters set up yet (Options → Equipment → Filter Wheel).

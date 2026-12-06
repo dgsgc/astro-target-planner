@@ -41,6 +41,8 @@ namespace MosaicPlannerBridge {
         public const int DefaultPort = 1891;
         const int MaxBody = 1 << 20;
         const int KeepBackups = 10;
+        /// <summary>Free space kept on top of the safety copy, so a send never fills the drive.</summary>
+        const long SpareBytes = 500L * 1024 * 1024;
         const int MaxConnections = 16;
         static readonly TimeSpan RequestTimeout = TimeSpan.FromSeconds(10);
 
@@ -347,6 +349,7 @@ namespace MosaicPlannerBridge {
                     : null,
                 projects = TsDatabase.Projects(db, profileId),
                 templates = TsDatabase.Templates(db, profileId),
+                disk = Disk(),
             };
         }
 
@@ -358,6 +361,7 @@ namespace MosaicPlannerBridge {
                 if (!string.IsNullOrEmpty(req.SendId) && sent.TryGetValue(req.SendId, out var earlier)) return earlier;
                 using var db = Open();
                 TsDatabase.CheckSchema(db);
+                CheckSpace();
                 string backup = MakeBackup(db);
                 var result = TsDatabase.Add(db, req, (int)NINA.Astrometry.Epoch.J2000, DateTime.Now);
                 Logger.Info($"Mosaic Planner Bridge: added {result.TargetNames.Count} target(s) to '{result.ProjectName}' (backup {backup})");
@@ -374,9 +378,44 @@ namespace MosaicPlannerBridge {
             }
         }
 
+        static string BackupDir => Path.Combine(Path.GetDirectoryName(DatabasePath)!, "mosaic-planner-backups");
+
+        /// <summary>Database file size, including its write-ahead log if there is one.</summary>
+        static long DatabaseBytes() {
+            long n = new FileInfo(DatabasePath).Length;
+            var wal = DatabasePath + "-wal";
+            if (File.Exists(wal)) n += new FileInfo(wal).Length;
+            return n;
+        }
+
+        /// <summary>Free space on the database's drive, or -1 if it can't be read.</summary>
+        static long FreeBytes() {
+            try { return new DriveInfo(Path.GetPathRoot(Path.GetFullPath(DatabasePath))!).AvailableFreeSpace; } catch { return -1; }
+        }
+
+        static object Disk() {
+            long backups = 0;
+            try { if (Directory.Exists(BackupDir)) backups = new DirectoryInfo(BackupDir).GetFiles("schedulerdb-*.sqlite").Sum(f => f.Length); } catch { }
+            long db = DatabaseBytes();
+            return new { dbBytes = db, backupsBytes = backups, freeBytes = FreeBytes(), neededBytes = db + SpareBytes, keepBackups = KeepBackups, backupDir = BackupDir };
+        }
+
+        /// <summary>Refuses a send when the safety copy wouldn't fit with room to spare. Nothing has been written yet.</summary>
+        static void CheckSpace() {
+            long free = FreeBytes();
+            if (free < 0) return;
+            long db = DatabaseBytes();
+            if (free >= db + SpareBytes) return;
+            var drive = Path.GetPathRoot(Path.GetFullPath(DatabasePath))?.TrimEnd('\\') ?? "the drive";
+            throw new TsException($"Not enough free disk space for the safety copy, so nothing was added. Target Scheduler's database is {Size(db)} and {drive} has {Size(free)} free; it needs at least {Size(db + SpareBytes)}. Free up some space (old copies are in {BackupDir}) and try again.");
+        }
+
+        static string Size(long bytes) =>
+            bytes >= 1L << 30 ? $"{bytes / (double)(1L << 30):0.0} GB" : $"{Math.Max(1, (bytes + (1L << 19)) >> 20)} MB";
+
         /// <summary>Copies the database before a write; keeps the newest few copies.</summary>
         static string MakeBackup(SQLiteConnection db) {
-            var dir = Path.Combine(Path.GetDirectoryName(DatabasePath)!, "mosaic-planner-backups");
+            var dir = BackupDir;
             Directory.CreateDirectory(dir);
             var path = Path.Combine(dir, $"schedulerdb-{DateTime.Now:yyyy-MM-dd-HH-mm-ss}.sqlite");
             if (File.Exists(path)) File.Delete(path);
