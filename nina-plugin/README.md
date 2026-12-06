@@ -7,7 +7,7 @@ This small N.I.N.A. plugin receives what you send from the planner. Each target 
 project: a mosaic becomes a mosaic project with one target per panel, and your exposure lines become its exposure
 plans, by filter. No retyping coordinates, no Framing Assistant, no bulk-import files.
 
-**Download:** [Mosaic Planner Bridge 0.2.7](https://github.com/dgsgc/astro-target-planner/releases/tag/nina-v0.2.7)
+**Download:** [Mosaic Planner Bridge 0.2.8](https://github.com/dgsgc/astro-target-planner/releases/tag/nina-v0.2.8)
 (free and open source, MIT licence)
 
 ## What you need
@@ -21,8 +21,8 @@ plans, by filter. No retyping coordinates, no Framing Assistant, no bulk-import 
 
 It isn't in N.I.N.A.'s plugin list yet, so it's installed by hand. It takes a couple of minutes.
 
-1. **Download** `MosaicPlannerBridge-0.2.7.zip` from
-   [the release page](https://github.com/dgsgc/astro-target-planner/releases/tag/nina-v0.2.7) (under **Assets**).
+1. **Download** `MosaicPlannerBridge-0.2.8.zip` from
+   [the release page](https://github.com/dgsgc/astro-target-planner/releases/tag/nina-v0.2.8) (under **Assets**).
 2. **Unblock it:** right-click the zip → **Properties**. If there's an **Unblock** tick box at the bottom, tick it
    and press **OK**. (Windows marks downloaded files, and N.I.N.A. may not load a marked plugin.)
 3. **Close N.I.N.A.**
