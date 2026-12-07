@@ -76,10 +76,9 @@ accepts it.
 ## Step 2: install the Plan Sender
 
 **Mac:** download `ASIAIR-Plan-Sender.zip` from
-[the latest Mac release](https://github.com/dgsgc/astro-target-planner/releases/tag/sender-v0.1.12), unzip it and
-move **ASIAIR Plan Sender** to Applications. The first time, macOS says it can't check it (it isn't notarised
-by Apple yet): press **Done**, then in System Settings → Privacy & Security scroll down, press **Open Anyway** and
-confirm. On macOS 13 or 14, right-clicking it and choosing **Open** also works. Direct send doesn't need the Accessibility permission the Sender asks about; that's only
+[the latest Mac release](https://github.com/dgsgc/astro-target-planner/releases/tag/sender-v0.1.13), unzip it and
+move **ASIAIR Plan Sender** to Applications. The first time, macOS asks whether to open an app downloaded
+from the internet: press **Open** (it's signed and notarised by Apple). Direct send doesn't need the Accessibility permission the Sender asks about; that's only
 for sending through the ASIAIR app.
 
 **Windows:** download `ASIAIR-Plan-Sender-Setup.exe` from
