@@ -399,6 +399,9 @@ button.link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2p
 .foot-info > summary::-webkit-details-marker { display: none; }
 .foot-info > summary:hover { color: var(--text); }
 .foot-info .hint + .hint { margin-top: 8px; }
+.foot-links { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0 0 10px; font-size: 12.5px; }
+.foot-links a { color: var(--accent); text-decoration: none; }
+.foot-links a:hover { text-decoration: underline; }
 .foot-info > summary svg { width: 12px; height: 12px; transition: transform .15s ease; }
 .foot-info[open] > summary svg { transform: rotate(180deg); }
 .foot-info[open] .lbl-closed, .foot-info:not([open]) .lbl-open { display: none; }
