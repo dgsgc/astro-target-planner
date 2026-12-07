@@ -33,7 +33,7 @@
           <button id="export-plan" class="ghost small" title="Save all your rigs and every target (mosaics, angles and exposures) to one file, to keep a copy or move them to another computer"><svg class="btn-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v8M4.5 6.5 8 10l3.5-3.5M3 13h10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Save rigs &amp; targets</button>
           <label class="button ghost small" title="Open a file saved with Save rigs &amp; targets. It replaces the rigs and targets here (you're asked first)"><svg class="btn-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 11V3M4.5 6.5 8 3l3.5 3.5M3 13h10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Open saved file<input id="import-plan" type="file" accept=".json,application/json" hidden></label>
         </div>
-        <p class="hint backup web-only" id="backup-line" hidden><span id="backup-text"></span> <button type="button" id="backup-save" class="ghost small" hidden>Save a copy</button></p>
+        <p class="hint backup web-only" id="backup-line" hidden><span class="backup-dot" aria-hidden="true"></span><span id="backup-text"></span></p>
       </header>
 
       <section class="card" id="view-card">

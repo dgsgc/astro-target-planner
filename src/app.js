@@ -3873,9 +3873,11 @@ function renderBackup() {
   line.hidden = !state.targets.length;
   const stale = !savedAt || (changedAt && changedAt > savedAt);
   $('#backup-text').textContent = savedAt
-    ? `Last saved to a file ${ago(Date.now() - savedAt)}${stale ? '; changed since.' : '.'}`
-    : 'Not saved to a file yet. Keep a copy, in case the browser clears its data.';
-  $('#backup-save').hidden = !stale;
+    ? `Saved to a file ${ago(Date.now() - savedAt)}${stale ? ', changed since' : ''}.`
+    : 'Not saved to a file yet: keep a copy.';
+  line.title = 'Your rigs and targets live in this browser. Save rigs & targets keeps a copy in a file, in case the browser clears its data.';
+  line.classList.toggle('stale', !!stale);
+  $('#export-plan').classList.toggle('ghost', !(stale && state.targets.length));
 }
 
 // ---- plan files ----------------------------------------------------------
@@ -3886,7 +3888,6 @@ function exportPlan() {
 }
 function setupPlanFiles() {
   $('#export-plan').addEventListener('click', exportPlan);
-  $('#backup-save')?.addEventListener('click', exportPlan);
   renderBackup();
   $('#import-plan').addEventListener('change', async (e) => {
     const file = e.target.files[0];
