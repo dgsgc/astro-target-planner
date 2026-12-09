@@ -19,24 +19,24 @@ plans, by filter. No retyping coordinates, no Framing Assistant, no bulk-import 
 
 ## Install
 
-It isn't in N.I.N.A.'s plugin list yet, so it's installed by hand. It takes a couple of minutes.
+It's in N.I.N.A.'s own plugin list.
 
-1. **Download** `MosaicPlannerBridge-0.2.9.zip` from
-   [the release page](https://github.com/dgsgc/astro-target-planner/releases/tag/nina-v0.2.9) (under **Assets**).
-2. **Unblock it:** right-click the zip → **Properties**. If there's an **Unblock** tick box at the bottom, tick it
-   and press **OK**. (Windows marks downloaded files, and N.I.N.A. may not load a marked plugin.)
-3. **Close N.I.N.A.**
-4. **Extract it into N.I.N.A.'s plugin folder:** paste `%LOCALAPPDATA%\NINA\Plugins\3.0.0\` into File Explorer's
-   address bar, press Enter, and extract the zip there. You should end up with a **Mosaic Planner Bridge** folder
-   holding `MosaicPlannerBridge.dll`.
-5. **Start N.I.N.A.** If Windows asks whether N.I.N.A. may use the network, tick **Private networks** and allow it.
-6. **Switch it on:** in N.I.N.A., open **Plugins → Mosaic Planner Bridge** and turn on **Let the planner add
+1. **Install it from N.I.N.A.:** open **Plugins → Available**, choose **Mosaic Planner Bridge** and press
+   **Install**.
+2. **Restart N.I.N.A.** If Windows asks whether N.I.N.A. may use the network, tick **Private networks** and allow it.
+3. **Switch it on:** in N.I.N.A., open **Plugins → Mosaic Planner Bridge** and turn on **Let the planner add
    targets**. It's off until you do, and the switch is per N.I.N.A. profile (see [Settings](#settings)).
-7. **Check it's running:** on the N.I.N.A. PC, open <http://localhost:1891/> in a browser. It asks you to pair that
+4. **Check it's running:** on the N.I.N.A. PC, open <http://localhost:1891/> in a browser. It asks you to pair that
    browser (see [Pair a browser](#pair-a-browser)); once paired, it says the bridge is running and shows your
    profile and filters.
 
    ![Mosaic Planner Bridge in N.I.N.A.'s plugin list](../docs/screenshots/send/nina-plugin.jpg)
+
+**Or by hand** (without N.I.N.A.'s plugin list): download `MosaicPlannerBridge-0.2.9.zip` from
+[the release page](https://github.com/dgsgc/astro-target-planner/releases/tag/nina-v0.2.9) (under **Assets**),
+right-click it → **Properties** → tick **Unblock** if it's there → **OK**, close N.I.N.A., and extract it into
+`%LOCALAPPDATA%\NINA\Plugins\3.0.0\` (paste that into File Explorer's address bar), so you have
+`…\3.0.0\Mosaic Planner Bridge\MosaicPlannerBridge.dll`. Then start N.I.N.A. and carry on from step 3.
 
 ## Send your first target
 
@@ -163,10 +163,12 @@ Settings and pairings are kept per N.I.N.A. profile, like N.I.N.A.'s own.
 
 ## Update or remove
 
-- **Update:** close N.I.N.A., download the new zip, unblock it, and extract it over the old one. Coming from 0.2.8
+- **Update:** N.I.N.A. lists new versions under **Plugins → Installed**; press **Update** and restart N.I.N.A. (If
+  you installed by hand, close N.I.N.A. and extract the new zip over the old one.) Coming from 0.2.8
   or earlier: the bridge now starts switched off and only answers paired browsers, so switch it on and
   [pair your browsers](#pair-a-browser) once.
-- **Remove:** close N.I.N.A. and delete the `Mosaic Planner Bridge` folder. Projects it added stay in Target
+- **Remove:** in **Plugins → Installed**, choose it and press **Uninstall** (or close N.I.N.A. and delete the
+  `Mosaic Planner Bridge` folder). Projects it added stay in Target
   Scheduler.
 
 ## How it works
