@@ -293,7 +293,7 @@ button[aria-pressed="true"] { background: var(--accent); color: var(--accent-tex
 /* The planner's own confirm and message box (in place of the browser's). */
 .dialog.confirm { width: min(420px, calc(100vw - 32px)); }
 .dialog.confirm .dialog-head h2 { text-transform: none; letter-spacing: normal; font-size: 17px; color: var(--text); }
-.confirm-text { margin: 0; padding: 14px 18px 4px; line-height: 1.5; }
+.confirm-text { margin: 0; padding: 14px 18px 4px; line-height: 1.5; white-space: pre-line; }
 .confirm-foot { display: flex; justify-content: flex-end; gap: 8px; padding: 14px 18px 16px; }
 .confirm-foot button.danger:not(.ghost) { background: var(--danger); border-color: var(--danger); color: #fff; }
 .dialog-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 18px 10px; border-bottom: 1px solid var(--line); }

@@ -965,6 +965,7 @@ function openRigForm(id) {
   showControllerFields();
   fillEquipment(form, r);
   form.dispatchEvent(new Event('rig-form-filled'));
+  showRigSolve();
   $('#rig-delete').hidden = !id;
   $('#rig-dialog-title').textContent = id ? `${r.name} settings` : 'Add rig';
   updateRigSummary();
@@ -992,6 +993,7 @@ function showControllerFields() {
     form.elements.angle.value = Math.round(paToAsiair(angle) * 10) / 10;
   }
   form.dataset.controller = ctl;
+  showRigSolve();
   form.querySelector('.angle-hint').textContent = ctl === 'nina-ts'
     ? 'The position angle N.I.N.A. shows after a plate solve. New targets use it.'
     : 'The angle the ASIAIR shows after a plate solve. New targets use it.';
@@ -1164,6 +1166,7 @@ function setupRigForm() {
   setupEquipment(form);
   form.addEventListener('input', updateRigSummary);
   for (const name of ['lat', 'lon']) form.elements[name].addEventListener('input', () => autoZoneLabel(form));
+  form.elements.name.addEventListener('input', showRigSolve);
   form.addEventListener('change', updateRigSummary);
   form.elements.controller.addEventListener('change', showControllerFields);
   form.addEventListener('submit', (e) => {
@@ -3007,21 +3010,102 @@ function takeProgress(p, at) {
   return Object.keys(targets).length;
 }
 
+// ---- camera angles from the monitor ---------------------------------------
+// The monitor also hands over each ASIAIR rig's latest plate solve: the camera
+// angle (as the ASIAIR shows it, the way the planner keeps angles), the solved
+// field of view and when. A rig here matches by name ("RC6" = "rc6").
+
+/** Takes {rig name: [angle, width, height, time]} from the monitor's link. */
+function takeSolves(s) {
+  const solves = { ...(state.solves || {}) };
+  let n = 0;
+  for (const [name, v] of Object.entries(s || {})) {
+    if (!Array.isArray(v) || !Number.isFinite(v[0])) continue;
+    const old = solves[progressKey(name)];
+    const t = Number.isFinite(v[3]) ? v[3] : 0;
+    if (old && old.t > t) continue;
+    solves[progressKey(name)] = {
+      name: String(name).slice(0, 60),
+      angle: ((v[0] % 360) + 360) % 360,
+      fov: Number.isFinite(v[1]) && Number.isFinite(v[2]) && v[1] > 0 && v[2] > 0 ? [v[1], v[2]] : null,
+      t,
+    };
+    n++;
+  }
+  state.solves = solves;
+  return n;
+}
+
+/** The monitor's latest plate solve for an ASIAIR rig of this name, or null. */
+const rigSolve = (rig) => (rig && !isSa(rig) && !isNina(rig) ? state.solves?.[progressKey(rig.name)] ?? null : null);
+const angleGap = (a, b) => { const d = Math.abs((((a - b) % 360) + 360) % 360); return Math.min(d, 360 - d); };
+const solveWhen = (s) => (s.t ? new Date(s.t * 1000).toLocaleString([], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : 'date unknown');
+
+/** Rigs whose camera angle is more than half a degree from their latest plate solve. */
+const rigsOffTheirSolve = () => state.rigs.map((r) => [r, rigSolve(r)]).filter(([r, so]) => so && angleGap(so.angle, rigAngle(r)) >= 0.5);
+
 function progressFromAddress() {
   const m = location.hash.match(/[#&]progress=([A-Za-z0-9_-]+)/);
   if (!m) return;
   history.replaceState(null, '', location.pathname + location.search);
+  let data;
   try {
     const b64 = m[1].replace(/-/g, '+').replace(/_/g, '/');
     const json = decodeURIComponent(escape(atob(b64 + '==='.slice((b64.length + 3) % 4))));
-    const data = JSON.parse(json);
-    const n = takeProgress(data.t, data.at);
-    changed();
-    const matched = state.targets.filter((t) => panelProgress(t, rigById(t.rigId))).length;
-    tell('Frames captured, from the monitor', `${n} plan target${n === 1 ? '' : 's'} from the monitor; ${matched ? `${matched} of your targets ${matched === 1 ? 'matches' : 'match'} by name. Their panels show what’s been captured.` : 'none match your targets by name yet. Names must be the same as sent to the ASIAIR (for example NGC 7000_1-2).'}`);
+    data = JSON.parse(json);
   } catch {
     tell('Couldn’t read the progress', 'The link from the monitor looks damaged. Open it again from the monitor’s page.');
+    return;
   }
+  const lines = [];
+  if (data.t && Object.keys(data.t).length) {
+    const n = takeProgress(data.t, data.at);
+    const matched = state.targets.filter((t) => panelProgress(t, rigById(t.rigId))).length;
+    lines.push(`${n} plan target${n === 1 ? '' : 's'} from the monitor; ${matched ? `${matched} of your targets ${matched === 1 ? 'matches' : 'match'} by name. Their panels show what’s been captured.` : 'none match your targets by name yet. Names must be the same as sent to the ASIAIR (for example NGC 7000_1-2).'}`);
+  }
+  takeSolves(data.s);
+  changed();
+  reportFromMonitor(lines);
+}
+
+/** Says what came from the monitor and offers any camera angles that differ from the rigs'. */
+function reportFromMonitor(lines) {
+  const off = rigsOffTheirSolve();
+  if (!off.length) {
+    if (lines.length) tell('Frames captured, from the monitor', lines.join('\n'));
+    return;
+  }
+  if (lines.length) lines.push('');
+  lines.push(`The last plate solve${off.length > 1 ? 's give' : ' gives'} a different camera angle for ${off.length > 1 ? 'these rigs' : 'this rig'}:`);
+  for (const [r, so] of off) lines.push(`• ${r.name}: ${fmtAngle(so.angle)} (now ${fmtAngle(rigAngle(r))}), solved ${solveWhen(so)}`);
+  lines.push('Targets that use the rig’s angle turn to match.');
+  askUser({ title: 'From the Astro Rig Monitor', text: lines.join('\n'), ok: off.length > 1 ? 'Use these angles' : 'Use this angle', cancel: 'Not now' })
+    .then((yes) => {
+      if (!yes) return;
+      for (const [r, so] of off) r.angle = Math.round(so.angle * 10) / 10;
+      changed();
+    });
+}
+
+/** In the rig settings: the monitor's last plate solve for a rig of this name, with a button to use it. */
+function showRigSolve() {
+  const form = $('#rig-form');
+  const line = form.querySelector('.solve-from-monitor');
+  const so = rigSolve({ name: form.elements.name.value, controller: form.elements.controller.value });
+  line.hidden = !so;
+  if (!so) return;
+  const fov = so.fov ? `, ${so.fov[0].toFixed(3)}° × ${so.fov[1].toFixed(3)}°` : '';
+  line.replaceChildren(
+    `Last plate solve, from the Astro Rig Monitor: ${fmtAngle(so.angle)}${fov} (${solveWhen(so)}). `,
+    el('button', {
+      type: 'button', class: 'link', title: 'Fill in the camera angle and solved field of view from this plate solve',
+      onclick: () => {
+        form.elements.angle.value = Math.round(so.angle * 10) / 10;
+        if (so.fov) { form.elements.fovWidth.value = so.fov[0]; form.elements.fovHeight.value = so.fov[1]; }
+        for (const k of ['angle', 'fovWidth', 'fovHeight']) form.elements[k].dispatchEvent(new Event('input', { bubbles: true }));
+      },
+    }, 'Use it'),
+  );
 }
 
 // ---- fit to object -------------------------------------------------------
@@ -3897,8 +3981,9 @@ function setupPlanFiles() {
       const s = JSON.parse(await file.text());
       if (s?.kind === 'progress' && s.targets) {
         const n = takeProgress(s.targets);
+        takeSolves(Object.fromEntries(Object.entries(s.solves || {}).map(([k, v]) => [k, [v?.angle, ...(v?.fov || [null, null]), v?.t]])));
         changed();
-        tell('Frames captured, from the monitor', `Read ${n} plan target${n === 1 ? '' : 's'} from ${file.name}.`);
+        reportFromMonitor([`Read ${n} plan target${n === 1 ? '' : 's'} from ${file.name}.`]);
         return;
       }
       if (!Array.isArray(s.rigs) || !Array.isArray(s.targets)) throw new Error('not a plan file');
