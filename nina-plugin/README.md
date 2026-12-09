@@ -159,7 +159,7 @@ On the plugin's page in N.I.N.A. (**Plugins**, then **Mosaic Planner Bridge**):
 
 Settings and pairings are kept per N.I.N.A. profile, like N.I.N.A.'s own.
 
-<img src="../docs/screenshots/send/nina-settings.jpg" width="560" alt="The plugin's page in N.I.N.A.: Let the planner add targets ON, port 1891, listening">
+<img src="../docs/screenshots/send/nina-settings.jpg" width="560" alt="The plugin's page in N.I.N.A.: Let the planner add targets on, port 1891, listening, Pair a browser showing a pairing code">
 
 ## Update or remove
 

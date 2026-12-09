@@ -105,7 +105,7 @@ namespace MosaicPlannerBridge {
                         Changed?.Invoke();
                         return (null, new Refusal(403, "That code is wrong, and that was the last try. Press Pair a browser in N.I.N.A. again for a new code.", true));
                     }
-                    return (null, new Refusal(403, $"That code is wrong. Check it on the plugin's page in N.I.N.A. ({MaxTries - wrongTries} tries left).", true));
+                    return (null, new Refusal(403, $"That code is wrong. Check it on the plugin's page in N.I.N.A. ({MaxTries - wrongTries} {(MaxTries - wrongTries == 1 ? "try" : "tries")} left).", true));
                 }
                 code = null;   // used: one code pairs one browser
                 token = Base64Url(RandomNumberGenerator.GetBytes(32));
