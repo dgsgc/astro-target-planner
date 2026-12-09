@@ -77,8 +77,7 @@ namespace MosaicPlannerBridge {
             lock (runLock) {
                 Stop();
                 try {
-                    var l = new TcpListener(IPAddress.Any, port);
-                    l.Start();
+                    var l = Listen(port);
                     listener = l;
                     Port = port;
                     stop = new CancellationTokenSource();
@@ -91,6 +90,27 @@ namespace MosaicPlannerBridge {
                     Notification.ShowError($"Mosaic Planner Bridge couldn't start on port {port}: {e.Message}");
                 }
             }
+        }
+
+        /// <summary>
+        /// One listener for IPv4 and IPv6 (dual mode), so a Tailscale IPv6 address (fd7a:…) answers too; IPv4
+        /// callers arrive as IPv4-mapped addresses, which Allowed maps back. Plain IPv4 if this PC has no IPv6.
+        /// </summary>
+        static TcpListener Listen(int port) {
+            if (Socket.OSSupportsIPv6) {
+                var dual = new TcpListener(IPAddress.IPv6Any, port);
+                try {
+                    dual.Server.DualMode = true;
+                    dual.Start();
+                    return dual;
+                } catch (SocketException e) {
+                    dual.Server.Dispose();
+                    Logger.Warning($"Mosaic Planner Bridge: IPv6 not available ({e.Message}); listening on IPv4 only");
+                }
+            }
+            var v4 = new TcpListener(IPAddress.Any, port);
+            v4.Start();
+            return v4;
         }
 
         public void Stop() {
@@ -126,7 +146,7 @@ namespace MosaicPlannerBridge {
         }
 
         /// <summary>
-        /// Local network (RFC 1918), link-local, this PC, and Tailscale. Tailscale's 100.64.0.0/10 is also the range
+        /// Local network (RFC 1918, or an IPv6 address on this PC's own network prefix), link-local, this PC, and Tailscale. Tailscale's 100.64.0.0/10 is also the range
         /// internet providers use for shared addresses (CGNAT, Starlink...), so a 100.x caller is only let in when
         /// the connection arrived on this PC's Tailscale adapter.
         /// </summary>
@@ -135,7 +155,9 @@ namespace MosaicPlannerBridge {
             if (IPAddress.IsLoopback(remote)) return true;
             if (remote.AddressFamily == AddressFamily.InterNetworkV6) {
                 if (remote.IsIPv6LinkLocal) return true;
-                if (!remote.IsIPv6UniqueLocal) return false;
+                // A global address is local when it's on the same network prefix (usually /64) as the address
+                // the connection arrived on: home routers hand those out, and nothing outside can have one.
+                if (!remote.IsIPv6UniqueLocal) return OnSamePrefix(remote, local);
                 // Tailscale's IPv6 range is fd7a:115c:a1e0::/48; any other unique-local address is a local network.
                 var r6 = remote.GetAddressBytes();
                 bool tailscale6 = r6[0] == 0xfd && r6[1] == 0x7a && r6[2] == 0x11 && r6[3] == 0x5c && r6[4] == 0xa1 && r6[5] == 0xe0;
@@ -145,6 +167,36 @@ namespace MosaicPlannerBridge {
             if (b[0] == 10 || (b[0] == 172 && b[1] >= 16 && b[1] <= 31) || (b[0] == 192 && b[1] == 168) || (b[0] == 169 && b[1] == 254)) return true;
             if (b[0] == 100 && b[1] >= 64 && b[1] <= 127) return OnTailscaleAdapter(local);
             return false;
+        }
+
+        /// <summary>
+        /// True when remote is inside a network prefix of the network adapter the connection arrived on. Windows
+        /// lists its temporary (privacy) addresses as /128, so the adapter's other addresses give the prefix.
+        /// </summary>
+        static bool OnSamePrefix(IPAddress remote, IPAddress? local) {
+            if (local == null || local.AddressFamily != AddressFamily.InterNetworkV6 || local.IsIPv4MappedToIPv6) return false;
+            try {
+                var nic = NetworkInterface.GetAllNetworkInterfaces()
+                    .Where(n => n.OperationalStatus == OperationalStatus.Up)
+                    .FirstOrDefault(n => n.GetIPProperties().UnicastAddresses.Any(a => a.Address.Equals(local)));
+                if (nic == null) return false;
+                return nic.GetIPProperties().UnicastAddresses.Any(a =>
+                    a.Address.AddressFamily == AddressFamily.InterNetworkV6 && !a.Address.IsIPv6LinkLocal
+                    // A very wide "local" prefix isn't trusted; a /128 says nothing about the network.
+                    && a.PrefixLength >= 48 && a.PrefixLength < 128
+                    && SamePrefix(remote, a.Address, a.PrefixLength));
+            } catch {
+                return false;
+            }
+        }
+
+        static bool SamePrefix(IPAddress x, IPAddress y, int bits) {
+            byte[] a = x.GetAddressBytes(), b = y.GetAddressBytes();
+            for (int i = 0; i < bits; i++) {
+                int mask = 0x80 >> (i % 8);
+                if ((a[i / 8] & mask) != (b[i / 8] & mask)) return false;
+            }
+            return true;
         }
 
         /// <summary>True when this PC's end of the connection is an address of its Tailscale adapter.</summary>
