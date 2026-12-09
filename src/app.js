@@ -2211,6 +2211,7 @@ function renderSend() {
     $('#ts-into-row').hidden = true;
     $('#ts-send').textContent = sel.length > 1 ? `Send ${sel.length} targets to N.I.N.A.` : 'Send to N.I.N.A.';
     $('#ts-send').disabled = !sel.length;
+    showTsMissingFilters(rig, sel);
     const base = bridgeUrl(rig.address);
     const conn = $('#ts-conn');
     conn.classList.toggle('warn', isNina(rig) && !base);
@@ -2220,6 +2221,7 @@ function renderSend() {
   $('#ts-send').disabled = !sel.length || !bridgeState.ok || bridgeState.rigId !== rig.id;
   if (isNina(rig) && bridgeState.rigId !== rig.id) checkBridge(rig);
   else if (bridgeState.ok) renderTsFilters();
+  showTsMissingFilters(rig, sel);
 }
 
 // ---- Mosaic Planner Bridge (N.I.N.A. Target Scheduler) -------------------------
@@ -2299,6 +2301,25 @@ function bridgeExposures(t, rig) {
     .map((q) => ({ filter: rigMono(rig) ? (q.filter || '') : '', exposure: Number(q.exp), count: Math.round(Number(q.repeat)) }));
 }
 
+/** Ticked targets with a Light line that has no filter, on a mono rig. Target Scheduler needs a filter
+ *  on each line (the plugin refuses one without), so Send stays off until they're picked. */
+function tsMissingFilters(rig, sel) {
+  if (!rigMono(rig)) return [];
+  return sel.filter((t) => bridgeExposures(t, rig).some((e) => !e.filter)).map((t) => t.name);
+}
+
+/** Shows the missing-filter warning; true when Send must stay off. */
+function showTsMissingFilters(rig, sel) {
+  const names = isNina(rig) ? tsMissingFilters(rig, sel) : [];
+  const box = $('#ts-nofilter');
+  box.hidden = !names.length;
+  if (!names.length) return false;
+  const list = names.length === 1 ? names[0] : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`;
+  box.textContent = `${list} ${names.length === 1 ? 'has' : 'have'} an exposure line with no filter. ${rig.name} has a mono camera, so Target Scheduler needs a filter on every line: pick one in each target’s Exposures, then send.`;
+  $('#ts-send').disabled = true;
+  return true;
+}
+
 // Filters: each of the planner's filters → one of the N.I.N.A. profile's, which
 // people name themselves (H, H-Alpha, O3, Lum…). Matched automatically, shown
 // so they can be changed, and remembered on the rig (ninaFilters).
@@ -2315,7 +2336,7 @@ function renderTsFilters() {
   if (!rig || !isNina(rig) || !bridgeState.ok || bridgeState.rigId !== rig.id) { box.hidden = true; return; }
   const { wanted, wheel, map, unresolved } = tsFilterNeeds(rig);
   box.hidden = !wanted.length;
-  if (!wanted.length) { $('#ts-send').disabled = !sendTargets().length; return; }
+  if (!wanted.length) { $('#ts-send').disabled = !sendTargets().length; showTsMissingFilters(rig, sendTargets()); return; }
   if (!wheel.length) {
     box.replaceChildren(el('p', { class: 'hint warn' }, `The N.I.N.A. profile has no filters set up, so Target Scheduler can’t shoot the ${wanted.map(filterLabel).join(', ')} lines until the filter wheel has them.`));
     $('#ts-send').disabled = !sendTargets().length;
@@ -2338,6 +2359,7 @@ function renderTsFilters() {
   const btn = $('#ts-send');
   btn.disabled = !sendTargets().length || unresolved.length > 0;
   if (unresolved.length) btn.textContent = `Choose a filter for ${unresolved.map(filterLabel).join(', ')}`;
+  showTsMissingFilters(rig, sendTargets());
 }
 
 /** One bridge request per target (each a new project unless `into` is given). */
@@ -2374,7 +2396,7 @@ function openAddPage() {
   const rig = rigById(sendRigId);
   const sel = sendTargets();
   const out = $('#ts-send-status');
-  if (!rig || !sel.length) return;
+  if (!rig || !sel.length || showTsMissingFilters(rig, sel)) return;
   out.dataset.kind = 'send';
   out.classList.remove('warn');
   const base = bridgeUrl(rig.address);
@@ -2401,7 +2423,7 @@ async function sendToTs() {
   const rig = rigById(sendRigId);
   const sel = sendTargets();
   const out = $('#ts-send-status');
-  if (!rig || !sel.length) return;
+  if (!rig || !sel.length || showTsMissingFilters(rig, sel)) return;
   if (!inApp) { openAddPage(); return false; }
   out.classList.remove('warn');
   out.dataset.kind = 'send';
