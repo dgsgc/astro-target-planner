@@ -156,7 +156,7 @@ and OIII at 300 s, on the wheel's slots H and O).
 
 An ASIAIR lets only two devices connect at once. If the ASIAIR app on your phone or tablet and
 [Astro Rig Monitor](https://astroimagingtools.com/astro-rig-monitor/) are both connected, a third computer is turned
-away. The monitor can pass other computers' connections through to the rig, so they don't count as another device.
+away. Astro Rig Monitor (0.3.25 or later) can pass other computers' connections through to the rig, so they don't count as another device. Needs Plan Sender 0.1.15 (Mac) or 0.1.4 (Windows) or later.
 
 1. On Astro Rig Monitor's setup page, open the rig's **More** and tick **Let other tools reach this ASIAIR through
    this computer**. The Plan Sender needs the port that passes on the ASIAIR's port 4700: 14700 for the first rig,

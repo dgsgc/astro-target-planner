@@ -264,8 +264,10 @@ class Air:
         return list(s.get("names", [])) if isinstance(s, dict) else []
 
     def any_plan_running(self) -> bool:
+        # is_plan_started stays true on a plan that was run once, even after a reset in the app;
+        # only the selected ("enable") plan can be the one running now.
         for p in (result(self.call("get_plan", [{"id": 1}])) or []):
-            if p.get("is_plan_started"):
+            if p.get("is_plan_started") and p.get("enable"):
                 return True
         return False
 

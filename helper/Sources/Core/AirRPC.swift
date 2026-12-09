@@ -220,7 +220,9 @@ public final class AirRPC {
 
     public func anyPlanRunning() throws -> Bool {
         let plans = (AirRPC.result(try call("get_plan", [["id": 1]])) as? [[String: Any]]) ?? []
-        return plans.contains { ($0["is_plan_started"] as? Bool) == true }
+        // is_plan_started stays true on a plan that was run once, even after a reset in the app;
+        // only the selected ("enable") plan can be the one running now.
+        return plans.contains { ($0["is_plan_started"] as? Bool) == true && ($0["enable"] as? Bool) == true }
     }
 
     func nextFreeId() throws -> Int {
