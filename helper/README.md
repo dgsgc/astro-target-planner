@@ -37,7 +37,7 @@ step-by-step instructions, with screenshots: **[Send plans straight to your ASIA
 
 ## Install
 
-1. Download `Astro-Plan-Sender.zip` from [its release](https://github.com/dgsgc/astro-target-planner/releases/tag/sender-v1.0.0), unzip it, and move **Astro Plan Sender** to Applications.
+1. Download `Astro-Plan-Sender.zip` from [its release](https://github.com/dgsgc/astro-target-planner/releases/tag/sender-v1.0.1), unzip it, and move **Astro Plan Sender** to Applications.
 2. **First opening:** macOS asks whether to open an app downloaded from the internet: press **Open**. The app is signed with a Developer ID and notarised by Apple. (Coming from 0.1.12 or earlier? See step 3 for Accessibility.)
 3. **For sending through the ASIAIR app only, allow it to operate other apps:** the first time, Plan Sender shows a button to open the right settings page. In System Settings → Privacy & Security → **Accessibility**, turn on **Astro Plan Sender**. Updates keep this permission. If Plan Sender ever asks while it is switched on there, the setting belongs to an older copy: remove it with **−**, add the app again with **+** and switch it on. Direct send doesn't need this.
 
@@ -87,7 +87,7 @@ You need Apple's command line tools (`xcode-select --install`).
 
 **Signing:** by default the apps get an ad-hoc signature, so macOS treats every new build as a new app and asks for Accessibility again. Run `tools/make-signing-cert.sh` once to make a free code-signing certificate of your own (kept in its own keychain in `~/.asiair-signing`, not your login keychain); `build.sh` then signs with it, and permissions survive new builds. `SIGN_IDENTITY="…" ./build.sh` uses another certificate, such as an Apple Developer ID; add `NOTARY_PROFILE=<notarytool keychain profile>` to have it notarised and the ticket stapled (the released app is built this way).
 
-**Icons:** `swift tools/make_icon.swift` draws both app icons (a night-sky tile with a 2×2 mosaic over a galaxy; Plan Sender adds a send badge) into `Resources/PlannerIcon.icns` and `Resources/AppIcon.icns`.
+**Icons:** `swift tools/make_icon.swift` draws the app icons into `Resources/AppIcon.icns` (Astro Plan Sender: the Target Planner's two frames in teal on a dark tile, with a send badge, in the suite's style) and `Resources/PlannerIcon.icns` (the retired Mac planner). `windows/make_icons.py` then makes the Windows `icon.ico` and Store pictures from the same drawing.
 
 ```bash
 ./build.sh

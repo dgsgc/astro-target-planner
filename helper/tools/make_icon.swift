@@ -1,7 +1,11 @@
-// Draws the app icons: a night-sky tile with a 2×2 mosaic of panel frames.
-// The Plan Sender's icon adds a "send" badge.
+// Draws the app icons.
+// - Astro Plan Sender (AppIcon): the suite's look (dgsgc.github.io design/README.md): the Target Planner's
+//   two overlapping frames in its teal on the dark tile Astro Rig Monitor uses, with a round send badge.
+// - The retired Mac planner (PlannerIcon): a night-sky tile with a 2×2 mosaic of panel frames.
 //
-//     swift tools/make_icon.swift      → Resources/PlannerIcon.icns, Resources/AppIcon.icns
+//     swift tools/make_icon.swift      → Resources/PlannerIcon.icns, Resources/AppIcon.icns,
+//                                         and $TMPDIR/asiair-icons/AppIcon-1024.png for
+//                                         windows/make_icons.py (icon.ico and the MSIX pictures)
 //
 // Writes .iconset folders in $TMPDIR and turns them into .icns with iconutil.
 
@@ -24,7 +28,50 @@ struct Seeded {
     }
 }
 
-/// Draws on a 1024-point canvas (y up), scaled to `size` pixels.
+/// Astro Plan Sender, on a 1024-point canvas (y up), scaled to `size` pixels. `full` leaves out the
+/// macOS margin and shadow, so the tile fills the square (for Windows).
+func drawSender(size: Int, full: Bool = false) -> CGImage {
+    let ctx = CGContext(data: nil, width: size, height: size, bitsPerComponent: 8, bytesPerRow: 0,
+                        space: CGColorSpace(name: CGColorSpace.sRGB)!,
+                        bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
+    ctx.scaleBy(x: CGFloat(size) / 1024, y: CGFloat(size) / 1024)
+    // Tile (macOS icon grid: 824-point square, 185-point corners, centred), as Astro Rig Monitor's icon.
+    let body = full ? CGRect(x: 0, y: 0, width: 1024, height: 1024) : CGRect(x: 100, y: 100, width: 824, height: 824)
+    let k = body.width / 32          // the suite's icons are drawn on a 32-unit grid
+    let shape = CGPath(roundedRect: body, cornerWidth: 185 * body.width / 824, cornerHeight: 185 * body.width / 824, transform: nil)
+    if !full {
+        ctx.saveGState()
+        ctx.setShadow(offset: CGSize(width: 0, height: -10), blur: 24, color: color(0x000000, 0.35))
+        ctx.addPath(shape); ctx.setFillColor(color(0x0b1020)); ctx.fillPath()
+        ctx.restoreGState()
+    }
+    ctx.addPath(shape); ctx.setFillColor(color(0x171b21)); ctx.fillPath()
+    // Two overlapping frames (the Target Planner's icon: rects at 4,6 and 14,15, 14×11, y down).
+    let teal = color(0x3bb3a1), dark = color(0x171b21)
+    ctx.setStrokeColor(teal); ctx.setLineWidth(2.0 * k)
+    for (x, y) in [(4.0, 6.0), (14.0, 15.0)] as [(CGFloat, CGFloat)] {
+        let r = CGRect(x: body.minX + x * k, y: body.maxY - (y + 11) * k, width: 14 * k, height: 11 * k)
+        ctx.addPath(CGPath(roundedRect: r, cornerWidth: 1.6 * k, cornerHeight: 1.6 * k, transform: nil))
+        ctx.strokePath()
+    }
+    // Send badge, bottom right: a teal disc with a dark rim and a dark paper plane pointing up right.
+    let c = CGPoint(x: body.minX + 24.6 * k, y: body.maxY - 24.6 * k), r = 5.3 * k
+    ctx.setFillColor(dark)
+    ctx.fillEllipse(in: CGRect(x: c.x - r - k, y: c.y - r - k, width: 2 * (r + k), height: 2 * (r + k)))
+    ctx.setFillColor(teal)
+    ctx.fillEllipse(in: CGRect(x: c.x - r, y: c.y - r, width: 2 * r, height: 2 * r))
+    let u = r / 150
+    let plane = CGMutablePath()
+    plane.move(to: CGPoint(x: c.x + 80 * u, y: c.y + 80 * u))
+    plane.addLine(to: CGPoint(x: c.x - 90 * u, y: c.y + 10 * u))
+    plane.addLine(to: CGPoint(x: c.x - 12 * u, y: c.y - 12 * u))
+    plane.addLine(to: CGPoint(x: c.x + 10 * u, y: c.y - 90 * u))
+    plane.closeSubpath()
+    ctx.addPath(plane); ctx.setFillColor(dark); ctx.fillPath()
+    return ctx.makeImage()!
+}
+
+/// The retired Mac planner, on a 1024-point canvas (y up), scaled to `size` pixels.
 func draw(size: Int, badge: Bool) -> CGImage {
     let space = CGColorSpace(name: CGColorSpace.sRGB)!
     let ctx = CGContext(data: nil, width: size, height: size, bitsPerComponent: 8, bytesPerRow: 0, space: space,
@@ -156,14 +203,16 @@ func writePNG(_ image: CGImage, _ url: URL) {
 let here = URL(fileURLWithPath: CommandLine.arguments[0]).deletingLastPathComponent().deletingLastPathComponent()
 let tmp = FileManager.default.temporaryDirectory.appendingPathComponent("asiair-icons")
 try? FileManager.default.removeItem(at: tmp)
-for (name, badge) in [("PlannerIcon", false), ("AppIcon", true)] {
+for name in ["PlannerIcon", "AppIcon"] {
+    let make: (Int) -> CGImage = name == "AppIcon" ? { drawSender(size: $0) } : { draw(size: $0, badge: false) }
     let set = tmp.appendingPathComponent("\(name).iconset")
     try FileManager.default.createDirectory(at: set, withIntermediateDirectories: true)
     for base in [16, 32, 128, 256, 512] {
-        writePNG(draw(size: base, badge: badge), set.appendingPathComponent("icon_\(base)x\(base).png"))
-        writePNG(draw(size: base * 2, badge: badge), set.appendingPathComponent("icon_\(base)x\(base)@2x.png"))
+        writePNG(make(base), set.appendingPathComponent("icon_\(base)x\(base).png"))
+        writePNG(make(base * 2), set.appendingPathComponent("icon_\(base)x\(base)@2x.png"))
     }
-    writePNG(draw(size: 1024, badge: badge), tmp.appendingPathComponent("\(name)-1024.png"))
+    writePNG(make(1024), tmp.appendingPathComponent("\(name)-1024.png"))
+    if name == "AppIcon" { writePNG(drawSender(size: 1024, full: true), tmp.appendingPathComponent("AppIcon-full-1024.png")) }
     let out = here.appendingPathComponent("Resources/\(name).icns")
     let p = Process()
     p.executableURL = URL(fileURLWithPath: "/usr/bin/iconutil")
