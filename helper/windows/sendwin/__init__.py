@@ -6,4 +6,4 @@ is no Accessibility route on Windows (that drives the Mac ASIAIR app); direct
 send is the whole app here.
 """
 
-__version__ = "0.2.0"
+__version__ = "1.0.0"

@@ -69,7 +69,7 @@ def parse_plan_file(data: bytes, source: str = "the send file") -> list[Plan]:
     except ValueError as e:
         raise PlanError(f"{source} isn't valid JSON: {e}") from e
     if f.get("format") != "asiair-plan-sender":
-        raise PlanError(f"{source} isn't a Plan Sender file.")
+        raise PlanError(f"{source} isn't an Astro Plan Sender file.")
     if f.get("version") != 1:
         raise PlanError(f"{source} was made by a newer planner (version {f.get('version')}).")
     plans: list[Plan] = []

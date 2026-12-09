@@ -65,7 +65,7 @@ final class Model: ObservableObject {
                 guard host == self.directHost.trimmingCharacters(in: .whitespaces) else { self.relayNote = ""; return }
                 if let found {
                     self.directRelay = found
-                    self.relayNote = "Found Astro Rig Monitor's relay for this ASIAIR."
+                    self.relayNote = "Found Astro Rig Monitor’s relay for this ASIAIR."
                 } else {
                     self.relayNote = manual ? "No Astro Rig Monitor relay found for this ASIAIR." : ""
                 }
@@ -159,7 +159,7 @@ final class Model: ObservableObject {
             sourceName = source
             plans = f.plans
             chosen = Set(f.plans.map(\.name))
-            if let h = f.host { directHost = h }   // the planner carried this rig's address
+            if let h = f.host { directHost = h }   // the planner carried this rig’s address
             log = []
             finished = nil
             if directMode { findRelay(manual: false) }
@@ -176,7 +176,7 @@ final class Model: ObservableObject {
             sourceName = nil
             plans = f.plans
             chosen = Set(f.plans.map(\.name))
-            if let h = f.host { directHost = h }   // the planner carried this rig's address
+            if let h = f.host { directHost = h }   // the planner carried this rig’s address
             log = []
             finished = nil
             if directMode { findRelay(manual: false) }
@@ -202,7 +202,7 @@ final class Model: ObservableObject {
         guard !todo.isEmpty else { return }
         running = true
         error = nil
-        log = ["Sending \(todo.count) plan\(todo.count == 1 ? "" : "s"). Don't use the mouse or keyboard until it has finished."]
+        log = ["Sending \(todo.count) plan\(todo.count == 1 ? "" : "s"). Don’t use the mouse or keyboard until it has finished."]
         Thread.detachNewThread { [weak self] in
             var problem: String?
             do {
@@ -222,7 +222,7 @@ final class Model: ObservableObject {
                     self.log.append("Stopped: \(problem)")
                 } else {
                     self.onFinished?(todo.map(\.name))
-                    self.finished = Finish(message: "\(todo.count == 1 ? "The plan is" : "\(todo.count) plans are") in the ASIAIR app. Check \(todo.count == 1 ? "it" : "them") there, then start when you're ready. You can close \(appName) now.")
+                    self.finished = Finish(message: "\(todo.count == 1 ? "The plan is" : "\(todo.count) plans are") in the ASIAIR app. Check \(todo.count == 1 ? "it" : "them") there, then start when you’re ready. You can close \(appName) now.")
                 }
                 NSApp.activate(ignoringOtherApps: true)
             }
@@ -259,7 +259,7 @@ final class Model: ObservableObject {
                 self.running = false
                 if let problem {
                     var msg = problem
-                    if problem.contains("Couldn't reach") || problem.contains("Couldn't find") {
+                    if problem.contains("Couldn’t reach") || problem.contains("Couldn’t find") {
                         msg += " If this is the first time sending direct, allow local network access when macOS asks, then try again."
                     }
                     self.error = msg
@@ -267,7 +267,7 @@ final class Model: ObservableObject {
                 } else {
                     self.rememberHost(host)
                     self.onFinished?(done)
-                    self.finished = Finish(message: "\(done.count == 1 ? "The plan is" : "\(done.count) plans are") in the plan list on the ASIAIR at \(host). Nothing is started: pick \(done.count == 1 ? "it" : "them") in the ASIAIR app, check, then start when you're ready. You can close \(appName) now.")
+                    self.finished = Finish(message: "\(done.count == 1 ? "The plan is" : "\(done.count) plans are") in the plan list on the ASIAIR at \(host). Nothing is started: pick \(done.count == 1 ? "it" : "them") in the ASIAIR app, check, then start when you’re ready. You can close \(appName) now.")
                 }
                 NSApp.activate(ignoringOtherApps: true)
             }
@@ -372,8 +372,8 @@ struct ContentView: View {
             if !chosenFilters.isEmpty {
                 Banner(symbol: "camera.filters", tint: .blue,
                        text: model.directMode
-                       ? "Each line's filter (\(chosenFilters.joined(separator: ", "))) is matched to a slot on your wheel by name (Ha matches H, OIII matches O, and so on). If one doesn't match, the send stops and names it — rename it in the planner or set it on the rig."
-                       : "Each line's filter (\(chosenFilters.joined(separator: ", "))) is picked on your filter wheel by name: Ha also matches H, OIII matches O, and so on. If one doesn't match a slot, the Sender says so at the end; set that one in the ASIAIR app.") { EmptyView() }
+                       ? "Each line’s filter (\(chosenFilters.joined(separator: ", "))) is matched to a slot on your wheel by name (Ha matches H, OIII matches O, and so on). If one doesn’t match, the send stops and names it — rename it in the planner or set it on the rig."
+                       : "Each line’s filter (\(chosenFilters.joined(separator: ", "))) is picked on your filter wheel by name: Ha also matches H, OIII matches O, and so on. If one doesn’t match a slot, the Sender says so at the end; set that one in the ASIAIR app.") { EmptyView() }
             }
 
             // Send row: the button sits on the right; the left shows why it's off
@@ -450,7 +450,7 @@ struct ContentView: View {
             Button("Start sending") { model.send() }
             Button("Cancel", role: .cancel) { }
         } message: {
-            Text("\(appName) will bring the ASIAIR app to the front and move the mouse and keyboard for it. Don't touch the mouse or keyboard until it says it's done — about a minute per plan.")
+            Text("\(appName) will bring the ASIAIR app to the front and move the mouse and keyboard for it. Don’t touch the mouse or keyboard until it says it’s done: about a minute per plan.")
         }
     }
 
@@ -506,7 +506,7 @@ struct ContentView: View {
             }
 
             if model.directMode {
-                Text("Writes the plans straight to the ASIAIR over its own connection — no ASIAIR app needed, filters and per-line gain included. It needs the ASIAIR's RSA key, which you extract once from your own copy of the ASIAIR app. See the [step-by-step guide](\(howToURL.absoluteString)); use at your own risk.")
+                Text("Writes the plans straight to the ASIAIR over its own connection, without the ASIAIR app, filters and per-line gain included. It needs the ASIAIR’s RSA key, which you extract once from your own copy of the ASIAIR app. See the [step-by-step guide](\(howToURL.absoluteString)); use at your own risk.")
                     .font(.caption).foregroundStyle(.secondary)
                     .tint(.plannerTeal)
                     .fixedSize(horizontal: false, vertical: true)
@@ -538,12 +538,12 @@ struct ContentView: View {
                         .disabled(model.running)
                     Button("Find") { model.findRelay(manual: true) }
                         .disabled(model.running || model.findingRelay || model.directHost.trimmingCharacters(in: .whitespaces).isEmpty)
-                        .help("Look for Astro Rig Monitor's relay for this ASIAIR on the home network")
+                        .help("Look for Astro Rig Monitor’s relay for this ASIAIR on the home network")
                 }
                 if !model.relayNote.isEmpty {
                     Text(model.relayNote).font(.caption2).foregroundStyle(.secondary)
                 }
-                Text("Optional. An ASIAIR takes only two devices at once. If the ASIAIR app and Astro Rig Monitor are already connected, enter the computer running Astro Rig Monitor and this rig's relay port to send through it. If it doesn't answer, Plan Sender goes straight to the ASIAIR.")
+                Text("Optional. An ASIAIR takes only two devices at once, so with the ASIAIR app and Astro Rig Monitor connected, send through the monitor. This fills in when the monitor is found on your home network (or press Find, or type the computer and this rig’s relay port). If it doesn’t answer, Astro Plan Sender goes straight to the ASIAIR.")
                     .font(.caption2).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                 HStack(spacing: 8) {
@@ -556,12 +556,12 @@ struct ContentView: View {
                     Button(model.directKeyPath.isEmpty ? "Choose…" : "Change…") { model.chooseKey() }.disabled(model.running)
                 }
                 if model.directKeyPath.isEmpty {
-                    Text("Don't have the key yet? Get it once from your own ASIAIR app (see the how-to). It's often saved as a hidden file like ~/.asiair-key.pem — the picker shows hidden files.")
+                    Text("Don’t have the key yet? Get it once from your own ASIAIR app (see the step-by-step guide). It’s often saved as a hidden file like ~/.asiair-key.pem: the picker shows hidden files.")
                         .font(.caption2).foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 Banner(symbol: "exclamationmark.shield", tint: .orange,
-                       text: "Direct send uses an interface ZWO doesn't publish, with a key from their app. It can break with a firmware update, and it's unofficial. Nothing is ever started: the plans are created but not run, and the mount and camera are never touched.") { EmptyView() }
+                       text: "Direct send uses an interface ZWO doesn’t publish, with a key from their app. It can break with a firmware update, and it’s unofficial. Nothing is ever started: the plans are created but not run, and the mount and camera are never touched.") { EmptyView() }
             }
         }
         .padding(12)

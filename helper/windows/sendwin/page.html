@@ -40,7 +40,7 @@
 <body>
 <div class="wrap">
   <h1>Send direct to ASIAIR</h1>
-  <p class="lead">Writes the plans straight to your ASIAIR over its own connection — exposures, per-line gain and filters included. Each plan becomes its own ASIAIR plan. <b>Nothing is ever started</b> — you start it on the ASIAIR when ready.</p>
+  <p class="lead">Writes the plans straight to your ASIAIR over its own connection, with exposures, per-line gain and filters. Each plan becomes its own ASIAIR plan. <b>Nothing is ever started</b>: you start it on the ASIAIR when ready.</p>
 
   <div class="card" id="plansCard">
     <div id="plans"><p class="lead" style="margin:0">No plans loaded. In the planner, press <b>Send to ASIAIR</b>.</p></div>
@@ -52,8 +52,8 @@
       <datalist id="recents"></datalist></label>
     <label class="row"><span class="lbl">Through monitor</span>
       <input type="text" id="relay" placeholder="optional: computer:14700" autocomplete="off">
-      <button id="find" type="button" title="Look for Astro Rig Monitor's relay for this ASIAIR on the home network">Find</button></label>
-    <p class="relayhint"><span id="found"></span>Optional. An ASIAIR takes only two devices at once. If the ASIAIR app and Astro Rig Monitor are already connected, enter the computer running Astro Rig Monitor and this rig's relay port to send through it. If it doesn't answer, the Sender goes straight to the ASIAIR.</p>
+      <button id="find" type="button" title="Look for Astro Rig Monitor’s relay for this ASIAIR on the home network">Find</button></label>
+    <p class="relayhint"><span id="found"></span>Optional. An ASIAIR takes only two devices at once, so with the ASIAIR app and Astro Rig Monitor connected, send through the monitor. This fills in when the monitor is found on your home network (or press Find, or type the computer and this rig’s relay port). If it doesn’t answer, Astro Plan Sender goes straight to the ASIAIR.</p>
     <label class="row"><span class="lbl">RSA key file</span>
       <span class="keyname none" id="keyname">No file chosen</span>
       <span style="flex:1"></span>
@@ -61,7 +61,7 @@
   </div>
 
   <div class="card warn">
-    Direct send uses an interface ZWO doesn't publish, with a key from your own copy of their app. It can break with a firmware update, and it's unofficial. Nothing is ever started: the plans are created but not run, and the mount and camera are never touched. See the <a id="howto" href="https://astroimagingtools.com/astro-target-planner/send/#direct" target="_blank" rel="noopener">step-by-step guide</a> for getting your key and setting it up.
+    Direct send uses an interface ZWO doesn’t publish, with a key from your own copy of their app. It can break with a firmware update, and it’s unofficial. Nothing is ever started: the plans are created but not run, and the mount and camera are never touched. See the <a id="howto" href="https://astroimagingtools.com/astro-target-planner/send/#direct" target="_blank" rel="noopener">step-by-step guide</a> for getting your key and setting it up.
   </div>
 
   <div id="done" class="ok-banner" style="display:none"></div>
@@ -74,7 +74,7 @@
   </div>
 
   <div id="log"></div>
-  <p class="foot">Nothing is started — pick them from the plan list in the ASIAIR app, check them, then start when ready.</p>
+  <p class="foot">Nothing is started: pick them from the plan list in the ASIAIR app, check them, then start when ready.</p>
 </div>
 
 <script>
@@ -129,7 +129,7 @@ function render(st) {
         <div><div class="name"></div><div class="sub"></div></div>`;
       d.querySelector("input").dataset.name = p.name;
       d.querySelector(".name").textContent = p.name;
-      d.querySelector(".sub").textContent = p.summary + (p.filters.length ? `\nFilters: ${p.filters.join(", ")} — matched to wheel slots by name` : "");
+      d.querySelector(".sub").textContent = p.summary + (p.filters.length ? `\nFilters: ${p.filters.join(", ")} (matched to wheel slots by name)` : "");
       d.querySelector("input").addEventListener("change", updateSendState);
       box.appendChild(d);
     }
@@ -170,7 +170,7 @@ qs("#send").addEventListener("click", async () => {
   if (r.error) { const e = document.createElement("div"); e.className = "err"; e.textContent = r.error; log.appendChild(e); }
   if (r.ok) {
     const d = qs("#done");
-    d.innerHTML = `<b>Sent.</b> ${r.count} plan${r.count === 1 ? "" : "s"} written to the ASIAIR at ${r.host}. Nothing is started — pick ${r.count === 1 ? "it" : "them"} from the plan list in the ASIAIR app, check, then start when ready. You can close this window now.`;
+    d.innerHTML = `<b>Sent.</b> ${r.count} plan${r.count === 1 ? "" : "s"} written to the ASIAIR at ${r.host}. Nothing is started: pick ${r.count === 1 ? "it" : "them"} from the plan list in the ASIAIR app, check, then start when ready. You can close this window now.`;
     d.style.display = "block";
     // refresh the recent-address list
     api("/api/state").then(st => { const dl = qs("#recents"); dl.innerHTML = ""; for (const h of (st.recents || [])) { const o = document.createElement("option"); o.value = h; dl.appendChild(o); } });

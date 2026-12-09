@@ -82,7 +82,7 @@ public struct PlanFile: Codable, Sendable {
 
     public static func load(_ data: Data, name: String) throws -> PlanFile {
         let f = try JSONDecoder().decode(PlanFile.self, from: data)
-        guard f.format == "asiair-plan-sender" else { throw AXError("\(name) isn't a Plan Sender file.") }
+        guard f.format == "asiair-plan-sender" else { throw AXError("\(name) isn't an Astro Plan Sender file.") }
         guard f.version == 1 else { throw AXError("\(name) was made by a newer planner (version \(f.version)).") }
         for p in f.plans {
             guard !p.targets.isEmpty, p.importText.hasPrefix("Name,RA,DEC,Angle") else {

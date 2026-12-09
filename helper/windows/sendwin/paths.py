@@ -5,7 +5,7 @@ import os
 import subprocess
 from pathlib import Path
 
-APP = Path(__file__).resolve().parents[2]      # ...\Astro Plan Sender (holds python\ and app\)
+APP = Path(__file__).resolve().parents[2]      # the install folder (holds python\ and app\)
 PYTHONW = APP / "python" / "pythonw.exe"
 ICON = APP / "icon.ico"
 
@@ -56,12 +56,26 @@ def edge() -> str:
     return ""
 
 
-def open_app_window(url: str, size: str = "580,1000"):
+def window_size(width: int = 580, height: int = 1000) -> str:
+    """The window's size, no taller than the screen's work area (small laptops are 768 high)."""
+    try:
+        import ctypes
+        from ctypes import wintypes
+        r = wintypes.RECT()
+        if ctypes.windll.user32.SystemParametersInfoW(0x30, 0, ctypes.byref(r), 0):  # SPI_GETWORKAREA
+            height = max(500, min(height, r.bottom - r.top - 20))
+    except (AttributeError, OSError):
+        pass
+    return f"{width},{height}"
+
+
+def open_app_window(url: str, size: str | None = None):
     """Open the page in a window of its own (Edge app mode), or the normal browser."""
     e = edge()
+    size = size or window_size()
     if e:
         try:
-            subprocess.Popen([e, f"--app={url}", f"--window-size={size}"],
+            subprocess.Popen([e, f"--app={url}", f"--window-size={size}", "--window-position=40,10"],
                              creationflags=CREATE_NO_WINDOW)
             return
         except OSError:
