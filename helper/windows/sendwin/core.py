@@ -345,12 +345,52 @@ def build_calls(plan: Plan, plan_id: int, wheel_names: list[str]):
     return calls
 
 
-def send_plan(plan: Plan, host: str, key_pem: str, allow_any_name: bool = True) -> dict:
+RELAY_PORT = 14700
+
+
+def parse_relay(relay: str | None) -> tuple[str, int] | None:
+    """'computer:14701' (or just 'computer', port 14700) -> (host, port); None when blank."""
+    relay = (relay or "").strip()
+    if not relay:
+        return None
+    host, sep, port = relay.rpartition(":")
+    if sep and port.isdigit() and host and not host.endswith(":"):
+        return host.strip("[]"), int(port)
+    return relay.strip("[]"), RELAY_PORT
+
+
+def open_air(host: str, relay: str | None = None) -> tuple["Air", str]:
+    """Connect through Astro Rig Monitor's relay when one is set, else (or if the relay
+    doesn't answer) straight to the ASIAIR. Returns the connection and how it got there."""
+    r = parse_relay(relay)
+    if r:
+        air = Air(r[0], r[1], timeout=6)
+        try:
+            air.connect()
+            # The relay accepts first and then dials the ASIAIR: a reply proves the whole path.
+            if air.call("test_connection", timeout=6) is not None:
+                return air, f"through Astro Rig Monitor at {r[0]}:{r[1]}"
+        except RPCError as e:
+            if str(e) == TOO_MANY_DEVICES:
+                air.close()
+                raise
+        except OSError:
+            pass
+        air.close()
+        direct = Air(host)
+        direct.connect()
+        return direct, f"straight to the ASIAIR (Astro Rig Monitor at {r[0]}:{r[1]} didn't answer)"
+    air = Air(host)
+    air.connect()
+    return air, "straight to the ASIAIR"
+
+
+def send_plan(plan: Plan, host: str, key_pem: str, allow_any_name: bool = True,
+              relay: str | None = None) -> dict:
     """Connect, verify, and create the plan (not started). Never starts anything."""
     if not allow_any_name and not is_test_name(plan.name):
         raise RPCError(f'For safety this only creates a plan named like a test. Rename "{plan.name}".')
-    air = Air(host)
-    air.connect()
+    air, route = open_air(host, relay)
     try:
         air.verify(key_pem)
         if air.any_plan_running():
@@ -363,7 +403,7 @@ def send_plan(plan: Plan, host: str, key_pem: str, allow_any_name: bool = True) 
             if code not in (0, None):
                 err = (reply or {}).get("error", f"code {code}")
                 raise RPCError(f"The ASIAIR rejected the plan ({method}: {err}).")
-        return {"plan_id": plan_id, "name": plan.name, "targets": len(plan.targets)}
+        return {"plan_id": plan_id, "name": plan.name, "targets": len(plan.targets), "route": route}
     finally:
         air.close()
 

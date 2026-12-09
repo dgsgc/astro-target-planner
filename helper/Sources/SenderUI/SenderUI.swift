@@ -32,6 +32,20 @@ final class Model: ObservableObject {
     @Published var directKeyPath = UserDefaults.standard.string(forKey: "directKeyPath") ?? "" {
         didSet { UserDefaults.standard.set(directKeyPath, forKey: "directKeyPath") }
     }
+    /// Astro Rig Monitor relay per ASIAIR address (optional; each rig has its own relay port).
+    @Published var directRelays: [String: String] = (UserDefaults.standard.dictionary(forKey: "directRelays") as? [String: String]) ?? [:] {
+        didSet { UserDefaults.standard.set(directRelays, forKey: "directRelays") }
+    }
+    /// The relay for the address in the box.
+    var directRelay: String {
+        get { directRelays[directHost.trimmingCharacters(in: .whitespaces).lowercased()] ?? "" }
+        set {
+            let h = directHost.trimmingCharacters(in: .whitespaces).lowercased()
+            guard !h.isEmpty else { return }
+            let v = newValue.trimmingCharacters(in: .whitespaces)
+            if v.isEmpty { directRelays.removeValue(forKey: h) } else { directRelays[h] = v }
+        }
+    }
     /// ASIAIR addresses used before, newest first (for people with several rigs).
     @Published var directHostRecents: [String] = UserDefaults.standard.stringArray(forKey: "directHostRecents") ?? [] {
         didSet { UserDefaults.standard.set(directHostRecents, forKey: "directHostRecents") }
@@ -193,17 +207,18 @@ final class Model: ObservableObject {
         guard !todo.isEmpty else { return }
         let host = directHost.trimmingCharacters(in: .whitespaces)
         let keyPath = (directKeyPath as NSString).expandingTildeInPath
+        let relay = directRelay
         running = true
         error = nil
-        log = ["Direct send to \(host) over port 4700 (\(todo.count) plan\(todo.count == 1 ? "" : "s"))…"]
+        log = ["Direct send to \(host)\(relay.isEmpty ? " over port 4700" : ", through Astro Rig Monitor at \(relay) if it answers") (\(todo.count) plan\(todo.count == 1 ? "" : "s"))…"]
         Thread.detachNewThread { [weak self] in
             var problem: String?
             var done: [String] = []
             do {
                 let keyPEM = try String(contentsOfFile: keyPath, encoding: .utf8)
                 for plan in todo {
-                    let r = try DirectSend.send(plan, host: host, keyPEM: keyPEM, allowAnyName: true)
-                    let line = "✓ \(r.name): plan \(r.planId), \(r.targets) target\(r.targets == 1 ? "" : "s"), created (not started)"
+                    let r = try DirectSend.send(plan, host: host, keyPEM: keyPEM, allowAnyName: true, relay: relay)
+                    let line = "✓ \(r.name): plan \(r.planId), \(r.targets) target\(r.targets == 1 ? "" : "s"), created (not started), \(r.route)"
                     Task { @MainActor in self?.log.append(line) }
                     done.append(plan.name)
                 }
@@ -486,6 +501,16 @@ struct ContentView: View {
                         .disabled(model.running)
                     }
                 }
+                HStack(spacing: 8) {
+                    Text("Through monitor").font(.caption).frame(width: 110, alignment: .trailing)
+                    TextField("optional: computer:14700", text: Binding(
+                        get: { model.directRelay }, set: { model.directRelay = $0 }))
+                        .textFieldStyle(.roundedBorder)
+                        .disabled(model.running)
+                }
+                Text("Optional. An ASIAIR takes only two devices at once. If the ASIAIR app and Astro Rig Monitor are already connected, enter the computer running Astro Rig Monitor and this rig's relay port to send through it. If it doesn't answer, Plan Sender goes straight to the ASIAIR.")
+                    .font(.caption2).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
                 HStack(spacing: 8) {
                     Text("RSA key file").font(.caption).frame(width: 110, alignment: .trailing)
                     Text(model.directKeyPath.isEmpty ? "No file chosen" : (model.directKeyPath as NSString).abbreviatingWithTildeInPath)

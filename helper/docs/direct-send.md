@@ -19,6 +19,7 @@ Unofficial. Not made or supported by ZWO.
 - [Step 4: send from a Mac](#step-4-send-from-a-mac)
 - [Step 4: send from Windows](#step-4-send-from-windows)
 - [Step 5: check the plan on the ASIAIR and start it](#step-5-check-the-plan-on-the-asiair-and-start-it)
+- [Sending through Astro Rig Monitor](#sending-through-astro-rig-monitor)
 - [What gets sent](#what-gets-sent)
 - [Troubleshooting](#troubleshooting)
 - [Why there's a key](#why-theres-a-key)
@@ -151,6 +152,24 @@ and OIII at 300 s, on the wheel's slots H and O).
 
 <img src="../../docs/screenshots/send/asiair-app-panel.jpg" width="560" alt="One panel opened in the ASIAIR app: two Light lines of 300 s, on filter slots H and O">
 
+## Sending through Astro Rig Monitor
+
+An ASIAIR lets only two devices connect at once. If the ASIAIR app on your phone or tablet and
+[Astro Rig Monitor](https://astroimagingtools.com/astro-rig-monitor/) are both connected, a third computer is turned
+away. The monitor can pass other computers' connections through to the rig, so they don't count as another device.
+
+1. On Astro Rig Monitor's setup page, open the rig's **More** and tick **Let other tools reach this ASIAIR through
+   this computer**. The Plan Sender needs the port that passes on the ASIAIR's port 4700: 14700 for the first rig,
+   then 14701 and so on (`relay_app_port`; see
+   [Other tools through the monitor](https://github.com/dgsgc/astro-rig-monitor/blob/main/docs/configuration.md#other-tools-through-the-monitor-optional-relay_port)).
+2. In the Plan Sender, under the ASIAIR address, fill in **Through monitor** with the computer running the monitor
+   and that port, for example `studio.local:14700` or its IP address and port. Each rig has its own port, and the
+   Plan Sender remembers it for each ASIAIR address.
+
+The Plan Sender tries the monitor first. If it doesn't answer, it sends straight to the ASIAIR instead, and the list
+under the Send button says which way each plan went. Leave **Through monitor** empty on the computer that runs the
+monitor itself: it already counts as the connected device.
+
 ## What gets sent
 
 - **One ASIAIR plan per planner target**, named after the target. A mosaic's panels are its targets, in the
@@ -177,8 +196,8 @@ and OIII at 300 s, on the wheel's slots H and O).
 - **“The ASIAIR already has as many devices connected as it allows”:** an ASIAIR lets only two devices connect at
   once, usually the ASIAIR app on a phone or tablet and one other, such as a computer running Astro Rig Monitor. A
   third is turned away. Close the ASIAIR app on another phone or tablet (or disconnect it from the rig), or send from
-  the computer that's already connected, then send again. Sending through the ASIAIR app for Mac counts as a device
-  too.
+  the computer that's already connected, or [send through Astro Rig Monitor](#sending-through-astro-rig-monitor),
+  then send again. Sending through the ASIAIR app for Mac counts as a device too.
 - **“A plan is running on the rig”:** stop the running plan on the ASIAIR first, or send later.
 - **“The wheel has no slot matching …”:** see *Filters by name* above. “No filter wheel was found” means the ASIAIR
   doesn't see a wheel: connect it in the ASIAIR app, or leave the filters off the lines.

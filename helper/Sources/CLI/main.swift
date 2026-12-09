@@ -16,7 +16,7 @@ func fail(_ msg: String) -> Never {
 let args = Array(CommandLine.arguments.dropFirst())
 guard let cmd = args.first else {
     print("usage: asiair-send dump | check FILE | send FILE [--plan NAME]")
-    print("       rpc-read --host H --key FILE | rpc-send FILE --host H --key FILE [--plan NAME] [--yes]")
+    print("       rpc-read --host H --key FILE | rpc-send FILE --host H --key FILE [--relay MONITOR:PORT] [--plan NAME] [--yes]")
     print("       rpc-delete --host H --key FILE --plan-id N")
     exit(2)
 }
@@ -161,7 +161,7 @@ do {
         }
 
     case "rpc-send":  // direct route: write the plan(s) over 4700 (guarded)
-        guard args.count >= 2, !args[1].hasPrefix("-") else { fail("usage: asiair-send rpc-send FILE --host H --key FILE [--plan NAME] [--yes]") }
+        guard args.count >= 2, !args[1].hasPrefix("-") else { fail("usage: asiair-send rpc-send FILE --host H --key FILE [--relay MONITOR:PORT] [--plan NAME] [--yes]") }
         var file = try PlanFile.load(URL(fileURLWithPath: args[1]))
         if let name = opt("--plan") {
             file.plans = file.plans.filter { $0.name == name }
@@ -170,8 +170,8 @@ do {
         let (host, keyPEM) = try rpcHostKey()
         let allowAny = args.contains("--yes")
         for plan in file.plans {
-            let r = try DirectSend.send(plan, host: host, keyPEM: keyPEM, allowAnyName: allowAny)
-            print("sent \(r.name) as plan id \(r.planId) (\(r.targets) target(s), not selected) to \(host)")
+            let r = try DirectSend.send(plan, host: host, keyPEM: keyPEM, allowAnyName: allowAny, relay: opt("--relay"))
+            print("sent \(r.name) as plan id \(r.planId) (\(r.targets) target(s), not selected) to \(host), \(r.route)")
         }
 
     case "rpc-delete":  // direct route: delete a test plan over 4700

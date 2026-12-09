@@ -56,7 +56,7 @@ def edge() -> str:
     return ""
 
 
-def open_app_window(url: str, size: str = "580,960"):
+def open_app_window(url: str, size: str = "580,1000"):
     """Open the page in a window of its own (Edge app mode), or the normal browser."""
     e = edge()
     if e:

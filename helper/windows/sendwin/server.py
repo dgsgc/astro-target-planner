@@ -79,6 +79,8 @@ class Handler(BaseHTTPRequestHandler):
                 "version": paths.version(),
                 # The planner's address for this send wins over the last one used.
                 "host": _state.link_host or cfg.get("host", ""),
+                # Astro Rig Monitor relay per ASIAIR address (optional), e.g. {"air.local": "mac:14700"}
+                "relays": cfg.get("relays", {}),
                 "recents": cfg.get("host_recents", []),
                 "keyName": Path(key_path).name if key_path else "",
                 "keyPath": key_path,
@@ -115,6 +117,14 @@ class Handler(BaseHTTPRequestHandler):
         elif path == "/api/save-host":
             cfg = paths.load_config()
             cfg["host"] = (body.get("host") or "").strip()
+            if "relay" in body and cfg["host"]:
+                relays = dict(cfg.get("relays", {}))
+                relay = (body.get("relay") or "").strip()
+                if relay:
+                    relays[cfg["host"].lower()] = relay
+                else:
+                    relays.pop(cfg["host"].lower(), None)
+                cfg["relays"] = relays
             paths.save_config(cfg)
             self._json({"ok": True})
         elif path == "/api/send":
@@ -124,6 +134,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def _do_send(self, body):
         host = (body.get("host") or "").strip()
+        relay = (body.get("relay") or "").strip()
         names = set(body.get("names") or [])
         cfg = paths.load_config()
         key_path = cfg.get("key_path", "")
@@ -138,6 +149,12 @@ class Handler(BaseHTTPRequestHandler):
             return self._json({"error": f"Couldn't read the key file: {e}", "log": log})
         # keep the address for next time
         cfg["host"] = host
+        relays = dict(cfg.get("relays", {}))
+        if relay:
+            relays[host.lower()] = relay
+        else:
+            relays.pop(host.lower(), None)
+        cfg["relays"] = relays
         paths.save_config(cfg)
 
         todo = [p for p in _state.plans if p.name in names]
@@ -145,9 +162,10 @@ class Handler(BaseHTTPRequestHandler):
             return self._json({"error": "No plans ticked.", "log": log})
         try:
             for p in todo:
-                r = core.send_plan(p, host, key_pem, allow_any_name=True)
+                r = core.send_plan(p, host, key_pem, allow_any_name=True, relay=relay)
                 log.append(f"✓ {r['name']}: plan {r['plan_id']}, "
-                           f"{r['targets']} target{'' if r['targets'] == 1 else 's'}, created (not started)")
+                           f"{r['targets']} target{'' if r['targets'] == 1 else 's'}, created (not started), "
+                           f"{r['route']}")
             # Remember the address for next time (newest first, no duplicates, capped).
             recents = [h for h in cfg.get("host_recents", []) if h.lower() != host.lower()]
             recents.insert(0, host)

@@ -29,6 +29,7 @@
   .ok-banner b { color:var(--ok); }
   #reason { color:var(--dim); font-size:12px; }
   .keyname { color:var(--text); font-size:13px; }
+  .relayhint { margin:-4px 0 10px; color:var(--dim); font-size:12px; line-height:1.4; }
   .keyname.none { color:var(--dim); }
   #log { background:#0f1316; border:1px solid var(--line); border-radius:6px; padding:9px; min-height:80px; white-space:pre-wrap; font:12px/1.5 ui-monospace, Consolas, monospace; color:var(--text); }
   .err { color:#ff8c8c; }
@@ -49,6 +50,9 @@
     <label class="row"><span class="lbl">ASIAIR address</span>
       <input type="text" id="host" list="recents" placeholder="e.g. 192.168.1.10 or air.local" autocomplete="off">
       <datalist id="recents"></datalist></label>
+    <label class="row"><span class="lbl">Through monitor</span>
+      <input type="text" id="relay" placeholder="optional: computer:14700" autocomplete="off"></label>
+    <p class="relayhint">Optional. An ASIAIR takes only two devices at once. If the ASIAIR app and Astro Rig Monitor are already connected, enter the computer running Astro Rig Monitor and this rig's relay port to send through it. If it doesn't answer, the Sender goes straight to the ASIAIR.</p>
     <label class="row"><span class="lbl">RSA key file</span>
       <span class="keyname none" id="keyname">No file chosen</span>
       <span style="flex:1"></span>
@@ -80,9 +84,19 @@ const api = (p, body) => fetch(`${p}?t=${T}`, body ? {method:"POST", headers:{"C
 
 let plans = [];
 let hasKey = false;
+let relays = {};
+// The relay remembered for the address in the box (each rig has its own relay port).
+function fillRelay() { qs("#relay").value = relays[qs("#host").value.trim().toLowerCase()] || ""; }
+function saveHost() {
+  const host = qs("#host").value.trim(), relay = qs("#relay").value.trim();
+  if (host) { if (relay) relays[host.toLowerCase()] = relay; else delete relays[host.toLowerCase()]; }
+  api("/api/save-host", {host, relay});
+}
 
 function render(st) {
   qs("#host").value = st.host || "";
+  relays = st.relays || {};
+  fillRelay();
   const kn = qs("#keyname");
   kn.textContent = st.keyName || "No file chosen";
   kn.className = "keyname" + (st.keyName ? "" : " none");
@@ -122,8 +136,10 @@ function updateSendState() {
   qs("#send").disabled = !(plans.length && n && host && hasKey);
 }
 
-qs("#host").addEventListener("input", () => { qs("#done").style.display = "none"; updateSendState(); clearTimeout(window._ht);
+qs("#host").addEventListener("input", () => { qs("#done").style.display = "none"; fillRelay(); updateSendState(); clearTimeout(window._ht);
   window._ht = setTimeout(() => api("/api/save-host", {host: qs("#host").value}), 600); });
+qs("#relay").addEventListener("input", () => { qs("#done").style.display = "none"; clearTimeout(window._ht);
+  window._ht = setTimeout(saveHost, 600); });
 
 qs("#pick").addEventListener("click", async () => {
   const r = await api("/api/pick-key", {});
@@ -132,7 +148,7 @@ qs("#pick").addEventListener("click", async () => {
 
 qs("#send").addEventListener("click", async () => {
   qs("#send").disabled = true; qs("#spin").style.display = "inline"; qs("#log").textContent = ""; qs("#done").style.display = "none";
-  const r = await api("/api/send", {host: qs("#host").value.trim(), names: ticked()});
+  const r = await api("/api/send", {host: qs("#host").value.trim(), relay: qs("#relay").value.trim(), names: ticked()});
   qs("#spin").style.display = "none";
   const log = qs("#log");
   log.textContent = (r.log || []).join("\n");
