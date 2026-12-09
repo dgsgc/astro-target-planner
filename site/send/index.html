@@ -94,7 +94,7 @@ if ($t -match '(?s)-----BEGIN [A-Z ]*PRIVATE KEY-----.*?-----END [A-Z ]*PRIVATE 
       <li id="address">
         <h3>Give the rig its ASIAIR address</h3>
         <p>In the planner, open the rig's settings (the cog beside it under <b>Rigs</b>), check <b>Sends to</b> is <b>ASIAIR app</b>, and type the ASIAIR's network address into <b>ASIAIR</b>, for example <code>192.168.1.10</code>. The planner passes it to the Plan Sender with every send, so each rig goes to the right ASIAIR.</p>
-        <p class="small">Find the address in your router's list of connected devices. If it changes now and then, give the ASIAIR a fixed address in the router (a "DHCP reservation").</p>
+        <p class="small">Find the address in your router's list of connected devices. If it changes now and then, give the ASIAIR a fixed address in the router (a “DHCP reservation”).</p>
       </li>
 
       <li id="send">
@@ -116,7 +116,7 @@ if ($t -match '(?s)-----BEGIN [A-Z ]*PRIVATE KEY-----.*?-----END [A-Z ]*PRIVATE 
               <p><b>In the planner,</b> plan the target and add its exposure lines. Press <b>Send…</b>, tick the targets and press <b>Send to ASIAIR</b>.</p>
             </div><a class="shot zoom" href="../img/send/win-planner-send.jpg"><img src="../img/send/win-planner-send.jpg" width="585" height="525" loading="lazy" alt="The planner's Send window on Windows: Send direct to the ASIAIR"></a></div>
             <div class="pair"><div>
-              <p><b>Let the browser open the Plan Sender.</b> The first time it asks; tick "Always allow" if you'd rather not be asked again.</p>
+              <p><b>Let the browser open the Plan Sender.</b> The first time it asks; tick “Always allow” if you'd rather not be asked again.</p>
             </div><a class="shot zoom" href="../img/send/win-open-sender-prompt.jpg"><img src="../img/send/win-open-sender-prompt.jpg" width="600" height="270" loading="lazy" alt="Chrome asking to open the ASIAIR Plan Sender"></a></div>
             <div class="pair narrow"><div>
               <p><b>Check the address and choose your key.</b> The Plan Sender opens with the plans ticked. Check the <b>ASIAIR address</b>, and the first time press <b>Choose…</b> and pick your <code>asiair-key.pem</code> (it's remembered). If Windows Firewall asks, allow it on private networks. Press <b>Send direct to ASIAIR</b>.</p>
@@ -150,10 +150,10 @@ if ($t -match '(?s)-----BEGIN [A-Z ]*PRIVATE KEY-----.*?-----END [A-Z ]*PRIVATE 
       <div class="card">
         <h3>If something goes wrong</h3>
         <ul>
-          <li><b>"Couldn't reach … on port 4700":</b> the ASIAIR is off, has another address or isn't on your network. On a Mac, allow local network access when asked and send again; on Windows, allow the firewall prompt.</li>
-          <li><b>"The ASIAIR rejected the key":</b> check the key file's first and last lines (step 1).</li>
-          <li><b>"A plan is running on the rig":</b> stop it first, or use Send later.</li>
-          <li><b>"The wheel has no slot matching …":</b> rename the filter in the planner, or the slot on the ASIAIR. "No filter wheel was found": connect the wheel in the ASIAIR app.</li>
+          <li><b>“Couldn't reach … on port 4700”:</b> the ASIAIR is off, has another address or isn't on your network. On a Mac, allow local network access when asked and send again; on Windows, allow the firewall prompt.</li>
+          <li><b>“The ASIAIR rejected the key”:</b> check the key file's first and last lines (step 1).</li>
+          <li><b>“A plan is running on the rig”:</b> stop it first, or use Send later.</li>
+          <li><b>“The wheel has no slot matching …”:</b> rename the filter in the planner, or the slot on the ASIAIR. “No filter wheel was found”: connect the wheel in the ASIAIR app.</li>
           <li><b>Nothing opens from the planner:</b> check the Plan Sender is installed (on a Mac, opened once), or use <b>Save as a file</b> and open the file in the Plan Sender.</li>
           <li><b>Stopped working after an ASIAIR update?</b> Please <a href="https://github.com/dgsgc/astro-target-planner/issues">report it</a>. Meanwhile a Mac can send <a href="#asiair-app">through the ASIAIR app</a>.</li>
         </ul>
