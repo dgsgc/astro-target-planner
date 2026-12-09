@@ -13,7 +13,8 @@ plans, by filter. No retyping coordinates, no Framing Assistant, no bulk-import 
 ## What you need
 
 - **N.I.N.A. 3.2 or later** on Windows, with the **Target Scheduler** plugin (tested with Target Scheduler 5.9;
-  5.10 and 5.11 use the same database).
+  5.10 and 5.11 use the same database, and so do the N.I.N.A. 3.3 builds of Target Scheduler, whose database
+  versions 24 to 28 only add columns the plugin leaves at their defaults).
 - **The planner** in any browser (online, nothing to install), on a computer, tablet or phone on the
   **same network** as the N.I.N.A. PC (or on Tailscale). It can be the N.I.N.A. PC itself.
 
