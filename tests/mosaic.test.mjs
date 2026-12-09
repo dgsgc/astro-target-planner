@@ -6,6 +6,7 @@ import {
   formatRaAsiair, formatDecAsiair, asiairPlanText, sequenceSeconds, formatDuration,
   asiairToPa, paToAsiair, senderFile, orderPanels, rigPlanUrl,
   targetSchedulerCsv, formatRaTs, formatDecTs, tsPanelName,
+  fitGrid,
 } from '../src/mosaic.js';
 
 const near = (a, b, tol, msg) => assert.ok(Math.abs(a - b) <= tol, `${msg ?? ''} ${a} vs ${b} (±${tol})`);
@@ -301,4 +302,33 @@ test('panel order: west first, the order the panels set', () => {
     // The first column starts at its southern end; the next goes back north.
     assert.ok(w[0].dec < w[2].dec && w[3].dec > w[5].dec, `ASIAIR ${asiair}: back and forth`);
   }
+});
+
+test('fitGrid rebuilds a mosaic from its panel centres', () => {
+  const fov = { width: 2.1, height: 1.4 };
+  for (const [pa, cols, rows, overlap, ra, dec] of [[0, 3, 2, 0.15, 83, 22], [37, 4, 3, 0.2, 10, 60], [200, 2, 2, 0.1, 359.5, -30], [90, 5, 1, 0.25, 180, 0], [320, 1, 4, 0.3, 50, 85]]) {
+    const panels = mosaicPanels({ centre: { ra, dec }, pa, cols, rows, overlap, fov });
+    const withAngle = fitGrid(panels.map((p) => ({ ra: p.ra, dec: p.dec, pa })), fov);
+    assert.equal(withAngle.pa, pa);
+    assert.deepEqual([withAngle.cols, withAngle.rows, withAngle.overlap], [cols, rows, overlap]);
+    assert.ok(separation(withAngle.centre.ra, withAngle.centre.dec, ra, dec) < 1e-6);
+    assert.deepEqual(withAngle.cells, panels.map((p) => ({ col: p.col, row: p.row })));
+    // Without angles, in any order, slightly off: the same grid, its angle within a degree (or half a turn round).
+    const loose = panels.map((p, i) => ({ ra: p.ra + ((i % 3) - 1) * 0.004, dec: p.dec + ((i % 2) - 0.5) * 0.006 })).reverse();
+    const blind = fitGrid(loose, fov);
+    assert.deepEqual([blind.cols * blind.rows, blind.overlap], [cols * rows, overlap]);
+    assert.ok(Math.abs(((blind.pa - pa + 90) % 180 + 180) % 180 - 90) < 1, `${blind.pa} vs ${pa}`);
+  }
+});
+
+test('fitGrid keeps the side most frames are on, and refuses what isn’t a grid', () => {
+  const fov = { width: 2, height: 1.5 };
+  const panels = mosaicPanels({ centre: { ra: 100, dec: 10 }, pa: 30, cols: 2, rows: 2, overlap: 0.1, fov });
+  // One panel shot after a meridian flip, half a turn round.
+  assert.equal(Math.round(fitGrid(panels.map((p, i) => ({ ...p, pa: i === 0 ? 210 : 30 })), fov).pa), 30);
+  assert.equal(fitGrid([{ ra: 10, dec: 10 }, { ra: 12, dec: 10 }, { ra: 10.3, dec: 11.4 }], fov), null);
+  // Three panels of a 2 × 2: not a full grid.
+  assert.equal(fitGrid(panels.slice(0, 3), fov), null);
+  const one = fitGrid([{ ra: 5, dec: 6, pa: 12 }], fov);
+  assert.deepEqual([one.cols, one.rows, one.pa], [1, 1, 12]);
 });

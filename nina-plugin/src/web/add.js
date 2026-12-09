@@ -6,14 +6,6 @@
 // browser for this address (see Access.cs).
 'use strict';
 
-const $ = (id) => document.getElementById(id);
-const el = (tag, props = {}, ...kids) => {
-  const n = document.createElement(tag);
-  for (const [k, v] of Object.entries(props)) if (k === 'class') n.className = v; else n[k] = v;
-  for (const k of kids) n.append(k);
-  return n;
-};
-
 function fromLink() {
   const m = /[#&]p=([A-Za-z0-9_-]+)/.exec(location.hash);
   if (!m) return null;
@@ -28,73 +20,12 @@ function fromLink() {
   }
 }
 
-const TOKEN_KEY = 'mpb-token';
-function token() {
-  try { return localStorage.getItem(TOKEN_KEY) || ''; } catch { return ''; }
-}
-
-class NeedsPairing extends Error {}
-
-async function api(path, body) {
-  const headers = { 'Content-Type': 'application/json' };
-  if (token()) headers.Authorization = `Bearer ${token()}`;
-  const res = await fetch(path, { method: 'POST', headers, body: JSON.stringify(body || {}) });
-  const reply = await res.json();
-  if (!reply.ok) {
-    if (reply.pair && path !== '/mpb/v1/pair') {
-      try { localStorage.removeItem(TOKEN_KEY); } catch { /* private window */ }
-      throw new NeedsPairing(reply.error);
-    }
-    throw new Error(reply.error || 'The bridge refused.');
-  }
-  return reply;
-}
-
-// Asks for the code shown in N.I.N.A., keeps the token, then starts again.
-function askToPair(why) {
-  $('conn').textContent = 'Not paired with N.I.N.A. yet';
-  $('conn').className = 'sub warn';
-  $('add').hidden = true;
-  $('pair').hidden = false;
-  $('pair-why').textContent = why;
-  const input = $('pair-code');
-  const go = $('pair-go');
-  const out = $('pair-result');
-  input.focus();
-  const tryCode = async () => {
-    if (!input.value.trim()) return;
-    go.disabled = true;
-    out.textContent = 'Pairing…';
-    out.className = 'meta';
-    try {
-      const { token: t } = await api('/mpb/v1/pair', { code: input.value });
-      try { localStorage.setItem(TOKEN_KEY, t); } catch {
-        out.textContent = 'Paired, but this browser can’t keep it (a private window?). Use a normal window.';
-        out.className = 'bad';
-        return;
-      }
-      location.reload();   // starts again with the token (the plan stays in the link)
-    } catch (e) {
-      out.textContent = e.message;
-      out.className = 'bad';
-      input.select();
-    } finally {
-      go.disabled = false;
-    }
-  };
-  go.onclick = tryCode;
-  input.onkeydown = (e) => { if (e.key === 'Enter') tryCode(); };
-}
-
-// Where the planner runs: the published page, its old address, and a copy on this computer for testing.
-const PLANNER_ORIGINS = ['https://astroimagingtools.com', 'https://dgsgc.github.io', 'http://localhost:8765', 'http://127.0.0.1:8765'];
 
 const doneKey = (id) => `mpb-sent-${id}`;
 function doneAt(id) {
   try { return localStorage.getItem(doneKey(id)); } catch { return null; }
 }
 
-const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 const exposureText = (e) => `${e.filter ? `${e.filter} ` : ''}${e.count} × ${e.exposure} s`;
 
 // Matching the planner's filters (L, R, G, B, Ha, SII, OIII) to this profile's
@@ -150,6 +81,71 @@ function showDisk(d) {
     el.className = 'warn';
     el.hidden = false;
   }
+}
+
+// ---- the camera's angle --------------------------------------------------
+// The plan's angle (position angle, east of north) against the camera's: the
+// rotator's, or a plate solve of N.I.N.A.'s newest light frame. Frames 180°
+// apart cover the same sky, so the difference is taken modulo 180°.
+const ANGLE_TOLERANCE = 3;
+const planAngle = (plan) => {
+  const item = plan.items[0];
+  const a = Number.isFinite(item?.angle) ? item.angle : item?.request?.targets?.[0]?.rotation;
+  return Number.isFinite(a) ? a : null;
+};
+const angleOff = (a, b) => { const d = Math.abs(((a - b) % 180 + 180) % 180); return Math.min(d, 180 - d); };
+const deg = (a) => `${Math.round(a * 10) / 10}°`;
+
+function showAngle(plan) {
+  const want = planAngle(plan);
+  if (want == null) return;
+  const card = $('angle');
+  const text = $('angle-text');
+  const read = $('angle-read');
+  const use = $('angle-use');
+  card.hidden = false;
+  const compare = (have, source) => {
+    const off = angleOff(have, want);
+    const ok = off <= ANGLE_TOLERANCE;
+    text.className = ok ? 'ok' : 'warn';
+    text.textContent = ok
+      ? `${source} ${deg(have)}, and the plan uses ${deg(want)}: they match.`
+      : `${source} ${deg(have)}, but the plan uses ${deg(want)} (${deg(off)} apart), so the frames won't line up with the plan. Turn the camera to ${deg(want)}, or use the camera's angle in the planner and send again.`;
+    use.hidden = ok;
+    use.textContent = `Use ${deg(have)} for ${plan.rig || 'this rig'} in the planner`;
+    use.onclick = () => {
+      for (const origin of PLANNER_ORIGINS) {
+        try { window.opener?.postMessage({ app: 'mosaic-planner-bridge', cameraAngle: have, id: plan.id }, origin); } catch { /* closed */ }
+      }
+      use.disabled = true;
+      use.textContent = window.opener ? `Sent to the planner: send the targets again from there` : 'The planner tab was closed: set the angle in the planner yourself';
+    };
+  };
+  const solve = async () => {
+    read.disabled = true;
+    read.textContent = 'Solving the latest frame…';
+    try {
+      const { solve: s } = await api('/mpb/v1/angle', { solve: true });
+      const when = new Date(s.frameAt * 1000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      compare(s.angle, `Solved from the frame taken at ${when}, the camera is at`);
+      read.hidden = true;
+    } catch (e) {
+      text.className = 'bad';
+      text.textContent = e.message;
+      read.disabled = false;
+      read.textContent = 'Try again';
+    }
+  };
+  read.onclick = solve;
+  api('/mpb/v1/angle').then((info) => {
+    if (info.rotator) { compare(info.rotator.angle, `The rotator (${info.rotator.name}) is at`); return; }
+    if (info.solve) { compare(info.solve.angle, 'From the last solve, the camera is at'); return; }
+    text.className = 'meta';
+    text.textContent = info.frame
+      ? `The plan uses ${deg(want)}. With no rotator, N.I.N.A. doesn't keep the camera's angle: the bridge can plate solve the latest light frame to find it (nothing moves).`
+      : `The plan uses ${deg(want)}. With no rotator, N.I.N.A. doesn't keep the camera's angle. Take a light frame or snapshot in N.I.N.A., reload this page, and the bridge can plate solve it to check.`;
+    read.hidden = !info.frame;
+  }).catch(() => { card.hidden = true; });
 }
 
 async function start() {
@@ -218,6 +214,8 @@ async function start() {
         + (Number.isFinite(req.minimumAltitude) ? ` · minimum altitude ${req.minimumAltitude}°` : '')),
       el('label', { class: 'into' }, 'Into', into)));
   }
+
+  showAngle(plan);
 
   const btn = $('add');
   btn.textContent = plan.items.length > 1 ? `Add ${plan.items.length} targets to Target Scheduler` : 'Add to Target Scheduler';

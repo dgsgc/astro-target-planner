@@ -1,4 +1,7 @@
+using NINA.Equipment.Interfaces.Mediator;
 using NINA.Plugin;
+using NINA.PlateSolving.Interfaces;
+using NINA.WPF.Base.Interfaces.Mediator;
 using NINA.Plugin.Interfaces;
 using NINA.Profile;
 using NINA.Profile.Interfaces;
@@ -23,14 +26,16 @@ namespace MosaicPlannerBridge {
         readonly IPluginOptionsAccessor settings;
         readonly BridgeServer server;
         readonly Access access;
+        readonly CameraAngle angle;
 
         [ImportingConstructor]
-        public BridgePlugin(IProfileService profileService) {
+        public BridgePlugin(IProfileService profileService, IRotatorMediator rotator, IImagingMediator imaging, IPlateSolverFactory plateSolvers) {
             this.profileService = profileService;
             settings = new PluginOptionsAccessor(profileService, Guid.Parse(Identifier));
             access = new Access(this);
             access.Changed += () => { Changed(nameof(Pairing)); Changed(nameof(PairedText)); };
-            server = new BridgeServer(profileService, access);
+            angle = new CameraAngle(profileService, rotator, imaging, plateSolvers);
+            server = new BridgeServer(profileService, access, angle);
             PairCommand = new Command(() => { access.NewCode(); Changed(nameof(Pairing)); });
             ForgetCommand = new Command(() => { access.ForgetAll(); Changed(nameof(Pairing)); Changed(nameof(PairedText)); });
             profileService.ProfileChanged += OnProfileChanged;
@@ -60,6 +65,7 @@ namespace MosaicPlannerBridge {
 
         public override Task Teardown() {
             profileService.ProfileChanged -= OnProfileChanged;
+            angle.Detach();
             server.Stop();
             return base.Teardown();
         }

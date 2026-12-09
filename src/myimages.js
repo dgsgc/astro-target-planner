@@ -12,6 +12,7 @@
 
 import { readFits, readXisf, readFitsHeader, wcsFromHeader, wcsForPicture, wcsFootprint, pixelToSky, stretchToRgba } from './fits.js';
 import { solveHints, namesFromFile, headerPlace, rigsNamed, joinSearches } from './solvehints.js';
+import { bearing } from './mosaic.js';
 
 const DB_NAME = 'astro-mosaic-planner-images';
 const STORE = 'images';
@@ -914,6 +915,54 @@ async function addFiles(files) {
     }
   }
 }
+
+// ---- pictures for the planner's import ----------------------------------------
+// Import → From pictures: one picture (a sub, or a finished panel) per panel of
+// a mosaic. Each is added to Your images as usual (solved by astrometry.net if it
+// has no plate solution), then the planner rebuilds the mosaic from where they are.
+
+/** Where a placed picture is: centre, the angle of its top (east of north), and its size in degrees. */
+function frameOf(rec) {
+  const cx = (rec.w + 1) / 2;
+  const cy = (rec.h + 1) / 2;
+  const c = pixelToSky(rec.wcs, cx, cy);
+  const up = pixelToSky(rec.wcs, cx, cy + rec.h / 4);
+  const fp = wcsFootprint(rec.wcs, rec.w, rec.h);
+  return { ra: c.ra, dec: c.dec, pa: bearing(c.ra, c.dec, up.ra, up.dec), width: fp.width, height: fp.height, name: rec.name, fileName: rec.fileName };
+}
+
+/**
+ * Adds the files to Your images (any already there with a solution are used as
+ * they are) and returns where each one is. failed: "name: why" for the rest,
+ * including any astrometry.net is still solving.
+ */
+export async function placePictures(files) {
+  message('');
+  const placed = [];
+  const failed = [];
+  for (const [i, file] of files.entries()) {
+    let rec = images.find((r) => r.wcs && r.w && sameFile(r.fileName, file.name));
+    if (!rec) {
+      const before = new Set(images);
+      try {
+        await addFile(file, files.length > 1 ? `${i + 1} of ${files.length}` : '');
+      } catch (err) {
+        const text = err instanceof RangeError || /memory|allocation/i.test(String(err)) ? `${file.name} is too big for this browser to read.` : (err.message || String(err));
+        popFail(text);
+        failed.push(text);
+        continue;
+      }
+      rec = images.find((r) => !before.has(r) && sameFile(r.fileName, file.name)) || images.find((r) => r.wcs && r.w && sameFile(r.fileName, file.name));
+    }
+    if (rec?.wcs && rec.w) placed.push(frameOf(rec));
+    else if (rec?.solving) failed.push(`${file.name} is still being solved by astrometry.net`);
+    else failed.push(`${file.name} has no position that can be used (its AVM gives no angle)`);
+  }
+  return { placed, failed };
+}
+
+/** Names guessed from a picture's file name, for naming the target. */
+export const namesFromPicture = (fileName) => namesFromFile(fileName);
 
 function setupKey() {
   const input = $('#anet-key');

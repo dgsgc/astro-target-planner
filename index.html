@@ -153,6 +153,7 @@
           <span class="hint" id="target-sort-note"></span>
         </div>
         <ul id="target-list" class="list"></ul>
+        <button id="open-import" type="button" class="ghost small import-open" title="Bring in targets from N.I.N.A.’s Target Scheduler, or rebuild a mosaic from one picture per panel">Import targets…</button>
         <button id="open-send" class="send-all" type="button" title="Pick a target, then send it or all targets for its rig" hidden><svg class="btn-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8h9M8 4.5 11.5 8 8 11.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M13.5 3v10" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>Send these targets to your rig</button>
         <section id="later-card" class="later" hidden aria-labelledby="later-title">
           <h3 id="later-title">Waiting to send</h3>
@@ -414,6 +415,27 @@
       </details>
     </div>
     <div class="confirm-foot"><button type="button" id="images-add" class="ghost">Add your images…</button><button type="button" id="images-done">Done</button></div>
+  </dialog>
+  <dialog id="import-dialog" class="dialog import-dialog" aria-labelledby="import-title">
+    <div class="dialog-head">
+      <h2 id="import-title">Import targets</h2>
+      <button type="button" id="import-close" class="ghost small" aria-label="Close" title="Close">✕</button>
+    </div>
+    <div class="import-body">
+      <label class="import-rig">For rig <select id="import-rig"></select></label>
+      <section class="import-way" aria-labelledby="import-nina-title">
+        <h3 id="import-nina-title">From N.I.N.A.</h3>
+        <p class="hint">Target Scheduler’s projects, through the Mosaic Planner Bridge plugin. A mosaic comes back as one target, with the frames already taken shown as progress. Nothing in N.I.N.A. is changed.</p>
+        <div id="import-nina-body"></div>
+      </section>
+      <section class="import-way" aria-labelledby="import-pics-title">
+        <h3 id="import-pics-title">From pictures</h3>
+        <p class="hint">One picture for each panel of a mosaic: a sub from each panel, or each finished panel. They’re plate solved and added to Your images, and the mosaic is rebuilt as a new target you can extend. Pictures without a plate solution in them need your astrometry.net key (Your images → Manage).</p>
+        <button type="button" id="import-pictures" class="ghost">Choose pictures…</button>
+        <input type="file" id="import-files" multiple accept=".fit,.fits,.fts,.xisf,.jpg,.jpeg,.png,.webp" hidden>
+      </section>
+    </div>
+    <p id="import-status" class="hint import-status" role="status"></p>
   </dialog>
   <dialog id="later-dialog" class="dialog later-dialog" aria-labelledby="later-dialog-title">
     <div class="dialog-head"><h2 id="later-dialog-title">Waiting to send</h2></div>

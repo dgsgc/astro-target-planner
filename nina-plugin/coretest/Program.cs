@@ -103,6 +103,15 @@ if ((long)new SqliteCommand("SELECT COUNT(*) FROM pragma_table_info('target') WH
     Check(prio == 0, "new targets have Target Scheduler's Default priority (-1)");
 }
 
+// The import reads every project back, RA in degrees, with its exposure plans and template filters.
+var exported = TsDatabase.Export(db, profile);
+var ex1 = exported.First(p => p.Id == r1.ProjectId);
+Check(ex1.IsMosaic && ex1.State == 1 && ex1.Targets.Count == 3, "export: the mosaic project with its 3 targets");
+Check(Math.Abs(ex1.Targets[0].Ra - 314.0) < 1e-6 && ex1.Targets[0].Dec == 44.0 && ex1.Targets[0].Rotation == 30, "export: RA back in degrees, dec and rotation");
+Check(ex1.Targets[0].Plans.Count == 2 && ex1.Targets[0].Plans.All(e => e.Filter != "" && e.Exposure > 0 && e.Desired > 0), "export: exposure plans with filter, exposure and count");
+Check(exported.Count == TsDatabase.Projects(db, profile).Count, "export: every project of the profile");
+Console.WriteLine($"     export: {exported.Count} projects, {exported.Sum(p => p.Targets.Count)} targets, {exported.Sum(p => p.Targets.Sum(t => t.Plans.Count))} exposure plans");
+
 Console.WriteLine(fails == 0 ? "ALL PASSED" : $"{fails} FAILED");
 return fails;
 

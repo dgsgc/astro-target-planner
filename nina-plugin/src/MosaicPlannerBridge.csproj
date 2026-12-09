@@ -22,5 +22,8 @@
     <!-- The Add page the planner opens in a browser tab. -->
     <EmbeddedResource Include="web\add.html" LogicalName="add.html" />
     <EmbeddedResource Include="web\add.js" LogicalName="add.js" />
+    <EmbeddedResource Include="web\import.html" LogicalName="import.html" />
+    <EmbeddedResource Include="web\import.js" LogicalName="import.js" />
+    <EmbeddedResource Include="web\common.js" LogicalName="common.js" />
   </ItemGroup>
 </Project>

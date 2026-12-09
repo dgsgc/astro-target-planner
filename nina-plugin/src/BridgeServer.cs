@@ -5,8 +5,14 @@
 //   GET|POST /mpb/v1/status   the loaded profile, its filters, and its Target
 //                             Scheduler projects and exposure templates
 //   POST     /mpb/v1/add      add targets (see AddRequest in TsDatabase.cs)
-// status and add need "Authorization: Bearer <token>" and only work with the
+//   POST     /mpb/v1/angle    the camera's angle: the rotator's, or {"solve": true} solves
+//                             the newest light frame (see CameraAngle.cs)
+//   POST     /mpb/v1/targets  every project with its targets and exposure plans, for
+//                             the planner's import (only reads)
+// All but pair need "Authorization: Bearer <token>" and only work with the
 // profile that's loaded (see Access.cs).
+//   GET      /import          the Import page: lists the projects and hands the ticked
+//                             ones to the planner tab that opened it
 //   GET      /add             the Add page: the online planner opens it in a new
 //                             tab with the plan in the link (after #), and you
 //                             press Add there. A web page served over https can't
@@ -51,6 +57,7 @@ namespace MosaicPlannerBridge {
 
         readonly IProfileService profiles;
         readonly Access access;
+        readonly CameraAngle? angle;
         readonly SemaphoreSlim writeLock = new(1, 1);
         readonly SemaphoreSlim connections = new(MaxConnections, MaxConnections);
         readonly object runLock = new();
@@ -67,10 +74,17 @@ namespace MosaicPlannerBridge {
             NullValueHandling = NullValueHandling.Ignore,
         };
 
-        public BridgeServer(IProfileService profiles, Access access) {
+        public BridgeServer(IProfileService profiles, Access access, CameraAngle? angle = null) {
             this.profiles = profiles;
             this.access = access;
+            this.angle = angle;
         }
+
+        /// <summary>The pages' files, built into the plugin.</summary>
+        static readonly Dictionary<string, string> Pages = new() {
+            ["/add"] = "add.html", ["/import"] = "import.html",
+            ["/add.js"] = "add.js", ["/import.js"] = "import.js", ["/common.js"] = "common.js",
+        };
 
         static string Version => Assembly.GetExecutingAssembly().GetName().Version?.ToString() ?? "?";
 
@@ -266,10 +280,10 @@ namespace MosaicPlannerBridge {
                         return;
                     }
                     path = path.Split('?')[0].TrimEnd('/');
-                    if (path == "/add" || path == "/add.js" || path == "") {
+                    if (path == "") path = "/add";
+                    if (Pages.TryGetValue(path, out var file)) {
                         if (method != "GET" && method != "HEAD") { await Reply(stream, 404, new { ok = false, error = "Not found." }); return; }
-                        if (path == "") path = "/add";
-                        await Page(stream, path == "/add" ? "add.html" : "add.js", method == "HEAD");
+                        await Page(stream, file, method == "HEAD");
                         return;
                     }
                     if (!path.StartsWith("/mpb/v1/")) { await Reply(stream, 404, new { ok = false, error = "Not found." }); return; }
@@ -290,11 +304,22 @@ namespace MosaicPlannerBridge {
                     }
                     bool isStatus = path == "/mpb/v1/status" && (method == "GET" || method == "POST");
                     bool isAdd = path == "/mpb/v1/add" && method == "POST";
-                    if (!isStatus && !isAdd) { await Reply(stream, 404, new { ok = false, error = "Not found." }); return; }
+                    bool isAngle = path == "/mpb/v1/angle" && method == "POST";
+                    bool isTargets = path == "/mpb/v1/targets" && method == "POST";
+                    if (!isStatus && !isAdd && !isAngle && !isTargets) { await Reply(stream, 404, new { ok = false, error = "Not found." }); return; }
                     // The token is checked before the body is read as JSON.
                     headers.TryGetValue("authorization", out var authorization);
                     var (_, refused) = access.Authorize(authorization, null);
                     if (refused != null) { await Refuse(stream, refused); return; }
+                    if (isAngle || isTargets) {
+                        var ask = string.IsNullOrWhiteSpace(body) ? null : JsonConvert.DeserializeAnonymousType(body, new { profileId = (string?)null, solve = (bool?)null });
+                        var (profileId, wrongProfile) = access.Authorize(authorization, ask?.profileId);
+                        if (wrongProfile != null) { await Refuse(stream, wrongProfile); return; }
+                        if (isTargets) { await Reply(stream, 200, Targets(profileId!)); return; }
+                        if (angle == null) throw new TsException("The camera angle isn't available in this N.I.N.A.");
+                        await Reply(stream, 200, ask?.solve == true ? new { ok = true, solve = await angle.Solve(serverStop) } : angle.Info());
+                        return;
+                    }
                     if (isStatus) {
                         string? requested = string.IsNullOrWhiteSpace(body) ? null : JsonConvert.DeserializeAnonymousType(body, new { profileId = (string?)null })?.profileId;
                         var (profileId, wrongProfile) = access.Authorize(authorization, requested);
@@ -430,6 +455,31 @@ namespace MosaicPlannerBridge {
                 disk = Disk(),
             };
         }
+
+        /// <summary>The loaded profile's projects for the planner's import, positions in J2000. Only reads.</summary>
+        object Targets(string profileId) {
+            if (!profiles.ActiveProfile.Id.ToString().Equals(profileId, StringComparison.OrdinalIgnoreCase)) throw new TsException("The N.I.N.A. profile changed. Reload this page.");
+            using var db = Open();
+            var list = TsDatabase.Export(db, profileId);
+            foreach (var t in list.SelectMany(p => p.Targets)) {
+                if (t.EpochCode == (int)NINA.Astrometry.Epoch.J2000) continue;
+                var c = new NINA.Astrometry.Coordinates(NINA.Astrometry.Angle.ByDegree(t.Ra), NINA.Astrometry.Angle.ByDegree(t.Dec), (NINA.Astrometry.Epoch)t.EpochCode)
+                    .Transform(NINA.Astrometry.Epoch.J2000);
+                t.Ra = c.RADegrees;
+                t.Dec = c.Dec;
+                t.EpochCode = (int)NINA.Astrometry.Epoch.J2000;
+            }
+            var active = profiles.ActiveProfile;
+            return new {
+                ok = true, app = "mosaic-planner-bridge", version = Version,
+                profile = new { id = active.Id.ToString(), name = active.Name },
+                filters = active.FilterWheelSettings.FilterWheelFilters.Select(f => f.Name).ToList(),
+                camera = new { pixelSize = Finite(active.CameraSettings.PixelSize), focalLength = Finite(active.TelescopeSettings.FocalLength) },
+                projects = list,
+            };
+        }
+
+        static double? Finite(double v) => double.IsFinite(v) && v > 0 ? v : null;
 
         async Task<object> Add(AddRequest req) {
             if (!profiles.ActiveProfile.Id.ToString().Equals(req.ProfileId, StringComparison.OrdinalIgnoreCase)) throw new TsException("The N.I.N.A. profile changed. Reload this page.");

@@ -31,6 +31,41 @@ namespace MosaicPlannerBridge {
         public int Targets { get; set; }
     }
 
+    /// <summary>A project as the planner's import sees it: its targets, each with its exposure plans.</summary>
+    public class ExportProject {
+        public long Id { get; set; }
+        public string Name { get; set; } = "";
+        public string Description { get; set; } = "";
+        /// <summary>Target Scheduler's project state: 0 draft, 1 active, 2 inactive, 3 closed.</summary>
+        public int State { get; set; }
+        public bool IsMosaic { get; set; }
+        public double? MinimumAltitude { get; set; }
+        public List<ExportTarget> Targets { get; set; } = new();
+    }
+
+    public class ExportTarget {
+        public string Name { get; set; } = "";
+        public bool Active { get; set; }
+        /// <summary>Right ascension in degrees and declination, in the epoch below (the server turns them into J2000).</summary>
+        public double Ra { get; set; }
+        public double Dec { get; set; }
+        public int EpochCode { get; set; }
+        /// <summary>Position angle of the frame, degrees east of north.</summary>
+        public double Rotation { get; set; }
+        public List<ExportPlan> Plans { get; set; } = new();
+    }
+
+    public class ExportPlan {
+        public string Filter { get; set; } = "";
+        public double Exposure { get; set; }
+        public int? Gain { get; set; }
+        public int Bin { get; set; } = 1;
+        public int Desired { get; set; }
+        public int Acquired { get; set; }
+        public int Accepted { get; set; }
+        public bool Enabled { get; set; } = true;
+    }
+
     public class AddTarget {
         public string Name { get; set; } = "";
         /// <summary>J2000 right ascension in degrees.</summary>
@@ -122,6 +157,59 @@ namespace MosaicPlannerBridge {
             }
             return list;
         }
+
+        /// <summary>Every project of the profile with its targets and exposure plans, for the planner's import. Only reads.</summary>
+        public static List<ExportProject> Export(DbConnection db, string profileId) {
+            var projects = new Dictionary<long, ExportProject>();
+            var order = new List<ExportProject>();
+            using (var cmd = Command(db, null,
+                "SELECT Id, name, COALESCE(description, ''), COALESCE(state, 0), COALESCE(isMosaic, 0), minimumaltitude " +
+                "FROM project WHERE profileId = @p ORDER BY name", ("@p", profileId))) {
+                using var r = cmd.ExecuteReader();
+                while (r.Read()) {
+                    var p = new ExportProject {
+                        Id = r.GetInt64(0), Name = r.GetString(1), Description = r.GetString(2), State = (int)r.GetInt64(3),
+                        IsMosaic = r.GetInt64(4) != 0, MinimumAltitude = r.IsDBNull(5) ? null : Convert.ToDouble(r.GetValue(5), CultureInfo.InvariantCulture),
+                    };
+                    projects[p.Id] = p;
+                    order.Add(p);
+                }
+            }
+            var targets = new Dictionary<long, ExportTarget>();
+            using (var cmd = Command(db, null,
+                "SELECT t.Id, t.projectid, t.name, COALESCE(t.active, 1), t.ra, t.dec, COALESCE(t.epochcode, 2), COALESCE(t.rotation, 0) " +
+                "FROM target t JOIN project p ON p.Id = t.projectid WHERE p.profileId = @p ORDER BY t.Id", ("@p", profileId))) {
+                using var r = cmd.ExecuteReader();
+                while (r.Read()) {
+                    if (!projects.TryGetValue(r.GetInt64(1), out var p)) continue;
+                    var t = new ExportTarget {
+                        Name = r.GetString(2), Active = r.GetInt64(3) != 0,
+                        // Target Scheduler keeps RA in hours.
+                        Ra = Num(r, 4) * 15, Dec = Num(r, 5), EpochCode = (int)r.GetInt64(6), Rotation = Num(r, 7),
+                    };
+                    targets[r.GetInt64(0)] = t;
+                    p.Targets.Add(t);
+                }
+            }
+            // An exposure plan's exposure is -1 when it uses its template's default.
+            using (var cmd = Command(db, null,
+                "SELECT e.targetid, COALESCE(x.filtername, ''), CASE WHEN COALESCE(e.exposure, -1) > 0 THEN e.exposure ELSE COALESCE(x.defaultexposure, 60) END, " +
+                "x.gain, COALESCE(x.bin, 1), COALESCE(e.desired, 0), COALESCE(e.acquired, 0), COALESCE(e.accepted, 0), COALESCE(e.enabled, 1) " +
+                "FROM exposureplan e JOIN exposuretemplate x ON x.Id = e.exposureTemplateId WHERE e.profileId = @p ORDER BY e.Id", ("@p", profileId))) {
+                using var r = cmd.ExecuteReader();
+                while (r.Read()) {
+                    if (!targets.TryGetValue(r.GetInt64(0), out var t)) continue;
+                    int? gain = r.IsDBNull(3) ? null : (int)Math.Round(Num(r, 3));
+                    t.Plans.Add(new ExportPlan {
+                        Filter = r.GetString(1), Exposure = Num(r, 2), Gain = gain is < 0 ? null : gain, Bin = Math.Max(1, (int)r.GetInt64(4)),
+                        Desired = (int)r.GetInt64(5), Acquired = (int)r.GetInt64(6), Accepted = (int)r.GetInt64(7), Enabled = r.GetInt64(8) != 0,
+                    });
+                }
+            }
+            return order;
+        }
+
+        static double Num(DbDataReader r, int i) => r.IsDBNull(i) ? 0 : Convert.ToDouble(r.GetValue(i), CultureInfo.InvariantCulture);
 
         public static List<TsTemplate> Templates(DbConnection db, string profileId, DbTransaction? tx = null) {
             var list = new List<TsTemplate>();

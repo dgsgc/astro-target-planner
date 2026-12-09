@@ -569,3 +569,121 @@ export function bridgeRequest(target, { exposures = [], minimumAltitude = null, 
     exposures,
   };
 }
+
+// ---- rebuilding a mosaic from its panels -------------------------------------
+// For the planner's imports (Target Scheduler, an ASIAIR's plans, or one solved
+// picture per panel): where each panel is → the mosaic's centre, angle, columns,
+// rows and overlap, so it can be planned on as one target.
+
+/** Mean of angles taken modulo 180° (frames turned half a turn, after a meridian flip, cover the same sky). */
+function meanAngle180(angles) {
+  let s = 0;
+  let c = 0;
+  for (const a of angles) { s += Math.sin(2 * a * D2R); c += Math.cos(2 * a * D2R); }
+  const m = normRa(Math.round((Math.atan2(s, c) * R2D) / 2 * 1e6) / 1e6);
+  // Keep the side most frames are on, so a mosaic shot at 200° isn't returned at 20°.
+  const near = angles.filter((a) => Math.abs(((((a - m + 180) % 360) + 360) % 360) - 180) < 90).length;
+  return near * 2 >= angles.length ? m : normRa(m + 180);
+}
+
+/** Groups sorted values where the gaps are big: a column (or row) is one group. */
+function groupsOf(values, minStep) {
+  const sorted = values.map((v, i) => [v, i]).sort((a, b) => a[0] - b[0]);
+  const gaps = sorted.slice(1).map(([v], i) => v - sorted[i][0]);
+  const big = Math.max(minStep, 0.5 * Math.max(0, ...gaps));
+  const group = new Array(values.length);
+  let g = 0;
+  const means = [];
+  let sum = sorted.length ? sorted[0][0] : 0;
+  let count = sorted.length ? 1 : 0;
+  sorted.forEach(([, i], k) => {
+    if (k > 0 && gaps[k - 1] >= big) { means.push(sum / count); g++; sum = 0; count = 0; }
+    if (k > 0) { sum += sorted[k][0]; count++; }
+    group[i] = g;
+  });
+  if (count) means.push(sum / count);
+  return { group, means };
+}
+
+/**
+ * The mosaic that a set of panel centres came from. frames: [{ra, dec, pa?}]
+ * (pa: the frame's top, degrees east of north), fov: one panel's {width, height}.
+ * The angle is the frames' own when they have one (or `pa` when given), else it's
+ * worked out from where they sit. Returns {centre, pa, cols, rows, overlap,
+ * cells: [{col, row}] per frame, error} or null when the frames don't make a full,
+ * evenly spaced grid. error: the worst distance from the grid, as a part of a frame.
+ */
+export function fitGrid(frames, fov, { pa = null } = {}) {
+  const n = frames.length;
+  if (!n || !(fov?.width > 0 && fov?.height > 0)) return null;
+  const own = frames.map((f) => f.pa).filter(Number.isFinite);
+  const given = Number.isFinite(pa) ? normRa(pa) : own.length === n ? meanAngle180(own) : null;
+  if (n === 1) return { centre: { ra: frames[0].ra, dec: frames[0].dec }, pa: given ?? 0, cols: 1, rows: 1, overlap: null, cells: [{ col: 1, row: 1 }], error: 0 };
+  // The centre of all the frames.
+  let x = 0; let y = 0; let z = 0;
+  for (const f of frames) {
+    x += Math.cos(f.dec * D2R) * Math.cos(f.ra * D2R);
+    y += Math.cos(f.dec * D2R) * Math.sin(f.ra * D2R);
+    z += Math.sin(f.dec * D2R);
+  }
+  const c = { ra: normRa(Math.atan2(y, x) * R2D), dec: Math.atan2(z, Math.hypot(x, y)) * R2D };
+  const pts = frames.map((f) => toTangent(c.ra, c.dec, f.ra, f.dec));
+  // Angles to try: the frames' own, or the directions to each frame's nearest neighbour.
+  let tries = [];
+  if (given != null) tries = [given];
+  else {
+    for (const [i, p] of pts.entries()) {
+      let best = null;
+      for (const [j, q] of pts.entries()) {
+        if (i === j) continue;
+        const d = Math.hypot(q.xi - p.xi, q.eta - p.eta);
+        if (!best || d < best.d) best = { d, a: Math.atan2(q.xi - p.xi, q.eta - p.eta) * R2D };
+      }
+      const a = ((best.a % 90) + 90) % 90;
+      if (!tries.some((t) => Math.abs(t - a) < 0.5)) tries.push(a);
+    }
+    tries = tries.flatMap((a) => [a, a + 90]);
+  }
+  let best = null;
+  for (const a of tries) {
+    const uv = pts.map((p) => rotate(p.xi, p.eta, a)).map(({ xi, eta }) => ({ u: xi, v: eta }));
+    const cu = groupsOf(uv.map((p) => p.u), fov.width * 0.05);
+    const cv = groupsOf(uv.map((p) => p.v), fov.height * 0.05);
+    const cols = cu.means.length;
+    const rows = cv.means.length;
+    if (cols * rows !== n) continue;
+    const seen = new Set(uv.map((_, i) => `${cu.group[i]},${cv.group[i]}`));
+    if (seen.size !== n) continue;
+    const steps = (m) => m.slice(1).map((v, i) => v - m[i]);
+    const su = steps(cu.means);
+    const sv = steps(cv.means);
+    const even = (s) => !s.length || s.every((d) => Math.abs(d - s.reduce((p, q) => p + q, 0) / s.length) < 0.2 * Math.max(...s));
+    if (!even(su) || !even(sv)) continue;
+    const mean = (s) => s.reduce((p, q) => p + q, 0) / s.length;
+    const ou = su.length ? 1 - mean(su) / fov.width : null;
+    const ov = sv.length ? 1 - mean(sv) / fov.height : null;
+    const laps = [ou, ov].filter((o) => o != null);
+    if (laps.some((o) => o < -0.1 || o > 0.9)) continue;
+    if (laps.length === 2 && Math.abs(ou - ov) > 0.12) continue;
+    const overlap = Math.min(0.9, Math.max(0, laps.reduce((p, q) => p + q, 0) / laps.length));
+    // How far each frame is from its place in the grid, as a part of a frame.
+    const midU = mean(cu.means);
+    const midV = mean(cv.means);
+    const stepU = fov.width * (1 - overlap);
+    const stepV = fov.height * (1 - overlap);
+    let error = 0;
+    uv.forEach((p, i) => {
+      const du = p.u - (midU + (cu.group[i] - (cols - 1) / 2) * stepU);
+      const dv = p.v - (midV + (cv.group[i] - (rows - 1) / 2) * stepV);
+      error = Math.max(error, Math.hypot(du / fov.width, dv / fov.height));
+    });
+    if (error > 0.15) continue;
+    if (!best || error < best.error) {
+      const mid = rotate(midU, midV, a);
+      // Row 1 is the top (v largest), column 1 the left (u smallest), as mosaicPanels numbers them.
+      const cells = uv.map((_, i) => ({ col: cu.group[i] + 1, row: rows - cv.group[i] }));
+      best = { centre: fromTangent(c.ra, c.dec, mid.xi, mid.eta), pa: normRa(a), cols, rows, overlap: Math.round(overlap * 100) / 100, cells, error };
+    }
+  }
+  return best;
+}

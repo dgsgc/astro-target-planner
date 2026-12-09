@@ -7,7 +7,7 @@ This small N.I.N.A. plugin receives what you send from the planner. Each target 
 project: a mosaic becomes a mosaic project with one target per panel, and your exposure lines become its exposure
 plans, by filter. No retyping coordinates, no Framing Assistant, no bulk-import files.
 
-**Download:** [Mosaic Planner Bridge 0.2.9](https://github.com/dgsgc/astro-target-planner/releases/tag/nina-v0.2.9)
+**Download:** [Mosaic Planner Bridge 0.2.11](https://github.com/dgsgc/astro-target-planner/releases/tag/nina-v0.2.11)
 (free and open source, MIT licence)
 
 ## What you need
@@ -34,8 +34,8 @@ It's in N.I.N.A.'s own plugin list.
 
    ![Mosaic Planner Bridge in N.I.N.A.'s plugin list](../docs/screenshots/send/nina-plugin.jpg)
 
-**Or by hand** (without N.I.N.A.'s plugin list): download `MosaicPlannerBridge-0.2.9.zip` from
-[the release page](https://github.com/dgsgc/astro-target-planner/releases/tag/nina-v0.2.9) (under **Assets**),
+**Or by hand** (without N.I.N.A.'s plugin list): download `MosaicPlannerBridge-0.2.11.zip` from
+[the release page](https://github.com/dgsgc/astro-target-planner/releases/tag/nina-v0.2.11) (under **Assets**),
 right-click it → **Properties** → tick **Unblock** if it's there → **OK**, close N.I.N.A., and extract it into
 `%LOCALAPPDATA%\NINA\Plugins\3.0.0\` (paste that into File Explorer's address bar), so you have
 `…\3.0.0\Mosaic Planner Bridge\MosaicPlannerBridge.dll`. Then start N.I.N.A. and carry on from step 3.
@@ -71,6 +71,30 @@ right-click it → **Properties** → tick **Unblock** if it's there → **OK**,
    plans.
 
    ![The new project in Target Scheduler with its six panels](../docs/screenshots/send/nina-ts-project.jpg)
+
+## Check the camera angle
+
+The Add page also shows the **camera angle** (the position angle N.I.N.A. shows after a plate solve) next to the
+plan's, and warns when they're more than 3° apart, so the frames would land turned from the plan:
+
+- **With a rotator** connected, it reads the rotator's angle.
+- **Without one,** N.I.N.A. doesn't keep the camera's angle, so the page offers **Read camera angle**: the plugin
+  plate solves the newest light frame or snapshot N.I.N.A. has taken since it started, with your own plate solver
+  and settings (Options → Plate Solving). Only the picture is read: nothing moves.
+
+**Use … for the rig in the planner** sends the camera's angle back to the planner tab, which sets it as the rig's
+angle; send the targets again so Target Scheduler gets it. Frames half a turn apart (after a meridian flip) cover
+the same sky, so they count as matching.
+
+## Import targets into the planner
+
+The planner's **Import targets… → From N.I.N.A.** opens the plugin's Import page
+(`http://<N.I.N.A. PC>:1891/import`), which lists the loaded profile's Target Scheduler projects. Active projects
+are ticked; projects the planner already has are marked and left unticked (the planner never overwrites a
+target). The ticked ones go back to the planner tab: a mosaic whose panels form a regular grid comes back as one
+mosaic target (centre, angle, columns, rows and overlap worked out from the panels), anything else as a target per
+panel, with the exposure plans as exposure lines and the frames already accepted shown as progress. Importing only
+reads Target Scheduler.
 
 ## Pair a browser
 
@@ -181,6 +205,12 @@ Settings and pairings are kept per N.I.N.A. profile, like N.I.N.A.'s own.
   device). The page shows each target, its panels and exposures, and adds them when you press **Add**. Reloading
   it or pressing Add twice doesn't add the targets twice. Afterwards it tells the planner tab that opened it, so
   the planner can tick them off its Waiting to send list.
+- **Import** works the same way the other way round: the planner opens `http://<N.I.N.A. PC>:1891/import`, and the
+  page hands the projects you tick to the planner tab that opened it (only to the planner's own addresses), in
+  the browser. Nothing is sent anywhere else.
+- **Camera angle:** `POST /mpb/v1/angle` gives the rotator's sky angle, or with `{"solve": true}` plate solves the
+  newest light frame N.I.N.A. has shown (kept in memory from N.I.N.A.'s image events), one solve at a time, at most
+  two minutes.
 - **Pairing:** the code from N.I.N.A. is swapped for a random token, kept in the browser's storage for the PC's
   address and sent with each request. The plugin keeps only a hash of each token, in the profile's settings.
 - **Filters:** each planner filter is matched to one of the profile's filters by name (Ha ↔ H, H-Alpha, Halpha;

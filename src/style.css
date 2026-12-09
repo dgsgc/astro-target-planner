@@ -593,3 +593,13 @@ a:hover { text-decoration-thickness: 2px; }
 .tour-step { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); }
 .tour-foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 8px; }
 .tour-nav { display: flex; gap: 6px; }
+
+/* Import targets */
+.import-open { margin-top: 6px; align-self: flex-start; }
+.import-body { padding: 4px 18px 16px; display: flex; flex-direction: column; gap: 14px; overflow-y: auto; max-height: calc(100dvh - 140px); }
+.import-rig { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+.import-way { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+.import-way h3 { margin: 0; font-size: 14px; }
+.import-way .hint { margin: 0; }
+.import-status:empty { display: none; }
+.import-status { padding: 0 18px 14px; margin: 0; }

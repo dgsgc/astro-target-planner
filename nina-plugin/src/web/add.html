@@ -37,6 +37,7 @@
   .result-ok { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--panel)); }
   .done-head { font-size: 16px; font-weight: 700; }
   button { font: inherit; font-weight: 600; border: 0; border-radius: 8px; padding: 12px 16px; background: var(--accent); color: var(--accent-text); cursor: pointer; width: 100%; }
+  button.second { background: transparent; color: var(--accent); border: 1px solid var(--accent); padding: 9px 14px; }
   button:disabled { opacity: 0.45; cursor: default; }
   p { margin: 0; }
   ul { margin: 0; padding-left: 18px; }
@@ -45,6 +46,7 @@
   .pair-row button { width: auto; }
   footer { color: var(--muted); font-size: 12px; text-align: center; }
 </style>
+<script src="common.js" defer></script>
 <script src="add.js" defer></script>
 </head>
 <body>
@@ -64,6 +66,12 @@
     <div id="filter-rows" style="display:contents"></div>
   </section>
   <div id="items" style="display:contents"></div>
+  <section id="angle" class="card" hidden aria-labelledby="angle-title">
+    <p class="label" id="angle-title">Camera angle</p>
+    <p id="angle-text" class="meta" role="status">Checking…</p>
+    <button id="angle-read" type="button" class="second" hidden>Read camera angle</button>
+    <button id="angle-use" type="button" class="second" hidden>Use this angle</button>
+  </section>
   <p id="again" class="warn" hidden></p>
   <section id="pair" class="card" hidden aria-labelledby="pair-title">
     <p class="label" id="pair-title">Pair this browser</p>
@@ -75,7 +83,7 @@
     </div>
     <p id="pair-result" class="meta" role="status"></p>
   </section>
-  <button id="add" disabled>Add to Target Scheduler</button>
+  <button id="add" data-hide-to-pair disabled>Add to Target Scheduler</button>
   <div id="result" class="card" hidden role="status"></div>
   <footer>Mosaic Planner Bridge {{version}}. It only adds: nothing already in Target Scheduler is changed, and the database is backed up first. Only paired browsers can add.</footer>
 </main>

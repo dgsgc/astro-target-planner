@@ -106,6 +106,11 @@ for a mosaic, one target per panel) with its exposure plans by filter. Your N.I.
 the planner's: Ha finds H or H-Alpha, OIII finds O3 and so on, and you choose any it can't match. It only adds, and
 backs up Target Scheduler's database first.
 
+The plugin's Add page also checks the camera's angle against the plan's (the rotator's angle, or a plate solve of
+N.I.N.A.'s latest frame) and can set the rig's angle from it. **Import targets… → From N.I.N.A.** (under the target
+list) brings Target Scheduler's projects into the planner: a mosaic comes back as one mosaic target you can extend,
+with the frames already taken shown as progress.
+
 **No plugin?** **Save file** writes a CSV for Target Scheduler's own bulk import (one row per panel; the exposure
 plans come from a template target you pick when importing).
 
@@ -197,6 +202,11 @@ there. It stores the panels and the first Light line; nothing moves until you st
   view → Show shows or hides them all at once, with their names (each keeps its own setting in Manage). A picture
   solved in your account but not added in this browser shows as a faint outline, so you can see what you've shot.
   Pictures are kept in this browser, not in the saved file.
+- **Rebuild a mosaic from its pictures:** **Import targets… → From pictures** takes one picture per panel of a
+  mosaic (a sub from each panel, or each finished panel). They're added to Your images (solved by astrometry.net if
+  they have no plate solution), and the planner works out the grid (centre, angle, columns, rows, overlap) and adds
+  it as a new target, ready to extend with more columns or rows. Pictures that don't make an even grid can be added
+  as a target each instead.
 - **Solving pictures with astrometry.net:** a picture without a plate solution (a finished JPEG, or an unsolved
   stack) can be solved by [astrometry.net](https://nova.astrometry.net) with your own free API key (from your profile
   page there, entered under Your images → Manage), usually in under a minute. astrometry.net gives up after ten
