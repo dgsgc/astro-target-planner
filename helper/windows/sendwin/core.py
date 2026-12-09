@@ -173,6 +173,18 @@ class RPCError(Exception):
     pass
 
 
+TOO_MANY_DEVICES = ("The ASIAIR already has as many devices connected as it allows (two: usually the ASIAIR app "
+                    "and one other). Close the ASIAIR app on another phone or tablet, or send from the computer "
+                    "running Astro Rig Monitor, then try again.")
+
+
+def refused_by_device_limit(msg) -> None:
+    """The ASIAIR turns away a third device with one Alert line, then hangs up."""
+    if isinstance(msg, dict) and msg.get("Event") == "Alert" \
+            and "maximum number of connections" in str(msg.get("Msg", "")).lower():
+        raise RPCError(TOO_MANY_DEVICES)
+
+
 class Air:
     def __init__(self, host: str, port: int = 4700, timeout: float = 10):
         self.host, self.port, self.timeout = host, port, timeout
@@ -221,6 +233,7 @@ class Air:
                 msg = json.loads(line.decode("utf-8", "replace"))
             except ValueError:
                 continue
+            refused_by_device_limit(msg)
             if msg.get("id") == rid:
                 return msg
         return None

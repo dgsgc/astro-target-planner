@@ -174,6 +174,11 @@ and OIII at 300 s, on the wheel's slots H and O).
   it and send again. On Windows, allow the Plan Sender through the firewall if asked.
 - **“The ASIAIR rejected the key”:** the key file isn't right. Check it starts with `-----BEGIN PRIVATE KEY-----`
   and ends with `-----END PRIVATE KEY-----`, with nothing missing (step 1).
+- **“The ASIAIR already has as many devices connected as it allows”:** an ASIAIR lets only two devices connect at
+  once, usually the ASIAIR app on a phone or tablet and one other, such as a computer running Astro Rig Monitor. A
+  third is turned away. Close the ASIAIR app on another phone or tablet (or disconnect it from the rig), or send from
+  the computer that's already connected, then send again. Sending through the ASIAIR app for Mac counts as a device
+  too.
 - **“A plan is running on the rig”:** stop the running plan on the ASIAIR first, or send later.
 - **“The wheel has no slot matching …”:** see *Filters by name* above. “No filter wheel was found” means the ASIAIR
   doesn't see a wheel: connect it in the ASIAIR app, or leave the filters off the lines.

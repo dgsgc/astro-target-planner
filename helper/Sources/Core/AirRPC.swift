@@ -149,6 +149,7 @@ public final class AirRPC {
                 buf.removeSubrange(buf.startIndex...nl)
                 guard !raw.isEmpty,
                       let obj = try? JSONSerialization.jsonObject(with: raw) as? [String: Any] else { continue }
+                try AirRPC.refusedByDeviceLimit(obj)
                 if (obj["id"] as? Int) == id { return obj }
                 // else a pushed event for a different id — skip it.
             }
@@ -168,6 +169,16 @@ public final class AirRPC {
                 if n <= 0 { throw RPCError("Lost the connection to the ASIAIR.") }
                 off += n
             }
+        }
+    }
+
+    public static let tooManyDevices = "The ASIAIR already has as many devices connected as it allows (two: usually the ASIAIR app and one other). Close the ASIAIR app on another phone or tablet, or send from the computer running Astro Rig Monitor, then try again."
+
+    /// The ASIAIR turns away a third device with one Alert line, then hangs up.
+    public static func refusedByDeviceLimit(_ obj: [String: Any]) throws {
+        if (obj["Event"] as? String) == "Alert",
+           ((obj["Msg"] as? String) ?? "").lowercased().contains("maximum number of connections") {
+            throw RPCError(tooManyDevices)
         }
     }
 
