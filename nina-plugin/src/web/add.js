@@ -1,7 +1,9 @@
 // The Add page. The planner opens it with the plan after # in the link:
 //   #p=<base64url JSON {v: 1, id, rig, items: [{label, panels, request}]}>
 // Everything from the link is shown as text only, and nothing is added until
-// you press Add.
+// you press Add. The first time, this browser pairs with N.I.N.A.: the plugin's
+// page there shows a one-off code, typed here, which gets a token kept in this
+// browser for this address (see Access.cs).
 'use strict';
 
 const $ = (id) => document.getElementById(id);
@@ -26,11 +28,62 @@ function fromLink() {
   }
 }
 
+const TOKEN_KEY = 'mpb-token';
+function token() {
+  try { return localStorage.getItem(TOKEN_KEY) || ''; } catch { return ''; }
+}
+
+class NeedsPairing extends Error {}
+
 async function api(path, body) {
-  const res = await fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) });
+  const headers = { 'Content-Type': 'application/json' };
+  if (token()) headers.Authorization = `Bearer ${token()}`;
+  const res = await fetch(path, { method: 'POST', headers, body: JSON.stringify(body || {}) });
   const reply = await res.json();
-  if (!reply.ok) throw new Error(reply.error || 'The bridge refused.');
+  if (!reply.ok) {
+    if (reply.pair && path !== '/mpb/v1/pair') {
+      try { localStorage.removeItem(TOKEN_KEY); } catch { /* private window */ }
+      throw new NeedsPairing(reply.error);
+    }
+    throw new Error(reply.error || 'The bridge refused.');
+  }
   return reply;
+}
+
+// Asks for the code shown in N.I.N.A., keeps the token, then starts again.
+function askToPair(why) {
+  $('conn').textContent = 'Not paired with N.I.N.A. yet';
+  $('conn').className = 'sub warn';
+  $('add').hidden = true;
+  $('pair').hidden = false;
+  $('pair-why').textContent = why;
+  const input = $('pair-code');
+  const go = $('pair-go');
+  const out = $('pair-result');
+  input.focus();
+  const tryCode = async () => {
+    if (!input.value.trim()) return;
+    go.disabled = true;
+    out.textContent = 'Pairing…';
+    out.className = 'meta';
+    try {
+      const { token: t } = await api('/mpb/v1/pair', { code: input.value });
+      try { localStorage.setItem(TOKEN_KEY, t); } catch {
+        out.textContent = 'Paired, but this browser can’t keep it (a private window?). Use a normal window.';
+        out.className = 'bad';
+        return;
+      }
+      location.reload();   // starts again with the token (the plan stays in the link)
+    } catch (e) {
+      out.textContent = e.message;
+      out.className = 'bad';
+      input.select();
+    } finally {
+      go.disabled = false;
+    }
+  };
+  go.onclick = tryCode;
+  input.onkeydown = (e) => { if (e.key === 'Enter') tryCode(); };
 }
 
 // Where the planner runs: the published page, its old address, and a copy on this computer for testing.
@@ -105,6 +158,7 @@ async function start() {
   try {
     status = await api('/mpb/v1/status');
   } catch (e) {
+    if (e instanceof NeedsPairing) { askToPair(e.message); return; }
     $('conn').textContent = `Can't read Target Scheduler: ${e.message}`;
     $('conn').className = 'sub bad';
     return;
@@ -202,7 +256,7 @@ async function start() {
         req.exposures = (req.exposures || []).map((e) => ({ ...e, filter: e.filter ? filterFor(String(e.filter).trim()) : e.filter }));
         const projectId = selects[i].value ? Number(selects[i].value) : null;
         if (projectId) { req.projectId = projectId; delete req.projectName; } else delete req.projectId;
-        const { result } = await api('/mpb/v1/add', req);
+          const { result } = await api('/mpb/v1/add', req);
         lines.push(`${result.targetNames.length > 1 ? `${result.targetNames.length} panels of ${item.label}` : item.label} → ${result.newProject ? 'new project' : 'project'} “${result.projectName}”`
           + (result.newTemplates.length ? ` (new exposure template${result.newTemplates.length > 1 ? 's' : ''} ${result.newTemplates.join(', ')})` : '')
           + (result.templateChoices?.length ? ` (used exposure template${result.templateChoices.length > 1 ? 's' : ''} ${result.templateChoices.join(', ')})` : ''));
@@ -227,6 +281,7 @@ async function start() {
       btn.textContent = 'Added';
       out.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     } catch (e) {
+      if (e instanceof NeedsPairing && !lines.length) { out.hidden = true; askToPair(e.message); return; }
       out.className = 'card';
       out.replaceChildren(
         ...(lines.length ? [el('p', {}, 'Added:'), el('ul', {}, ...lines.map((l) => el('li', {}, l)))] : []),

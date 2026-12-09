@@ -100,7 +100,8 @@ macOS asks whether to open an app downloaded from the internet: press **Open** (
 ### N.I.N.A. Target Scheduler
 
 Install the [Mosaic Planner Bridge](nina-plugin/) plugin (a couple of minutes; step-by-step instructions there) and
-set the rig's **N.I.N.A. PC** to that PC's address. Each target becomes a Target Scheduler project (a mosaic project
+set the rig's **N.I.N.A. PC** to that PC's address. Switch it on in N.I.N.A. and pair your browser once with a code
+the plugin shows there. Each target becomes a Target Scheduler project (a mosaic project
 for a mosaic, one target per panel) with its exposure plans by filter. Your N.I.N.A. filter names don't have to match
 the planner's: Ha finds H or H-Alpha, OIII finds O3 and so on, and you choose any it can't match. It only adds, and
 backs up Target Scheduler's database first.

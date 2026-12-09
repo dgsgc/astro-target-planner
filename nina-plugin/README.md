@@ -7,7 +7,7 @@ This small N.I.N.A. plugin receives what you send from the planner. Each target 
 project: a mosaic becomes a mosaic project with one target per panel, and your exposure lines become its exposure
 plans, by filter. No retyping coordinates, no Framing Assistant, no bulk-import files.
 
-**Download:** [Mosaic Planner Bridge 0.2.8](https://github.com/dgsgc/astro-target-planner/releases/tag/nina-v0.2.8)
+**Download:** [Mosaic Planner Bridge 0.2.9](https://github.com/dgsgc/astro-target-planner/releases/tag/nina-v0.2.9)
 (free and open source, MIT licence)
 
 ## What you need
@@ -21,8 +21,8 @@ plans, by filter. No retyping coordinates, no Framing Assistant, no bulk-import 
 
 It isn't in N.I.N.A.'s plugin list yet, so it's installed by hand. It takes a couple of minutes.
 
-1. **Download** `MosaicPlannerBridge-0.2.8.zip` from
-   [the release page](https://github.com/dgsgc/astro-target-planner/releases/tag/nina-v0.2.8) (under **Assets**).
+1. **Download** `MosaicPlannerBridge-0.2.9.zip` from
+   [the release page](https://github.com/dgsgc/astro-target-planner/releases/tag/nina-v0.2.9) (under **Assets**).
 2. **Unblock it:** right-click the zip → **Properties**. If there's an **Unblock** tick box at the bottom, tick it
    and press **OK**. (Windows marks downloaded files, and N.I.N.A. may not load a marked plugin.)
 3. **Close N.I.N.A.**
@@ -30,9 +30,11 @@ It isn't in N.I.N.A.'s plugin list yet, so it's installed by hand. It takes a co
    address bar, press Enter, and extract the zip there. You should end up with a **Mosaic Planner Bridge** folder
    holding `MosaicPlannerBridge.dll`.
 5. **Start N.I.N.A.** If Windows asks whether N.I.N.A. may use the network, tick **Private networks** and allow it.
-6. **Check it's running:** on the N.I.N.A. PC, open <http://localhost:1891/> in a browser. It should say the bridge
-   is running and show your profile and filters. It's also listed under **Plugins** in N.I.N.A., where its page
-   has a switch to turn it off and the port it listens on (see [Settings](#settings)).
+6. **Switch it on:** in N.I.N.A., open **Plugins → Mosaic Planner Bridge** and turn on **Let the planner add
+   targets**. It's off until you do, and the switch is per N.I.N.A. profile (see [Settings](#settings)).
+7. **Check it's running:** on the N.I.N.A. PC, open <http://localhost:1891/> in a browser. It asks you to pair that
+   browser (see [Pair a browser](#pair-a-browser)); once paired, it says the bridge is running and shows your
+   profile and filters.
 
    ![Mosaic Planner Bridge in N.I.N.A.'s plugin list](../docs/screenshots/send/nina-plugin.jpg)
 
@@ -51,7 +53,8 @@ It isn't in N.I.N.A.'s plugin list yet, so it's installed by hand. It takes a co
    <img src="../docs/screenshots/send/nina-planner-ready.jpg" width="480" alt="The planner's Send window for a N.I.N.A. rig: Send to N.I.N.A., ready to add, and Open N.I.N.A.'s Add page">
 
 5. **Confirm on the Add page.** A new tab opens in your browser (on the device you're planning on) with the
-   plugin's Add page, showing what will be added. Check the **Filters** (which of your N.I.N.A. filters each planner
+   plugin's Add page, showing what will be added. The first time, it asks you to
+   [pair the browser](#pair-a-browser). Check the **Filters** (which of your N.I.N.A. filters each planner
    filter becomes), pick a project (or leave “New project”), then press **Add to Target Scheduler**. Your filter
    choices are remembered, so you only set them once.
 
@@ -67,6 +70,22 @@ It isn't in N.I.N.A.'s plugin list yet, so it's installed by hand. It takes a co
 
    ![The new project in Target Scheduler with its six panels](../docs/screenshots/send/nina-ts-project.jpg)
 
+## Pair a browser
+
+Only browsers you've paired can see your Target Scheduler projects or add targets. You pair each browser once
+(each device, and each address you use for the PC, such as its IP address and its Tailscale address):
+
+1. Open the Add page in that browser (send a target from the planner, or open `http://<N.I.N.A. PC>:1891/`). It
+   says **Pair this browser** and asks for a code.
+2. In N.I.N.A., open **Plugins → Mosaic Planner Bridge** and press **Pair a browser**. It shows a 6-character
+   code, for example `K7Q 4MP`.
+3. Type the code on the Add page and press **Pair**. The page carries on where it was.
+
+A code works once, for 10 minutes, and five wrong tries cancel it. Pairings belong to the N.I.N.A. profile that was
+loaded when you made them. **Forget paired browsers** on the plugin's page removes them all; each browser then
+needs a new code. At a remote observatory, pair from a Remote Desktop session once; after that, sending needs no
+Remote Desktop.
+
 **Planning ahead?** N.I.N.A. has to be running to receive a send. In the planner's Send window, press **Send later**
 during the day; when you open the planner at dusk it reminds you, and **Send now** sends them.
 
@@ -80,13 +99,17 @@ during the day; when you open the planner at dusk it reminds you, and **Send now
 - **All or nothing.** Each send is saved in one go, so a failed send leaves nothing half-added.
 - **It knows its limits.** If Target Scheduler's database is a version it hasn't been checked against, it refuses
   to write and says so.
-- **Only you can add.** Targets go in only when you press **Add** on the plugin's own page. Other web sites can't
-  use it, and it only answers computers on your own network, Tailscale or the PC itself (port 1891). Tailscale
-  addresses (100.64–100.127…) are only accepted when they arrive through this PC's Tailscale connection, because
-  some internet providers, Starlink among them, use the same range for their customers.
-- **Keep it at home:** there's no password, so don't forward port 1891 to the internet. Anyone on your own network
-  or Tailscale can add targets (only add), so on a shared network, such as a hosted observatory's, switch it off
-  when you don't need it.
+- **Only browsers you've paired.** It's off until you switch it on in N.I.N.A., and then it only answers browsers
+  you've [paired](#pair-a-browser) with a code shown in N.I.N.A. Other computers on the network can't read your
+  projects or add targets. In the planner, targets go in only when you press **Add** on the plugin's own page.
+- **Only the loaded profile.** It reads and adds only in the N.I.N.A. profile that's loaded, and only while the
+  bridge is switched on in that profile. Other profiles are never shown or written to.
+- **Only your network.** Other web sites can't use it, and it only answers computers on your own network,
+  Tailscale or the PC itself (port 1891). Tailscale addresses (100.64–100.127…) are only accepted when they arrive
+  through this PC's Tailscale connection, because some internet providers, Starlink among them, use the same range
+  for their customers.
+- **Keep it at home:** don't forward port 1891 to the internet. Pairing keeps other computers out, but the
+  connection isn't encrypted, so use Tailscale to send from outside your network.
 - **When an exposure template is ambiguous:** if you have more than one template for a filter (say Ha at two
   gains), it uses the one whose default exposure matches the line, otherwise the oldest, and the Add page says
   which it used.
@@ -96,6 +119,13 @@ during the day; when you open the planner at dusk it reminds you, and **Send now
 - **The Add tab says it can't reach the page:** check N.I.N.A. is running, that <http://localhost:1891/> works on
   the N.I.N.A. PC, and that the address in the planner is that PC's current address. Your device must be on the
   same network (or Tailscale).
+- **“This browser isn't paired”:** [pair it](#pair-a-browser). You need to pair again after **Forget paired
+  browsers**, in another browser or private window, after clearing the browser's site data, or when you use another
+  address for the PC (its Tailscale address instead of its home one, say).
+- **“There's no pairing code waiting” or “That code is wrong”:** press **Pair a browser** in N.I.N.A. again and type
+  the new code within 10 minutes. Check you're pairing with the PC you think: the code is only for that PC.
+- **“The bridge is switched off in this N.I.N.A. profile”:** turn on **Let the planner add targets** in
+  **Plugins → Mosaic Planner Bridge**, with the profile you image with loaded.
 - **It works on the N.I.N.A. PC but not from other devices:** Windows Firewall is probably blocking it. Open
   **Windows Security → Firewall & network protection → Allow an app through firewall**, and make sure
   **N.I.N.A.** is ticked for **Private**. Your home network also needs to be set as a **Private** network in
@@ -121,18 +151,21 @@ during the day; when you open the planner at dusk it reminds you, and **Send now
 
 On the plugin's page in N.I.N.A. (**Plugins**, then **Mosaic Planner Bridge**):
 
-- **Let the Astro Target Planner add targets to Target Scheduler:** on by default. Off, the plugin doesn't listen on
-  the network at all.
+- **Let the planner add targets:** off until you turn it on. Off, the plugin doesn't listen on the network at all.
+- **Pair a browser** and **Forget paired browsers:** see [Pair a browser](#pair-a-browser). The page says how many
+  browsers are paired with the profile.
 - **Port:** 1891 by default. If you change it, type the PC's address as `address:port` (for example
   `192.168.1.20:1900`) in the planner's **N.I.N.A. PC** setting.
 
-Settings are kept per N.I.N.A. profile, like N.I.N.A.'s own.
+Settings and pairings are kept per N.I.N.A. profile, like N.I.N.A.'s own.
 
 <img src="../docs/screenshots/send/nina-settings.jpg" width="560" alt="The plugin's page in N.I.N.A.: Let the planner add targets ON, port 1891, listening">
 
 ## Update or remove
 
-- **Update:** close N.I.N.A., download the new zip, unblock it, and extract it over the old one.
+- **Update:** close N.I.N.A., download the new zip, unblock it, and extract it over the old one. Coming from 0.2.8
+  or earlier: the bridge now starts switched off and only answers paired browsers, so switch it on and
+  [pair your browsers](#pair-a-browser) once.
 - **Remove:** close N.I.N.A. and delete the `Mosaic Planner Bridge` folder. Projects it added stay in Target
   Scheduler.
 
@@ -144,6 +177,8 @@ Settings are kept per N.I.N.A. profile, like N.I.N.A.'s own.
   device). The page shows each target, its panels and exposures, and adds them when you press **Add**. Reloading
   it or pressing Add twice doesn't add the targets twice. Afterwards it tells the planner tab that opened it, so
   the planner can tick them off its Waiting to send list.
+- **Pairing:** the code from N.I.N.A. is swapped for a random token, kept in the browser's storage for the PC's
+  address and sent with each request. The plugin keeps only a hash of each token, in the profile's settings.
 - **Filters:** each planner filter is matched to one of the profile's filters by name (Ha ↔ H, H-Alpha, Halpha;
   OIII ↔ O, O3, Oxy; SII ↔ S, S2, Sul; L ↔ Lum, Luminance; R, G, B ↔ Red, Green/Grn, Blue/Blu; any case), and you
   confirm or change it. The
@@ -155,13 +190,18 @@ Settings are kept per N.I.N.A. profile, like N.I.N.A.'s own.
 - `src/` is the plugin (net8.0-windows, built against the `NINA.Plugin` 3.2.0.9001 package; it uses the
   System.Data.SQLite and Newtonsoft.Json that N.I.N.A. ships). It builds on macOS or Linux too:
   `dotnet build -c Release src` gives `src/bin/Release/net8.0-windows/MosaicPlannerBridge.dll`.
+- `tests/` checks who may use the bridge (pairing, tokens, switched-off and other profiles), on any OS:
+  `dotnet test tests`.
 - `coretest/` runs the database code against a **copy** of a Target Scheduler database, on any OS:
   `dotnet run --project coretest -- <copy of schedulerdb.sqlite> <profile id>`.
 - `src/web/` is the Add page (built into the DLL).
 - **API** (JSON), for the Add page (same origin) or a script. Requests with another site's `Origin`
-  or a cross-site `Sec-Fetch-Site` are refused, and so are host names that aren't local.
-  - `GET|POST /mpb/v1/status`: profiles, the active profile's filters, Target Scheduler projects and exposure
-    templates; POST `{"profileId": "…"}` for another profile.
+  or a cross-site `Sec-Fetch-Site` are refused, and so are host names that aren't local. Nothing answers while the
+  bridge is switched off in the loaded profile.
+  - `POST /mpb/v1/pair`: `{code}` → `{token}`, the code shown by **Pair a browser** in N.I.N.A.
+  - `status` and `add` need `Authorization: Bearer <token>`; without a valid one they answer 401 with
+    `pair: true`. They only work with the loaded profile: asking for another is refused (403).
+  - `GET|POST /mpb/v1/status`: the loaded profile, its filters, Target Scheduler projects and exposure templates.
   - `POST /mpb/v1/add`: `{profileId?, projectId? | projectName, mosaic, minimumAltitude?, description,
     targets: [{name, ra, dec, rotation}], exposures: [{filter, exposure, count}], sendId?}`. RA and Dec are J2000
     in degrees, rotation is the position angle. A repeated `sendId` gets the first answer back instead of adding

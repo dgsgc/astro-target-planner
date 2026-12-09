@@ -1,9 +1,12 @@
 // The bridge's small web server, inside N.I.N.A.
 //
-//   GET|POST /mpb/v1/status   profiles, the active profile's filters, and its
-//                             Target Scheduler projects and exposure templates
-//                             (POST body {"profileId": "..."} for another profile)
+//   POST     /mpb/v1/pair     {"code": "..."} → {"token": "..."}: swaps the code shown
+//                             on the plugin's page in N.I.N.A. for a token
+//   GET|POST /mpb/v1/status   the loaded profile, its filters, and its Target
+//                             Scheduler projects and exposure templates
 //   POST     /mpb/v1/add      add targets (see AddRequest in TsDatabase.cs)
+// status and add need "Authorization: Bearer <token>" and only work with the
+// profile that's loaded (see Access.cs).
 //   GET      /add             the Add page: the online planner opens it in a new
 //                             tab with the plan in the link (after #), and you
 //                             press Add there. A web page served over https can't
@@ -47,6 +50,7 @@ namespace MosaicPlannerBridge {
         static readonly TimeSpan RequestTimeout = TimeSpan.FromSeconds(10);
 
         readonly IProfileService profiles;
+        readonly Access access;
         readonly SemaphoreSlim writeLock = new(1, 1);
         readonly SemaphoreSlim connections = new(MaxConnections, MaxConnections);
         readonly object runLock = new();
@@ -63,8 +67,9 @@ namespace MosaicPlannerBridge {
             NullValueHandling = NullValueHandling.Ignore,
         };
 
-        public BridgeServer(IProfileService profiles) {
+        public BridgeServer(IProfileService profiles, Access access) {
             this.profiles = profiles;
+            this.access = access;
         }
 
         static string Version => Assembly.GetExecutingAssembly().GetName().Version?.ToString() ?? "?";
@@ -272,9 +277,36 @@ namespace MosaicPlannerBridge {
                         await Reply(stream, 403, new { ok = false, error = "Other web pages can't use the bridge. Open its Add page instead." });
                         return;
                     }
-                    if (path == "/mpb/v1/status" && (method == "GET" || method == "POST")) await Reply(stream, 200, Status(body));
-                    else if (path == "/mpb/v1/add" && method == "POST") await Reply(stream, 200, await Add(body));
-                    else await Reply(stream, 404, new { ok = false, error = "Not found." });
+                    if (path == "/mpb/v1/pair" && method == "POST") {
+                        var typed = string.IsNullOrWhiteSpace(body) ? null : JsonConvert.DeserializeAnonymousType(body, new { code = (string?)null })?.code;
+                        var (token, refusedPair) = access.Pair(typed);
+                        if (refusedPair != null) await Refuse(stream, refusedPair);
+                        else {
+                            Logger.Info($"Mosaic Planner Bridge: a browser at {remote} was paired");
+                            Notification.ShowInformation("Mosaic Planner Bridge: a browser was paired. It can now add targets to Target Scheduler.");
+                            await Reply(stream, 200, new { ok = true, token });
+                        }
+                        return;
+                    }
+                    bool isStatus = path == "/mpb/v1/status" && (method == "GET" || method == "POST");
+                    bool isAdd = path == "/mpb/v1/add" && method == "POST";
+                    if (!isStatus && !isAdd) { await Reply(stream, 404, new { ok = false, error = "Not found." }); return; }
+                    // The token is checked before the body is read as JSON.
+                    headers.TryGetValue("authorization", out var authorization);
+                    var (_, refused) = access.Authorize(authorization, null);
+                    if (refused != null) { await Refuse(stream, refused); return; }
+                    if (isStatus) {
+                        string? requested = string.IsNullOrWhiteSpace(body) ? null : JsonConvert.DeserializeAnonymousType(body, new { profileId = (string?)null })?.profileId;
+                        var (profileId, wrongProfile) = access.Authorize(authorization, requested);
+                        if (wrongProfile != null) { await Refuse(stream, wrongProfile); return; }
+                        await Reply(stream, 200, Status(profileId!));
+                    } else {
+                        var req = JsonConvert.DeserializeObject<AddRequest>(body) ?? throw new TsException("Empty request.");
+                        var (profileId, wrongProfile) = access.Authorize(authorization, req.ProfileId);
+                        if (wrongProfile != null) { await Refuse(stream, wrongProfile); return; }
+                        req.ProfileId = profileId!;
+                        await Reply(stream, 200, await Add(req));
+                    }
                 } catch (TsException e) {
                     await TryReply(stream, 200, new { ok = false, error = e.Message });
                 } catch (JsonException) {
@@ -325,6 +357,10 @@ namespace MosaicPlannerBridge {
             return (first[0].ToUpperInvariant(), first.Length > 1 ? first[1] : "/", headers, Encoding.UTF8.GetString(body, 0, read));
         }
 
+        /// <summary>A refusal from Access. "pair" tells the Add page to ask for a pairing code.</summary>
+        static Task Refuse(Stream s, Refusal r) =>
+            Reply(s, r.Code, new { ok = false, error = r.Error, pair = r.Pair ? true : (bool?)null, app = "mosaic-planner-bridge", version = Version });
+
         static async Task TryReply(Stream s, int code, object? data) {
             try { await Reply(s, code, data); } catch { }
         }
@@ -336,7 +372,7 @@ namespace MosaicPlannerBridge {
         }
 
         static async Task Send(Stream s, int code, string type, byte[] bytes, bool headOnly, string extra = "") {
-            var reason = code switch { 200 => "OK", 403 => "Forbidden", 404 => "Not Found", _ => "Error" };
+            var reason = code switch { 200 => "OK", 401 => "Unauthorized", 403 => "Forbidden", 404 => "Not Found", _ => "Error" };
             // No CORS headers: other web pages can't read the answers.
             var head = $"HTTP/1.1 {code} {reason}\r\n" +
                 $"Content-Type: {type}\r\n" +
@@ -372,18 +408,10 @@ namespace MosaicPlannerBridge {
             return db;
         }
 
-        string ProfileIdFrom(string? requested) {
-            var active = profiles.ActiveProfile.Id.ToString();
-            if (string.IsNullOrWhiteSpace(requested)) return active;
-            if (profiles.Profiles.Any(p => p.Id.ToString().Equals(requested, StringComparison.OrdinalIgnoreCase))) return requested;
-            throw new TsException("That N.I.N.A. profile isn't on this PC.");
-        }
-
-        object Status(string body) {
-            string? requested = null;
-            if (!string.IsNullOrWhiteSpace(body)) requested = JsonConvert.DeserializeAnonymousType(body, new { profileId = (string?)null })?.profileId;
-            var profileId = ProfileIdFrom(requested);
+        /// <summary>The loaded profile only (Access has checked the request asks for no other).</summary>
+        object Status(string profileId) {
             var active = profiles.ActiveProfile;
+            if (!active.Id.ToString().Equals(profileId, StringComparison.OrdinalIgnoreCase)) throw new TsException("The N.I.N.A. profile changed. Reload this page.");
             using var db = Open();
             int schema = TsDatabase.SchemaVersion(db);
             return new {
@@ -394,20 +422,17 @@ namespace MosaicPlannerBridge {
                 schemaOk = TsDatabase.KnownSchemaVersions.Contains(schema),
                 activeProfileId = active.Id.ToString(),
                 profileId,
-                profiles = profiles.Profiles.Select(p => new { id = p.Id.ToString(), name = p.Name, active = p.Id == active.Id }).ToList(),
-                // Filter names are only known for the profile that's loaded.
-                filters = profileId == active.Id.ToString()
-                    ? active.FilterWheelSettings.FilterWheelFilters.Select(f => f.Name).ToList()
-                    : null,
+                // Only the loaded profile: the others aren't shown or written to.
+                profiles = new[] { new { id = active.Id.ToString(), name = active.Name, active = true } },
+                filters = active.FilterWheelSettings.FilterWheelFilters.Select(f => f.Name).ToList(),
                 projects = TsDatabase.Projects(db, profileId),
                 templates = TsDatabase.Templates(db, profileId),
                 disk = Disk(),
             };
         }
 
-        async Task<object> Add(string body) {
-            var req = JsonConvert.DeserializeObject<AddRequest>(body) ?? throw new TsException("Empty request.");
-            req.ProfileId = ProfileIdFrom(req.ProfileId);
+        async Task<object> Add(AddRequest req) {
+            if (!profiles.ActiveProfile.Id.ToString().Equals(req.ProfileId, StringComparison.OrdinalIgnoreCase)) throw new TsException("The N.I.N.A. profile changed. Reload this page.");
             await writeLock.WaitAsync();
             try {
                 if (!string.IsNullOrEmpty(req.SendId) && sent.TryGetValue(req.SendId, out var earlier)) return earlier;

@@ -16,9 +16,22 @@
                 <TextBox Text="{Binding Port, UpdateSourceTrigger=LostFocus}" MinWidth="80" VerticalAlignment="Center"
                          ToolTip="1024 to 65535. If you change it from 1891, type the PC's address as address:port in the planner's N.I.N.A. PC setting." />
             </StackPanel>
-            <TextBlock Text="{Binding Status}" TextWrapping="Wrap" Margin="0,0,0,8" />
+            <TextBlock Text="{Binding Status}" TextWrapping="Wrap" Margin="0,0,0,12" />
+            <!-- Pairing: a browser can only read or add once it's been paired here. -->
+            <TextBlock Text="{Binding PairedText}" TextWrapping="Wrap" Margin="0,0,0,8" />
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                <Button Command="{Binding PairCommand}" Padding="10,4" Margin="0,0,8,0"
+                        ToolTip="Shows a one-off code for 10 minutes. Type it on the Add page in the browser you want to pair.">
+                    <TextBlock Text="Pair a browser" />
+                </Button>
+                <Button Command="{Binding ForgetCommand}" Padding="10,4"
+                        ToolTip="Removes every pairing with this profile. Each browser then needs a new code.">
+                    <TextBlock Text="Forget paired browsers" />
+                </Button>
+            </StackPanel>
+            <TextBlock Text="{Binding Pairing}" FontSize="16" FontWeight="Bold" TextWrapping="Wrap" Margin="0,0,0,8" />
             <TextBlock TextWrapping="Wrap" Opacity="0.8"
-                       Text="It answers only computers on your local network, Tailscale or this PC, and has no password: never forward this port to the internet. Settings are kept per N.I.N.A. profile." />
+                       Text="It answers only paired browsers on your local network, Tailscale or this PC, and only for the profile that's loaded. Never forward this port to the internet. Settings and pairings are kept per N.I.N.A. profile." />
         </StackPanel>
     </DataTemplate>
 </ResourceDictionary>

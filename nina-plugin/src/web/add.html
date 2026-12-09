@@ -40,6 +40,9 @@
   button:disabled { opacity: 0.45; cursor: default; }
   p { margin: 0; }
   ul { margin: 0; padding-left: 18px; }
+  .pair-row { display: flex; gap: 8px; }
+  .pair-row input { flex: 1; min-width: 0; font: inherit; font-size: 18px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
+  .pair-row button { width: auto; }
   footer { color: var(--muted); font-size: 12px; text-align: center; }
 </style>
 <script src="add.js" defer></script>
@@ -62,9 +65,19 @@
   </section>
   <div id="items" style="display:contents"></div>
   <p id="again" class="warn" hidden></p>
+  <section id="pair" class="card" hidden aria-labelledby="pair-title">
+    <p class="label" id="pair-title">Pair this browser</p>
+    <p class="meta" id="pair-why"></p>
+    <p>On the N.I.N.A. PC, open <b>Plugins → Mosaic Planner Bridge</b>, press <b>Pair a browser</b> and type the code it shows. You only do this once in each browser.</p>
+    <div class="pair-row">
+      <input id="pair-code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="12" placeholder="Code" aria-label="Pairing code from N.I.N.A.">
+      <button id="pair-go" type="button">Pair</button>
+    </div>
+    <p id="pair-result" class="meta" role="status"></p>
+  </section>
   <button id="add" disabled>Add to Target Scheduler</button>
   <div id="result" class="card" hidden role="status"></div>
-  <footer>Mosaic Planner Bridge {{version}}. It only adds: nothing already in Target Scheduler is changed, and the database is backed up first.</footer>
+  <footer>Mosaic Planner Bridge {{version}}. It only adds: nothing already in Target Scheduler is changed, and the database is backed up first. Only paired browsers can add.</footer>
 </main>
 </body>
 </html>
