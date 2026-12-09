@@ -28,12 +28,15 @@ if ($LASTEXITCODE -ne 0) { throw "server check failed" }
 
 Write-Host "== uninstall"
 Start-Process (Join-Path $App "unins000.exe") -ArgumentList "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART" -Wait
+# The uninstaller hands over to a copy of itself and returns at once: wait until it has finished.
+for ($i = 0; $i -lt 60 -and ((Test-Path (Join-Path $App "python")) -or (Test-Path $lnk)); $i++) { Start-Sleep 1 }
 Start-Sleep 2
 
 Write-Host "== update over 0.1.4 (named ASIAIR Plan Sender before the rename)"
 $Old = Join-Path $env:TEMP "old-sender-setup.exe"
 Invoke-WebRequest "https://github.com/dgsgc/astro-target-planner/releases/download/sender-win-v0.2.0/ASIAIR-Plan-Sender-Setup.exe" -OutFile $Old
 Start-Process $Old -ArgumentList "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART" -Wait
+for ($i = 0; $i -lt 30 -and -not (Test-Path (Join-Path $env:LOCALAPPDATA "Programs\ASIAIR Plan Sender\ASIAIR Plan Sender.lnk")) -and -not (Test-Path (Join-Path ([Environment]::GetFolderPath("Programs")) "ASIAIR Plan Sender.lnk")); $i++) { Start-Sleep 1 }
 $OldApp = Join-Path $env:LOCALAPPDATA "Programs\ASIAIR Plan Sender"
 $OldLnk = Join-Path ([Environment]::GetFolderPath("Programs")) "ASIAIR Plan Sender.lnk"
 if (-not (Test-Path $OldLnk)) { throw "0.1.4 didn't install" }
@@ -46,6 +49,7 @@ $uninst = Get-ChildItem "HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninsta
 if (@($uninst).Count -ne 1 -or $uninst.DisplayName -ne "Astro Plan Sender") { throw "uninstall entries: $(@($uninst).DisplayName -join ', ')" }
 $App = $OldApp
 Start-Process (Join-Path $App "unins000.exe") -ArgumentList "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART" -Wait
+for ($i = 0; $i -lt 60 -and (Test-Path (Join-Path $App "python")); $i++) { Start-Sleep 1 }
 Start-Sleep 2
 if (Test-Path (Join-Path $App "python")) { throw "app folder still there" }
 if (Get-ItemProperty "HKCU:\Software\Classes\asiairplan\shell\open\command" -ErrorAction SilentlyContinue) { throw "asiairplan key left behind" }
