@@ -5,9 +5,10 @@
 <Package
   xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
   xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+  xmlns:uap3="http://schemas.microsoft.com/appx/manifest/uap/windows10/3"
   xmlns:uap10="http://schemas.microsoft.com/appx/manifest/uap/windows10/10"
   xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
-  IgnorableNamespaces="uap uap10 rescap">
+  IgnorableNamespaces="uap uap3 uap10 rescap">
 
   <Identity Name="@NAME@" Publisher="@PUBLISHER@" Version="@VERSION@" ProcessorArchitecture="x64" />
 
@@ -36,21 +37,21 @@
       </uap:VisualElements>
       <Extensions>
         <!-- The asiairplan:// link the planner opens in the browser. -->
-        <uap:Extension Category="windows.protocol" Executable="python\pythonw.exe" EntryPoint="Windows.FullTrustApplication">
-          <uap:Protocol Name="asiairplan" Parameters="-s -B -m sendwin &quot;%1&quot;">
+        <uap3:Extension Category="windows.protocol" Executable="python\pythonw.exe" EntryPoint="Windows.FullTrustApplication">
+          <uap3:Protocol Name="asiairplan" Parameters="-s -B -m sendwin &quot;%1&quot;">
             <uap:DisplayName>Astro Plan Sender</uap:DisplayName>
-          </uap:Protocol>
-        </uap:Extension>
+          </uap3:Protocol>
+        </uap3:Extension>
         <!-- The .asiairplan file the planner's Save as a file makes. -->
-        <uap:Extension Category="windows.fileTypeAssociation" Executable="python\pythonw.exe" EntryPoint="Windows.FullTrustApplication">
-          <uap:FileTypeAssociation Name="asiairplan" Parameters="-s -B -m sendwin &quot;%1&quot;">
+        <uap3:Extension Category="windows.fileTypeAssociation" Executable="python\pythonw.exe" EntryPoint="Windows.FullTrustApplication">
+          <uap3:FileTypeAssociation Name="asiairplan" Parameters="-s -B -m sendwin &quot;%1&quot;">
             <uap:DisplayName>Telescope plan</uap:DisplayName>
             <uap:Logo>Assets\StoreLogo.png</uap:Logo>
             <uap:SupportedFileTypes>
               <uap:FileType>.asiairplan</uap:FileType>
             </uap:SupportedFileTypes>
-          </uap:FileTypeAssociation>
-        </uap:Extension>
+          </uap3:FileTypeAssociation>
+        </uap3:Extension>
       </Extensions>
     </Application>
   </Applications>
