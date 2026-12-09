@@ -96,8 +96,9 @@ new SqliteCommand("PRAGMA user_version = 99", db).ExecuteNonQuery();
 try { TsDatabase.Add(db, r3Req(), 2, DateTime.Now); Check(false, "newer schema refused"); } catch (TsException) { Check(true, "newer schema refused"); }
 new SqliteCommand($"PRAGMA user_version = {schemaWas}", db).ExecuteNonQuery();
 
-// From schema 24 (N.I.N.A. 3.3 builds) targets have a priority; ours must get Target Scheduler's "Default" (-1).
-if (schemaWas >= 24) {
+// From schema 24, Target Scheduler's N.I.N.A. 3.3 builds give targets a priority; ours must get its "Default" (-1).
+// (A fork also numbered its own changes 24 and 25, with other columns, so look for the column itself.)
+if ((long)new SqliteCommand("SELECT COUNT(*) FROM pragma_table_info('target') WHERE name = 'priority'", db).ExecuteScalar()! > 0) {
     long prio = (long)new SqliteCommand($"SELECT COUNT(*) FROM target WHERE projectid = {r1.ProjectId} AND (priority IS NULL OR priority <> -1)", db).ExecuteScalar()!;
     Check(prio == 0, "new targets have Target Scheduler's Default priority (-1)");
 }
