@@ -36,7 +36,7 @@ Start-Sleep 3
 
 Write-Host "== update over 0.1.4 (named ASIAIR Plan Sender before the rename)"
 $Old = Join-Path $env:TEMP "old-sender-setup.exe"
-Invoke-WebRequest "https://github.com/dgsgc/astro-target-planner/releases/download/sender-win-v0.2.0/ASIAIR-Plan-Sender-Setup.exe" -OutFile $Old
+Invoke-WebRequest "https://github.com/dgsgc/astro-target-planner/releases/download/sender-win-v0.1.4/ASIAIR-Plan-Sender-Setup.exe" -OutFile $Old
 Start-Process $Old -ArgumentList "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART" -Wait
 for ($i = 0; $i -lt 60 -and -not (Test-Path (Join-Path ([Environment]::GetFolderPath("Programs")) "ASIAIR Plan Sender.lnk")); $i++) { Start-Sleep 1 }
 Write-Host "download: $((Get-Item $Old).Length) bytes; Start menu: $((Get-ChildItem ([Environment]::GetFolderPath('Programs')) -Name) -join ', ')"
