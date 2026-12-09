@@ -758,6 +758,7 @@ function renderRigs() {
       el('span', { class: 'meta' }, `${fmtDeg(f.width)} × ${fmtDeg(f.height)} · ${fmtAngle(shownAngle(r, rigAngle(r)))}`),
       cog));
   }
+  renderMonitorRigs();
 }
 
 // The rigs and sky view cards fold away to one line, which then shows the
@@ -941,15 +942,16 @@ function updateRigSummary() {
   out.textContent = text;
 }
 
-function openRigForm(id) {
+function openRigForm(id, preset = null) {
   const form = $('#rig-form');
   const r = id ? rigById(id) : {
     name: `Rig ${state.rigs.length + 1}`, color: PALETTE[state.rigs.length % PALETTE.length],
     focalLength: 400, pixelSize: 3.76, sensorWidthPx: 6248, sensorHeightPx: 4176,
+    ...(preset || {}),
   };
   editingRigId = id || null;
-  // A new rig is most likely at the same site as the others.
-  const site = id ? r : (state.rigs.find(hasSite) ?? {});
+  // A new rig is most likely at the same site as the others (unless the monitor said where it is).
+  const site = id ? r : hasSite(preset) ? preset : (state.rigs.find(hasSite) ?? {});
   for (const k of ['name', 'color', 'focalLength', 'pixelSize', 'sensorWidthPx', 'sensorHeightPx', 'fovWidth', 'fovHeight', 'angle', 'address']) {
     form.elements[k].value = r[k] ?? '';
   }
@@ -3064,15 +3066,71 @@ function progressFromAddress() {
     lines.push(`${n} plan target${n === 1 ? '' : 's'} from the monitor; ${matched ? `${matched} of your targets ${matched === 1 ? 'matches' : 'match'} by name. Their panels show what’s been captured.` : 'none match your targets by name yet. Names must be the same as sent to the ASIAIR (for example NGC 7000_1-2).'}`);
   }
   takeSolves(data.s);
+  const newRigs = takeMonitorRigs(data.r);
+  if (newRigs) lines.push(`${newRigs} rig${newRigs === 1 ? '' : 's'} the monitor watches ${newRigs === 1 ? 'isn’t' : 'aren’t'} in the planner yet: add ${newRigs === 1 ? 'it' : 'them'} from the Rigs list.`);
   changed();
   reportFromMonitor(lines);
+}
+
+// ---- rigs from the monitor --------------------------------------------------
+// The monitor's link also lists the rigs it watches: [name, kind, address, lat, lon]
+// (kind "asiair", "nina" or "tracker"). Rigs the planner doesn't have yet (by name)
+// are offered under the Rigs list; one click opens Add rig filled in.
+
+const MONITOR_KINDS = { asiair: 'asiair', nina: 'nina-ts', tracker: 'star-adventurer' };
+
+/** Keeps the monitor's rigs; returns how many aren't in the planner yet. */
+function takeMonitorRigs(list) {
+  if (!Array.isArray(list)) return 0;
+  const rigs = [];
+  for (const v of list) {
+    if (!Array.isArray(v) || typeof v[0] !== 'string' || !v[0].trim()) continue;
+    const lat = Number(v[3]), lon = Number(v[4]);
+    rigs.push({
+      name: v[0].trim().slice(0, 60),
+      controller: MONITOR_KINDS[v[1]] || 'asiair',
+      address: typeof v[2] === 'string' ? v[2].trim().slice(0, 200) : '',
+      ...(Number.isFinite(lat) && Number.isFinite(lon) && Math.abs(lat) <= 90 && Math.abs(lon) <= 180 && (lat || lon) ? { lat, lon } : {}),
+    });
+  }
+  state.monitorRigs = rigs;
+  state.monitorRigsHidden = false;
+  return monitorRigsToAdd().length;
+}
+
+/** The monitor's rigs that aren't in the planner (by name). */
+const monitorRigsToAdd = () => (state.monitorRigs || [])
+  .filter((m) => !state.rigs.some((r) => progressKey(r.name) === progressKey(m.name)));
+
+/** Add rig, filled in from the monitor (and its last plate solve, for an ASIAIR). */
+function addMonitorRig(m) {
+  const so = m.controller === 'asiair' ? state.solves?.[progressKey(m.name)] : null;
+  openRigForm(null, {
+    ...m,
+    ...(so ? { angle: so.angle } : {}),
+    ...(so?.fov ? { fovWidth: so.fov[0], fovHeight: so.fov[1] } : {}),
+  });
+}
+
+function renderMonitorRigs() {
+  const box = $('#rig-monitor');
+  const todo = state.monitorRigsHidden ? [] : monitorRigsToAdd();
+  box.hidden = !todo.length;
+  if (!todo.length) return;
+  const parts = ['From Astro Rig Monitor: '];
+  todo.forEach((m, i) => {
+    if (i) parts.push(' ');
+    parts.push(el('button', { type: 'button', class: 'small', title: `Add ${m.name}, filled in from the monitor`, onclick: () => addMonitorRig(m) }, `Add ${m.name}`));
+  });
+  parts.push(' ', el('button', { type: 'button', class: 'link', title: 'Stop offering these rigs (the monitor’s link brings them back)', onclick: () => { state.monitorRigsHidden = true; changed(); } }, 'Hide'));
+  box.replaceChildren(...parts);
 }
 
 /** Says what came from the monitor and offers any camera angles that differ from the rigs'. */
 function reportFromMonitor(lines) {
   const off = rigsOffTheirSolve();
   if (!off.length) {
-    if (lines.length) tell('Frames captured, from the monitor', lines.join('\n'));
+    if (lines.length) tell('From the Astro Rig Monitor', lines.join('\n'));
     return;
   }
   if (lines.length) lines.push('');
