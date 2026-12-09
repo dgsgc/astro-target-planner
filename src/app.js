@@ -2894,6 +2894,10 @@ async function asiairFromAddress() {
   if (taken) {
     tell('The plans are in your other planner tab', 'Astro Plan Sender opened this tab with the plans, and they’ve gone to the planner tab you asked from: tick the ones to import there. You can close this tab.');
     try { window.close(); } catch { /* a tab the page didn't open stays open */ }
+    // Browsers usually keep this tab open. It still holds the planner as it was before the
+    // other tab imported, so a change here would save over the import: reload when it's
+    // looked at again, to pick up what the other tab saved.
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') location.reload(); });
     return;
   }
   showAsiairPlans(payload);
