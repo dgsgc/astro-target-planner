@@ -1,4 +1,4 @@
-// The Send window shared by ASIAIR Plan Sender and the Astro Target Planner
+// The Send window shared by Astro Plan Sender and the Astro Target Planner
 // app: the plans to send, permission and ASIAIR-app checks, Send, and a log.
 
 import AppKit
@@ -46,6 +46,33 @@ final class Model: ObservableObject {
             if v.isEmpty { directRelays.removeValue(forKey: h) } else { directRelays[h] = v }
         }
     }
+    /// Shown under the relay box after a search ("Found …" / "None found").
+    @Published var relayNote = ""
+    @Published var findingRelay = false
+
+    /// Look for Astro Rig Monitor's relay for this ASIAIR (Bonjour + its /api/relay). Without `manual`,
+    /// only fills an empty box.
+    func findRelay(manual: Bool) {
+        let host = directHost.trimmingCharacters(in: .whitespaces)
+        guard !host.isEmpty, !findingRelay, manual || directRelay.isEmpty else { return }
+        findingRelay = true
+        relayNote = "Looking for Astro Rig Monitor…"
+        Thread.detachNewThread { [weak self] in
+            let found = RelayFinder.find(asiair: host)
+            Task { @MainActor in
+                guard let self else { return }
+                self.findingRelay = false
+                guard host == self.directHost.trimmingCharacters(in: .whitespaces) else { self.relayNote = ""; return }
+                if let found {
+                    self.directRelay = found
+                    self.relayNote = "Found Astro Rig Monitor's relay for this ASIAIR."
+                } else {
+                    self.relayNote = manual ? "No Astro Rig Monitor relay found for this ASIAIR." : ""
+                }
+            }
+        }
+    }
+
     /// ASIAIR addresses used before, newest first (for people with several rigs).
     @Published var directHostRecents: [String] = UserDefaults.standard.stringArray(forKey: "directHostRecents") ?? [] {
         didSet { UserDefaults.standard.set(directHostRecents, forKey: "directHostRecents") }
@@ -135,6 +162,7 @@ final class Model: ObservableObject {
             if let h = f.host { directHost = h }   // the planner carried this rig's address
             log = []
             finished = nil
+            if directMode { findRelay(manual: false) }
         } catch {
             self.error = "\(error)"
         }
@@ -151,6 +179,7 @@ final class Model: ObservableObject {
             if let h = f.host { directHost = h }   // the planner carried this rig's address
             log = []
             finished = nil
+            if directMode { findRelay(manual: false) }
         } catch {
             self.error = "\(error)"
         }
@@ -251,7 +280,7 @@ final class Model: ObservableObject {
     }
 }
 
-/// This app's name, for messages ("ASIAIR Plan Sender" or "Astro Target Planner").
+/// This app's name, for messages ("Astro Plan Sender" or "Astro Target Planner").
 let appName = Bundle.main.object(forInfoDictionaryKey: "CFBundleName") as? String ?? "This app"
 
 extension Color {
@@ -491,7 +520,7 @@ struct ContentView: View {
                     if !model.directHostRecents.isEmpty {
                         Menu {
                             ForEach(model.directHostRecents, id: \.self) { h in
-                                Button(h) { model.directHost = h }
+                                Button(h) { model.directHost = h; model.findRelay(manual: false) }
                             }
                         } label: {
                             Image(systemName: "clock.arrow.circlepath")
@@ -504,9 +533,15 @@ struct ContentView: View {
                 HStack(spacing: 8) {
                     Text("Through monitor").font(.caption).frame(width: 110, alignment: .trailing)
                     TextField("optional: computer:14700", text: Binding(
-                        get: { model.directRelay }, set: { model.directRelay = $0 }))
+                        get: { model.directRelay }, set: { model.directRelay = $0; model.relayNote = "" }))
                         .textFieldStyle(.roundedBorder)
                         .disabled(model.running)
+                    Button("Find") { model.findRelay(manual: true) }
+                        .disabled(model.running || model.findingRelay || model.directHost.trimmingCharacters(in: .whitespaces).isEmpty)
+                        .help("Look for Astro Rig Monitor's relay for this ASIAIR on the home network")
+                }
+                if !model.relayNote.isEmpty {
+                    Text(model.relayNote).font(.caption2).foregroundStyle(.secondary)
                 }
                 Text("Optional. An ASIAIR takes only two devices at once. If the ASIAIR app and Astro Rig Monitor are already connected, enter the computer running Astro Rig Monitor and this rig's relay port to send through it. If it doesn't answer, Plan Sender goes straight to the ASIAIR.")
                     .font(.caption2).foregroundStyle(.secondary)

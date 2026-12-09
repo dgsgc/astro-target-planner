@@ -127,7 +127,7 @@ test('ASIAIR angles convert to position angles', () => {
   near(bearing(tl[0], tl[1], tr[0], tr[1]) % 180, 121.2, 1.5);
 });
 
-test('send file for the ASIAIR Plan Sender', () => {
+test('send file for the Astro Plan Sender', () => {
   const fov = { width: 0.74, height: 0.56 };
   const f = senderFile([
     { name: 'NGC 7000', target: { name: 'NGC 7000', centre: { ra: 314.7, dec: 44.3 }, pa: 31.2, cols: 2, rows: 1, overlap: 0.15, fov },

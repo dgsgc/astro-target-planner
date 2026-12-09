@@ -2129,7 +2129,7 @@ function setAsiairSenderHint() {
     head.textContent = 'Send direct to the ASIAIR';
     hint.replaceChildren(
       'Opens the free ',
-      el('a', { href: SENDER_WIN_URL, target: '_blank', rel: 'noopener' }, 'ASIAIR Plan Sender for Windows'),
+      el('a', { href: SENDER_WIN_URL, target: '_blank', rel: 'noopener' }, 'Astro Plan Sender for Windows'),
       ' with the plans. It writes them straight to the ASIAIR over its own connection — no ASIAIR app needed — after a one-time key setup. Press ',
       el('b', {}, 'Send direct to ASIAIR'),
       ' there: each target becomes its own ASIAIR plan; nothing is started.');
@@ -2137,7 +2137,7 @@ function setAsiairSenderHint() {
     head.textContent = 'Send to the ASIAIR';
     hint.replaceChildren(
       'Opens the free ',
-      el('a', { href: SENDER_MAC_URL, target: '_blank', rel: 'noopener' }, 'ASIAIR Plan Sender'),
+      el('a', { href: SENDER_MAC_URL, target: '_blank', rel: 'noopener' }, 'Astro Plan Sender'),
       ' on this Mac with the plans. With ',
       el('b', {}, 'Direct send'),
       ' set up (a one-time key setup, see the ',
@@ -2484,7 +2484,7 @@ function laterRows() {
     const how = isNina(rig)
       ? (inApp ? 'Sends straight to Target Scheduler.' : 'Opens a new tab to confirm, then adds them.')
       : isSa(rig) ? (inApp ? 'Sends straight to the controller.' : 'Opens the controller’s page in a new tab; press Save plan there.')
-      : (inApp ? 'Opens the Send panel; press Send to ASIAIR there with the ASIAIR app connected.' : 'Opens the ASIAIR Plan Sender; press Send there.');
+      : (inApp ? 'Opens the Send panel; press Send to ASIAIR there with the ASIAIR app connected.' : 'Opens the Astro Plan Sender; press Send there.');
     return el('div', { class: 'later-rig' },
       el('div', { class: 'who' }, el('strong', {}, rig.name), el('span', {}, targets.map((t) => t.name).join(', '))),
       send, drop, el('p', { class: 'note' }, how));
@@ -2722,7 +2722,7 @@ function setupCsv() {
     const sel = sendTargets();
     if (sel.length) copy(sel);
   });
-  // Send files for the ASIAIR Plan Sender: one ASIAIR plan per target.
+  // Send files for the Astro Plan Sender: one ASIAIR plan per target.
   const buildSendFile = (targets) => {
     const rig = rigById(targets[0].rigId);
     return senderFile(targets.filter((t) => rigById(t.rigId)).map((t) => ({
@@ -2744,7 +2744,7 @@ function setupCsv() {
       + (isSa(rig) ? '. Load it on the controller’s page.' : ' for the Plan Sender.')
       + (empty.length ? ` No exposures yet for: ${empty.join(', ')}.` : '');
   };
-  // In a browser on a Mac: open the ASIAIR Plan Sender through its asiairplan:// link,
+  // In a browser on a Mac: open the Astro Plan Sender through its asiairplan:// link,
   // with the send file after the # (no file is saved; nothing goes over the network).
   const asiairStatus = $('#asiair-status');
   const openInSender = (targets) => {
@@ -2753,7 +2753,7 @@ function setupCsv() {
     const link = `asiairplan://send#p=${base64url(JSON.stringify(file))}`;
     window.location.href = link;
     asiairStatus.replaceChildren(
-      `Opening ${file.plans.length === 1 ? 'the plan' : `${file.plans.length} plans`} in the ASIAIR Plan Sender. Press Send there.`
+      `Opening ${file.plans.length === 1 ? 'the plan' : `${file.plans.length} plans`} in the Astro Plan Sender. Press Send there.`
         + (empty.length ? ` No exposures yet for: ${empty.join(', ')}.` : '')
         + ' Nothing opened? Install the Plan Sender (link above), then ',
       el('a', { href: link, id: 'sender-again' }, 'open it again'), ', or use Save as a file.');
@@ -2869,11 +2869,11 @@ function setupCsv() {
 const host = window.webkit?.messageHandlers?.host;
 const inApp = !!host?.postMessage;
 const ask = (msg) => host.postMessage(msg);
-// A Mac (not an iPad, which can also say "Mac"): the ASIAIR Plan Sender can run here.
+// A Mac (not an iPad, which can also say "Mac"): the Astro Plan Sender can run here.
 const onMac = (() => {
   try { return /Mac/.test(navigator.platform || navigator.userAgent) && !(navigator.maxTouchPoints > 1); } catch { return false; }
 })();
-// Windows: the ASIAIR Plan Sender for Windows (direct send) can run here.
+// Windows: the Astro Plan Sender for Windows (direct send) can run here.
 const onWin = (() => {
   try { return /Win/.test(navigator.platform || navigator.userAgent); } catch { return false; }
 })();

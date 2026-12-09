@@ -1,4 +1,4 @@
-// ASIAIR Plan Sender: a small window that takes a send file from the
+// Astro Plan Sender: a small window that takes a send file from the
 // Astro Target Planner and enters its plans into the ASIAIR app for Mac.
 
 import AppKit
@@ -12,7 +12,7 @@ struct PlanSenderApp: App {
     @StateObject private var model = Model.shared
 
     var body: some Scene {
-        Window("ASIAIR Plan Sender", id: "main") {
+        Window("Astro Plan Sender", id: "main") {
             ContentView().tint(.plannerTeal)
                 .environmentObject(model)
                 .frame(minWidth: 520, minHeight: 420)

@@ -20,8 +20,8 @@ jobs:
         run: helper\windows\test_install.ps1
       - uses: actions/upload-artifact@v4
         with:
-          name: ASIAIR-Plan-Sender-Setup
-          path: helper/windows/build/ASIAIR-Plan-Sender-Setup.exe
+          name: Astro-Plan-Sender-Setup
+          path: helper/windows/build/Astro-Plan-Sender-Setup.exe
   msix:
     # Astro Plan Sender as an MSIX package, for the Microsoft Store. Signed here with a throwaway test certificate
     # (the .cer comes with it) so it can be test-installed; the Store signs its own copy.

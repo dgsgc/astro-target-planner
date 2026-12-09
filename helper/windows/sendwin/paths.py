@@ -5,11 +5,11 @@ import os
 import subprocess
 from pathlib import Path
 
-APP = Path(__file__).resolve().parents[2]      # ...\ASIAIR Plan Sender (holds python\ and app\)
+APP = Path(__file__).resolve().parents[2]      # ...\Astro Plan Sender (holds python\ and app\)
 PYTHONW = APP / "python" / "pythonw.exe"
 ICON = APP / "icon.ico"
 
-DATA = Path(os.environ.get("LOCALAPPDATA") or Path.home() / "AppData" / "Local") / "ASIAIR Plan Sender"
+DATA = Path(os.environ.get("LOCALAPPDATA") or Path.home() / "AppData" / "Local") / "ASIAIR Plan Sender"  # its name before the rename: settings carry over
 CONFIG = DATA / "config.json"
 
 CREATE_NO_WINDOW = 0x08000000

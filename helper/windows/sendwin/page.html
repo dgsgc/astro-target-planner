@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ASIAIR Plan Sender</title>
+<title>Astro Plan Sender</title>
 <style>
   :root { --teal:#3bb3a1; --bg:#14181b; --panel:#1b2024; --line:#2c343a; --text:#e7edf0; --dim:#9aa7b0; --warn:#f2a24e; --ok:#4fb06d; }
   * { box-sizing: border-box; }
@@ -51,8 +51,9 @@
       <input type="text" id="host" list="recents" placeholder="e.g. 192.168.1.10 or air.local" autocomplete="off">
       <datalist id="recents"></datalist></label>
     <label class="row"><span class="lbl">Through monitor</span>
-      <input type="text" id="relay" placeholder="optional: computer:14700" autocomplete="off"></label>
-    <p class="relayhint">Optional. An ASIAIR takes only two devices at once. If the ASIAIR app and Astro Rig Monitor are already connected, enter the computer running Astro Rig Monitor and this rig's relay port to send through it. If it doesn't answer, the Sender goes straight to the ASIAIR.</p>
+      <input type="text" id="relay" placeholder="optional: computer:14700" autocomplete="off">
+      <button id="find" type="button" title="Look for Astro Rig Monitor's relay for this ASIAIR on the home network">Find</button></label>
+    <p class="relayhint"><span id="found"></span>Optional. An ASIAIR takes only two devices at once. If the ASIAIR app and Astro Rig Monitor are already connected, enter the computer running Astro Rig Monitor and this rig's relay port to send through it. If it doesn't answer, the Sender goes straight to the ASIAIR.</p>
     <label class="row"><span class="lbl">RSA key file</span>
       <span class="keyname none" id="keyname">No file chosen</span>
       <span style="flex:1"></span>
@@ -87,6 +88,17 @@ let hasKey = false;
 let relays = {};
 // The relay remembered for the address in the box (each rig has its own relay port).
 function fillRelay() { qs("#relay").value = relays[qs("#host").value.trim().toLowerCase()] || ""; }
+// Look for Astro Rig Monitor's relay for this ASIAIR (Bonjour + its /api/relay); fills an empty box.
+async function findRelay(manual) {
+  const host = qs("#host").value.trim(), f = qs("#found");
+  if (!host || (!manual && qs("#relay").value.trim())) return;
+  qs("#find").disabled = true; f.textContent = "Looking for Astro Rig Monitor… ";
+  const r = await api("/api/find-relay", {host});
+  qs("#find").disabled = false;
+  if (host !== qs("#host").value.trim()) { f.textContent = ""; return; }
+  if (r.relay) { qs("#relay").value = r.relay; saveHost(); f.textContent = `Found Astro Rig Monitor’s relay for this ASIAIR. `; }
+  else f.textContent = manual ? "No Astro Rig Monitor relay found for this ASIAIR. " : "";
+}
 function saveHost() {
   const host = qs("#host").value.trim(), relay = qs("#relay").value.trim();
   if (host) { if (relay) relays[host.toLowerCase()] = relay; else delete relays[host.toLowerCase()]; }
@@ -97,6 +109,7 @@ function render(st) {
   qs("#host").value = st.host || "";
   relays = st.relays || {};
   fillRelay();
+  findRelay(false);
   const kn = qs("#keyname");
   kn.textContent = st.keyName || "No file chosen";
   kn.className = "keyname" + (st.keyName ? "" : " none");
@@ -137,8 +150,10 @@ function updateSendState() {
 }
 
 qs("#host").addEventListener("input", () => { qs("#done").style.display = "none"; fillRelay(); updateSendState(); clearTimeout(window._ht);
-  window._ht = setTimeout(() => api("/api/save-host", {host: qs("#host").value}), 600); });
-qs("#relay").addEventListener("input", () => { qs("#done").style.display = "none"; clearTimeout(window._ht);
+  qs("#found").textContent = "";
+  window._ht = setTimeout(() => { api("/api/save-host", {host: qs("#host").value}); findRelay(false); }, 900); });
+qs("#find").addEventListener("click", () => findRelay(true));
+qs("#relay").addEventListener("input", () => { qs("#found").textContent = ""; qs("#done").style.display = "none"; clearTimeout(window._ht);
   window._ht = setTimeout(saveHost, 600); });
 
 qs("#pick").addEventListener("click", async () => {

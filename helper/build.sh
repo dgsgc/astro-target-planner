@@ -1,9 +1,9 @@
 #!/bin/zsh
-# Build the ASIAIR Plan Sender: the command-line tool and the Mac app.
+# Build the Astro Plan Sender: the command-line tool and the Mac app.
 # Needs Apple's command line tools (xcode-select --install). Apple Silicon only,
 # like the ASIAIR app for Mac.
 #
-#     ./build.sh            → build/asiair-send and build/ASIAIR Plan Sender.app
+#     ./build.sh            → build/asiair-send and build/Astro Plan Sender.app
 set -eu
 cd "$(dirname "$0")"
 mkdir -p build
@@ -51,31 +51,31 @@ if (( ${#appsrc} )); then
   # that codesign refuses), then copy the results into build/.
   work="${TMPDIR:-/tmp}/asiair-plan-sender-build"
   rm -rf "$work"; mkdir -p "$work"
-  app="$work/ASIAIR Plan Sender.app"
+  app="$work/Astro Plan Sender.app"
   mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
-  swiftc $flags -parse-as-library $core $ui $appsrc -o "$app/Contents/MacOS/ASIAIR Plan Sender"
+  swiftc $flags -parse-as-library $core $ui $appsrc -o "$app/Contents/MacOS/Astro Plan Sender"
   cp Resources/Info.plist "$app/Contents/Info.plist"
   [[ -f Resources/AppIcon.icns ]] && cp Resources/AppIcon.icns "$app/Contents/Resources/"
   xattr -cr "$app"
   codesign $sign_opts --sign "$sign_id" "$app"
   codesign --verify --deep --strict "$app"
   # A zip for GitHub Releases (keeps the app's structure and signature).
-  ditto -c -k --keepParent "$app" "$work/ASIAIR-Plan-Sender.zip"
+  ditto -c -k --keepParent "$app" "$work/Astro-Plan-Sender.zip"
   if [[ -n "$notary" ]]; then
     echo "notarising (sending the zip to Apple and waiting)"
-    xcrun notarytool submit "$work/ASIAIR-Plan-Sender.zip" --keychain-profile "$notary" \
+    xcrun notarytool submit "$work/Astro-Plan-Sender.zip" --keychain-profile "$notary" \
       --wait --timeout 30m | tee "$work/notary.log"
     grep -q "status: Accepted" "$work/notary.log" || {
       echo "notarisation failed; see: xcrun notarytool log <id> --keychain-profile $notary"; exit 1; }
     xcrun stapler staple "$app"
     xcrun stapler validate "$app"
     spctl --assess --type execute -vv "$app"
-    rm -f "$work/ASIAIR-Plan-Sender.zip"
-    ditto -c -k --keepParent "$app" "$work/ASIAIR-Plan-Sender.zip"
+    rm -f "$work/Astro-Plan-Sender.zip"
+    ditto -c -k --keepParent "$app" "$work/Astro-Plan-Sender.zip"
   fi
-  rm -rf "build/ASIAIR Plan Sender.app"
-  ditto "$app" "build/ASIAIR Plan Sender.app"
-  cp "$work/ASIAIR-Plan-Sender.zip" build/
-  echo "built build/ASIAIR Plan Sender.app and build/ASIAIR-Plan-Sender.zip"
+  rm -rf "build/Astro Plan Sender.app"
+  ditto "$app" "build/Astro Plan Sender.app"
+  cp "$work/Astro-Plan-Sender.zip" build/
+  echo "built build/Astro Plan Sender.app and build/Astro-Plan-Sender.zip"
 fi
 

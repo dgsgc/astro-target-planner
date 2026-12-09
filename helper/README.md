@@ -1,4 +1,4 @@
-# ASIAIR Plan Sender
+# Astro Plan Sender
 
 A small, free app for Mac (and [Windows](windows/README.md)) that puts complete plans from the
 [Astro Target Planner](../README.md) onto your ASIAIR: every mosaic panel as a target, with its exposure lines and
@@ -37,9 +37,9 @@ step-by-step instructions, with screenshots: **[Send plans straight to your ASIA
 
 ## Install
 
-1. Download `ASIAIR-Plan-Sender.zip` from [its release](https://github.com/dgsgc/astro-target-planner/releases/tag/sender-v0.1.15), unzip it, and move **ASIAIR Plan Sender** to Applications.
+1. Download `Astro-Plan-Sender.zip` from [its release](https://github.com/dgsgc/astro-target-planner/releases/tag/sender-v0.1.15), unzip it, and move **Astro Plan Sender** to Applications.
 2. **First opening:** macOS asks whether to open an app downloaded from the internet: press **Open**. The app is signed with a Developer ID and notarised by Apple. (Coming from 0.1.12 or earlier? See step 3 for Accessibility.)
-3. **For sending through the ASIAIR app only, allow it to operate other apps:** the first time, Plan Sender shows a button to open the right settings page. In System Settings → Privacy & Security → **Accessibility**, turn on **ASIAIR Plan Sender**. Updates keep this permission. If Plan Sender ever asks while it is switched on there, the setting belongs to an older copy: remove it with **−**, add the app again with **+** and switch it on. Direct send doesn't need this.
+3. **For sending through the ASIAIR app only, allow it to operate other apps:** the first time, Plan Sender shows a button to open the right settings page. In System Settings → Privacy & Security → **Accessibility**, turn on **Astro Plan Sender**. Updates keep this permission. If Plan Sender ever asks while it is switched on there, the setting belongs to an older copy: remove it with **−**, add the app again with **+** and switch it on. Direct send doesn't need this.
 
 Prefer to build it yourself? See [Building](#building) below.
 
@@ -93,7 +93,7 @@ You need Apple's command line tools (`xcode-select --install`).
 ./build.sh
 ```
 
-This builds `build/ASIAIR Plan Sender.app` and its zip for releases, and a command-line version, `build/asiair-send`:
+This builds `build/Astro Plan Sender.app` and its zip for releases, and a command-line version, `build/asiair-send`:
 
 ```bash
 build/asiair-send check my-plans.asiairplan   # show what would be sent

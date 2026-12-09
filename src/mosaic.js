@@ -351,7 +351,7 @@ export function asiairPlanText(targets) {
 }
 
 /**
- * A file for the ASIAIR Plan Sender helper: one ASIAIR plan per entry.
+ * A file for the Astro Plan Sender helper: one ASIAIR plan per entry.
  * Each plan: {name, target: {name, centre, pa, cols, rows, overlap, fov}, exposures, angle?}.
  * `angle` (optional) is the camera angle as the ASIAIR shows it; it is written
  * to the plan as `angle` (added 19 Nov 2026; readers that don't know it ignore it).
@@ -389,7 +389,7 @@ export function senderFile(plans, { rig = null, created = new Date().toISOString
 /**
  * Where a Star Tracker Controller takes plans: its address plus /plan.
  * Accepts "tracker.local", "http://tracker.local", "http://192.168.1.50:8080/" and so on.
- * The controller receives the same send file as the ASIAIR Plan Sender, by HTTP POST.
+ * The controller receives the same send file as the Astro Plan Sender, by HTTP POST.
  */
 export function rigPlanUrl(address) {
   let a = String(address || '').trim();

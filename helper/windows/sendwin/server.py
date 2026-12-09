@@ -127,6 +127,10 @@ class Handler(BaseHTTPRequestHandler):
                 cfg["relays"] = relays
             paths.save_config(cfg)
             self._json({"ok": True})
+        elif path == "/api/find-relay":
+            from . import discover
+            relay = discover.find_relay((body.get("host") or "").strip())
+            self._json({"relay": relay} if relay else {})
         elif path == "/api/send":
             self._do_send(body)
         else:

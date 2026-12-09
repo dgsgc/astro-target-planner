@@ -1,3 +1,4 @@
-# What the Windows Plan Sender needs at runtime. The RSA signature for the
-# ASIAIR handshake is the only thing beyond the standard library.
+# What the Windows Plan Sender needs at runtime beyond the standard library: cryptography for the
+# ASIAIR handshake's RSA signature, and zeroconf to find Astro Rig Monitor's relay on the home network.
 cryptography>=42,<47
+zeroconf>=0.131,<1

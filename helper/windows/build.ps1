@@ -1,11 +1,11 @@
-# Build the ASIAIR Plan Sender installer for Windows (x64). Runs on Windows;
+# Build the Astro Plan Sender installer for Windows (x64). Runs on Windows;
 # needs Inno Setup 6 (installed with Chocolatey if missing). Mirrors the Astro
 # Rig Monitor's Windows build: a pinned standalone Python with cryptography, the
 # sendwin package, and a per-user Inno Setup installer.
 #
 #   powershell -ExecutionPolicy Bypass -File windows\build.ps1
 #
-# Result: windows\build\ASIAIR-Plan-Sender-Setup.exe
+# Result: windows\build\Astro-Plan-Sender-Setup.exe
 param([string]$Build = "", [switch]$NoInstaller)
 $ErrorActionPreference = "Stop"
 $ProgressPreference = "SilentlyContinue"
@@ -79,6 +79,6 @@ if (-not (Test-Path $Iscc)) {
 }
 & $Iscc /Q "/DAppVersion=$Version" "/DStage=$Stage" "/O$Out" (Join-Path $Here "installer.iss")
 if ($LASTEXITCODE -ne 0) { throw "Inno Setup failed" }
-$Exe = Join-Path $Out "ASIAIR-Plan-Sender-Setup.exe"
+$Exe = Join-Path $Out "Astro-Plan-Sender-Setup.exe"
 $Hash = (Get-FileHash -Algorithm SHA256 $Exe).Hash.ToLower()
 Write-Host "Built $Exe ($([math]::Round((Get-Item $Exe).Length / 1MB)) MB), version $Version build $Build, SHA-256 $Hash"

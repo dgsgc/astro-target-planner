@@ -1,6 +1,6 @@
-# ASIAIR Plan Sender for Windows
+# Astro Plan Sender for Windows
 
-The Windows version of the [ASIAIR Plan Sender](../README.md). It sends plans from the
+The Windows version of the [Astro Plan Sender](../README.md). It sends plans from the
 [Astro Target Planner](../../README.md) **straight to your ASIAIR** over the ASIAIR's own connection: every mosaic
 panel as a target, every exposure line with its filter, gain, count and binning. Each planner target becomes its own
 ASIAIR plan, in a few seconds. **Nothing is ever started.**
@@ -21,7 +21,7 @@ Unofficial. Not made or supported by ZWO.
 
 ## In short
 
-1. Download `ASIAIR-Plan-Sender-Setup.exe` from
+1. Download `Astro-Plan-Sender-Setup.exe` from
    [the latest release](https://github.com/dgsgc/astro-target-planner/releases/tag/sender-win-v0.1.4) and run it
    (it installs for your user only; no administrator needed).
 2. In the planner, give the rig its ASIAIR address (the cog beside the rig → **ASIAIR**).
@@ -44,7 +44,7 @@ standalone Python and bundles it with `cryptography` and the `sendwin` package.
 powershell -ExecutionPolicy Bypass -File windows\build.ps1
 ```
 
-Result: `windows\build\ASIAIR-Plan-Sender-Setup.exe`.
+Result: `windows\build\Astro-Plan-Sender-Setup.exe`.
 
 ## How it works
 
@@ -59,5 +59,5 @@ Result: `windows\build\ASIAIR-Plan-Sender-Setup.exe`.
 
 The installer registers the `asiairplan://` link and the `.asiairplan` file type
 for the current user, and adds a Start-menu shortcut (which opens an empty
-window). Settings live in `%LOCALAPPDATA%\ASIAIR Plan Sender` and are kept on
+window). Settings live in `%LOCALAPPDATA%\Astro Plan Sender` and are kept on
 uninstall.

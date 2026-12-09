@@ -1,7 +1,7 @@
 # Send plans straight to your ASIAIR (direct send)
 
 **Direct send** is the quickest way to get plans from the [Astro Target Planner](../../README.md) onto an ASIAIR,
-and the one we recommend on a Mac or a Windows PC. The free **ASIAIR Plan Sender** writes each plan straight to the
+and the one we recommend on a Mac or a Windows PC. The free **Astro Plan Sender** writes each plan straight to the
 ASIAIR over the ASIAIR's own connection: every mosaic panel as a target, and every exposure line with its filter,
 gain, count and binning. It takes a few seconds, and it doesn't need the ASIAIR app or the mouse.
 
@@ -76,13 +76,13 @@ accepts it.
 
 ## Step 2: install the Plan Sender
 
-**Mac:** download `ASIAIR-Plan-Sender.zip` from
+**Mac:** download `Astro-Plan-Sender.zip` from
 [the latest Mac release](https://github.com/dgsgc/astro-target-planner/releases/tag/sender-v0.1.15), unzip it and
-move **ASIAIR Plan Sender** to Applications. The first time, macOS asks whether to open an app downloaded
+move **Astro Plan Sender** to Applications. The first time, macOS asks whether to open an app downloaded
 from the internet: press **Open** (it's signed and notarised by Apple). Direct send doesn't need the Accessibility permission the Sender asks about; that's only
 for sending through the ASIAIR app.
 
-**Windows:** download `ASIAIR-Plan-Sender-Setup.exe` from
+**Windows:** download `Astro-Plan-Sender-Setup.exe` from
 [the latest Windows release](https://github.com/dgsgc/astro-target-planner/releases/tag/sender-win-v0.1.4) and run it.
 It installs for your user only (no administrator needed). If Windows SmartScreen says it protected your PC, press
 **More info** and **Run anyway**.
@@ -101,7 +101,7 @@ and then, give the ASIAIR a fixed one in your router (a “DHCP reservation”).
 
 1. **Plan the target** and add its exposure lines (with a filter on each line for a mono camera).
 2. **Press Send…** in the target's settings (or **Send these targets to your rig** under the target list), tick the
-   targets and press **Send to ASIAIR**. The first time, your browser asks whether to open ASIAIR Plan Sender: allow
+   targets and press **Send to ASIAIR**. The first time, your browser asks whether to open Astro Plan Sender: allow
    it.
 
    ![The planner's Send window on a Mac, with Send to ASIAIR](../../docs/screenshots/send/mac-planner-send.jpg)
@@ -127,7 +127,7 @@ and then, give the ASIAIR a fixed one in your router (a “DHCP reservation”).
 3. **Let the browser open the Plan Sender.** The first time, it asks; tick “Always allow” if you'd rather not be
    asked again.
 
-   ![Chrome asking to open the ASIAIR Plan Sender](../../docs/screenshots/send/win-open-sender-prompt.jpg)
+   ![Chrome asking to open the Astro Plan Sender](../../docs/screenshots/send/win-open-sender-prompt.jpg)
 
 4. **Check the address and choose your key.** The Plan Sender opens in its own window with the plans ticked. Check
    the **ASIAIR address**, and the first time press **Choose…** and pick your `asiair-key.pem` (it's remembered).
@@ -156,15 +156,15 @@ and OIII at 300 s, on the wheel's slots H and O).
 
 An ASIAIR lets only two devices connect at once. If the ASIAIR app on your phone or tablet and
 [Astro Rig Monitor](https://astroimagingtools.com/astro-rig-monitor/) are both connected, a third computer is turned
-away. Astro Rig Monitor (0.3.25 or later) can pass other computers' connections through to the rig, so they don't count as another device. Needs Plan Sender 0.1.15 (Mac) or 0.1.4 (Windows) or later.
+away. Astro Rig Monitor (0.3.25 or later) can pass other computers' connections through to the rig, so they don't count as another device. Needs Astro Plan Sender 0.2.0 or later (0.1.15 on a Mac or 0.1.4 on Windows without Find).
 
 1. On Astro Rig Monitor's setup page, open the rig's **More** and tick **Let other tools reach this ASIAIR through
    this computer**. The Plan Sender needs the port that passes on the ASIAIR's port 4700: 14700 for the first rig,
    then 14701 and so on (`relay_app_port`; see
    [Other tools through the monitor](https://github.com/dgsgc/astro-rig-monitor/blob/main/docs/configuration.md#other-tools-through-the-monitor-optional-relay_port)).
-2. In the Plan Sender, under the ASIAIR address, fill in **Through monitor** with the computer running the monitor
-   and that port, for example `studio.local:14700` or its IP address and port. Each rig has its own port, and the
-   Plan Sender remembers it for each ASIAIR address.
+2. Open the Plan Sender. It looks for the monitor on your home network and fills in **Through monitor** with the
+   monitor's computer and this rig's port (or press **Find**). You can also type it, for example
+   `studio.local:14700`. Each rig has its own port, and the Plan Sender remembers it for each ASIAIR address.
 
 The Plan Sender tries the monitor first. If it doesn't answer, it sends straight to the ASIAIR instead, and the list
 under the Send button says which way each plan went. Leave **Through monitor** empty on the computer that runs the

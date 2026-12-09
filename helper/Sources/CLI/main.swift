@@ -1,4 +1,4 @@
-// asiair-send: command-line front end of the ASIAIR Plan Sender.
+// asiair-send: command-line front end of the Astro Plan Sender.
 //
 //   asiair-send dump                 list every control the ASIAIR app shows (read-only)
 //   asiair-send check FILE           read a send file and show what would be sent
