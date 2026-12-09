@@ -55,7 +55,7 @@ The screenshots use example rigs and targets.
 
 | Your rig | What you need | Press |
 |---|---|---|
-| **ASIAIR** (Mac or Windows) | The free Astro Plan Sender for [Mac](https://github.com/dgsgc/astro-target-planner/releases/tag/sender-v1.0.0) or [Windows](https://github.com/dgsgc/astro-target-planner/releases/tag/sender-win-v1.0.0), and your ASIAIR key (set up once) | **Send to ASIAIR**: the Plan Sender opens with your plans; press **Send direct to ASIAIR** there. [Step by step](helper/docs/direct-send.md) |
+| **ASIAIR** (Mac or Windows) | The free Astro Plan Sender for [Mac](https://github.com/dgsgc/astro-target-planner/releases/tag/sender-v1.0.1) or [Windows](https://github.com/dgsgc/astro-target-planner/releases/tag/sender-win-v1.0.1), and your ASIAIR key (set up once) | **Send to ASIAIR**: the Plan Sender opens with your plans; press **Send direct to ASIAIR** there. [Step by step](helper/docs/direct-send.md) |
 | **ASIAIR** (iPad, phone, Linux) | Nothing extra | **Paste into the ASIAIR app by hand**: scan the QR code with the phone or tablet running the ASIAIR app, tap **Copy** there and paste with **Import** |
 | **N.I.N.A. Target Scheduler** | The free [Mosaic Planner Bridge](nina-plugin/) plugin on the N.I.N.A. PC | **Send to N.I.N.A.**: a new tab opens in your browser to confirm; press **Add** |
 | **Star Tracker Controller** | Nothing extra | **Send**: a new tab opens on the controller's page to confirm; press **Save plan** |
