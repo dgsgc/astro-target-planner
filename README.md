@@ -23,7 +23,7 @@ or click a labelled object on the sky. Your rig's frame is drawn on it. The card
 brightness, size, distance and other names, with links to Wikipedia (when it has a page), **AstroBin images** (other
 people's pictures of it, to see what it looks like with real kit), SIMBAD, NED for galaxies and the Legacy Survey
 viewer for faint SDSS galaxies. A target's editor has an AstroBin link too, by its catalogue name (or the object a
-"Field" target is centred on). Pick the size and press **Add as target** or **Add as 2×2 mosaic** (or whatever
+“Field” target is centred on). Pick the size and press **Add as target** or **Add as 2×2 mosaic** (or whatever
 size you chose).
 
 **3. Frame it.** The target's settings open beside the sky. Drag the sky underneath to frame the shot, set the
@@ -39,7 +39,7 @@ chart shows when the target is up tonight, with darkness, the moon and the merid
 exposures need. For a mosaic it draws a thin line for each panel (the low ones drop first) and says whether the
 meridian would pass part-way through a panel, shooting them in order from the sky time (or from when the target is
 first high enough in the dark), so you can avoid a flip mid-panel. **Panel order** can be row by row, back and forth
-in DEC, or **West first** (the order they set: the most westerly column first, back and forth along each).
+in Dec, or **West first** (the order they set: the most westerly column first, back and forth along each).
 
 ![A target's settings: exposure lines with filters, and when it's up tonight](docs/screenshots/target-settings.jpg)
 
@@ -185,7 +185,7 @@ there. It stores the panels and the first Light line; nothing moves until you st
   Barnard, Cederblad, RCW, van den Bergh, supernova remnants, planetary nebulae, Collinder and van den
   Bergh–Hagen), 113 common names such as Pacman, Elephant's Trunk and Horsehead, catalogue numbers written any way
   (Sh2-155, sh2 155, ngc7000), anything else through SIMBAD, NED and VizieR, or coordinates such as
-  "05 35 17, -05 23 28".
+  “05 35 17, -05 23 28”.
 - **Your images** (in Sky view): add your own pictures and they're laid over the sky in place, to plan the next
   panels of a mosaic or see what you've covered. A FITS or XISF file with its plate solution in the header (Siril,
   PixInsight's ImageSolver and ASTAP can write one), or a JPEG or PNG with AVM sky coordinates, is read on your
@@ -193,19 +193,19 @@ there. It stores the panels and the first Light line; nothing moves until you st
   Where pictures overlap, smaller ones sit on top, so a close-up isn't hidden under a big mosaic of the same sky.
   **Manage** opens the list, where each picture can be shown or hidden, made fainter, gone to or removed, and the
   astrometry.net key; the panel itself keeps one line however many pictures you add. **Your images** under Sky
-  view › Show shows or hides them all at once, with their names (each keeps its own setting in Manage). A picture
+  view → Show shows or hides them all at once, with their names (each keeps its own setting in Manage). A picture
   solved in your account but not added in this browser shows as a faint outline, so you can see what you've shot.
   Pictures are kept in this browser, not in the saved file.
 - **Solving pictures with astrometry.net:** a picture without a plate solution (a finished JPEG, or an unsolved
   stack) can be solved by [astrometry.net](https://nova.astrometry.net) with your own free API key (from your profile
-  page there, entered under Your images › Manage), usually in under a minute. astrometry.net gives up after ten
+  page there, entered under Your images → Manage), usually in under a minute. astrometry.net gives up after ten
   minutes of searching, so the planner narrows the search: **where** the picture is, from the first object named in
-  its file name ("NGC 7000 - North America - SQA55.jpg"; words after the name such as "20 panel", "mosaic", "Ha" or
-  "100h" are also tried without) or the mount position in a FITS header, and **its scale**,
+  its file name (“NGC 7000 - North America - SQA55.jpg”; words after the name such as “20 panel”, “mosaic”, “Ha” or
+  “100h” are also tried without) or the mount position in a FITS header, and **its scale**,
   from your rigs' arcsec per pixel (a stack or a stitched mosaic keeps the camera's pixels; drizzled or binned
   pictures are allowed for). A rig named in the file name is tried first. A picture not found that way is sent
   again with looser hints, and last of all over the whole sky. One that takes more than ten minutes stays in the
-  list as "solving" and goes on the sky by itself when it's found, even after a reload. **The picture is sent to astrometry.net** (a copy at most 2048 pixels
+  list as “solving” and goes on the sky by itself when it's found, even after a reload. **The picture is sent to astrometry.net** (a copy at most 2048 pixels
   across) and kept in your account there, marked not public; that means unlisted, not private. With the same key in
   another browser, every picture solved in your account shows as an outline; add the file again to see the picture,
   without solving it again. astrometry.net doesn't let web pages call it, so requests go through a small relay
@@ -221,7 +221,7 @@ there. It stores the panels and the first Light line; nothing moves until you st
 - **Browse:** with no target open, drag around the sky with your rig's frame in the middle and press **Add this
   target** to start one there.
 - **Mosaics worked out on the sky:** panel centres and each panel's angle are computed on the sphere, not a flat
-  grid. Panels are numbered in shooting order: row by row, or back and forth in DEC.
+  grid. Panels are numbered in shooting order: row by row, or back and forth in Dec.
 - **Camera angle** is the number the ASIAIR shows after a plate solve (N.I.N.A. rigs show N.I.N.A.'s position
   angle instead).
 - **Progress from the [Astro Rig Monitor](https://github.com/dgsgc/astro-rig-monitor):** its **Show in Mosaic
@@ -259,13 +259,13 @@ named the way the app names its own mosaics, for example `NGC 7000_1-2`. Checked
 - **Paste adds targets to the open plan,** so make or open the plan first.
 - **Exposures can't be pasted.** Add the exposure lines to one panel in the app (the copy page lists them), then tap
   that panel's copy button, **Copy Schedule to All** and **OK**. It copies every line with its gain, filter and
-  binning. When you go back, the app may ask to "apply current sequence and settings to all importing targets":
+  binning. When you go back, the app may ask to “apply current sequence and settings to all importing targets”:
   either answer is fine after Copy Schedule to All. (Apply on its own, without it, leaves the other panels at the
   default gain.)
 - **Coordinates are J2000.** The app shows them precessed to today's date, so they look a little different.
 - **No camera angle is stored** for pasted targets: plate-solve one frame before the first night and set the camera
   angle to match the planner.
-- **Angles:** every angle in the planner is the number the ASIAIR shows after a plate solve (or as "Rotation" in its
+- **Angles:** every angle in the planner is the number the ASIAIR shows after a plate solve (or as “Rotation” in its
   sky atlas). The frame's top points to 180° − angle, east of north.
 - **Panel names** are `_<row>-<col>`, with row 1 along the frame's top and column 1 on its left.
 
@@ -294,7 +294,7 @@ published by `.github/workflows/pages.yml` (the project page from `site/` at the
 - `src/layers.js`: the sky overlays. `src/sky.js`: sun and moon positions for the altitude chart.
   `src/planets.js`: the Moon and planets on the sky. `src/zone.js`: rigs' time zones (`data/zones.json`, made by
   `tools/build_zones.py` from the IANA time zone database's zone.tab).
-- `helper/`: the ASIAIR Plan Sender for Mac, the command-line `asiair-send`, and the Plan Sender for Windows
+- `helper/`: the ASIAIR Plan Sender for Mac, the command-line `asiair-send` and the Plan Sender for Windows
   (`helper/windows/`). See [helper/README.md](helper/README.md).
 - `nina-plugin/`: the Mosaic Planner Bridge plugin for N.I.N.A.
 

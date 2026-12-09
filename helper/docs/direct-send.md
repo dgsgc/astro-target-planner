@@ -94,7 +94,7 @@ Sender with every send, so each rig goes to the right ASIAIR. (You can also type
 itself; it remembers the last few.)
 
 To find the address, look in your router's list of connected devices for the ASIAIR. If the address changes now
-and then, give the ASIAIR a fixed one in your router (a "DHCP reservation").
+and then, give the ASIAIR a fixed one in your router (a “DHCP reservation”).
 
 ## Step 4: send from a Mac
 
@@ -123,7 +123,7 @@ and then, give the ASIAIR a fixed one in your router (a "DHCP reservation").
 
    ![The planner's Send window on Windows: Send direct to the ASIAIR](../../docs/screenshots/send/win-planner-send.jpg)
 
-3. **Let the browser open the Plan Sender.** The first time, it asks; tick "Always allow" if you'd rather not be
+3. **Let the browser open the Plan Sender.** The first time, it asks; tick “Always allow” if you'd rather not be
    asked again.
 
    ![Chrome asking to open the ASIAIR Plan Sender](../../docs/screenshots/send/win-open-sender-prompt.jpg)
@@ -169,13 +169,13 @@ and OIII at 300 s, on the wheel's slots H and O).
 
 ## Troubleshooting
 
-- **"Couldn't reach … on port 4700":** the ASIAIR is off, has a different address, or isn't on your network. Check
+- **“Couldn't reach … on port 4700”:** the ASIAIR is off, has a different address, or isn't on your network. Check
   the address (step 3). On a Mac, the very first send can fail while macOS asks about local network access: allow
   it and send again. On Windows, allow the Plan Sender through the firewall if asked.
-- **"The ASIAIR rejected the key":** the key file isn't right. Check it starts with `-----BEGIN PRIVATE KEY-----`
+- **“The ASIAIR rejected the key”:** the key file isn't right. Check it starts with `-----BEGIN PRIVATE KEY-----`
   and ends with `-----END PRIVATE KEY-----`, with nothing missing (step 1).
-- **"A plan is running on the rig":** stop the running plan on the ASIAIR first, or send later.
-- **"The wheel has no slot matching …":** see *Filters by name* above. "No filter wheel was found" means the ASIAIR
+- **“A plan is running on the rig”:** stop the running plan on the ASIAIR first, or send later.
+- **“The wheel has no slot matching …”:** see *Filters by name* above. “No filter wheel was found” means the ASIAIR
   doesn't see a wheel: connect it in the ASIAIR app, or leave the filters off the lines.
 - **Nothing opens when you press Send to ASIAIR in the planner:** check the Plan Sender is installed and (on a Mac)
   has been opened once from Applications, then press it again. You can also press **Save as a file** in the planner
@@ -218,6 +218,6 @@ build/asiair-send rpc-send  my-plans.asiairplan --host 192.168.1.10 --key ~/.asi
 build/asiair-send rpc-delete --host 192.168.1.10 --key ~/.asiair-key.pem --plan-id 3          # delete a test plan
 ```
 
-`rpc-send` only writes plans named like a test ("Sender test …") unless you add `--yes`, and `rpc-delete` only
+`rpc-send` only writes plans named like a test (“Sender test …”) unless you add `--yes`, and `rpc-delete` only
 deletes those. The Windows Plan Sender's client is `helper/windows/sendwin/core.py`; the Mac's is
 `Sources/Core/AirRPC.swift` and `DirectSend.swift`.

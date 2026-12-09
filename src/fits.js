@@ -139,7 +139,7 @@ export async function readXisf(source, maxSide = MAX_SIDE) {
   let start = +loc[1];
   if (attrs.compression) {
     const [kind, , itemSize] = attrs.compression.split(':');
-    if (kind !== 'zlib' && kind !== 'zlib+sh') throw new Error(`XISF ${kind} compression can’t be read here. Save it uncompressed, with zlib, or as FITS.`);
+    if (kind !== 'zlib' && kind !== 'zlib+sh') throw new Error(`XISF ${kind} compression can’t be read here. Save it uncompressed, with zlib or as FITS.`);
     let raw = new Uint8Array(await new Response(blob.slice(start, start + +loc[2]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer());
     if (kind === 'zlib+sh') raw = unshuffle(raw, +itemSize || Math.abs(bitpix) / 8);
     data = new Blob([raw]);

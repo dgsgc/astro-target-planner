@@ -40,7 +40,7 @@ let outlines = null;
 let outlineNames = null;
 let session = null;
 let prefs = { key: '', hiddenJobs: [] };
-let picturesOn = true; // Sky view › Show › Your images
+let picturesOn = true; // Sky view → Show → Your images
 const $ = (sel) => document.querySelector(sel);
 
 // ---- storage ------------------------------------------------------------------
@@ -83,7 +83,7 @@ const sameFile = (a, b) => a && b && a.toLowerCase() === b.toLowerCase();
 
 // ---- reading files -------------------------------------------------------------
 
-const NO_SOLUTION_NO_KEY = 'has no plate solution in it. Add your astrometry.net key under Your images › Manage to have it solved there, or plate-solve it in Siril, PixInsight’s ImageSolver or ASTAP and add that copy.';
+const NO_SOLUTION_NO_KEY = 'has no plate solution in it. Add your astrometry.net key under Your images → Manage to have it solved there, or plate-solve it in Siril, PixInsight’s ImageSolver or ASTAP and add that copy.';
 
 /** A canvas as a file: PNG for our own renderings, JPEG for photos. */
 const canvasBlob = (canvas, type, quality) => new Promise((resolve) => canvas.toBlob(resolve, type, quality));
@@ -557,7 +557,7 @@ function drawOutlines() {
   }
   outlines.removeAll();
   outlineNames.removeAll();
-  // Sky view › Show › Your images off: no pictures, edges or names.
+  // Sky view → Show → Your images off: no pictures, edges or names.
   if (!picturesOn) return;
   for (const rec of images) {
     if (!rec.corners) continue;
@@ -852,7 +852,7 @@ async function addFile(file, count) {
       popDone();
       return;
     }
-    if (read.pcl) throw new Error(`${file.name} keeps its plate solution only in PixInsight’s own form. Save it as FITS from PixInsight, which writes the solution as FITS keywords${prefs.key ? '' : ', or add your astrometry.net key under Your images › Manage to have it solved there'}.`);
+    if (read.pcl) throw new Error(`${file.name} keeps its plate solution only in PixInsight’s own form. Save it as FITS from PixInsight, which writes the solution as FITS keywords${prefs.key ? '' : ', or add your astrometry.net key under Your images → Manage to have it solved there'}.`);
     if (!prefs.key) throw new Error(`${file.name} ${NO_SOLUTION_NO_KEY}`);
     popStep(1, { solving: true, thumb });
     const copy = await read.solveCopy();

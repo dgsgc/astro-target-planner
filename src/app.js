@@ -2024,7 +2024,7 @@ function setupTargetForm() {
     clearFound();
     findTarget(q).then((hit) => {
       if (!hit) {
-        status.textContent = `Couldn't find “${q}”. Try a catalogue name (NGC 7000, Sh2-155), a common name from the list, or type “RA, Dec”.`;
+        status.textContent = `Couldn't find “${q}”. Try a catalogue name (NGC 7000, Sh2-155), a common name from the list or type “RA, Dec”.`;
         return;
       }
       status.textContent = '';
@@ -2234,7 +2234,7 @@ async function bridgeCall(rig, path, body = {}) {
   let text;
   if (inApp) {
     const r = await ask({ op: 'post', url, body: JSON.stringify(body) });
-    if (!r?.ok) throw new Error(r?.timeout ? `No answer from ${base} in 8 s.` : `Couldn’t reach ${base}: ${r?.error || 'no answer'}.`);
+    if (!r?.ok) throw new Error(r?.timeout ? `No answer from ${base} in 8 seconds.` : `Couldn’t reach ${base}: ${r?.error || 'no answer'}.`);
     text = r.text;
   } else {
     if (location.protocol === 'https:') throw new Error('https');
@@ -2244,7 +2244,7 @@ async function bridgeCall(rig, path, body = {}) {
       const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: ctl.signal });
       text = await res.text();
     } catch (e) {
-      throw new Error(e.name === 'AbortError' ? `No answer from ${base} in 8 s.` : `Couldn’t reach ${base}.`);
+      throw new Error(e.name === 'AbortError' ? `No answer from ${base} in 8 seconds.` : `Couldn’t reach ${base}.`);
     } finally {
       clearTimeout(timer);
     }
@@ -2791,7 +2791,7 @@ function setupCsv() {
         const r = await ask({ op: 'post', url, body: JSON.stringify(file) });
         if (!r?.ok) {
           saStatus.textContent = r?.timeout
-            ? `No answer from ${url} in 8 s. Is the controller on and on the same WiFi? Check the address in the rig’s settings, or use Save send file.`
+            ? `No answer from ${url} in 8 seconds. Is the controller on and on the same WiFi? Check the address in the rig’s settings, or use Save send file.`
             : `Couldn’t reach ${url}: ${r?.error || 'no answer'}. Is the controller on and on the same WiFi? Check the address, or use Save send file.`;
           return;
         }
@@ -2815,7 +2815,7 @@ function setupCsv() {
     } catch (e) {
       const https = location.protocol === 'https:' && url.startsWith('http:');
       saStatus.textContent = e.name === 'AbortError'
-        ? `No answer from ${url} in 8 s. Is the controller on and on the same WiFi? Check the address in the rig’s settings, or use Save send file.`
+        ? `No answer from ${url} in 8 seconds. Is the controller on and on the same WiFi? Check the address in the rig’s settings, or use Save send file.`
         : https
           ? 'This browser won’t send from an https page to the controller (http). Open the planner from your computer (http://localhost), or use Save send file.'
           : `Couldn’t reach ${url}. Is the controller on and on the same WiFi? Check the address, or use Save send file.`;

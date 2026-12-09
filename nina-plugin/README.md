@@ -52,7 +52,7 @@ It isn't in N.I.N.A.'s plugin list yet, so it's installed by hand. It takes a co
 
 5. **Confirm on the Add page.** A new tab opens in your browser (on the device you're planning on) with the
    plugin's Add page, showing what will be added. Check the **Filters** (which of your N.I.N.A. filters each planner
-   filter becomes), pick a project (or leave "New project"), then press **Add to Target Scheduler**. Your filter
+   filter becomes), pick a project (or leave “New project”), then press **Add to Target Scheduler**. Your filter
    choices are remembered, so you only set them once.
 
    <img src="../docs/screenshots/send/nina-add-page.jpg" width="520" alt="The plugin's Add page: filters matched, a 6-panel mosaic going into a new project">
@@ -104,18 +104,18 @@ during the day; when you open the planner at dusk it reminds you, and **Send now
   it says whether it's on, and on which port. If it isn't listed there, the plugin didn't load. Check the folder is
   `…\Plugins\3.0.0\Mosaic Planner Bridge\MosaicPlannerBridge.dll` (not a folder inside a folder), that the zip was
   unblocked before extracting, and restart N.I.N.A.
-- **"Target Scheduler's database is a version this plugin doesn't know":** Target Scheduler has changed. Nothing
+- **“Target Scheduler's database is a version this plugin doesn't know”:** Target Scheduler has changed. Nothing
   was written. Check for a newer version of this plugin.
-- **"Target Scheduler's database is large":** each backup is a full copy, so 10 of them take about 10 times the
+- **“Target Scheduler's database is large”:** each backup is a full copy, so 10 of them take about 10 times the
   database's size. The Add page shows this once the database passes 250 MB. Delete old copies from
   `mosaic-planner-backups` if you need the space; Target Scheduler doesn't use them.
-- **"Not enough free disk space":** the drive can't hold another copy of the database with 500 MB to spare.
+- **“Not enough free disk space”:** the drive can't hold another copy of the database with 500 MB to spare.
   Nothing was added. Free up some space (old copies in `mosaic-planner-backups` can go), then press **Add** again.
-- **"Choose a filter for …":** the plugin couldn't tell which of your N.I.N.A. filters to use (none matched, or
-  two did, such as "Ha 3nm" and "Ha 7nm"). Pick it in the Filters list; it's remembered next time. If the list is
+- **“Choose a filter for …”:** the plugin couldn't tell which of your N.I.N.A. filters to use (none matched, or
+  two did, such as “Ha 3nm” and “Ha 7nm”). Pick it in the Filters list; it's remembered next time. If the list is
   empty, the N.I.N.A. profile has no filters set up yet (Options → Equipment → Filter Wheel).
 - **The address changes:** if the N.I.N.A. PC gets a new address from your router now and then, give it a fixed
-  one (a "DHCP reservation" in the router), or use its Tailscale address.
+  one (a “DHCP reservation” in the router), or use its Tailscale address.
 
 ## Settings
 

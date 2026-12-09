@@ -69,7 +69,7 @@ For each plan in the file it:
 2. creates a new plan with that name (plan options are left at the app's defaults)
 3. imports the panels with the app's **Import**
 4. adds each exposure line (type, exposure, gain, count, binning) to the first panel, and checks each line on screen
-5. gives every panel the same lines. When every line uses the camera's default gain, it answers the app's "Apply current sequence and settings to all importing targets" with **Apply**. When a line has its own gain, it uses the panel's **Copy Schedule to All** instead, because Apply drops the gain (the other panels get "Default Gain") while Copy Schedule to All keeps it, then opens the second and last panels to check their lines. If nothing was copied, it adds the lines to each panel itself (slower, about 10–15 seconds per line per panel), and ticks the panels again
+5. gives every panel the same lines. When every line uses the camera's default gain, it answers the app's “Apply current sequence and settings to all importing targets” with **Apply**. When a line has its own gain, it uses the panel's **Copy Schedule to All** instead, because Apply drops the gain (the other panels get “Default Gain”) while Copy Schedule to All keeps it, then opens the second and last panels to check their lines. If nothing was copied, it adds the lines to each panel itself (slower, about 10–15 seconds per line per panel), and ticks the panels again
 
 It never starts a plan, never presses the shutter or any mount, guiding, focus or camera control, and never changes or deletes your existing plans. It stops at the first thing it doesn't expect and says what happened. When it stops, it saves a description of the screen to your Desktop (`plan-sender-debug-….txt`), which helps if you report a problem.
 
@@ -77,7 +77,7 @@ It never starts a plan, never presses the shutter or any mount, guiding, focus o
 
 - **Filters:** each line's filter is picked from the wheel's slot names (L, R, G, B, Ha, OIII and SII also match Lum, Red, Grn, Blu, H, O, S, Sul and the like, in any case). A filter that matches no slot, or more than one, is left as the app had it and listed at the end; set it in the ASIAIR app. The wheel must be connected in the ASIAIR app, so its slots show.
 - **Plan options** (auto guiding, meridian flip, cooling, start and end times, end-of-plan actions) are left at the app's defaults. Set them in the app afterwards.
-- **Pop-ups:** if the ASIAIR app shows a message while Plan Sender works (for example "Device Changed"), Plan Sender stops. Close the message, delete the half-made plan in the app, and send again.
+- **Pop-ups:** if the ASIAIR app shows a message while Plan Sender works (for example “Device Changed”), Plan Sender stops. Close the message, delete the half-made plan in the app, and send again.
 - **Updates to the ASIAIR app** can move or rename its controls. If Plan Sender stops working after an update, please report it.
 - The ASIAIR app's window should stay its normal size.
 
@@ -118,6 +118,6 @@ build/asiair-send rpc-delete --host 192.168.1.10 --key ~/.asiair-key.pem --plan-
 
 ## How it finds things
 
-- **Named controls:** most of the ASIAIR app's controls have accessibility names ("Import", "Confirm", "Bin2", "plan copy"…), and Plan Sender only presses those.
+- **Named controls:** most of the ASIAIR app's controls have accessibility names (“Import”, “Confirm”, “Bin2”, “plan copy”…), and Plan Sender only presses those.
 - **Unnamed buttons:** the two that have no name (the plan-page button and the plan-list button) are found by their exact place next to named ones. After each press, Plan Sender checks that the expected screen appeared.
 - **Pop-ups:** the app's pop-ups are invisible to accessibility, so their buttons are tapped at their measured spot, only while the page underneath shows that the pop-up should be there.
