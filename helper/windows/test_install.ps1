@@ -32,7 +32,7 @@ Start-Sleep 2
 
 Write-Host "== update over 0.1.4 (named ASIAIR Plan Sender before the rename)"
 $Old = Join-Path $env:TEMP "old-sender-setup.exe"
-Invoke-WebRequest "https://github.com/dgsgc/astro-target-planner/releases/download/sender-win-v0.1.4/ASIAIR-Plan-Sender-Setup.exe" -OutFile $Old
+Invoke-WebRequest "https://github.com/dgsgc/astro-target-planner/releases/download/sender-win-v0.2.0/ASIAIR-Plan-Sender-Setup.exe" -OutFile $Old
 Start-Process $Old -ArgumentList "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART" -Wait
 $OldApp = Join-Path $env:LOCALAPPDATA "Programs\ASIAIR Plan Sender"
 $OldLnk = Join-Path ([Environment]::GetFolderPath("Programs")) "ASIAIR Plan Sender.lnk"
