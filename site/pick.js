@@ -59,8 +59,8 @@
         if (a) document.querySelectorAll('[data-asset="' + attr + '"]').forEach(el => el.href = a.browser_download_url);
         document.querySelectorAll('[data-ver="' + attr + '"]').forEach(el => el.textContent = "Version " + ver(rel.tag_name).join(".") + ". " + text);
       };
-      set(newest("sender-v"), "ASIAIR-Plan-Sender.zip", "sender", "", "Apple Silicon, macOS 13 or later.");
-      set(newest("sender-win-v"), "ASIAIR-Plan-Sender-Setup.exe", "sender-win", "", "Windows 10 or 11.");
+      set(newest("sender-v"), "Astro-Plan-Sender.zip", "sender", "", "Apple Silicon, macOS 13 or later.");
+      set(newest("sender-win-v"), "Astro-Plan-Sender-Setup.exe", "sender-win", "", "Windows 10 or 11.");
       set(newest("nina-v"), /^MosaicPlannerBridge-.*\.zip$/, "nina", "", "N.I.N.A. 3.2 or later.");
     } catch (e) { /* keep the links in the page */ }
   })();

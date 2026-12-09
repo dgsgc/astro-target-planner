@@ -46,7 +46,7 @@
   <div class="wrap">
     <p class="kicker">ASIAIR · Mac or Windows · recommended</p>
     <h2>Direct send</h2>
-    <p class="lead">The free <b>ASIAIR Plan Sender</b> writes each plan straight to the ASIAIR over the ASIAIR's own connection: every mosaic panel as a target, and every exposure line with its filter, gain, count and binning. It takes a few seconds, and it doesn't need the ASIAIR app or the mouse.</p>
+    <p class="lead">The free <b>Astro Plan Sender</b> writes each plan straight to the ASIAIR over the ASIAIR's own connection: every mosaic panel as a target, and every exposure line with its filter, gain, count and binning. It takes a few seconds, and it doesn't need the ASIAIR app or the mouse.</p>
     <div class="need card">
       <h3>What you need</h3>
       <ul>
@@ -80,13 +80,13 @@ if ($t -match '(?s)-----BEGIN [A-Z ]*PRIVATE KEY-----.*?-----END [A-Z ]*PRIVATE 
       <li id="install">
         <h3>Install the Plan Sender</h3>
         <div data-for="asiair:mac"><h4 class="oslabel">On a Mac</h4>
-            <p>Download the Plan Sender, unzip it and move <b>ASIAIR Plan Sender</b> to Applications. The first time, macOS asks whether to open an app downloaded from the internet: press <b>Open</b>. It's signed and notarised by Apple.</p>
-            <p><a class="btn" data-asset="sender" href="https://github.com/dgsgc/astro-target-planner/releases/download/sender-v0.1.15/ASIAIR-Plan-Sender.zip">Download for Mac</a></p>
+            <p>Download the Plan Sender, unzip it and move <b>Astro Plan Sender</b> to Applications. The first time, macOS asks whether to open an app downloaded from the internet: press <b>Open</b>. It's signed and notarised by Apple. Had the older ASIAIR Plan Sender? Move it to the Bin: your settings carry over.</p>
+            <p><a class="btn" data-asset="sender" href="https://github.com/dgsgc/astro-target-planner/releases/download/sender-v0.2.0/Astro-Plan-Sender.zip">Download for Mac</a></p>
             <p class="small">Direct send doesn't need the Accessibility permission the Plan Sender may ask about: that's only for <a href="#asiair-app">sending through the ASIAIR app</a>.</p>
           </div>
         <div data-for="asiair:win"><h4 class="oslabel">On Windows</h4>
-            <p>Download the installer and run it. It installs for your user only, so no administrator is needed. If SmartScreen says it protected your PC, press <b>More info</b> and <b>Run anyway</b>.</p>
-            <p><a class="btn" data-asset="sender-win" href="https://github.com/dgsgc/astro-target-planner/releases/download/sender-win-v0.1.4/ASIAIR-Plan-Sender-Setup.exe">Download for Windows</a></p>
+            <p>Download the installer and run it. It installs for your user only, so no administrator is needed. If SmartScreen says it protected your PC, press <b>More info</b> and <b>Run anyway</b>. Had the older ASIAIR Plan Sender? Just run the new installer over it.</p>
+            <p><a class="btn" data-asset="sender-win" href="https://github.com/dgsgc/astro-target-planner/releases/download/sender-win-v0.2.0/Astro-Plan-Sender-Setup.exe">Download for Windows</a></p>
             <p class="small">The window runs in Microsoft Edge's app mode, which every Windows 10 and 11 PC has. It talks only to your ASIAIR, never to the internet.</p>
           </div>
       </li>
@@ -101,7 +101,7 @@ if ($t -match '(?s)-----BEGIN [A-Z ]*PRIVATE KEY-----.*?-----END [A-Z ]*PRIVATE 
         <h3>Send</h3>
         <div data-for="asiair:mac"><h4 class="oslabel">On a Mac</h4>
             <div class="pair"><div>
-              <p><b>In the planner,</b> plan the target and add its exposure lines (with a filter on each line for a mono camera). Press <b>Send…</b>, tick the targets and press <b>Send to ASIAIR</b>. The first time, your browser asks whether to open ASIAIR Plan Sender: allow it.</p>
+              <p><b>In the planner,</b> plan the target and add its exposure lines (with a filter on each line for a mono camera). Press <b>Send…</b>, tick the targets and press <b>Send to ASIAIR</b>. The first time, your browser asks whether to open Astro Plan Sender: allow it.</p>
             </div><a class="shot zoom" href="../img/send/mac-planner-send.jpg"><img src="../img/send/mac-planner-send.jpg" width="900" height="822" loading="lazy" alt="The planner's Send window on a Mac, with Send to ASIAIR"></a></div>
             <div class="pair"><div>
               <p><b>In the Plan Sender, tick Direct send</b> (it stays ticked). Check the <b>ASIAIR address</b>, and the first time press <b>Change…</b> to pick your <code>asiair-key.pem</code> (it's remembered). Then press <b>Send direct to ASIAIR</b>.</p>
@@ -117,7 +117,7 @@ if ($t -match '(?s)-----BEGIN [A-Z ]*PRIVATE KEY-----.*?-----END [A-Z ]*PRIVATE 
             </div><a class="shot zoom" href="../img/send/win-planner-send.jpg"><img src="../img/send/win-planner-send.jpg" width="585" height="525" loading="lazy" alt="The planner's Send window on Windows: Send direct to the ASIAIR"></a></div>
             <div class="pair"><div>
               <p><b>Let the browser open the Plan Sender.</b> The first time it asks; tick “Always allow” if you'd rather not be asked again.</p>
-            </div><a class="shot zoom" href="../img/send/win-open-sender-prompt.jpg"><img src="../img/send/win-open-sender-prompt.jpg" width="600" height="270" loading="lazy" alt="Chrome asking to open the ASIAIR Plan Sender"></a></div>
+            </div><a class="shot zoom" href="../img/send/win-open-sender-prompt.jpg"><img src="../img/send/win-open-sender-prompt.jpg" width="600" height="270" loading="lazy" alt="Chrome asking to open the Astro Plan Sender"></a></div>
             <div class="pair narrow"><div>
               <p><b>Check the address and choose your key.</b> The Plan Sender opens with the plans ticked. Check the <b>ASIAIR address</b>, and the first time press <b>Choose…</b> and pick your <code>asiair-key.pem</code> (it's remembered). If Windows Firewall asks, allow it on private networks. Press <b>Send direct to ASIAIR</b>.</p>
             </div><a class="shot zoom" href="../img/send/win-sender.jpg"><img src="../img/send/win-sender.jpg" width="554" height="822" loading="lazy" alt="The Windows Plan Sender with the plan, the ASIAIR address and the key file"></a></div>
@@ -125,7 +125,7 @@ if ($t -match '(?s)-----BEGIN [A-Z ]*PRIVATE KEY-----.*?-----END [A-Z ]*PRIVATE 
               <p><b>It says Sent in a few seconds.</b> Close the window when you're done.</p>
             </div><a class="shot zoom" href="../img/send/win-sender-sent.jpg"><img src="../img/send/win-sender-sent.jpg" width="554" height="822" loading="lazy" alt="The Windows Plan Sender after sending: Sent, nothing started"></a></div>
           </div>
-        <p id="through-monitor"><b>Use Astro Rig Monitor?</b> An ASIAIR lets in only two devices, so with the ASIAIR app and the monitor connected, another computer is turned away. Turn on the monitor's relay (its setup page, the rig's <b>More → Let other tools reach this ASIAIR through this computer</b>) and fill in <b>Through monitor</b> in the Plan Sender: the monitor's computer and the rig's relay port (14700 for the first rig). The Plan Sender tries that first, and the ASIAIR directly if the monitor doesn't answer.</p>
+        <p id="through-monitor"><b>Use Astro Rig Monitor?</b> An ASIAIR lets in only two devices, so with the ASIAIR app and the monitor connected, another computer is turned away. Turn on the monitor's relay (its setup page, the rig's <b>More → Let other tools reach this ASIAIR through this computer</b>). The Plan Sender finds it by itself on your home network and fills in <b>Through monitor</b> (or press <b>Find</b>, or type the monitor's computer and the rig's relay port, 14700 for the first rig). It tries that first, and the ASIAIR directly if the monitor doesn't answer.</p>
       </li>
 
       <li id="check">
@@ -174,7 +174,7 @@ if ($t -match '(?s)-----BEGIN [A-Z ]*PRIVATE KEY-----.*?-----END [A-Z ]*PRIVATE 
     <h2>Through the ASIAIR app for Mac</h2>
     <p class="lead">No key? The same Mac Plan Sender can enter the plans into ZWO's ASIAIR app for Mac the way you would, through macOS Accessibility. It's slower (about a minute per plan) and you leave the mouse alone while it works.</p>
     <ol class="gsteps">
-      <li><h3>Install and allow it</h3><p>Install the Mac Plan Sender as <a href="#install">above</a>. The first time, it offers to open System Settings → Privacy &amp; Security → <b>Accessibility</b>: turn on <b>ASIAIR Plan Sender</b>.</p></li>
+      <li><h3>Install and allow it</h3><p>Install the Mac Plan Sender as <a href="#install">above</a>. The first time, it offers to open System Settings → Privacy &amp; Security → <b>Accessibility</b>: turn on <b>Astro Plan Sender</b>.</p></li>
       <li><h3>Open the ASIAIR app</h3><p>Connect it to the ASIAIR and go into the device, so it shows its main screen, not the list of devices.</p></li>
       <li><div class="pair"><div><h3>Send with Direct send unticked</h3><p>In the planner press <b>Send to ASIAIR</b>; in the Plan Sender leave <b>Direct send</b> unticked and press <b>Send to ASIAIR</b>. Don't use the mouse or keyboard until it says it's done, and keep the Mac unlocked.</p></div><a class="shot zoom" href="../img/send/mac-app-sender.jpg"><img src="../img/send/mac-app-sender.jpg" width="1200" height="620" loading="lazy" alt="The Plan Sender with a plan, ready to send through the ASIAIR app"></a></div></li>
       <li><h3>Check the plan and start it</h3><p>As with direct send. Plan options (guiding, flip, cooling, times) are left at the app's defaults, and a filter it can't match is listed at the end for you to set.</p></li>
