@@ -91,9 +91,16 @@ var r5 = TsDatabase.Add(db, new AddRequest { ProfileId = profile, ProjectName = 
 Check(r5.TemplateChoices.SequenceEqual(new[] { "Ha → Ha" }), "no match: oldest Ha template used and reported: " + string.Join("; ", r5.TemplateChoices));
 
 // A database from a newer Target Scheduler is refused.
+int schemaWas = TsDatabase.SchemaVersion(db);
 new SqliteCommand("PRAGMA user_version = 99", db).ExecuteNonQuery();
 try { TsDatabase.Add(db, r3Req(), 2, DateTime.Now); Check(false, "newer schema refused"); } catch (TsException) { Check(true, "newer schema refused"); }
-new SqliteCommand("PRAGMA user_version = 23", db).ExecuteNonQuery();
+new SqliteCommand($"PRAGMA user_version = {schemaWas}", db).ExecuteNonQuery();
+
+// From schema 24 (N.I.N.A. 3.3 builds) targets have a priority; ours must get Target Scheduler's "Default" (-1).
+if (schemaWas >= 24) {
+    long prio = (long)new SqliteCommand($"SELECT COUNT(*) FROM target WHERE projectid = {r1.ProjectId} AND (priority IS NULL OR priority <> -1)", db).ExecuteScalar()!;
+    Check(prio == 0, "new targets have Target Scheduler's Default priority (-1)");
+}
 
 Console.WriteLine(fails == 0 ? "ALL PASSED" : $"{fails} FAILED");
 return fails;

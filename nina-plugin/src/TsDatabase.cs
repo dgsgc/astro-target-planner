@@ -79,8 +79,11 @@ namespace MosaicPlannerBridge {
     }
 
     public static class TsDatabase {
-        /// <summary>Schema versions (PRAGMA user_version) this code has been checked against.</summary>
-        public static readonly int[] KnownSchemaVersions = { 23 };
+        /// <summary>Schema versions (PRAGMA user_version) this code has been checked against. 23 is Target Scheduler
+        /// 5.9 to 5.11 (N.I.N.A. 3.2); 24 to 28 are the N.I.N.A. 3.3 builds (release/nightly-3.3), which only add
+        /// columns with defaults: target.priority (-1, TS's own "Default" for a new target) and settings in
+        /// profilepreference, a table this code never writes.</summary>
+        public static readonly int[] KnownSchemaVersions = { 23, 24, 25, 26, 27, 28 };
 
         // Limits on what one send may contain. The planner stays far inside them; they stop a
         // hand-made request from writing nonsense.
