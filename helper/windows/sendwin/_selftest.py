@@ -64,6 +64,33 @@ def main() -> int:
     url = "asiairplan://send#p=" + base64.urlsafe_b64encode(data).decode().rstrip("=")
     check(core.decode_link(url) == data, "link decode")
 
+    # reading plans for the planner (no rig: the conversion and the links)
+    got = core.plans_to_projects([
+        {"id": 1, "plan_name": "NGC 7000", "enable": True, "targets": [
+            {"target_name": "NGC 7000_1-1", "target_coord": [20.9, 44.0], "seqs": [
+                {"type": "light", "filter": 4, "exp": 300, "gain": -10000, "bin": 1, "repeat": 20, "lapsed": 7, "enable": True},
+                {"type": "dark", "filter": 0, "exp": 300, "repeat": 10}]},
+            {"target_name": "NGC 7000_1-2", "target_coord": [21.0, 44.0], "seqs": []}]},
+        {"id": 2, "plan_name": "Plan 2", "targets": [{"target_name": "M 31", "target_coord": [0.712, 41.27], "seqs": [
+            {"type": "light", "filter": 9, "exp": 60, "gain": 0, "repeat": 5, "lapsed": 9}]}]},
+        {"id": 3, "plan_name": "Empty", "targets": []}], WHEEL)
+    check(len(got) == 2 and got[0]["name"] == "NGC 7000" and got[0]["isMosaic"], "read: mosaic plan")
+    line = got[0]["targets"][0]["plans"]
+    check(len(line) == 1 and line[0]["filter"] == "S" and "gain" not in line[0] and line[0]["accepted"] == 7, "read: light line")
+    check(abs(got[0]["targets"][0]["ra"] - 313.5) < 1e-9, "read: RA hours -> degrees")
+    check(got[1]["name"] == "M 31" and got[1]["targets"][0]["plans"][0]["filter"] == "" and got[1]["targets"][0]["plans"][0]["gain"] == 0, "read: single target")
+    check(core.allowed_back("https://astroimagingtools.com/astro-target-planner/app/?a#b") == "https://astroimagingtools.com/astro-target-planner/app/", "read: back address")
+    check(core.allowed_back("https://astroimagingtools.com.evil.example/") is None, "read: look-alike refused")
+    rl = {"v": 1, "id": "abc", "rig": {"id": "r1", "name": "RC6", "host": "air.local"}, "back": "http://localhost:8765/"}
+    req = core.decode_read_link("asiairplan://read#r=" + base64.urlsafe_b64encode(json.dumps(rl).encode()).decode().rstrip("="))
+    check(req and req["host"] == "air.local" and req["back"] == "http://localhost:8765/", "read: link parsed")
+    bad = dict(rl, back="https://evil.example/")
+    check(core.decode_read_link("asiairplan://read#r=" + base64.urlsafe_b64encode(json.dumps(bad).encode()).decode().rstrip("=")) is None, "read: other site refused")
+    import zlib
+    packed = core.encode_payload({"projects": got})
+    raw = zlib.decompress(base64.urlsafe_b64decode(packed + "=" * (-len(packed) % 4)), -15)
+    check(json.loads(raw)["projects"][0]["name"] == "NGC 7000", "read: payload round trip")
+
     print("sendwin self-test OK, version", __import__("sendwin").__version__)
     return 0
 

@@ -27,6 +27,15 @@ step-by-step instructions, with screenshots: **[Send plans straight to your ASIA
 
 **Through the ASIAIR app:** leave **Direct send** unticked. The rest of this page is about this way.
 
+## Reading plans back for the planner
+
+In the planner, **Import targets… → From the ASIAIR → Read plans with Astro Plan Sender** opens the Plan Sender
+(1.1 or later) with a **Read plans** button. It reads every plan on the ASIAIR through direct send (the same address,
+key and Astro Rig Monitor relay) and opens the planner again with them, where you tick the ones to import. A mosaic
+comes back as one target you can extend, with its exposure lines and the frames already taken as progress. Reading
+only asks the ASIAIR for its plans and the filter wheel's names: nothing on the ASIAIR is created, changed or
+started.
+
 ## What you need
 
 - A Mac with Apple silicon (M1 or later), macOS 13 or later.
@@ -37,7 +46,7 @@ step-by-step instructions, with screenshots: **[Send plans straight to your ASIA
 
 ## Install
 
-1. Download `Astro-Plan-Sender.zip` from [its release](https://github.com/dgsgc/astro-target-planner/releases/tag/sender-v1.0.1), unzip it, and move **Astro Plan Sender** to Applications.
+1. Download `Astro-Plan-Sender.zip` from [its release](https://github.com/dgsgc/astro-target-planner/releases/tag/sender-v1.1.0), unzip it, and move **Astro Plan Sender** to Applications.
 2. **First opening:** macOS asks whether to open an app downloaded from the internet: press **Open**. The app is signed with a Developer ID and notarised by Apple. (Coming from 0.1.12 or earlier? See step 3 for Accessibility.)
 3. **For sending through the ASIAIR app only, allow it to operate other apps:** the first time, Plan Sender shows a button to open the right settings page. In System Settings → Privacy & Security → **Accessibility**, turn on **Astro Plan Sender**. Updates keep this permission. If Plan Sender ever asks while it is switched on there, the setting belongs to an older copy: remove it with **−**, add the app again with **+** and switch it on. Direct send doesn't need this.
 

@@ -155,6 +155,8 @@ final class Model: ObservableObject {
         error = nil
         do {
             let f = try PlanFile.load(data, name: source)
+            readRequest = nil
+            readDone = nil
             fileURL = nil
             sourceName = source
             plans = f.plans
@@ -172,6 +174,8 @@ final class Model: ObservableObject {
         error = nil
         do {
             let f = try PlanFile.load(url)
+            readRequest = nil
+            readDone = nil
             fileURL = url
             sourceName = nil
             plans = f.plans
@@ -274,6 +278,74 @@ final class Model: ObservableObject {
         }
     }
 
+    // MARK: reading plans for the planner's Import targets (read-only)
+
+    /// Set when the planner asked for the plans on an ASIAIR (asiairplan://read).
+    @Published var readRequest: ReadRequest?
+    /// Shown when the plans have gone back to the planner.
+    @Published var readDone: String?
+
+    func startRead(_ req: ReadRequest) {
+        guard !running else { return }
+        readRequest = req
+        readDone = nil
+        error = nil
+        log = []
+        finished = nil
+        plans = []
+        chosen = []
+        directMode = true   // reading needs the direct connection and the key
+        if let h = req.host { directHost = h }
+        findRelay(manual: false)
+    }
+
+    var canRead: Bool {
+        !running && readRequest != nil
+            && !directHost.trimmingCharacters(in: .whitespaces).isEmpty && !directKeyPath.isEmpty
+    }
+
+    func readPlans() {
+        guard let req = readRequest, canRead else { return }
+        let host = directHost.trimmingCharacters(in: .whitespaces)
+        let keyPath = (directKeyPath as NSString).expandingTildeInPath
+        let relay = directRelay
+        running = true
+        error = nil
+        readDone = nil
+        log = ["Reading the plans on \(host)\(relay.isEmpty ? "" : ", through Astro Rig Monitor at \(relay) if it answers")…"]
+        Thread.detachNewThread { [weak self] in
+            var problem: String?
+            var result: PlanRead.Result?
+            do {
+                let keyPEM = try String(contentsOfFile: keyPath, encoding: .utf8)
+                result = try PlanRead.read(req, host: host, keyPEM: keyPEM, relay: relay)
+            } catch {
+                problem = "\(error)"
+            }
+            Task { @MainActor in
+                guard let self else { return }
+                self.running = false
+                if let r = result {
+                    self.rememberHost(host)
+                    self.log.append("✓ \(r.plans) plan\(r.plans == 1 ? "" : "s"), \(r.targets) target\(r.targets == 1 ? "" : "s"), read \(r.route)")
+                    self.readRequest = nil
+                    self.readDone = r.plans == 0
+                        ? "The ASIAIR at \(host) has no plans with targets. The planner has been told."
+                        : "\(r.plans == 1 ? "The plan is" : "\(r.plans) plans are") back in the Astro Target Planner: tick the ones to import there. Nothing on the ASIAIR was changed. You can close \(appName) now."
+                    NSWorkspace.shared.open(r.url)
+                } else if let problem {
+                    var msg = problem
+                    if problem.contains("Couldn’t reach") || problem.contains("Couldn't reach") {
+                        msg += " If this is the first time, allow local network access when macOS asks, then try again."
+                    }
+                    self.error = msg
+                    self.log.append("Stopped: \(msg)")
+                    NSApp.activate(ignoringOtherApps: true)
+                }
+            }
+        }
+    }
+
     func stop() {
         sender?.stopRequested = true
         log.append("Stopping after the current step…")
@@ -322,15 +394,28 @@ struct ContentView: View {
                         .disabled(model.running)
                 }
             }
+            if let req = model.readRequest { readArea(req) }
+            if let done = model.readDone {
+                HStack(alignment: .top, spacing: 10) {
+                    Image(systemName: "checkmark.circle.fill").font(.title3).foregroundStyle(.green)
+                    (Text("Read. ").bold() + Text(done)).font(.callout).fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 0)
+                }
+                .padding(12)
+                .background(RoundedRectangle(cornerRadius: 8).fill(Color.green.opacity(0.14)))
+                .overlay(RoundedRectangle(cornerRadius: 8).stroke(Color.green.opacity(0.5)))
+            }
+            if model.readRequest == nil {
             Text(model.directMode
                  ? "Writes plans from the Astro Target Planner straight to your ASIAIR, exposures and filters included. Each plan becomes its own ASIAIR plan; nothing is started."
                  : "Enters plans from the Astro Target Planner through the ASIAIR app for Mac, exposures included. Each plan becomes its own ASIAIR plan; nothing is started.")
                 .font(.callout).foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
+            }
 
             directArea
 
-            if !model.directMode {
+            if model.readRequest == nil && !model.directMode {
                 if !model.trusted {
                     Banner(symbol: "lock.shield", tint: .orange,
                            text: "\(appName) needs permission to operate the ASIAIR app. Allow it under Privacy & Security → Accessibility (if it is already listed and switched on, remove it with − and add it again with +), then come back.") {
@@ -378,6 +463,7 @@ struct ContentView: View {
 
             // Send row: the button sits on the right; the left shows why it's off
             // (when disabled) or the don't-touch warning (Accessibility route).
+            if model.readRequest == nil && model.readDone == nil {
             HStack(spacing: 10) {
                 if let reason = model.disabledReason {
                     Label(reason, systemImage: "info.circle").font(.caption).foregroundStyle(.secondary)
@@ -398,6 +484,7 @@ struct ContentView: View {
                 }
                 .keyboardShortcut(.defaultAction)
                 .disabled(!model.canSend)
+            }
             }
 
             if let f = model.finished {
@@ -442,7 +529,7 @@ struct ContentView: View {
             }
 
             // "From the planner" / open a file: an optional step, kept at the bottom.
-            fileArea
+            if model.readRequest == nil { fileArea }
         }
         .padding(18)
         }
@@ -452,6 +539,34 @@ struct ContentView: View {
         } message: {
             Text("\(appName) will bring the ASIAIR app to the front and move the mouse and keyboard for it. Don’t touch the mouse or keyboard until it says it’s done: about a minute per plan.")
         }
+    }
+
+    /// The planner's Import targets asked for the plans on an ASIAIR: read them (nothing is changed).
+    func readArea(_ req: ReadRequest) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("Read plans for the planner").font(.title3.bold())
+            Text("The Astro Target Planner asked for the plans on \(req.rigName.isEmpty ? "your ASIAIR" : req.rigName). \(appName) only reads them: their targets, exposure lines and the frames already taken go back to the planner, where you tick the ones to import. Nothing on the ASIAIR is changed. It needs the direct-send settings below (the ASIAIR’s address and your key).")
+                .font(.callout).foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+            HStack(spacing: 10) {
+                if model.directKeyPath.isEmpty {
+                    Label("Choose your RSA key file below.", systemImage: "info.circle").font(.caption).foregroundStyle(.secondary)
+                } else if model.directHost.trimmingCharacters(in: .whitespaces).isEmpty {
+                    Label("Enter your ASIAIR’s address below.", systemImage: "info.circle").font(.caption).foregroundStyle(.secondary)
+                }
+                Spacer()
+                if model.running { ProgressView().controlSize(.small) }
+                Button("Cancel") { model.readRequest = nil; model.log = [] }.disabled(model.running)
+                Button { model.readPlans() } label: {
+                    Label("Read plans", systemImage: "square.and.arrow.down").frame(minWidth: 110)
+                }
+                .keyboardShortcut(.defaultAction)
+                .disabled(!model.canRead)
+            }
+        }
+        .padding(12)
+        .background(RoundedRectangle(cornerRadius: 8).fill(Color.plannerTeal.opacity(0.12)))
+        .overlay(RoundedRectangle(cornerRadius: 8).stroke(Color.plannerTeal.opacity(0.5)))
     }
 
     var fileArea: some View {
@@ -496,7 +611,7 @@ struct ContentView: View {
             Toggle(isOn: Binding(get: { model.directMode }, set: { model.directMode = $0 })) {
                 Text("Direct send").font(.subheadline.weight(.medium))
             }
-            .disabled(model.running)
+            .disabled(model.running || model.readRequest != nil)
 
             if !model.directMode {
                 Text(LocalizedStringKey(directOffHint))

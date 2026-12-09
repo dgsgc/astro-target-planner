@@ -3,6 +3,7 @@
 Invoked by Windows with the planner's link or a send file:
 
     pythonw -s -B -m sendwin "asiairplan://send#p=<base64url>"
+    pythonw -s -B -m sendwin "asiairplan://read#r=<base64url>"   (read plans for the planner)
     pythonw -s -B -m sendwin "C:\\path\\to\\plans.asiairplan"
     pythonw -s -B -m sendwin               (opens empty: use the planner's Send)
 
@@ -38,9 +39,15 @@ def load_plans(arg: str | None):
 
 def main():
     arg = sys.argv[1] if len(sys.argv) > 1 else None
-    plans, link_host = load_plans(arg)
+    read = None
+    if arg and arg.lower().startswith("asiairplan://read"):
+        # From the planner's Import targets: read the plans on the ASIAIR and hand them back.
+        read = core.decode_read_link(arg) or {"bad": True}
+        plans, link_host = [], read.get("host")
+    else:
+        plans, link_host = load_plans(arg)
 
-    url, httpd, state = server.serve(plans, link_host=link_host)
+    url, httpd, state = server.serve(plans, link_host=link_host, read=read)
     paths.open_app_window(url)
 
     # Stay up while the window is open: it pings; close on an explicit close

@@ -1,5 +1,7 @@
 // Astro Plan Sender: a small window that takes a send file from the
-// Astro Target Planner and enters its plans into the ASIAIR app for Mac.
+// Astro Target Planner and enters its plans into the ASIAIR app for Mac (or
+// writes them straight to the ASIAIR), and reads an ASIAIR's plans back for the
+// planner's Import targets.
 
 import AppKit
 import ApplicationServices
@@ -30,7 +32,17 @@ struct PlanSenderApp: App {
 final class AppDelegate: NSObject, NSApplicationDelegate {
     func application(_ application: NSApplication, open urls: [URL]) {
         guard let url = urls.first else { return }
-        if url.scheme == PlanLink.scheme {
+        if url.scheme == PlanLink.scheme && url.host == "read" {
+            // From the planner's Import targets → From the ASIAIR: read the plans and hand them back.
+            Task { @MainActor in
+                if let req = ReadRequest.from(url) {
+                    Model.shared.startRead(req)
+                } else {
+                    Model.shared.error = "The planner's link to read plans was damaged. Press Read plans in the planner's Import targets again."
+                }
+                NSApp.activate(ignoringOtherApps: true)
+            }
+        } else if url.scheme == PlanLink.scheme {
             // From the online planner's Send to ASIAIR: the plans are in the link.
             Task { @MainActor in
                 if let data = PlanLink.data(from: url) {

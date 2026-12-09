@@ -423,3 +423,150 @@ def delete_test_plan(plan_id: int, host: str, key_pem: str):
         air.call("delete_plan", [{"plan_id": plan_id}])
     finally:
         air.close()
+
+
+# ---- reading plans for the planner's Import targets (mirror of PlanRead.swift) --
+# Read-only: test_connection, the key handshake, get_plan and get_wheel_setting.
+# The planner opens `asiairplan://read#r=<base64url JSON {v, id, rig: {id, name, host}, back}>`;
+# the plans go back by opening `back` with `#asiair=<raw DEFLATE, base64url JSON>`.
+
+MAX_LINK = 30000   # Windows hands links to the browser on a command line
+
+
+def _b64url_decode(s: str) -> bytes | None:
+    s = s.replace("-", "+").replace("_", "/")
+    s += "=" * (-len(s) % 4)
+    try:
+        return base64.b64decode(s)
+    except (ValueError, base64.binascii.Error):
+        return None
+
+
+def allowed_back(s: str) -> str | None:
+    """The planner's address to hand the plans back to, without query or #; None for any other site."""
+    from urllib.parse import urlsplit, urlunsplit
+    try:
+        u = urlsplit(s or "")
+        host = (u.hostname or "").lower()
+    except ValueError:
+        return None
+    if u.username or u.password:
+        return None
+    ok = (u.scheme == "https" and host in ("astroimagingtools.com", "dgsgc.github.io")) \
+        or (u.scheme == "http" and host in ("localhost", "127.0.0.1"))
+    return urlunsplit((u.scheme, u.netloc, u.path or "/", "", "")) if ok else None
+
+
+def decode_read_link(url: str) -> dict | None:
+    """`asiairplan://read#r=…` -> {id, rig_id, rig_name, host, back}, or None if damaged or pointing elsewhere."""
+    if not url.lower().startswith("asiairplan://read"):
+        return None
+    frag = url.split("#", 1)[1] if "#" in url else ""
+    b64 = next((p[2:] for p in frag.split("&") if p.startswith("r=")), None)
+    data = _b64url_decode(b64) if b64 else None
+    try:
+        o = json.loads(data) if data else None
+    except ValueError:
+        return None
+    if not isinstance(o, dict) or not isinstance(o.get("id"), str) or len(o["id"]) > 40:
+        return None
+    back = allowed_back(o.get("back") if isinstance(o.get("back"), str) else "")
+    if not back:
+        return None
+    rig = o.get("rig") if isinstance(o.get("rig"), dict) else {}
+    host = (rig.get("host") or "").strip() if isinstance(rig.get("host"), str) else ""
+    return {"id": o["id"], "rig_id": str(rig.get("id") or ""), "rig_name": str(rig.get("name") or ""),
+            "host": host or None, "back": back}
+
+
+def _int(v, default=0):
+    return v if isinstance(v, int) and not isinstance(v, bool) else default
+
+
+def _num(v):
+    return float(v) if isinstance(v, (int, float)) and not isinstance(v, bool) else None
+
+
+def plans_to_projects(plans, wheel: list[str]) -> list[dict]:
+    """ASIAIR plans in the planner's import shape: one project per plan, its targets with
+    J2000 RA/Dec in degrees, and the light lines with frames asked for and taken."""
+    import math
+    out = []
+    for p in plans or []:
+        if not isinstance(p, dict):
+            continue
+        targets = []
+        for t in p.get("targets") or []:
+            c = t.get("target_coord") if isinstance(t, dict) else None
+            if not isinstance(c, list) or len(c) < 2:
+                continue
+            ra_h, dec = _num(c[0]), _num(c[1])
+            if ra_h is None or dec is None or not math.isfinite(ra_h) or not math.isfinite(dec) or abs(dec) > 90:
+                continue
+            lines = []
+            for q in t.get("seqs") or []:
+                if not isinstance(q, dict) or str(q.get("type") or "light").lower() != "light":
+                    continue
+                exp = _num(q.get("exp"))
+                if not exp or exp <= 0:
+                    continue
+                slot = _int(q.get("filter"))
+                line = {
+                    "filter": wheel[slot] if 0 <= slot < len(wheel) else "",
+                    "exposure": exp,
+                    "bin": _int(q.get("bin"), 1),
+                    "desired": max(0, _int(q.get("repeat"))),
+                    "accepted": max(0, _int(q.get("lapsed"))),
+                    "enabled": q.get("enable") is not False,
+                }
+                g = q.get("gain")
+                if isinstance(g, int) and not isinstance(g, bool) and g != -10000:
+                    line["gain"] = g
+                lines.append(line)
+            name = str(t.get("target_name") or "").strip()
+            targets.append({"name": name or f"Target {len(targets) + 1}", "ra": (ra_h * 15) % 360, "dec": dec,
+                            "enabled": t.get("enable") is not False, "plans": lines})
+        if not targets:
+            continue
+        plan_name = str(p.get("plan_name") or "").strip()
+        # A plan with one target is that target: use the object's name.
+        name = targets[0]["name"] if len(targets) == 1 else (plan_name or f"Plan {_int(p.get('id'))}")
+        out.append({"name": name, "plan": plan_name, "isMosaic": len(targets) > 1,
+                    "selected": p.get("enable") is True, "targets": targets})
+    return out
+
+
+def encode_payload(obj) -> str:
+    """JSON -> raw DEFLATE -> base64url (the planner undoes it with DecompressionStream('deflate-raw'))."""
+    import zlib
+    c = zlib.compressobj(9, zlib.DEFLATED, -15)
+    packed = c.compress(json.dumps(obj, separators=(",", ":"), sort_keys=True).encode("utf-8")) + c.flush()
+    return base64.urlsafe_b64encode(packed).decode().rstrip("=")
+
+
+def read_plans(req: dict, host: str, key_pem: str, relay: str | None = None) -> dict:
+    """Connect (through the relay when set), verify, read every plan and the wheel's names,
+    and build the link back to the planner. Reads only; nothing on the ASIAIR changes."""
+    air, route = open_air(host, relay)
+    try:
+        air.verify(key_pem)
+        reply = air.call("get_plan", [{"id": 1}])
+        if reply is None:
+            raise RPCError("The ASIAIR didn't answer when asked for its plans.")
+        plans = result(reply) or []
+        # A sequence's filter is the wheel's slot, 0-based; with no wheel it means "as it is".
+        try:
+            wheel = air.wheel_names()
+        except (RPCError, OSError):
+            wheel = []
+    finally:
+        air.close()
+    projects = plans_to_projects(plans if isinstance(plans, list) else [], wheel)
+    payload = {"v": 1, "app": "astro-plan-sender", "id": req["id"],
+               "rig": {"id": req.get("rig_id", ""), "name": req.get("rig_name", "")},
+               "at": int(time.time()), "projects": projects}
+    url = req["back"] + "#asiair=" + encode_payload(payload)
+    if len(url) > MAX_LINK:
+        raise RPCError(f"The ASIAIR has too many plans to hand back in one go ({len(plans)} plans). "
+                       "Delete old plans in the ASIAIR app, then read again.")
+    return {"url": url, "plans": len(projects), "targets": sum(len(p["targets"]) for p in projects), "route": route}

@@ -39,8 +39,8 @@
 </head>
 <body>
 <div class="wrap">
-  <h1>Send direct to ASIAIR</h1>
-  <p class="lead">Writes the plans straight to your ASIAIR over its own connection, with exposures, per-line gain and filters. Each plan becomes its own ASIAIR plan. <b>Nothing is ever started</b>: you start it on the ASIAIR when ready.</p>
+  <h1 id="title">Send direct to ASIAIR</h1>
+  <p class="lead" id="lead">Writes the plans straight to your ASIAIR over its own connection, with exposures, per-line gain and filters. Each plan becomes its own ASIAIR plan. <b>Nothing is ever started</b>: you start it on the ASIAIR when ready.</p>
 
   <div class="card" id="plansCard">
     <div id="plans"><p class="lead" style="margin:0">No plans loaded. In the planner, press <b>Send to ASIAIR</b>.</p></div>
@@ -74,7 +74,7 @@
   </div>
 
   <div id="log"></div>
-  <p class="foot">Nothing is started: pick them from the plan list in the ASIAIR app, check them, then start when ready.</p>
+  <p class="foot" id="foot">Nothing is started: pick them from the plan list in the ASIAIR app, check them, then start when ready.</p>
 </div>
 
 <script>
@@ -105,7 +105,22 @@ function saveHost() {
   api("/api/save-host", {host, relay});
 }
 
+// Read mode: the planner's Import targets asked for the plans on the ASIAIR (read-only).
+let reading = null;
+function setReadMode(r) {
+  reading = r;
+  qs("#title").textContent = "Read plans for the planner";
+  qs("#lead").textContent = r.bad
+    ? "The planner’s link to read plans was damaged. Press Read plans in the planner’s Import targets again."
+    : `The Astro Target Planner asked for the plans on ${r.rigName || "your ASIAIR"}. Astro Plan Sender only reads them: their targets, exposure lines and the frames already taken go back to the planner, where you tick the ones to import. Nothing on the ASIAIR is changed.`;
+  qs("#plansCard").style.display = "none";
+  qs("#send").textContent = "Read plans";
+  qs("#spin").textContent = "Reading…";
+  qs("#foot").textContent = "Reading never changes the ASIAIR: no plan is created, changed or started.";
+}
+
 function render(st) {
+  if (st.read) setReadMode(st.read);
   qs("#host").value = st.host || "";
   relays = st.relays || {};
   fillRelay();
@@ -140,6 +155,12 @@ function render(st) {
 function ticked() { return [...document.querySelectorAll(".plan input:checked")].map(i => i.dataset.name); }
 function updateSendState() {
   const n = ticked().length, host = qs("#host").value.trim();
+  if (reading) {
+    const reason = reading.bad ? "" : !host ? "Enter your ASIAIR’s address." : !hasKey ? "Choose your RSA key file." : "";
+    qs("#reason").textContent = reason;
+    qs("#send").disabled = !!(reading.bad || reading.done || !host || !hasKey);
+    return;
+  }
   let reason = "";
   if (!plans.length) reason = "";
   else if (!n) reason = "Tick at least one plan to send.";
@@ -161,7 +182,26 @@ qs("#pick").addEventListener("click", async () => {
   if (r.name) { const kn = qs("#keyname"); kn.textContent = r.name; kn.className = "keyname"; hasKey = true; updateSendState(); }
 });
 
+async function readPlans() {
+  qs("#send").disabled = true; qs("#spin").style.display = "inline"; qs("#log").textContent = ""; qs("#done").style.display = "none";
+  const r = await api("/api/read", {host: qs("#host").value.trim(), relay: qs("#relay").value.trim()});
+  qs("#spin").style.display = "none";
+  const log = qs("#log");
+  log.textContent = (r.log || []).join("\n");
+  if (r.error) { const e = document.createElement("div"); e.className = "err"; e.textContent = r.error; log.appendChild(e); }
+  if (r.ok) {
+    reading.done = true;
+    const d = qs("#done");
+    d.innerHTML = r.plans
+      ? `<b>Read.</b> ${r.plans === 1 ? "The plan is" : `${r.plans} plans are`} back in the Astro Target Planner: tick the ones to import there. Nothing on the ASIAIR was changed. You can close this window now.`
+      : `<b>Read.</b> The ASIAIR at ${r.host} has no plans with targets. The planner has been told.`;
+    d.style.display = "block";
+  }
+  updateSendState();
+}
+
 qs("#send").addEventListener("click", async () => {
+  if (reading) return readPlans();
   qs("#send").disabled = true; qs("#spin").style.display = "inline"; qs("#log").textContent = ""; qs("#done").style.display = "none";
   const r = await api("/api/send", {host: qs("#host").value.trim(), relay: qs("#relay").value.trim(), names: ticked()});
   qs("#spin").style.display = "none";

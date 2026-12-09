@@ -55,7 +55,7 @@ The screenshots use example rigs and targets.
 
 | Your rig | What you need | Press |
 |---|---|---|
-| **ASIAIR** (Mac or Windows) | The free Astro Plan Sender for [Mac](https://github.com/dgsgc/astro-target-planner/releases/tag/sender-v1.0.1) or [Windows](https://github.com/dgsgc/astro-target-planner/releases/tag/sender-win-v1.0.1), and your ASIAIR key (set up once) | **Send to ASIAIR**: the Plan Sender opens with your plans; press **Send direct to ASIAIR** there. [Step by step](helper/docs/direct-send.md) |
+| **ASIAIR** (Mac or Windows) | The free Astro Plan Sender for [Mac](https://github.com/dgsgc/astro-target-planner/releases/tag/sender-v1.1.0) or [Windows](https://github.com/dgsgc/astro-target-planner/releases/tag/sender-win-v1.1.0), and your ASIAIR key (set up once) | **Send to ASIAIR**: the Plan Sender opens with your plans; press **Send direct to ASIAIR** there. [Step by step](helper/docs/direct-send.md) |
 | **ASIAIR** (iPad, phone, Linux) | Nothing extra | **Paste into the ASIAIR app by hand**: scan the QR code with the phone or tablet running the ASIAIR app, tap **Copy** there and paste with **Import** |
 | **N.I.N.A. Target Scheduler** | The free [Mosaic Planner Bridge](nina-plugin/) plugin on the N.I.N.A. PC | **Send to N.I.N.A.**: a new tab opens in your browser to confirm; press **Add** |
 | **Star Tracker Controller** | Nothing extra | **Send**: a new tab opens on the controller's page to confirm; press **Save plan** |
@@ -202,6 +202,10 @@ there. It stores the panels and the first Light line; nothing moves until you st
   view → Show shows or hides them all at once, with their names (each keeps its own setting in Manage). A picture
   solved in your account but not added in this browser shows as a faint outline, so you can see what you've shot.
   Pictures are kept in this browser, not in the saved file.
+- **Import an ASIAIR's plans:** **Import targets… → From the ASIAIR** has Astro Plan Sender (1.1 or later, with
+  direct send set up) read the plans on the ASIAIR and hand them back to the planner, where you tick the ones to
+  import. A mosaic comes back as one target with its exposure lines and the frames already taken as progress.
+  Reading changes nothing on the ASIAIR.
 - **Rebuild a mosaic from its pictures:** **Import targets… → From pictures** takes one picture per panel of a
   mosaic (a sub from each panel, or each finished panel). They're added to Your images (solved by astrometry.net if
   they have no plate solution), and the planner works out the grid (centre, angle, columns, rows, overlap) and adds

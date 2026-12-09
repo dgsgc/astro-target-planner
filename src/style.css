@@ -601,5 +601,14 @@ a:hover { text-decoration-thickness: 2px; }
 .import-way { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
 .import-way h3 { margin: 0; font-size: 14px; }
 .import-way .hint { margin: 0; }
+.import-asiair { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; align-self: stretch; }
+.import-list { display: flex; flex-direction: column; gap: 6px; align-self: stretch; margin-top: 4px; }
+.import-list .hint { margin: 0; }
+.import-list > button.primary { align-self: flex-start; margin-top: 2px; }
+.import-plan { display: flex; gap: 9px; align-items: flex-start; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; cursor: pointer; }
+.import-plan input { margin-top: 3px; }
+.import-plan > span { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.import-plan-name { font-weight: 600; }
+.import-tag { font-size: 12px; color: var(--accent, #3bb3a1); }
 .import-status:empty { display: none; }
 .import-status { padding: 0 18px 14px; margin: 0; }

@@ -2600,7 +2600,7 @@ function setupLater() {
     const rig = link && e.origin === link.origin && rigById(link.rigId);
     if (!rig) return;
     importLinks.delete(d.id);
-    importFromNina(rig, d.import);
+    importProjects(rig, d.import, 'nina');
   });
   // The Star Tracker Controller's page says when it has saved a link's plan.
   window.addEventListener('message', (e) => {
@@ -2622,8 +2622,9 @@ function setupLater() {
 
 // ---- Import targets ---------------------------------------------------------
 // From N.I.N.A. (the plugin's Import page lists Target Scheduler's projects and
-// sends back the ticked ones) or from pictures (one per panel, plate solved in
-// Your images). Mosaics are rebuilt as one target where the panels make a
+// sends back the ticked ones), from the ASIAIR (Astro Plan Sender reads its plans
+// and opens the planner again with them; ticked here) or from pictures (one per
+// panel, plate solved in Your images). Mosaics are rebuilt as one target where the panels make a
 // regular grid (fitGrid); nothing already in the planner is changed.
 
 const importLinks = new Map(); // Import page link id → {origin, rigId}
@@ -2672,6 +2673,7 @@ function renderImport() {
   const rig = rigById($('#import-rig').value);
   const box = $('#import-nina-body');
   $('#import-pictures').disabled = !rig;
+  renderAsiairImport(rig);
   if (!rig) { box.replaceChildren(el('p', { class: 'hint' }, 'Add a rig first.')); return; }
   if (!isNina(rig)) {
     box.replaceChildren(el('p', { class: 'hint' }, `${rig.name} isn’t a N.I.N.A. rig. Pick one above whose controller is N.I.N.A. with Target Scheduler.`));
@@ -2691,12 +2693,12 @@ function renderImport() {
     el('p', { class: 'hint' }, `N.I.N.A. must be running at ${base.replace(/^https?:\/\//, '')} with the Mosaic Planner Bridge plugin (0.2.11 or later) switched on. Tick the projects there; they arrive here.`));
 }
 
-/** Target Scheduler's exposure plans → the planner's exposure lines; remembers the filter names for sending back. */
-function importedSeqs(rig, plans) {
+/** Imported exposure plans → the planner's exposure lines; for N.I.N.A. remembers the filter names for sending back. */
+function importedSeqs(rig, plans, src = 'nina') {
   const seqs = [];
   for (const e of plans.filter((q) => q.enabled !== false && q.exposure > 0)) {
     const filter = plannerFilter(e.filter);
-    if (filter && e.filter) rig.ninaFilters = { ...(rig.ninaFilters || {}), [filter]: rig.ninaFilters?.[filter] || e.filter };
+    if (src === 'nina' && filter && e.filter) rig.ninaFilters = { ...(rig.ninaFilters || {}), [filter]: rig.ninaFilters?.[filter] || e.filter };
     seqs.push({ type: 'Light', exp: Math.round(e.exposure * 1000) / 1000, gain: Number.isFinite(e.gain) ? e.gain : '', repeat: Math.max(1, e.desired || 1), bin: e.bin || 1, filter });
   }
   return seqs;
@@ -2705,13 +2707,16 @@ function importedSeqs(rig, plans) {
 /** Frames Target Scheduler has accepted for a target, counted up to what each line wants. */
 const acceptedFrames = (plans) => plans.filter((q) => q.enabled !== false).reduce((n, q) => n + Math.min(q.accepted || 0, q.desired || q.accepted || 0), 0);
 
-/** Target Scheduler's counts, kept with the target by where each panel is: {at, points: [[ra, dec, frames]]}. */
-function capturedFrom(targets, at) {
+/** Imported frame counts, kept with the target by where each panel is: {at, src, points: [[ra, dec, frames]]}. */
+function capturedFrom(targets, at, src = 'nina') {
   const points = targets.map((t) => [Math.round(t.ra * 1e5) / 1e5, Math.round(t.dec * 1e5) / 1e5, acceptedFrames(t.plans || [])]);
-  return points.some((q) => q[2] > 0) ? { at, points } : null;
+  return points.some((q) => q[2] > 0) ? { at, src, points } : null;
 }
 
-function importFromNina(rig, data) {
+const IMPORT_FROM = { nina: 'N.I.N.A.', asiair: 'the ASIAIR' };
+
+/** Projects from N.I.N.A. (Target Scheduler) or the ASIAIR (its plans) → planner targets. */
+function importProjects(rig, data, src) {
   const fov = rigFov(rig);
   const at = Math.round(Date.now() / 1000);
   const added = [];
@@ -2729,7 +2734,7 @@ function importFromNina(rig, data) {
       if (state.targets.some((x) => sameName(x.name, p.name))) { skipped.push(p.name); continue; }
       added.push(importedTarget(rig, {
         name: p.name, ra: grid.centre.ra, dec: grid.centre.dec, pa: grid.pa, cols: grid.cols, rows: grid.rows, overlap: grid.overlap,
-        seqs: importedSeqs(rig, targets[0].plans || []), captured: capturedFrom(targets, at),
+        seqs: importedSeqs(rig, targets[0].plans || [], src), captured: capturedFrom(targets, at, src),
       }));
       continue;
     }
@@ -2739,7 +2744,7 @@ function importFromNina(rig, data) {
       if (state.targets.some((x) => sameName(x.name, name))) { skipped.push(name); continue; }
       added.push(importedTarget(rig, {
         name, ra: t.ra, dec: t.dec, pa: Number.isFinite(t.rotation) ? t.rotation : null,
-        seqs: importedSeqs(rig, t.plans || []), captured: capturedFrom([t], at),
+        seqs: importedSeqs(rig, t.plans || [], src), captured: capturedFrom([t], at, src),
       }));
     }
   }
@@ -2751,10 +2756,147 @@ function importFromNina(rig, data) {
     frameTarget(added[0]);
   }
   const mosaics = added.filter((t) => t.cols * t.rows > 1).length;
-  tell(added.length ? `Imported ${added.length} target${added.length > 1 ? 's' : ''} from N.I.N.A.` : 'Nothing imported',
-    [added.length ? `${added.map((t) => t.name).join(', ')}${mosaics ? ` (${mosaics} as mosaic${mosaics > 1 ? 's' : ''})` : ''}, for ${rig.name}. Frames Target Scheduler has already taken show as progress.` : 'No new targets came back.',
+  tell(added.length ? `Imported ${added.length} target${added.length > 1 ? 's' : ''} from ${IMPORT_FROM[src]}` : 'Nothing imported',
+    [added.length ? `${added.map((t) => t.name).join(', ')}${mosaics ? ` (${mosaics} as mosaic${mosaics > 1 ? 's' : ''})` : ''}, for ${rig.name}.${added.some((t) => t.captured) ? ` Frames ${src === 'asiair' ? 'the ASIAIR' : 'Target Scheduler'} has already taken show as progress.` : ''}` : 'No new targets came back.',
       skipped.length ? `Already in the planner, so left as they are: ${skipped.join(', ')}.` : '',
       unmatched.size ? `Filters the planner has no name for (left blank on those lines): ${[...unmatched].join(', ')}.` : ''].filter(Boolean).join(' '));
+}
+
+// From the ASIAIR: the link opens Astro Plan Sender, which reads the plans (after
+// its Read plans button) and opens this page again with them after #asiair=. That
+// new tab hands them to the tab that asked (BroadcastChannel); with that tab gone,
+// it shows them itself. The ticking happens here.
+const asiairReads = new Map();   // read link id → rig id
+let asiairData = null;           // {rigId, at, projects, ticked: Set of project indexes}
+const ASIAIR_CHANNEL = 'atp-asiair-import';
+let asiairChannel = null;
+const isAsiair = (rig) => !!rig && !isNina(rig) && !isSa(rig);
+
+/** "S 7/20 × 300 s" for each exposure line, counted over all the plan's targets. */
+function linesSummary(p) {
+  const lines = new Map();
+  for (const t of p.targets) for (const e of t.plans || []) {
+    if (e.enabled === false) continue;
+    const key = `${e.filter}|${e.exposure}`;
+    const l = lines.get(key) || { filter: e.filter, exposure: e.exposure, desired: 0, accepted: 0 };
+    l.desired += e.desired || 0;
+    l.accepted += Math.min(e.accepted || 0, e.desired || e.accepted || 0);
+    lines.set(key, l);
+  }
+  return [...lines.values()].map((l) => `${l.filter ? `${l.filter} ` : ''}${l.accepted}/${l.desired} × ${Math.round(l.exposure * 10) / 10} s`).join(', ');
+}
+
+function renderAsiairImport(rig) {
+  const box = $('#import-asiair-body');
+  if (!rig) { box.replaceChildren(); return; }
+  if (!isAsiair(rig)) {
+    box.replaceChildren(el('p', { class: 'hint' }, `${rig.name} isn’t an ASIAIR rig. Pick one above whose controller is the ASIAIR app.`));
+    return;
+  }
+  const parts = [];
+  if (!onMac && !onWin) {
+    parts.push(el('p', { class: 'hint' }, 'Reading an ASIAIR’s plans needs Astro Plan Sender, on a Mac or a Windows PC. Open the planner there.'));
+  } else {
+    const id = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
+    asiairReads.set(id, rig.id);
+    const req = { v: 1, id, rig: { id: rig.id, name: rig.name, host: rig.address || null }, back: location.origin + location.pathname };
+    const link = `asiairplan://read#r=${base64url(JSON.stringify(req))}`;
+    parts.push(
+      el('a', { class: 'button send-open', href: link, onclick: () => { $('#import-status').textContent = 'Opening Astro Plan Sender. Press Read plans there; the plans come back to this page.'; } }, 'Read plans with Astro Plan Sender'),
+      el('p', { class: 'hint' }, 'Needs Astro Plan Sender 1.1 or later with direct send set up (the ASIAIR’s address and your key). Nothing opens? ',
+        el('a', { href: onWin ? SENDER_WIN_URL : SENDER_MAC_URL, target: '_blank', rel: 'noopener' }, 'Get Astro Plan Sender'), '.'));
+  }
+  if (asiairData && asiairData.rigId === rig.id) parts.push(asiairList(rig));
+  box.replaceChildren(...parts);
+}
+
+function asiairList(rig) {
+  const d = asiairData;
+  const when = new Date(d.at * 1000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  if (!d.projects.length) return el('p', { class: 'hint warn' }, `Read at ${when}: the ASIAIR has no plans with targets.`);
+  const rows = d.projects.map((p, i) => {
+    const here = state.targets.some((t) => sameName(t.name, p.name));
+    const box = el('input', { type: 'checkbox' });
+    box.checked = d.ticked.has(i);
+    box.addEventListener('change', () => { if (box.checked) d.ticked.add(i); else d.ticked.delete(i); go.disabled = !d.ticked.size; });
+    const what = p.targets.length > 1 ? `${p.targets.length} targets` : '1 target';
+    const tags = [here ? 'already in the planner' : '', p.selected ? 'selected on the ASIAIR' : ''].filter(Boolean);
+    return el('label', { class: 'import-plan' }, box,
+      el('span', {},
+        el('span', { class: 'import-plan-name' }, p.name),
+        tags.length ? el('span', { class: 'import-tag' }, tags.join(' · ')) : '',
+        el('span', { class: 'hint' }, [p.plan && p.plan !== p.name ? `Plan “${p.plan}”` : '', what, linesSummary(p) || 'no light frames'].filter(Boolean).join(' · '))));
+  });
+  const go = el('button', { type: 'button', class: 'primary' }, 'Import ticked');
+  go.disabled = !d.ticked.size;
+  go.addEventListener('click', () => {
+    const picked = d.projects.filter((_, i) => d.ticked.has(i));
+    asiairData = null;
+    importProjects(rig, { projects: picked }, 'asiair');
+  });
+  const all = (on) => () => { d.ticked = new Set(on ? d.projects.map((_, i) => i) : []); renderImport(); };
+  return el('div', { class: 'import-list' },
+    el('p', { class: 'hint' }, `Read at ${when}: ${d.projects.length} plan${d.projects.length > 1 ? 's' : ''}. Plans already in the planner are left unticked and never overwritten. `,
+      el('button', { type: 'button', class: 'link', onclick: all(true) }, 'Tick all'), ' · ',
+      el('button', { type: 'button', class: 'link', onclick: all(false) }, 'Untick all')),
+    ...rows, go);
+}
+
+/** Shows plans read from an ASIAIR in the Import window, for their rig. */
+function showAsiairPlans(payload) {
+  const rig = rigById(payload.rig?.id) || state.rigs.find((r) => sameName(r.name, payload.rig?.name || '')) || (isAsiair(activeRig()) ? activeRig() : state.rigs.find(isAsiair));
+  if (!rig) { tell('No ASIAIR rig', 'Plans came back from an ASIAIR, but the planner has no ASIAIR rig to put them on. Add the rig, then read the plans again.'); return; }
+  const projects = (Array.isArray(payload.projects) ? payload.projects : []).filter((p) => p && typeof p.name === 'string' && Array.isArray(p.targets));
+  asiairData = {
+    rigId: rig.id, at: Number(payload.at) || Math.round(Date.now() / 1000), projects,
+    ticked: new Set(projects.map((p, i) => (state.targets.some((t) => sameName(t.name, p.name)) ? -1 : i)).filter((i) => i >= 0)),
+  };
+  if (!$('#import-dialog').open) openImport();
+  $('#import-rig').value = rig.id;
+  $('#import-status').textContent = '';
+  renderImport();
+  $('#import-asiair-body').scrollIntoView({ block: 'nearest' });
+}
+
+async function inflateLink(code) {
+  const b64 = code.replace(/-/g, '+').replace(/_/g, '/');
+  const bin = atob(b64 + '==='.slice((b64.length + 3) % 4));
+  const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
+  const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+  return JSON.parse(await new Response(stream).text());
+}
+
+/** This page opened by Astro Plan Sender with an ASIAIR's plans: hand them to the tab that asked, else show them here. */
+async function asiairFromAddress() {
+  const m = location.hash.match(/[#&]asiair=([A-Za-z0-9_-]+)/);
+  if (!m) return;
+  history.replaceState(null, '', location.pathname + location.search);
+  let payload;
+  try {
+    payload = await inflateLink(m[1]);
+    if (payload?.app !== 'astro-plan-sender') throw new Error('not from the Sender');
+  } catch {
+    tell('Couldn’t read the plans', 'The link from Astro Plan Sender looks damaged. Press Read plans in Import targets again.');
+    return;
+  }
+  const taken = await new Promise((done) => {
+    if (!asiairChannel) { done(false); return; }
+    const timer = setTimeout(() => { asiairChannel.removeEventListener('message', on); done(false); }, 1500);
+    function on(e) {
+      if (e.data?.type !== 'taken' || e.data.id !== payload.id) return;
+      clearTimeout(timer);
+      asiairChannel.removeEventListener('message', on);
+      done(true);
+    }
+    asiairChannel.addEventListener('message', on);
+    asiairChannel.postMessage({ type: 'plans', id: payload.id, payload });
+  });
+  if (taken) {
+    tell('The plans are in your other planner tab', 'Astro Plan Sender opened this tab with the plans, and they’ve gone to the planner tab you asked from: tick the ones to import there. You can close this tab.');
+    try { window.close(); } catch { /* a tab the page didn't open stays open */ }
+    return;
+  }
+  showAsiairPlans(payload);
 }
 
 async function importPictures(files) {
@@ -2802,6 +2944,17 @@ async function importPictures(files) {
 }
 
 function setupImport() {
+  try {
+    asiairChannel = new BroadcastChannel(ASIAIR_CHANNEL);
+    asiairChannel.addEventListener('message', (e) => {
+      const d = e.data;
+      if (d?.type !== 'plans' || typeof d.id !== 'string' || !asiairReads.has(d.id) || !d.payload) return;
+      asiairChannel.postMessage({ type: 'taken', id: d.id });
+      asiairReads.delete(d.id);
+      window.focus();
+      showAsiairPlans(d.payload);
+    });
+  } catch { /* no BroadcastChannel: the new tab shows the plans itself */ }
   $('#open-import').addEventListener('click', openImport);
   $('#import-close').addEventListener('click', () => $('#import-dialog').close());
   $('#import-rig').addEventListener('change', renderImport);
@@ -3128,8 +3281,8 @@ const onWin = (() => {
 // Where a one-click Plan Sender exists (opened by the asiairplan:// link): the
 // Mac app, a Mac browser, or Windows. Elsewhere (iPad, Linux…) it's paste by hand.
 const hasSender = inApp || onMac || onWin;
-const SENDER_MAC_URL = 'https://github.com/dgsgc/astro-target-planner/releases/tag/sender-v1.0.1';
-const SENDER_WIN_URL = 'https://github.com/dgsgc/astro-target-planner/releases/tag/sender-win-v1.0.1';
+const SENDER_MAC_URL = 'https://github.com/dgsgc/astro-target-planner/releases/tag/sender-v1.1.0';
+const SENDER_WIN_URL = 'https://github.com/dgsgc/astro-target-planner/releases/tag/sender-win-v1.1.0';
 // How to set up direct send (the key), for both Plan Senders.
 const DIRECT_HOWTO_URL = 'https://astroimagingtools.com/astro-target-planner/send/#direct';
 
@@ -3213,7 +3366,7 @@ function panelProgress(t, rig) {
     const hit = table.get(progressKey(panelName(t.name, p, n))) ?? table.get(progressKey(tsPanelName(t.name, i + 1, n)));
     let frames = hit ? hit[0] : 0;
     if (hit) monitor = true;
-    // Counts brought in from Target Scheduler with the target (Import → From N.I.N.A.), by
+    // Counts brought in with the target (Import → From N.I.N.A. or From the ASIAIR), by
     // where each of its panels was, so they stay with the right panel when the mosaic grows.
     const tsHit = ts?.find(([ra, dec]) => separation(ra, dec, p.ra, p.dec) < near);
     if (tsHit) { fromTs = true; frames = Math.max(frames, tsHit[2]); }
@@ -3237,7 +3390,8 @@ function renderProgress(t, pr) {
   if (!pr) return;
   const at = pr.monitor ? state.progress?.at : t.captured?.at;
   const when = at ? new Date(at * 1000).toLocaleDateString([], { day: 'numeric', month: 'short' }) : '';
-  const source = pr.monitor && pr.fromTs ? 'From the Astro Rig Monitor and Target Scheduler' : pr.monitor ? 'From the Astro Rig Monitor' : 'From N.I.N.A.’s Target Scheduler, when imported';
+  const imported = t.captured?.src === 'asiair' ? 'the ASIAIR' : 'Target Scheduler';
+  const source = pr.monitor && pr.fromTs ? `From the Astro Rig Monitor and ${imported}` : pr.monitor ? 'From the Astro Rig Monitor' : t.captured?.src === 'asiair' ? 'From the ASIAIR, when imported' : 'From N.I.N.A.’s Target Scheduler, when imported';
   const left = Math.max(0, pr.need - pr.done);
   const per = lightsPlanned(t, rigById(t.rigId)) ? sequenceSeconds(t.seqs.filter((q) => q.type === 'Light')) / lightsPlanned(t, rigById(t.rigId)) : 0;
   const text = pr.panels > 1
@@ -4415,7 +4569,8 @@ setupMyImages({
 changed();
 progressFromAddress();
 shareFromAddress();
-window.addEventListener('hashchange', () => { progressFromAddress(); shareFromAddress(); });
+asiairFromAddress();
+window.addEventListener('hashchange', () => { progressFromAddress(); shareFromAddress(); asiairFromAddress(); });
 initSky();
 showWaitingOnOpen();
 setupTour();

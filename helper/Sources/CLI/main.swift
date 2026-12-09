@@ -160,6 +160,15 @@ do {
             if !wheel.isEmpty { print("wheel slots: \(wheel.joined(separator: ", "))") }
         }
 
+    case "read-plans":  // read-only: the planner's import data for every plan on the rig, and the link back
+        // read-plans --host H --key FILE [--relay MONITOR:PORT] [--back URL]
+        let (host, keyPEM) = try rpcHostKey()
+        let back = PlanRead.allowedBack(opt("--back") ?? "http://localhost:8765/") ?? URL(string: "http://localhost:8765/")!
+        let req = ReadRequest(id: "cli", rigId: "", rigName: "", host: host, back: back)
+        let r = try PlanRead.read(req, host: host, keyPEM: keyPEM, relay: opt("--relay"))
+        print("\(r.plans) plan(s), \(r.targets) target(s), read \(r.route); link \(r.url.absoluteString.count) characters")
+        print(r.url.absoluteString)
+
     case "rpc-send":  // direct route: write the plan(s) over 4700 (guarded)
         guard args.count >= 2, !args[1].hasPrefix("-") else { fail("usage: asiair-send rpc-send FILE --host H --key FILE [--relay MONITOR:PORT] [--plan NAME] [--yes]") }
         var file = try PlanFile.load(URL(fileURLWithPath: args[1]))

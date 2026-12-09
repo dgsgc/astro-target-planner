@@ -153,7 +153,7 @@
           <span class="hint" id="target-sort-note"></span>
         </div>
         <ul id="target-list" class="list"></ul>
-        <button id="open-import" type="button" class="ghost small import-open" title="Bring in targets from N.I.N.A.’s Target Scheduler, or rebuild a mosaic from one picture per panel">Import targets…</button>
+        <button id="open-import" type="button" class="ghost small import-open" title="Bring in targets from N.I.N.A.’s Target Scheduler or an ASIAIR’s plans, or rebuild a mosaic from one picture per panel">Import targets…</button>
         <button id="open-send" class="send-all" type="button" title="Pick a target, then send it or all targets for its rig" hidden><svg class="btn-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8h9M8 4.5 11.5 8 8 11.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M13.5 3v10" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>Send these targets to your rig</button>
         <section id="later-card" class="later" hidden aria-labelledby="later-title">
           <h3 id="later-title">Waiting to send</h3>
@@ -355,7 +355,7 @@
           <p id="asiair-filters" class="hint" role="status" hidden></p>
           <div class="way" id="asiair-mac">
             <h3 id="asiair-mac-head">Send to the ASIAIR</h3>
-            <p class="hint" id="asiair-mac-hint" data-app="Opens the Send panel with the plans. Check them, then press Send to ASIAIR there with the ASIAIR app open and connected. Each target becomes its own ASIAIR plan, exposures included.">Opens the free <a href="https://github.com/dgsgc/astro-target-planner/releases/tag/sender-v1.0.1" target="_blank" rel="noopener">Astro Plan Sender</a> on this Mac with the plans. With <b>Direct send</b> set up (a one-time key setup, see the <a href="https://astroimagingtools.com/astro-target-planner/send/#direct" target="_blank" rel="noopener">how-to</a>), it writes them straight to the ASIAIR; otherwise it enters them through the ASIAIR app for Mac, open and connected. Each target becomes its own ASIAIR plan, exposures and filters included; nothing is started.</p>
+            <p class="hint" id="asiair-mac-hint" data-app="Opens the Send panel with the plans. Check them, then press Send to ASIAIR there with the ASIAIR app open and connected. Each target becomes its own ASIAIR plan, exposures included.">Opens the free <a href="https://github.com/dgsgc/astro-target-planner/releases/tag/sender-v1.1.0" target="_blank" rel="noopener">Astro Plan Sender</a> on this Mac with the plans. With <b>Direct send</b> set up (a one-time key setup, see the <a href="https://astroimagingtools.com/astro-target-planner/send/#direct" target="_blank" rel="noopener">how-to</a>), it writes them straight to the ASIAIR; otherwise it enters them through the ASIAIR app for Mac, open and connected. Each target becomes its own ASIAIR plan, exposures and filters included; nothing is started.</p>
             <div class="row">
               <button id="send-go">Send to ASIAIR</button>
               <button id="sender-file" class="ghost small web-only" type="button" title="Save a send file to open in the Plan Sender yourself">Save as a file</button>
@@ -427,6 +427,11 @@
         <h3 id="import-nina-title">From N.I.N.A.</h3>
         <p class="hint">Target Scheduler’s projects, through the Mosaic Planner Bridge plugin. A mosaic comes back as one target, with the frames already taken shown as progress. Nothing in N.I.N.A. is changed.</p>
         <div id="import-nina-body"></div>
+      </section>
+      <section class="import-way" aria-labelledby="import-asiair-title">
+        <h3 id="import-asiair-title">From the ASIAIR</h3>
+        <p class="hint">The plans on the ASIAIR, read by Astro Plan Sender with direct send. A mosaic comes back as one target, with the frames already taken shown as progress. Nothing on the ASIAIR is changed.</p>
+        <div id="import-asiair-body" class="import-asiair"></div>
       </section>
       <section class="import-way" aria-labelledby="import-pics-title">
         <h3 id="import-pics-title">From pictures</h3>

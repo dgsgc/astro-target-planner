@@ -18,8 +18,9 @@ HERE = Path(__file__).resolve().parent
 
 
 class State:
-    def __init__(self, plans, link_host=None):
+    def __init__(self, plans, link_host=None, read=None):
         self.plans = plans
+        self.read = read  # the planner's read request (asiairplan://read), or None
         self.link_host = (link_host or "").strip()  # address the planner carried in the link
         self.token = secrets.token_urlsafe(16)
         self.last_activity = time.time()
@@ -85,6 +86,8 @@ class Handler(BaseHTTPRequestHandler):
                 "keyName": Path(key_path).name if key_path else "",
                 "keyPath": key_path,
                 "hasKey": bool(key_path),
+                "read": None if not _state.read else (
+                    {"bad": True} if _state.read.get("bad") else {"rigName": _state.read.get("rig_name", "")}),
                 "plans": [{"name": p.name, "targets": len(p.targets),
                            "filters": p.filters, "summary": plan_summary(p)}
                           for p in _state.plans],
@@ -133,6 +136,8 @@ class Handler(BaseHTTPRequestHandler):
             self._json({"relay": relay} if relay else {})
         elif path == "/api/send":
             self._do_send(body)
+        elif path == "/api/read":
+            self._do_read(body)
         else:
             self._send(404, b"not found", "text/plain")
 
@@ -183,11 +188,53 @@ class Handler(BaseHTTPRequestHandler):
             log.append(f"Stopped: {e}")
             self._json({"error": str(e), "log": log})
 
+    def _do_read(self, body):
+        """Read the plans on the ASIAIR for the planner (read-only) and open the planner with them."""
+        req = _state.read
+        host = (body.get("host") or "").strip()
+        relay = (body.get("relay") or "").strip()
+        cfg = paths.load_config()
+        key_path = cfg.get("key_path", "")
+        if not req or req.get("bad"):
+            return self._json({"error": "The planner's link to read plans was damaged. Press Read plans in the planner's Import targets again."})
+        if not host:
+            return self._json({"error": "Enter the ASIAIR's address."})
+        if not key_path or not Path(key_path).exists():
+            return self._json({"error": "Choose your RSA key file."})
+        try:
+            key_pem = Path(key_path).read_text(encoding="utf-8")
+            r = core.read_plans(req, host, key_pem, relay=relay)
+        except (core.RPCError, OSError) as e:
+            return self._json({"error": str(e), "log": [f"Stopped: {e}"]})
+        except Exception as e:  # noqa: BLE001 - surface anything else to the window
+            return self._json({"error": str(e), "log": [f"Stopped: {e}"]})
+        _remember(cfg, host, relay)
+        import webbrowser
+        webbrowser.open(r["url"])
+        _state.read = None
+        return self._json({"ok": True, "plans": r["plans"], "targets": r["targets"], "host": host,
+                           "log": [f"✓ {r['plans']} plan{'' if r['plans'] == 1 else 's'}, "
+                                   f"{r['targets']} target{'' if r['targets'] == 1 else 's'}, read {r['route']}"]})
 
-def serve(plans, link_host=None) -> tuple[str, "ThreadingHTTPServer", State]:
+
+def _remember(cfg, host, relay):
+    cfg["host"] = host
+    relays = dict(cfg.get("relays", {}))
+    if relay:
+        relays[host.lower()] = relay
+    else:
+        relays.pop(host.lower(), None)
+    cfg["relays"] = relays
+    recents = [h for h in cfg.get("host_recents", []) if h.lower() != host.lower()]
+    recents.insert(0, host)
+    cfg["host_recents"] = recents[:6]
+    paths.save_config(cfg)
+
+
+def serve(plans, link_host=None, read=None) -> tuple[str, "ThreadingHTTPServer", State]:
     """Start the server on a free localhost port. Returns (url, server, state)."""
     global _state
-    _state = State(plans, link_host=link_host)
+    _state = State(plans, link_host=link_host, read=read)
     httpd = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
     port = httpd.server_address[1]
     threading.Thread(target=httpd.serve_forever, daemon=True).start()
