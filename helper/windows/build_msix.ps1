@@ -33,7 +33,7 @@ $Kit = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin" -Recurse -Fi
     Where-Object { $_.FullName -match '\\x64\\' } | Sort-Object FullName -Descending | Select-Object -First 1
 if (-not $Kit) { throw "makeappx.exe not found: install the Windows SDK" }
 $Msix = Join-Path $Out "Astro-Plan-Sender.msix"
-& $Kit.FullName pack /o /d $Stage /p $Msix | Select-String -Pattern "error|warning|Package creation" | ForEach-Object { Write-Host $_ }
+& $Kit.FullName pack /o /d $Stage /p $Msix | Select-String -Pattern "^MakeAppx : (error|warning)|Package creation" | ForEach-Object { Write-Host $_ }
 if ($LASTEXITCODE -ne 0) { throw "makeappx failed" }
 
 if ($TestSign) {
