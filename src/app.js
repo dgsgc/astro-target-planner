@@ -2132,7 +2132,7 @@ function setAsiairSenderHint() {
     hint.replaceChildren(
       'Opens the free ',
       el('a', { href: SENDER_WIN_URL, target: '_blank', rel: 'noopener' }, 'Astro Plan Sender for Windows'),
-      ' with the plans. It writes them straight to the ASIAIR over its own connection — no ASIAIR app needed — after a one-time key setup. Press ',
+      ' with the plans. It writes them straight to the ASIAIR over its own connection, without the ASIAIR app, after a one-time key setup. Press ',
       el('b', {}, 'Send direct to ASIAIR'),
       ' there: each target becomes its own ASIAIR plan; nothing is started.');
   } else if (onMac) {
