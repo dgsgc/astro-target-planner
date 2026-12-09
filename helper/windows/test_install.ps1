@@ -28,15 +28,18 @@ if ($LASTEXITCODE -ne 0) { throw "server check failed" }
 
 Write-Host "== uninstall"
 Start-Process (Join-Path $App "unins000.exe") -ArgumentList "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART" -Wait
-# The uninstaller hands over to a copy of itself and returns at once: wait until it has finished.
-for ($i = 0; $i -lt 60 -and ((Test-Path (Join-Path $App "python")) -or (Test-Path $lnk)); $i++) { Start-Sleep 1 }
-Start-Sleep 2
+# The uninstaller hands over to a copy of itself and returns at once: wait until it has finished
+# (its uninstall entry is the last thing it removes).
+$Key = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\{E4F7B3A1-9C2D-4E6B-8A0F-7D1C2B3E4F50}_is1"
+for ($i = 0; $i -lt 90 -and ((Test-Path $Key) -or (Test-Path (Join-Path $App "python"))); $i++) { Start-Sleep 1 }
+Start-Sleep 3
 
 Write-Host "== update over 0.1.4 (named ASIAIR Plan Sender before the rename)"
 $Old = Join-Path $env:TEMP "old-sender-setup.exe"
 Invoke-WebRequest "https://github.com/dgsgc/astro-target-planner/releases/download/sender-win-v0.2.0/ASIAIR-Plan-Sender-Setup.exe" -OutFile $Old
 Start-Process $Old -ArgumentList "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART" -Wait
-for ($i = 0; $i -lt 30 -and -not (Test-Path (Join-Path $env:LOCALAPPDATA "Programs\ASIAIR Plan Sender\ASIAIR Plan Sender.lnk")) -and -not (Test-Path (Join-Path ([Environment]::GetFolderPath("Programs")) "ASIAIR Plan Sender.lnk")); $i++) { Start-Sleep 1 }
+for ($i = 0; $i -lt 60 -and -not (Test-Path (Join-Path ([Environment]::GetFolderPath("Programs")) "ASIAIR Plan Sender.lnk")); $i++) { Start-Sleep 1 }
+Write-Host "download: $((Get-Item $Old).Length) bytes; Start menu: $((Get-ChildItem ([Environment]::GetFolderPath('Programs')) -Name) -join ', ')"
 $OldApp = Join-Path $env:LOCALAPPDATA "Programs\ASIAIR Plan Sender"
 $OldLnk = Join-Path ([Environment]::GetFolderPath("Programs")) "ASIAIR Plan Sender.lnk"
 if (-not (Test-Path $OldLnk)) { throw "0.1.4 didn't install" }
