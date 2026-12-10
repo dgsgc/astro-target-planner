@@ -222,6 +222,29 @@ const SURVEY_LOOK = {
   // AKARI: clean sky about 2.3 MJy/sr, IFN 4-17, dark clouds 25-50.
   'CDS/P/AKARI/FIS/WideL': { imgFormat: 'fits', minCut: 2.2, maxCut: 120, stretch: 'asinh', colormap: 'grayscale' },
 };
+// The dust maps' brightness range follows where you look: set for faint IFN
+// away from the Milky Way, rising smoothly towards it (hundreds of times
+// brighter in the plane), so neither is lost to black or white.
+const DUST_RANGE = {
+  'CDS/P/PLANCK/R3/HFI857': { min: 1, max: 12, plane: 600 },
+  'CDS/P/AKARI/FIS/WideL': { min: 2.2, max: 120, plane: 3000 },
+};
+let dustCuts = '';
+function followDust() {
+  const r = DUST_RANGE[state.survey];
+  if (!r || !aladin) return;
+  const [ra, dec] = aladin.getRaDec();
+  const b = Math.abs(galacticLat(ra, dec));
+  const t = Math.max(0, Math.min(1, (30 - b) / 28));   // 0 above 30°, 1 within 2° of the plane
+  const max = r.max * (r.plane / r.max) ** t;
+  const min = r.min * (1 + 9 * t);
+  const key = `${min.toFixed(1)},${max.toFixed(0)}`;
+  if (key === dustCuts) return;
+  try {
+    aladin.getOverlayImageLayer(surveyLayerName())?.setCuts(min, max);
+    dustCuts = key;
+  } catch { /* not ready yet */ }
+}
 let mixLayers = [];   // names of the layers added over the base one
 // Aladin has no plain one-colour maps, so the mixes' tints are made once: black to the colour.
 const MIX_TINTS = { 'mix-red': ['#000000', '#ff2a1a'], 'mix-cyan': ['#000000', '#19d2ff'] };
@@ -332,6 +355,8 @@ async function showSurvey(id) {
   showCredits(id);
   clearMix();
   if (aladin) setSurveyLayer(A.imageHiPS(url, { name: id, ...(SURVEY_LOOK[id] ?? {}) }));
+  dustCuts = '';
+  if (DUST_RANGE[id]) for (const ms of [0, 500, 1500]) setTimeout(followDust, ms);
 }
 
 // Credits under the sky for the surveys that ask for one.
@@ -480,7 +505,7 @@ async function initSky() {
   setTimeout(() => { draw(); placeAddHere(); }, 400);
   showSurvey(state.survey).then(draw);
   // Your images are redrawn as the view moves (see skyLayers: its handlers are the ones Aladin keeps).
-  showLayer = skyLayers(A, aladin, { onMove: () => { skyMoved(); keepView(); } });
+  showLayer = skyLayers(A, aladin, { onMove: () => { skyMoved(); keepView(); followDust(); } });
   for (const l of LAYERS) if (state.layers?.[l.id]) applyLayer(l.id, true);
   updateSolar();
   // Now moves on: the sky and the When chart's marker keep up.
