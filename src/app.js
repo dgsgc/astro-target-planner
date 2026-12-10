@@ -223,7 +223,7 @@ const SURVEY_LOOK = {
   'CDS/P/AKARI/FIS/WideL': { imgFormat: 'fits', minCut: 2.2, maxCut: 120, stretch: 'asinh', colormap: 'grayscale' },
 };
 // The dust maps' brightness range follows where you look: read from the dust
-// values round the middle of the view once it settles (one small download),
+// values round the target selector once the view settles (one small download),
 // so a clean field near the Milky Way still shows its faint dust. Until that
 // comes back, a guess from the distance to the Milky Way.
 const DUST_RANGE = {
@@ -253,8 +253,9 @@ function followDust() {
   }
   clearTimeout(dustTimer);
   dustTimer = setTimeout(async () => {
-    // The middle of the view: where the target selector is.
-    const fov = Math.min(30, Math.max(0.3, aladin.getFov()[0] * 0.5));
+    // Just round the target selector: a fifth of the view (0.5°-6°), so bright
+    // Milky Way at the edges doesn't set the range for the dust in the middle.
+    const fov = Math.min(6, Math.max(0.5, aladin.getFov()[0] * 0.2));
     const ask = ++dustAsk;
     try {
       const url = `https://alasky.cds.unistra.fr/hips-image-services/hips2fits?hips=${encodeURIComponent(id)}&width=24&height=24&projection=TAN&format=fits&fov=${fov.toFixed(3)}&ra=${ra.toFixed(4)}&dec=${dec.toFixed(4)}`;
@@ -262,9 +263,10 @@ function followDust() {
       const v = res.ok ? fitsValues(await res.arrayBuffer()) : null;
       if (ask !== dustAsk || state.survey !== id || !v?.length) return;
       const at = (q) => v[Math.min(v.length - 1, Math.floor(v.length * q))];
-      // From just under the clean parts to above the brightest, never squeezed below the faint-dust range.
-      const min = Math.max(r.floor, at(0.02) * 0.9);
-      const max = Math.max(min * 1.5 + r.span, at(0.995) * 1.15);
+      // From just under the clean parts to well above the brightest there (so
+      // nearby brighter dust still has room), never squeezed below the faint-dust range.
+      const min = Math.max(r.floor, at(0.03) * 0.9);
+      const max = Math.max(min * 1.5 + r.span, at(0.98) * 2);
       setDustCuts(min, max);
     } catch { /* keep the guess */ }
   }, 450);
