@@ -709,3 +709,8 @@ a:hover { text-decoration-thickness: 2px; }
 @media (max-width: 900px) {
   .info-when #when-block { display: block; }
 }
+/* A tip under the filter cards: same gap as between the cards, its own note look. */
+.info-tip { margin: 8px 0 0; padding: 8px 10px 8px 34px; position: relative; border-radius: 8px; font-size: 13px; line-height: 1.45;
+  color: var(--text); background: color-mix(in srgb, #7aa7ff 10%, transparent); border: 1px solid color-mix(in srgb, #7aa7ff 35%, var(--line)); }
+.info-tip::before { content: 'i'; position: absolute; left: 10px; top: 9px; width: 16px; height: 16px; border-radius: 50%;
+  background: color-mix(in srgb, #7aa7ff 75%, var(--panel)); color: var(--panel); font: 700 11px/16px Georgia, serif; text-align: center; font-style: italic; }
