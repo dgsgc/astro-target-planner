@@ -1,4 +1,5 @@
-// What an object glows in (Hα, OIII, SII, broadband), how sure that is, and
+// What an object glows in (Hα, OIII, SII, and RGB: its own light without a
+// narrowband filter), how sure that is, and
 // which filters suit it on a rig.
 //
 // Sources, best first:
@@ -13,7 +14,9 @@
 //      narrowband survey doesn't reach. Checked against it in the north by
 //      tools/check_gases.py: OIII and SII exactly right nearly 2 times in 3,
 //      within a level more than 9 times in 10.
-//   5. Rules by type: what that kind of object nearly always shows.
+//   5. RGB: galaxies and clusters from their catalogue brightness and size;
+//      dust (dark nebulae, IFN round galaxies) from the SFD dust map.
+//   6. Rules by type: what that kind of object nearly always shows.
 // Where none of them knows, it says so.
 
 import { squash } from './search.js';
@@ -22,7 +25,7 @@ export const GASES = [
   { key: 'ha', label: 'Hα' },
   { key: 'o3', label: 'OIII' },
   { key: 's2', label: 'SII' },
-  { key: 'bb', label: 'Broadband' },
+  { key: 'bb', label: 'RGB' },
 ];
 export const SURE_TEXT = { k: 'Known', m: 'Measured', p: 'Predicted', t: 'From type', u: 'Not known' };
 const LEVEL_WORD = ['None', 'Faint', 'Clear', 'Bright', 'Very bright'];
@@ -79,24 +82,28 @@ export function kindOf(type) {
   if (/dark|molecular/.test(t)) return 'dark';
   if (/globular/.test(t)) return 'gc';
   if (/cluster|association|star$|double star/.test(t)) return 'oc';
-  if (/emission|hii|bright nebula|star-forming|nebula/.test(t)) return 'hii';
+  if (/emission|hii|star-forming/.test(t)) return 'hii';
+  // Only "nebula" or "bright nebula": it could be gas, dust or both.
+  if (/nebula/.test(t)) return 'neb';
   return null;
 }
 
-// What each kind nearly always shows: [level, sure] for Hα, OIII, SII, broadband.
-// Broadband-only kinds are sure (k): no gas glows in them. Emission kinds are
-// "from type" (t), and an HII region's OIII and SII are not known (u).
+// What each kind nearly always shows: [level, sure] for Hα, OIII, SII, RGB.
+// Starlight-only kinds are sure (k) of no gas; their RGB level is from type
+// (t) until their brightness or the dust map says better. Emission kinds are
+// "from type", and an HII region's OIII and SII are not known (u).
 const BY_KIND = {
-  gal: [[1, 't'], [0, 't'], [0, 't'], [4, 'k']],
-  oc: [[0, 'k'], [0, 'k'], [0, 'k'], [4, 'k']],
-  gc: [[0, 'k'], [0, 'k'], [0, 'k'], [4, 'k']],
+  gal: [[1, 't'], [0, 't'], [0, 't'], [3, 't']],
+  oc: [[0, 'k'], [0, 'k'], [0, 'k'], [3, 't']],
+  gc: [[0, 'k'], [0, 'k'], [0, 'k'], [3, 't']],
   rn: [[0, 't'], [0, 't'], [0, 't'], [3, 't']],
-  dark: [[0, 'k'], [0, 'k'], [0, 'k'], [2, 'k']],
+  dark: [[0, 'k'], [0, 'k'], [0, 'k'], [2, 't']],
   pn: [[3, 't'], [4, 't'], [1, 't'], [1, 't']],
   snr: [[3, 't'], [2, 't'], [3, 't'], [0, 't']],
   wr: [[3, 't'], [3, 't'], [1, 't'], [0, 't']],
   hii: [[3, 't'], [null, 'u'], [null, 'u'], [1, 't']],
   mix: [[2, 't'], [null, 'u'], [null, 'u'], [3, 't']],
+  neb: [[null, 'u'], [null, 'u'], [null, 'u'], [null, 'u']],
 };
 
 const KIND_NOTES = {
@@ -104,7 +111,8 @@ const KIND_NOTES = {
   oc: { bb: 'Stars only: nothing glows here.' },
   gc: { bb: 'Stars only: nothing glows here.' },
   rn: { bb: 'Starlight reflected by dust, usually blue.' },
-  dark: { bb: 'Dust seen against the stars and glow behind it: broadband or L, long hours.' },
+  dark: { bb: 'Dust seen against the stars and glow behind it: RGB or L, long hours.' },
+  neb: { ha: 'Not known: catalogued only as a nebula, so it could be glowing gas, dust or both.', bb: 'Not known.' },
   pn: { o3: 'Planetary nebulae nearly always glow strongly in OIII.', s2: 'Usually faint in planetaries.' },
   snr: { s2: 'Supernova remnants nearly always show strong SII.', o3: 'Often in filaments, sometimes strong.' },
   wr: { o3: 'Bubbles round hot stars usually show OIII.' },
@@ -246,7 +254,7 @@ export function surveyLines(ra, dec, size) {
 }
 
 /** True if the narrowband survey can say something useful about this kind and size of object. */
-export const lineMeasurable = (kind, size) => ['hii', 'mix', 'snr', 'wr'].includes(kind) && (size == null || size >= 3);
+export const lineMeasurable = (kind, size) => ['hii', 'mix', 'snr', 'wr', 'neb', 'rn'].includes(kind) && (size == null || size >= 3);
 
 const HA_SURVEY = 'https://alasky.cds.unistra.fr/hips-image-services/hips2fits?hips=CDS%2FP%2FFinkbeiner&width=9&height=9&fov=0.3&projection=TAN&format=fits';
 const haCache = new Map();
@@ -261,6 +269,57 @@ export function surveyHa(ra, dec) {
       .catch(() => null).finally(() => clearTimeout(timer)));
   }
   return haCache.get(key);
+}
+
+// ---- dust and brightness ------------------------------------------------------------
+
+const DUST_MAP = 'https://alasky.cds.unistra.fr/hips-image-services/hips2fits?hips=ov-gso%2FP%2FEBV%2FSFD98&width=16&height=16&projection=TAN&format=fits';
+const dustCache = new Map();
+/**
+ * The SFD dust map's reddening, E(B−V), over a field this wide (degrees) at
+ * ra, dec: the median, or null if it can't be had. About 0.01-0.02 is clean
+ * sky, 0.05-0.2 the faint dust (IFN) round M81, 0.5 and up dark clouds.
+ */
+export function surveyDust(ra, dec, fov = 1) {
+  const key = `${ra.toFixed(2)},${dec.toFixed(2)},${fov.toFixed(2)}`;
+  if (!dustCache.has(key)) {
+    const ctl = new AbortController();
+    const timer = setTimeout(() => ctl.abort(), 12000);
+    dustCache.set(key, fetch(`${DUST_MAP}&fov=${fov.toFixed(3)}&ra=${ra.toFixed(4)}&dec=${dec.toFixed(4)}`, { signal: ctl.signal, priority: 'low' })
+      .then((r) => (r.ok ? r.arrayBuffer() : null)).then((b) => (b ? fitsMedian(b) : null))
+      .catch(() => null).finally(() => clearTimeout(timer)));
+  }
+  return dustCache.get(key);
+}
+
+/** Dust level 0-4 from E(B−V). */
+export const dustLevel = (ebv) => (!(Number.isFinite(ebv) && ebv >= 0) ? null : ebv >= 1 ? 4 : ebv >= 0.3 ? 3 : ebv >= 0.1 ? 2 : ebv >= 0.04 ? 1 : 0);
+
+/** Galactic latitude (degrees) of ra, dec (J2000). */
+export function galacticLat(ra, dec) {
+  const r = Math.PI / 180;
+  const sb = Math.sin(dec * r) * Math.sin(27.12825 * r) + Math.cos(dec * r) * Math.cos(27.12825 * r) * Math.cos((ra - 192.85948) * r);
+  return Math.asin(Math.max(-1, Math.min(1, sb))) / r;
+}
+
+/**
+ * How bright a galaxy or cluster looks in RGB, 0-4, from its magnitude and
+ * size (arcminutes, [major, minor]); null if the magnitude isn't known. Big
+ * galaxies spread their light thin, so a low surface brightness (fainter than
+ * about 23.5 a square arcsecond) takes a level off.
+ */
+export function rgbLevel(kind, mag, size) {
+  if (!Number.isFinite(mag)) return null;
+  if (kind === 'gal') {
+    let level = mag <= 6 ? 4 : mag <= 9 ? 3 : mag <= 11.5 ? 2 : mag <= 14 ? 1 : 0;
+    const [a, b] = size ?? [];
+    if (a > 0) {
+      const area = (Math.PI / 4) * a * (b > 0 ? b : a) * 3600;
+      if (mag + 2.5 * Math.log10(area) > 23.5) level = Math.max(Math.min(level, 1), level - 1);
+    }
+    return level;
+  }
+  return mag <= 5 ? 4 : mag <= 8 ? 3 : mag <= 11 ? 2 : 1;
 }
 
 // ---- the star lighting it -----------------------------------------------------------
@@ -326,7 +385,7 @@ export function predictLines(code, ha) {
  * `entry` is the hand-checked one (or null), `type` the planner's type text,
  * `rayleighs` the survey's Hα (or null), `size` the major axis in arcminutes.
  */
-export function gasProfile({ entry = null, type = null, rayleighs = null, size = null, lines = null, lit = undefined } = {}) {
+export function gasProfile({ entry = null, type = null, rayleighs = null, size = null, lines = null, lit = undefined, mag = null, dims = null, dust = null, glat = null } = {}) {
   const kind = entry?.k ?? kindOf(type);
   if (!kind) return null;
   const base = entry ? entry.g : BY_KIND[kind] ?? BY_KIND.hii;
@@ -342,7 +401,17 @@ export function gasProfile({ entry = null, type = null, rayleighs = null, size =
       level = lineLevel(r);
       sure = 'm';
       note = `The narrowband survey reads about ${Math.round(Math.max(0, r))} rayleighs: ${said[level]}.`;
-    } else if (g.key === 'ha' && sure !== 'k' && ['hii', 'mix', 'snr', 'wr'].includes(kind) && (size == null || size >= 10) && rayleighs != null) {
+    } else if (g.key === 'bb' && sure !== 'k' && ['gal', 'oc', 'gc'].includes(kind) && rgbLevel(kind, mag, dims) != null) {
+      // Galaxies and clusters: from how bright they are and how far the light is spread.
+      level = rgbLevel(kind, mag, dims);
+      sure = 'm';
+      note = `From its brightness (magnitude ${mag.toFixed(1)})${kind === 'gal' && dims?.[0] ? ' and size' : ''}: ${said[level]}.`;
+    } else if (g.key === 'bb' && sure !== 'k' && ['dark', 'neb'].includes(kind) && dustLevel(dust) != null && !(Math.abs(glat ?? 90) < 5)) {
+      // Dust clouds: how much dust the dust map sees here (it can't tell near the Milky Way's plane).
+      level = dustLevel(dust);
+      sure = 'm';
+      note = `The dust map reads E(B−V) ${dust.toFixed(2)} here: ${['clean sky', 'faint dust', 'clear dust', 'thick dust', 'very thick dust'][level]}.`;
+    } else if (g.key === 'ha' && sure !== 'k' && ['hii', 'mix', 'snr', 'wr', 'neb'].includes(kind) && (size == null || size >= 10) && rayleighs != null) {
       // The coarser all-sky Hα survey, where the narrowband one doesn't reach.
       level = haLevel(rayleighs);
       sure = 'm';
@@ -356,6 +425,12 @@ export function gasProfile({ entry = null, type = null, rayleighs = null, size =
         sure = 'p';
         note = g.key === 'o3' ? o3Reason(lit, o3) : 'Predicted from its Hα: HII regions usually show SII at a tenth to a quarter of their Hα, strongest along the edges.';
       }
+    }
+    // Faint dust (IFN) round a galaxy or cluster away from the Milky Way: worth knowing for long RGB.
+    if (g.key === 'bb' && ['gal', 'oc', 'gc', 'rn'].includes(kind) && dust >= 0.04 && Math.abs(glat ?? 0) >= 10) {
+      const d = dustLevel(dust);
+      const what = `${['', 'Faint', 'Clear', 'Thick', 'Very thick'][d]} dust in the field${Math.abs(glat) >= 20 && d <= 2 ? ' (IFN)' : ''}`;
+      note = `${note ? `${note} ` : ''}${what}: the dust map reads E(B−V) ${dust.toFixed(2)}.`;
     }
     rows.push({ key: g.key, label: g.label, level, sure, note: note ?? (level == null ? 'Not known.' : null), word: level == null ? 'Not known' : LEVEL_WORD[level] });
   }
@@ -395,6 +470,13 @@ export function filterAdvice(profile, { mono = true, duo = false, so = false } =
   const out = [];
   const add = (rank, set, sub, why) => out.push({ rank, set, sub, why });
 
+  if ([L.ha, L.o3, L.s2].every((v) => v == null)) {
+    // Nothing known about its gas: a short Hα test tells.
+    add('best', mono ? 'Test Hα first' : 'Test a dual-band', '10 frames', 'Not known whether it glows: a short test shows if it’s gas, dust or both.');
+    add(bright ? 'avoid' : 'ok', mono ? 'LRGB' : 'No filter', bright ? 'not tonight' : '', bright ? 'The Moon washes RGB out.' : 'For dust and starlight.');
+    return out;
+  }
+
   if (!emission) {
     // Starlight: galaxies, clusters, reflection and dark nebulae.
     add('best', mono ? 'LRGB' : 'No filter', mono ? 'or RGB' : 'or a UV/IR cut', 'It’s starlight: every colour counts.');
@@ -403,7 +485,7 @@ export function filterAdvice(profile, { mono = true, duo = false, so = false } =
     } else if (ha === 0 && (o3 ?? 0) === 0) {
       add('avoid', mono ? 'Narrowband' : 'Any dual-band', '', 'Leave it out: it blocks this light and shows only the stars.');
     }
-    if (bright) out[0].why += ' Best on a moonless night: moonlight washes out broadband.';
+    if (bright) out[0].why += ' Best on a moonless night: moonlight washes out RGB.';
     return out;
   }
 
@@ -433,7 +515,7 @@ export function filterAdvice(profile, { mono = true, duo = false, so = false } =
     const pair = ha >= 2 || O >= 2;
     if (pair) add(duo ? 'best' : 'missing', 'Hα + OIII dual-band', duo ? 'you have this' : 'not on this rig', `${duo ? '' : 'Would suit it: '}${O >= 2 ? 'both gases show: a red and teal picture.' : known(o3) ? 'mostly Hα; little OIII.' : 'catches the Hα; OIII not known.'}`);
     if ((s2 ?? 0) >= 2) add(so ? 'ok' : 'missing', 'SII + OIII dual-band', so ? 'you have this' : 'not on this rig', 'With the Hα + OIII one, gives a Hubble-style (SHO) picture from a colour camera.');
-    if (bb >= 2) add(bright ? 'avoid' : 'ok', 'No filter', bright ? 'not tonight' : '', bright ? 'The Moon washes it out. Keep broadband for a dark night.' : 'Bright enough for a colour picture without a filter.');
+    if (bb >= 2) add(bright ? 'avoid' : 'ok', 'No filter', bright ? 'not tonight' : '', bright ? 'The Moon washes it out. Keep RGB for a dark night.' : 'Bright enough for a colour picture without a filter.');
     else add(bright ? 'avoid' : 'ok', 'No filter', bright ? 'not tonight' : 'dark sites only', bright ? 'The Moon washes it out.' : 'Faint without a filter.');
     if (!out.some((a) => a.rank === 'best')) {
       const first = out.find((a) => a.rank === 'ok');

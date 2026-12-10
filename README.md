@@ -340,6 +340,9 @@ published by `.github/workflows/pages.yml` (the project page from `site/` at the
     nebula, from `data/hotstars.json` (`tools/build_hotstars.py`: O, Wolf-Rayet and B0 stars from NASA HEASARC's copies
     of the Galactic O Stars catalogue (Maíz Apellániz et al. 2004), the VIIth Wolf-Rayet catalogue (van der Hucht
     2001), Garmany et al. 1982 and Reed's Galactic OB stars (2003));
+  - RGB (the object's own light without a narrowband filter): galaxies and clusters from their catalogue magnitude
+    and size; dark nebulae and faint dust (IFN) from the SFD dust map (Schlegel, Finkbeiner & Davis 1998, CDS HiPS
+    `ov-gso/P/EBV/SFD98`), read in your browser;
   - everything else: what its kind of object usually shows.
   `tools/check_gases.py` checks the measured and predicted levels against each other.
 - Narrowband sky: the Northern Sky Narrowband Survey by Stefan Ziegenbalg (CC BY-NC-SA 4.0). Hydrogen-alpha:

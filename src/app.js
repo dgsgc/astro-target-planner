@@ -15,7 +15,7 @@ import { shareHash, readShare } from './share.js';
 import { startTour } from './tour.js';
 import { nameIndex, findLocal, sesameQueries, squash, catalogueName } from './search.js';
 import { mapFilters, ALIASES, filterKey } from './filters.js';
-import { loadGases, findEntry, kindOf, gasProfile, filterAdvice, surveyHa, surveyLines, lineMeasurable, loadHotStars, hottestStar, starRadius, fitsImage, lineShades, SURE_TEXT } from './gases.js';
+import { loadGases, findEntry, kindOf, gasProfile, filterAdvice, surveyHa, surveyLines, surveyDust, galacticLat, lineMeasurable, loadHotStars, hottestStar, starRadius, fitsImage, lineShades, SURE_TEXT } from './gases.js';
 import { encodeHand } from './handoff.js';
 import { setupMyImages, attachSky, restackImages, skyMoved, isPictureLayer, showPictures, placePictures, namesFromPicture } from './myimages.js';
 import {
@@ -1485,6 +1485,9 @@ async function loadInfo(hit) {
   const nedName = [hit.desig, hit.name, s?.mainId].find((n) => /^(M|NGC|IC|UGC|PGC|LEDA) ?\d/.test(n || '')) ?? null;
   hit.info = {
     type, mag, size, distance,
+    // As numbers, for the RGB rating.
+    magValue: [local.mag, s?.mag?.value, sdss?.mag].filter((m) => realMag(m)).map(Number)[0] ?? null,
+    dims: local.size ?? s?.size ?? null,
     aka: otherNames(s?.ids ?? [], [hit.name, hit.desig]),
     links: infoLinks({ wiki, simbadId: s?.mainId ?? null, galaxy, nedName, sdss: isSdss, astrobin: isSdss ? null : (hit.desig || hit.name), ra: hit.ra, dec: hit.dec }),
     unknown: !s && !sdss,
@@ -1511,11 +1514,15 @@ async function addGases(hit) {
   const allKnown = entry?.g?.slice(0, 3).every(([, sure]) => sure === 'k');
   // The narrowband survey first (north of about −17°); the coarser Hα survey where it has nothing.
   const lines = !allKnown && hit.dec > -20 && lineMeasurable(kind, size) ? await surveyLines(hit.ra, hit.dec, size) : null;
-  const needHa = !lines?.ha && ['hii', 'mix', 'snr', 'wr'].includes(kind) && entry?.g?.[0]?.[1] !== 'k' && (size == null || size >= 10);
+  const needHa = !lines?.ha && ['hii', 'mix', 'snr', 'wr', 'neb'].includes(kind) && entry?.g?.[0]?.[1] !== 'k' && (size == null || size >= 10);
   const rayleighs = needHa ? await surveyHa(hit.ra, hit.dec) : null;
   // The hottest star inside an emission nebula: shown, and used to predict OIII where it can't be measured.
   const lit = ['hii', 'mix', 'wr'].includes(kind) ? hottestStar(await loadHotStars(), hit.ra, hit.dec, starRadius(size)) : undefined;
-  hit.gas = gasProfile({ entry, type: hit.info?.type, rayleighs, size, lines, lit });
+  // The dust map: for dust clouds, and for faint dust (IFN) round galaxies, clusters and reflection nebulae.
+  const glat = galacticLat(hit.ra, hit.dec);
+  const dust = ['dark', 'neb', 'gal', 'oc', 'gc', 'rn'].includes(kind)
+    ? await surveyDust(hit.ra, hit.dec, Math.min(3, Math.max(0.5, ((size ?? 30) / 60) * 1.5))) : null;
+  hit.gas = gasProfile({ entry, type: hit.info?.type, rayleighs, size, lines, lit, mag: hit.info?.magValue ?? null, dims: entry?.s ?? hit.info?.dims ?? null, dust, glat });
   hit.gasEntry = entry;
 }
 
@@ -1709,7 +1716,7 @@ function renderLineMaps(obj, fov, frameCss) {
   const box = $('#info-lines');
   const kind = obj.gas?.kind;
   const size = obj.gasEntry?.s?.[0] ?? obj.local?.size?.[0] ?? null;
-  const show = ['hii', 'mix', 'snr', 'wr'].includes(kind) || (kind === 'pn' && size >= 3);
+  const show = ['hii', 'mix', 'snr', 'wr', 'neb', 'rn'].includes(kind) || (kind === 'pn' && size >= 3);
   box.hidden = !show;
   if (!show) return;
   const key = `${obj.ra},${obj.dec},${fov},${frameCss}`;

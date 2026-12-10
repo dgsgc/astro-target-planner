@@ -161,3 +161,41 @@ test('gas pictures: bright gas shows, faint gas stays dark, rows flip to top dow
   const noise = new Float32Array(w * h).map((_, i) => (i * 7919) % 5);
   assert.ok(Math.max(...lineShades({ w, h, data: noise }).shades) < 200);
 });
+
+test('RGB: galaxies and clusters rated by brightness, faint dust flagged', async () => {
+  const g = await import('../src/gases.js');
+  assert.equal(g.GASES.at(-1).label, 'RGB');
+  assert.equal(g.rgbLevel('gal', 8.4, [11, 7]), 3);          // M51
+  assert.equal(g.rgbLevel('gal', 7.9, [29, 27]), 2);         // M101: spread thin
+  assert.equal(g.rgbLevel('gal', 13.6, [1.5, 1]), 1);        // a faint group member
+  assert.equal(g.rgbLevel('oc', 1.6, [110, 110]), 4);        // Pleiades
+  assert.equal(g.rgbLevel('gal', null, [5, 5]), null);
+  const m51 = g.gasProfile({ type: 'Spiral galaxy', mag: 8.4, dims: [11, 7], dust: 0.03, glat: 68 });
+  assert.equal(m51.rows[3].level, 3);
+  assert.equal(m51.rows[3].sure, 'm');
+  assert.doesNotMatch(m51.rows[3].note, /IFN/);
+  const m81 = g.gasProfile({ type: 'Spiral galaxy', mag: 6.9, dims: [27, 14], dust: 0.08, glat: 41 });
+  assert.match(m81.rows[3].note, /IFN/);
+});
+
+test('dust clouds rated from the dust map; plain "nebula" is not assumed to glow', async () => {
+  const g = await import('../src/gases.js');
+  assert.equal(g.dustLevel(0.015), 0);
+  assert.equal(g.dustLevel(0.08), 1);
+  assert.equal(g.dustLevel(0.66), 3);
+  assert.equal(g.dustLevel(1.3), 4);
+  assert.ok(Math.abs(g.galacticLat(192.85948, 27.12825) - 90) < 0.01);   // the north galactic pole
+  const ldn = g.gasProfile({ type: 'Dark nebula', dust: 0.66, glat: 15 });
+  assert.equal(ldn.rows[3].level, 3);
+  assert.equal(ldn.rows[3].sure, 'm');
+  // In the Milky Way's plane the dust map can't tell a cloud from everything behind it.
+  assert.equal(g.gasProfile({ type: 'Dark nebula', dust: 5, glat: 1 }).rows[3].sure, 't');
+  assert.equal(g.kindOf('Bright nebula'), 'neb');
+  assert.equal(g.kindOf('Emission nebula (HII region)'), 'hii');
+  const neb = g.gasProfile({ type: 'Bright nebula' });
+  assert.ok(neb.rows.slice(0, 3).every((r) => r.level == null));
+  assert.equal(g.filterAdvice(neb, { mono: true })[0].set, 'Test Hα first');
+  // Measured gas fills it in.
+  const lit = g.gasProfile({ type: 'Bright nebula', size: 20, lines: { ha: 120, o3: 4, s2: 20 } });
+  assert.equal(lit.rows[0].sure, 'm');
+});
