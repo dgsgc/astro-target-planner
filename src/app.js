@@ -253,9 +253,12 @@ function followDust() {
   }
   clearTimeout(dustTimer);
   dustTimer = setTimeout(async () => {
-    // Just round the target selector: a fifth of the view (0.5°-6°), so bright
-    // Milky Way at the edges doesn't set the range for the dust in the middle.
-    const fov = Math.min(6, Math.max(0.5, aladin.getFov()[0] * 0.2));
+    // The chosen rig's field round the target selector (a fifth of the view
+    // with no rig), so the dust you'd frame sets the range, not the Milky Way
+    // elsewhere in the view.
+    const rig = activeRig();
+    const f = rig ? rigFov(rig) : null;
+    const fov = Math.min(10, Math.max(0.3, f ? Math.max(f.width, f.height) : aladin.getFov()[0] * 0.2));
     const ask = ++dustAsk;
     try {
       const url = `https://alasky.cds.unistra.fr/hips-image-services/hips2fits?hips=${encodeURIComponent(id)}&width=24&height=24&projection=TAN&format=fits&fov=${fov.toFixed(3)}&ra=${ra.toFixed(4)}&dec=${dec.toFixed(4)}`;
