@@ -1773,7 +1773,6 @@ function renderLineMaps(obj, fov, frameCss) {
     tile('ha', 'Hα', north ? survey('ha', 'simg.de/P/NSNS/DR0_2/halpha', 'Hα') : southHa()),
     tile('o3', 'OIII', north ? survey('o3', 'simg.de/P/NSNS/DR0_2/oiii', 'OIII') : none('No OIII map this far south')),
     tile('s2', 'SII', north ? survey('s2', 'simg.de/P/NSNS/DR0_2/sii', 'SII') : none('No SII map this far south')),
-    el('p', { class: 'hint line-note' }, `Each gas on its own, over the same field as the picture: a rough guide to where it is. OIII and SII are shown against Hα, so a weak one looks dim.`),
   );
   if (north) drawSurveys();
 }
