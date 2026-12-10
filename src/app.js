@@ -1541,12 +1541,15 @@ function renderFacts() {
     rows.push(el('dt', {}, 'More info'), el('dd', { class: 'links' },
       ...info.links.map((l) => el('a', { href: l.href, target: '_blank', rel: 'noopener' }, `${l.label} ↗`))));
   }
-  if (!ready) rows.push(el('dt', {}, ''), el('dd', { class: 'est' }, 'Looking it up…'));
+  if (!ready) rows.push(el('dt', {}, ''), el('dd', { class: 'est' }, loadingText('Looking it up…')));
   box.replaceChildren(...rows);
   box.hidden = !rows.length;
   renderGasDots($('#found-gases'), found?.gas);
   $('#found-more').hidden = !!(found?.solar || found?.typed);
 }
+
+/** A small spinning ring and a few words, for things still loading. */
+const loadingText = (text) => el('span', { class: 'loading', role: 'status' }, el('span', { class: 'spin', 'aria-hidden': 'true' }), text);
 
 const GAS_COLOUR = { ha: 'var(--ha)', o3: 'var(--o3)', s2: 'var(--s2)', bb: 'var(--bb)' };
 /** Hα, OIII and SII as dots (0-4), or "?" when not known. */
@@ -1625,7 +1628,7 @@ function renderInfo() {
   const objDeg = (obj.gasEntry?.s?.[0] ?? obj.local?.size?.[0] ?? 20) / 60;
   const fov = Math.min(12, Math.max(0.25, objDeg * 1.5, ext ? Math.max(ext.width, ext.height * 1.5) * 1.25 : 0));
   const src = `https://alasky.cds.unistra.fr/hips-image-services/hips2fits?hips=CDS%2FP%2FDSS2%2Fcolor&width=660&height=440&projection=TAN&format=jpg&fov=${fov.toFixed(3)}&ra=${obj.ra.toFixed(5)}&dec=${obj.dec.toFixed(5)}`;
-  if ($('#info-img').getAttribute('src') !== src) $('#info-img').src = src;
+  if ($('#info-img').getAttribute('src') !== src) { $('#info-pic').classList.add('waiting'); $('#info-img').src = src; }
   const frame = $('#info-frame');
   frame.hidden = !ext;
   if (ext) {
@@ -1646,7 +1649,7 @@ function renderInfo() {
   const star = obj.gas?.star;
   if (star) row('Lit by', `${star.name}, ${star.type}`, el('span', { class: 'est' }, star.code <= 2 ? ' (Wolf-Rayet)' : star.code < 9 ? ' (hot O star)' : star.code < 10 ? ' (cooler O star)' : ' (B star)'));
   if (info?.links?.length) facts.push(el('dt', {}, 'More info'), el('dd', { class: 'links' }, ...info.links.map((l) => el('a', { href: l.href, target: '_blank', rel: 'noopener' }, `${l.label} ↗`))));
-  if (!info && !obj.typed) facts.push(el('dt', {}, ''), el('dd', { class: 'est' }, 'Looking it up…'));
+  if (!info && !obj.typed) facts.push(el('dt', {}, ''), el('dd', { class: 'est' }, loadingText('Looking it up…')));
   $('#info-facts').replaceChildren(...facts);
 
   // What it glows in, and the filters for the chosen rig.
@@ -1655,7 +1658,7 @@ function renderInfo() {
     el('span', { class: 'gname' }, el('i', { style: `background:${GAS_COLOUR[r.key]}` }), r.label),
     el('span', { class: `gbar${r.level == null ? ' unknown' : ''}`, 'aria-label': r.word }, ...[0, 1, 2, 3].map((i) => el('b', { style: r.level != null && i < r.level ? `background:${GAS_COLOUR[r.key]}` : '' }))),
     el('span', { class: `sure ${r.sure}` }, r.level === 0 && r.sure === 'k' ? 'None' : SURE_TEXT[r.sure]),
-    el('span', { class: 'gnote' }, r.note ?? r.word))) : [el('p', { class: 'hint' }, info ? 'Not known for this kind of object.' : 'Looking it up…')]));
+    el('span', { class: 'gnote' }, r.note ?? r.word))) : [el('p', { class: 'hint' }, info ? 'Not known for this kind of object.' : loadingText('Looking it up…'))]));
   const sel = $('#info-rig');
   sel.replaceChildren(...state.rigs.map((r) => el('option', { value: r.id }, `${r.name} (${rigMono(r) ? 'mono' : 'colour camera'})`)));
   if (rig) sel.value = rig.id;
@@ -1714,7 +1717,8 @@ function renderLineMaps(obj, fov, frameCss) {
   const north = obj.dec >= NSNS_SOUTH;
   const none = (text) => el('span', { class: 'line-none' }, text);
   const tile = (gas, label, body) => el('figure', { class: 'line-map' },
-    el('div', { class: 'line-pic' }, body, frameCss ? el('div', { class: 'info-frame', style: frameCss }) : ''),
+    el('div', { class: 'line-pic' }, body, frameCss ? el('div', { class: 'info-frame', style: frameCss }) : '',
+      body.tagName === 'CANVAS' || body.tagName === 'IMG' ? el('span', { class: 'spin line-spin', 'aria-hidden': 'true' }) : ''),
     el('figcaption', {}, el('i', { style: `background:${GAS_COLOUR[gas]}` }), label));
   // The three are drawn together: OIII and SII are scaled against the Hα picture.
   const canvases = {};
@@ -1737,11 +1741,14 @@ function renderLineMaps(obj, fov, frameCss) {
       const pix = g.createImageData(img.w, img.h);
       drawn.shades.forEach((v, i) => { pix.data[i * 4] = pix.data[i * 4 + 1] = pix.data[i * 4 + 2] = v; pix.data[i * 4 + 3] = 255; });
       g.putImageData(pix, 0, 0);
+      canvas.parentNode?.querySelector('.line-spin')?.remove();
     }
+    // Tiles whose picture couldn't be had lose their spinner too.
+    box.querySelectorAll('.line-pic').forEach((pic) => { if (!pic.querySelector('img')) pic.querySelector('.line-spin')?.remove(); });
   };
   const southHa = () => {
     const img = el('img', { alt: 'Hα on its own', crossorigin: 'anonymous' });
-    img.addEventListener('error', () => img.replaceWith(none('Couldn’t load')));
+    img.addEventListener('error', () => { img.parentNode?.querySelector('.line-spin')?.remove(); img.replaceWith(none('Couldn’t load')); });
     // SHS covers the southern Milky Way; elsewhere its picture is blank, so use SHASSA.
     img.addEventListener('load', () => {
       if (img.dataset.fallback) return;
@@ -1756,6 +1763,9 @@ function renderLineMaps(obj, fov, frameCss) {
         if (sum / (d.length / 4) < 4) { img.dataset.fallback = '1'; img.src = lineMapUrl('CDS/P/SHASSA/H', obj, fov, '&width=150&height=100&format=jpg'); }
       } catch { /* can't read it: keep it */ }
     });
+    const done = () => img.parentNode?.querySelector('.line-spin')?.remove();
+    img.addEventListener('load', done);
+    img.addEventListener('error', done);
     img.src = lineMapUrl('CDS/P/SHS', obj, fov, '&width=300&height=200&format=jpg&stretch=asinh&min_cut=2600&max_cut=20000');
     return img;
   };
@@ -2318,7 +2328,7 @@ function setupTargetForm() {
     }
     const button = $('#search-form button[type=submit]');
     button.disabled = true;
-    status.textContent = `Looking up ${q}…`;
+    status.replaceChildren(loadingText(`Looking up ${q}…`));
     clearFound();
     findTarget(q).then((hit) => {
       if (!hit) {
@@ -2341,6 +2351,7 @@ function setupTargetForm() {
     openInfo({ target: t, name: t.name, desig, ra: t.ra, dec: t.dec });
   });
   $('#info-close').addEventListener('click', closeInfo);
+  for (const ev of ['load', 'error']) $('#info-img').addEventListener(ev, () => $('#info-pic').classList.remove('waiting'));
   $('#info-dialog').addEventListener('close', () => {
     const obj = infoObj;
     infoObj = null;
