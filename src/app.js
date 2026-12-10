@@ -430,10 +430,12 @@ async function initSky() {
     return;
   }
   const t = startTarget;
+  // Back where you were looking last time (a shared link goes to its target instead).
+  const was = /share=/.test(location.hash) ? null : savedView();
   aladin = A.aladin('#aladin', {
     survey: 'https://skies.esac.esa.int/DSSColor', // replaced by showSurvey below
-    fov: 4,
-    target: t ? `${t.ra} ${t.dec}` : '10.6847 41.2690', // M31
+    fov: was?.fov ?? 4,
+    target: was ? `${was.ra} ${was.dec}` : t ? `${t.ra} ${t.dec}` : '10.6847 41.2690', // M31
     cooFrame: 'ICRS',
     showReticle: true,
     showCooGrid: false,
@@ -461,14 +463,14 @@ async function initSky() {
   // Clicking a labelled object on the sky finds it (see setupFastDrag).
   setupFastDrag($('#aladin'));
   attachSky(aladin);
-  if (t) frameTarget(t);
+  if (t && !was) frameTarget(t);
   // Shapes added while the view is still starting up get lost, so draw
   // again once it has had a moment, and after the survey is chosen.
   draw();
   setTimeout(() => { draw(); placeAddHere(); }, 400);
   showSurvey(state.survey).then(draw);
   // Your images are redrawn as the view moves (see skyLayers: its handlers are the ones Aladin keeps).
-  showLayer = skyLayers(A, aladin, { onMove: skyMoved });
+  showLayer = skyLayers(A, aladin, { onMove: () => { skyMoved(); keepView(); } });
   for (const l of LAYERS) if (state.layers?.[l.id]) applyLayer(l.id, true);
   updateSolar();
   // Now moves on: the sky and the When chart's marker keep up.
@@ -4906,6 +4908,26 @@ window.addEventListener('resize', measureGutter);
 // Opening the page shows the target last worked on, without holding it: its
 // panel is closed, so dragging the sky browses.
 const startTarget = selected();
+
+// Where the sky view was looking, kept for the next visit.
+const VIEW_KEY = 'asiair-mosaic-planner.view';
+function savedView() {
+  try {
+    const v = JSON.parse(localStorage.getItem(VIEW_KEY) || 'null');
+    return v && [v.ra, v.dec, v.fov].every(Number.isFinite) ? v : null;
+  } catch { return null; }
+}
+let keepViewTimer = 0;
+function keepView() {
+  clearTimeout(keepViewTimer);
+  keepViewTimer = setTimeout(() => {
+    if (!aladin) return;
+    const [ra, dec] = aladin.getRaDec();
+    const fov = aladin.getFov()[0];
+    if (![ra, dec, fov].every(Number.isFinite)) return;
+    try { localStorage.setItem(VIEW_KEY, JSON.stringify({ ra: +ra.toFixed(4), dec: +dec.toFixed(4), fov: +fov.toFixed(4) })); } catch { /* fine */ }
+  }, 400);
+}
 state.selectedId = null;
 
 setupAppWording();
