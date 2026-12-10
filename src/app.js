@@ -15,7 +15,7 @@ import { shareHash, readShare } from './share.js';
 import { startTour } from './tour.js';
 import { nameIndex, findLocal, sesameQueries, squash, catalogueName } from './search.js';
 import { mapFilters, ALIASES, filterKey } from './filters.js';
-import { loadGases, findEntry, kindOf, gasProfile, filterAdvice, surveyHa, surveyLines, surveyDust, galacticLat, lineMeasurable, loadHotStars, hottestStar, starRadius, fitsImage, fitsValues, lineShades, SURE_TEXT } from './gases.js';
+import { loadGases, findEntry, kindOf, gasProfile, filterAdvice, surveyHa, surveyLines, surveyDust, galacticLat, lineMeasurable, loadHotStars, hottestStar, starRadius, fitsImage, lineShades, SURE_TEXT } from './gases.js';
 import { encodeHand } from './handoff.js';
 import { setupMyImages, attachSky, restackImages, skyMoved, isPictureLayer, showPictures, placePictures, namesFromPicture } from './myimages.js';
 import {
@@ -175,7 +175,7 @@ const SURVEY_MIRRORS = {
   'CDS/P/Finkbeiner': ['https://skies.esac.esa.int/FinkbeinerHa', 'https://alasky.cds.unistra.fr/FinkbeinerHalpha'],
   // Dust: Planck's 857 GHz map (about 5′), which shows the faint dust (IFN) away from the Milky Way.
   'CDS/P/PLANCK/R3/HFI857': ['https://alasky.cds.unistra.fr/PLANCK/R3/HFI_SkyMap_857_R3', 'https://alaskybis.cds.unistra.fr/PLANCK/R3/HFI_SkyMap_857_R3'],
-  // Finer dust: AKARI at 140 µm (about 1′), for dark clouds and dust round nebulae; scan stripes on the faintest IFN.
+  // Dust along the Milky Way: AKARI at 140 µm (about 1′, sharper than Planck) for its dense clouds.
   'CDS/P/AKARI/FIS/WideL': ['https://alasky.cds.unistra.fr/AKARI-FIS/WideL', 'https://alaskybis.cds.unistra.fr/AKARI-FIS/WideL'],
   // Southern H-alpha: SHS (UK Schmidt, the southern Milky Way; this copy has no
   // Magellanic Cloud fields; about 1″) and SHASSA (the whole south, coarse). Toulouse's SHASSA copy
@@ -217,63 +217,11 @@ const SURVEY_LOOK = {
   // Mellinger comes only as JPEG tiles, with a light grey sky: a gamma curve darkens
   // the background and keeps the faint stars and the Milky Way (cuts would clip them).
   'P/Mellinger/color': { gamma: 1.7 },
-  // Clean sky reads about 1 MJy/sr, IFN 2-16, dark clouds 30, the Milky Way hundreds: the range is set for IFN, the rest saturates.
+  // Planck, set for IFN away from the Milky Way: clean sky about 1 MJy/sr, IFN 2-16 (the Milky Way, hundreds, goes white).
   'CDS/P/PLANCK/R3/HFI857': { imgFormat: 'fits', minCut: 1, maxCut: 12, stretch: 'sqrt', colormap: 'grayscale' },
-  // AKARI: clean sky about 2.3 MJy/sr, IFN 4-17, dark clouds 25-50.
-  'CDS/P/AKARI/FIS/WideL': { imgFormat: 'fits', minCut: 2.2, maxCut: 120, stretch: 'asinh', colormap: 'grayscale' },
+  // AKARI, set for the Milky Way: dark clouds off the plane read 25-50 MJy/sr, the plane itself 100-1300.
+  'CDS/P/AKARI/FIS/WideL': { imgFormat: 'fits', minCut: 15, maxCut: 1500, stretch: 'asinh', colormap: 'grayscale' },
 };
-// The dust maps' brightness range follows where you look: read from the dust
-// values round the target selector once the view settles (one small download),
-// so a clean field near the Milky Way still shows its faint dust. Until that
-// comes back, a guess from the distance to the Milky Way.
-const DUST_RANGE = {
-  'CDS/P/PLANCK/R3/HFI857': { min: 1, max: 12, plane: 600, floor: 0.8, span: 10 },
-  'CDS/P/AKARI/FIS/WideL': { min: 2.2, max: 120, plane: 3000, floor: 2, span: 12 },
-};
-let dustCuts = '';
-let dustTimer = 0;
-let dustAsk = 0;
-function setDustCuts(min, max) {
-  const key = `${min.toPrecision(3)},${max.toPrecision(3)}`;
-  if (key === dustCuts) return;
-  try {
-    aladin.getOverlayImageLayer(surveyLayerName())?.setCuts(min, max);
-    dustCuts = key;
-  } catch { /* not ready yet */ }
-}
-function followDust() {
-  const id = state.survey;
-  const r = DUST_RANGE[id];
-  if (!r || !aladin) return;
-  const [ra, dec] = aladin.getRaDec();
-  if (!dustCuts) {
-    const b = Math.abs(galacticLat(ra, dec));
-    const t = Math.max(0, Math.min(1, (30 - b) / 28));
-    setDustCuts(r.min * (1 + 9 * t), r.max * (r.plane / r.max) ** t);
-  }
-  clearTimeout(dustTimer);
-  dustTimer = setTimeout(async () => {
-    // The chosen rig's field round the target selector (a fifth of the view
-    // with no rig), so the dust you'd frame sets the range, not the Milky Way
-    // elsewhere in the view.
-    const rig = activeRig();
-    const f = rig ? rigFov(rig) : null;
-    const fov = Math.min(10, Math.max(0.3, f ? Math.max(f.width, f.height) : aladin.getFov()[0] * 0.2));
-    const ask = ++dustAsk;
-    try {
-      const url = `https://alasky.cds.unistra.fr/hips-image-services/hips2fits?hips=${encodeURIComponent(id)}&width=24&height=24&projection=TAN&format=fits&fov=${fov.toFixed(3)}&ra=${ra.toFixed(4)}&dec=${dec.toFixed(4)}`;
-      const res = await fetch(url, { priority: 'low' });
-      const v = res.ok ? fitsValues(await res.arrayBuffer()) : null;
-      if (ask !== dustAsk || state.survey !== id || !v?.length) return;
-      const at = (q) => v[Math.min(v.length - 1, Math.floor(v.length * q))];
-      // From just under the clean parts to well above the brightest there (so
-      // nearby brighter dust still has room), never squeezed below the faint-dust range.
-      const min = Math.max(r.floor, at(0.03) * 0.9);
-      const max = Math.max(min * 1.5 + r.span, at(0.98) * 2);
-      setDustCuts(min, max);
-    } catch { /* keep the guess */ }
-  }, 450);
-}
 let mixLayers = [];   // names of the layers added over the base one
 // Aladin has no plain one-colour maps, so the mixes' tints are made once: black to the colour.
 const MIX_TINTS = { 'mix-red': ['#000000', '#ff2a1a'], 'mix-cyan': ['#000000', '#19d2ff'] };
@@ -384,8 +332,6 @@ async function showSurvey(id) {
   showCredits(id);
   clearMix();
   if (aladin) setSurveyLayer(A.imageHiPS(url, { name: id, ...(SURVEY_LOOK[id] ?? {}) }));
-  dustCuts = '';
-  if (DUST_RANGE[id]) for (const ms of [0, 800]) setTimeout(followDust, ms);
 }
 
 // Credits under the sky for the surveys that ask for one.
@@ -534,7 +480,7 @@ async function initSky() {
   setTimeout(() => { draw(); placeAddHere(); }, 400);
   showSurvey(state.survey).then(draw);
   // Your images are redrawn as the view moves (see skyLayers: its handlers are the ones Aladin keeps).
-  showLayer = skyLayers(A, aladin, { onMove: () => { skyMoved(); keepView(); followDust(); } });
+  showLayer = skyLayers(A, aladin, { onMove: () => { skyMoved(); keepView(); } });
   for (const l of LAYERS) if (state.layers?.[l.id]) applyLayer(l.id, true);
   updateSolar();
   // Now moves on: the sky and the When chart's marker keep up.
