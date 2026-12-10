@@ -53,17 +53,20 @@
             </uap:SupportedFileTypes>
           </uap3:FileTypeAssociation>
         </uap3:Extension>
-        <!-- Finding Astro Rig Monitor on the home network (Bonjour/mDNS) listens on UDP 5353. Without this rule
-             Windows asks to let "Python" through the firewall the first time; with it, the rule comes with the
-             install and goes with the uninstall. Only that one port. -->
-        <desktop2:Extension Category="windows.firewallRules">
-          <desktop2:FirewallRules Executable="python\pythonw.exe">
-            <desktop2:Rule Direction="in" IPProtocol="UDP" LocalPortMin="5353" LocalPortMax="5353" Profile="all" />
-          </desktop2:FirewallRules>
-        </desktop2:Extension>
       </Extensions>
     </Application>
   </Applications>
+
+  <Extensions>
+    <!-- Finding Astro Rig Monitor on the home network (Bonjour/mDNS) listens on UDP 5353. Without this rule
+         Windows asks to let "Python" through the firewall the first time; with it, the rule comes with the
+         install and goes with the uninstall. Only that one port. -->
+    <desktop2:Extension Category="windows.firewallRules">
+      <desktop2:FirewallRules Executable="python\pythonw.exe">
+        <desktop2:Rule Direction="in" IPProtocol="UDP" LocalPortMin="5353" LocalPortMax="5353" Profile="all" />
+      </desktop2:FirewallRules>
+    </desktop2:Extension>
+  </Extensions>
 
   <Capabilities>
     <rescap:Capability Name="runFullTrust" />
