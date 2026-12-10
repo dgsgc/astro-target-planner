@@ -1716,21 +1716,28 @@ function renderLineMaps(obj) {
   const none = (text) => el('span', { class: 'line-none' }, text);
   const tile = (gas, label, body) => el('figure', { class: 'line-map' }, body,
     el('figcaption', {}, el('i', { style: `background:${GAS_COLOUR[gas]}` }), label));
-  const survey = (hips, label) => {
+  // The three are drawn together: OIII and SII are scaled against the Hα picture.
+  const canvases = {};
+  const survey = (gas, hips, label) => {
     const canvas = el('canvas', { width: 150, height: 100, 'aria-label': `${label} on its own` });
-    fetch(lineMapUrl(hips, obj, fov, '&width=150&height=100&format=fits'))
-      .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(r.status))))
-      .then((buf) => {
-        const img = fitsImage(buf);
-        const shades = img && lineShades(img);
-        if (!shades) { canvas.replaceWith(none('No data here')); return; }
-        const g = canvas.getContext('2d');
-        const pix = g.createImageData(img.w, img.h);
-        shades.forEach((v, i) => { pix.data[i * 4] = pix.data[i * 4 + 1] = pix.data[i * 4 + 2] = v; pix.data[i * 4 + 3] = 255; });
-        g.putImageData(pix, 0, 0);
-      })
-      .catch(() => canvas.replaceWith(none('Couldn’t load')));
+    canvases[gas] = { canvas, hips };
     return canvas;
+  };
+  const drawSurveys = async () => {
+    const got = await Promise.all(Object.entries(canvases).map(([gas, { hips }]) =>
+      fetch(lineMapUrl(hips, obj, fov, '&width=150&height=100&format=fits'))
+        .then((r) => (r.ok ? r.arrayBuffer() : null)).then((b) => [gas, b && fitsImage(b)]).catch(() => [gas, null])));
+    const imgs = Object.fromEntries(got);
+    const ha = imgs.ha && lineShades(imgs.ha);
+    for (const [gas, { canvas }] of Object.entries(canvases)) {
+      const img = imgs[gas];
+      const drawn = gas === 'ha' ? ha : img && lineShades(img, Math.max(30, (ha?.top ?? 0) * 0.5));
+      if (!drawn) { canvas.replaceWith(none(img === null ? 'Couldn’t load' : 'No data here')); continue; }
+      const g = canvas.getContext('2d');
+      const pix = g.createImageData(img.w, img.h);
+      drawn.shades.forEach((v, i) => { pix.data[i * 4] = pix.data[i * 4 + 1] = pix.data[i * 4 + 2] = v; pix.data[i * 4 + 3] = 255; });
+      g.putImageData(pix, 0, 0);
+    }
   };
   const southHa = () => {
     const img = el('img', { alt: 'Hα on its own', crossorigin: 'anonymous' });
@@ -1753,11 +1760,12 @@ function renderLineMaps(obj) {
     return img;
   };
   box.replaceChildren(
-    tile('ha', 'Hα', north ? survey('simg.de/P/NSNS/DR0_2/halpha', 'Hα') : southHa()),
-    tile('o3', 'OIII', north ? survey('simg.de/P/NSNS/DR0_2/oiii', 'OIII') : none('No OIII map this far south')),
-    tile('s2', 'SII', north ? survey('simg.de/P/NSNS/DR0_2/sii', 'SII') : none('No SII map this far south')),
-    el('p', { class: 'hint line-note' }, `Each gas on its own, ${fmtDeg(fov)} across. Brighter means more of that gas here; one that’s faint everywhere stays dark.`),
+    tile('ha', 'Hα', north ? survey('ha', 'simg.de/P/NSNS/DR0_2/halpha', 'Hα') : southHa()),
+    tile('o3', 'OIII', north ? survey('o3', 'simg.de/P/NSNS/DR0_2/oiii', 'OIII') : none('No OIII map this far south')),
+    tile('s2', 'SII', north ? survey('s2', 'simg.de/P/NSNS/DR0_2/sii', 'SII') : none('No SII map this far south')),
+    el('p', { class: 'hint line-note' }, `Each gas on its own, ${fmtDeg(fov)} across: a rough guide to where it is. OIII and SII are shown against Hα, so a weak one looks dim.`),
   );
+  if (north) drawSurveys();
 }
 
 /** The shown night's Moon, 0-1 lit, for the filter advice. */

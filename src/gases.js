@@ -141,9 +141,11 @@ export function fitsImage(buf) {
 }
 
 /**
- * Grey levels 0-255 for a gas picture (rows top down): stretched from its
- * faintest to its brightest parts, but never brighter than `floor` rayleighs
- * counts as white, so a gas that's faint everywhere looks faint, not noisy.
+ * Grey levels 0-255 for a gas picture (rows top down), and the brightness
+ * taken as white: { shades, top }. Stretched to its own brightest parts, but
+ * white is never less than `floor` rayleighs, so a gas that's faint
+ * everywhere stays dark. (OIII and SII pass half the Hα picture's white as
+ * the floor: a gas much weaker than Hα looks weak.)
  */
 export function lineShades({ w, h, data: raw }, floor = 30) {
   // A 3 × 3 median first: the survey leaves small dark holes where it took stars out.
@@ -166,7 +168,7 @@ export function lineShades({ w, h, data: raw }, floor = 30) {
   if (vals.length < 10) return null;
   const lo = vals[Math.floor(vals.length * 0.01)];
   const hi = Math.max(vals[Math.floor(vals.length * 0.995)], lo + floor);
-  const k = 10, top = Math.asinh(k);
+  const k = 4, top = Math.asinh(k);
   const out = new Uint8ClampedArray(w * h);
   for (let y = 0; y < h; y++) {
     for (let x = 0; x < w; x++) {
@@ -175,7 +177,7 @@ export function lineShades({ w, h, data: raw }, floor = 30) {
       out[y * w + x] = Math.round((Math.asinh(t * k) / top) * 255);
     }
   }
-  return out;
+  return { shades: out, top: hi };
 }
 
 /** The values of a small FITS image (32-bit floats), sorted, without blanks; or null. */

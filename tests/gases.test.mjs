@@ -154,10 +154,10 @@ test('in the south, OIII and SII are predicted from the star and Hα', () => {
 test('gas pictures: bright gas shows, faint gas stays dark, rows flip to top down', () => {
   const w = 10, h = 10;
   const ramp = new Float32Array(w * h).map((_, i) => (i < 10 ? 200 : 0)); // FITS row 0 (the bottom) bright
-  const shades = lineShades({ w, h, data: ramp });
+  const { shades } = lineShades({ w, h, data: ramp });
   assert.equal(shades[(h - 1) * w], 255);   // bottom row in the picture
   assert.equal(shades[0], 0);
   // Noise of a few rayleighs: never stretched to white.
   const noise = new Float32Array(w * h).map((_, i) => (i * 7919) % 5);
-  assert.ok(Math.max(...lineShades({ w, h, data: noise })) < 200);
+  assert.ok(Math.max(...lineShades({ w, h, data: noise }).shades) < 200);
 });
