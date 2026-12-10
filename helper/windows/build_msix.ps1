@@ -4,13 +4,15 @@
 #   powershell -ExecutionPolicy Bypass -File windows\build_msix.ps1                 # for the Store (unsigned)
 #   powershell -ExecutionPolicy Bypass -File windows\build_msix.ps1 -TestSign       # signed with a throwaway
 #                                                                                   # test certificate (.cer beside it)
-# The Store's identity (Partner Center → Product identity) goes in -Name, -Publisher, -PublisherDisplay.
+# The defaults are the Store's identity (Partner Center → Product identity, reserved 10 Dec 2026). -TestSign signs
+# with a throwaway certificate for that same Publisher, so a test install matches the Store copy.
 #
-# Result: windows\build\Astro-Plan-Sender.msix (and Astro-Plan-Sender-test.cer with -TestSign)
+# Result: windows\build\<OutName>.msix (and Astro-Plan-Sender-test.cer with -TestSign)
 param(
     [string]$Name = "AstroImagingTools.AstroPlanSender",
-    [string]$Publisher = "CN=Astro Plan Sender test",
+    [string]$Publisher = "CN=12002DEA-96D2-4923-89C1-DE1926B30977",
     [string]$PublisherDisplay = "Astro Imaging Tools",
+    [string]$OutName = "Astro-Plan-Sender",
     [switch]$TestSign
 )
 $ErrorActionPreference = "Stop"
@@ -32,7 +34,7 @@ Copy-Item -Recurse -Force (Join-Path $Here "msix\Assets") (Join-Path $Stage "Ass
 $Kit = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin" -Recurse -Filter makeappx.exe |
     Where-Object { $_.FullName -match '\\x64\\' } | Sort-Object FullName -Descending | Select-Object -First 1
 if (-not $Kit) { throw "makeappx.exe not found: install the Windows SDK" }
-$Msix = Join-Path $Out "Astro-Plan-Sender.msix"
+$Msix = Join-Path $Out "$OutName.msix"
 & $Kit.FullName pack /o /d $Stage /p $Msix | Select-String -Pattern "^MakeAppx : (error|warning)|Package creation" | ForEach-Object { Write-Host $_ }
 if ($LASTEXITCODE -ne 0) { throw "makeappx failed" }
 
