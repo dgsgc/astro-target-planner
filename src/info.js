@@ -5,8 +5,8 @@
 // mislead: it calls M31 an "AGN" and NGC 7000 a "cluster"). SIMBAD gives the
 // other names, size, magnitude and distance; SDSS the magnitude and redshift
 // of its faint galaxies; Wikipedia only whether there's a page to link to.
-// Everything is asked from Harvard's copies first (they answer pages from
-// other sites), then Strasbourg's.
+// Harvard's and Strasbourg's copies are asked at the same time; the first
+// good answer is used.
 
 const SIMBAD_TAP = [
   'https://simbad.cfa.harvard.edu/simbad/sim-tap/sync',
@@ -211,16 +211,40 @@ export function infoLinks({ wiki = null, simbadId = null, galaxy = false, nedNam
 
 // ---- asking -----------------------------------------------------------------
 
-async function firstAnswer(urls, make, ms = 10000) {
-  for (const url of urls) {
-    try {
-      const ctl = new AbortController();
-      const timer = setTimeout(() => ctl.abort(), ms);
-      const res = await fetch(...make(url, ctl.signal)).finally(() => clearTimeout(timer));
-      if (res.ok) return res;
-    } catch { /* the next copy */ }
+/**
+ * Ask every copy at once and use the first good answer (the others are
+ * cancelled). A copy that fails or doesn't answer in time is left out for
+ * the next few minutes, so a server that's down costs one wait, not one per
+ * lookup. If every copy is resting, they're all asked again.
+ */
+const resting = new Map();   // url → when it may be asked again
+const REST_MS = 5 * 60 * 1000;
+async function firstAnswer(urls, make, ms = 6000) {
+  const now = Date.now();
+  const awake = urls.filter((u) => !(resting.get(u) > now));
+  if (!awake.length) return null;
+  const ctls = awake.map(() => new AbortController());
+  const timer = setTimeout(() => ctls.forEach((c) => c.abort()), ms);
+  let won = false;
+  try {
+    return await Promise.any(awake.map(async (url, i) => {
+      try {
+        const res = await fetch(...make(url, ctls[i].signal));
+        if (!res.ok) throw new Error(res.status);
+        won = true;
+        resting.delete(url);
+        ctls.forEach((c, j) => { if (j !== i) c.abort(); });
+        return res;
+      } catch (e) {
+        if (!won) resting.set(url, Date.now() + REST_MS);   // not merely cancelled because another answered
+        throw e;
+      }
+    }));
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
   }
-  return null;
 }
 
 async function adql(query) {
