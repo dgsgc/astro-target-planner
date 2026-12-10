@@ -249,7 +249,7 @@ async function firstAnswer(urls, make, ms = 6000) {
 
 async function adql(query) {
   const body = new URLSearchParams({ REQUEST: 'doQuery', LANG: 'ADQL', FORMAT: 'json', QUERY: query });
-  const res = await firstAnswer(SIMBAD_TAP, (url, signal) => [url, { method: 'POST', body, signal }]);
+  const res = await firstAnswer(SIMBAD_TAP, (url, signal) => [url, { method: 'POST', body, signal, priority: 'low' }]);
   if (!res) return null;
   try { return (await res.json()).data ?? null; } catch { return null; }
 }
@@ -293,7 +293,7 @@ export async function sdssLookup(ra, dec) {
     '-source': 'V/154/sdss16', '-c': `${ra.toFixed(5)} ${dec >= 0 ? '+' : ''}${dec.toFixed(5)}`, '-c.rs': '2',
     '-out': 'rmag,zsp,zph,mode', '-sort': '_r', '-out.max': '5',
   });
-  const res = await firstAnswer(VIZIER, (url, signal) => [url + q, { signal }]);
+  const res = await firstAnswer(VIZIER, (url, signal) => [url + q, { signal, priority: 'low' }]);
   if (!res) return null;
   let cols = null;
   for (const line of (await res.text()).split('\n')) {
@@ -314,7 +314,7 @@ export async function sdssLookup(ra, dec) {
 export async function wikiPage(titles) {
   for (const t of titles) {
     try {
-      const res = await fetch(WIKI + encodeURIComponent(t.replace(/ /g, '_')));
+      const res = await fetch(WIKI + encodeURIComponent(t.replace(/ /g, '_')), { priority: 'low' });
       if (!res.ok) continue;
       const d = await res.json();
       if (d.type === 'standard' && SKY_WORDS.test(`${d.description || ''} ${d.extract || ''}`)) return d.content_urls?.desktop?.page ?? null;

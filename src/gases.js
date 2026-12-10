@@ -52,7 +52,7 @@ export function gasIndex(data) {
 let gasData = null;
 /** data/gases.json with its index, loaded once. */
 export function loadGases(base = import.meta.url) {
-  gasData ??= fetch(new URL('../data/gases.json', base)).then((r) => (r.ok ? r.json() : null))
+  gasData ??= fetch(new URL('../data/gases.json', base), { priority: 'low' }).then((r) => (r.ok ? r.json() : null))
     .then((d) => ({ data: d, index: gasIndex(d) })).catch(() => ({ data: null, index: new Map() }));
   return gasData;
 }
@@ -234,7 +234,7 @@ export function surveyLines(ra, dec, size) {
     const one = (hips) => {
       const ctl = new AbortController();
       const timer = setTimeout(() => ctl.abort(), 15000);
-      return fetch(`${NSNS}&hips=${encodeURIComponent(hips)}&fov=${box.toFixed(4)}&ra=${ra.toFixed(5)}&dec=${dec.toFixed(5)}`, { signal: ctl.signal })
+      return fetch(`${NSNS}&hips=${encodeURIComponent(hips)}&fov=${box.toFixed(4)}&ra=${ra.toFixed(5)}&dec=${dec.toFixed(5)}`, { signal: ctl.signal, priority: 'low' })
         .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(r.status))))
         .then((b) => { const v = fitsValues(b); return v && v.length > 100 ? lineFigure(v, size ?? 10) : null; })
         .finally(() => clearTimeout(timer));
@@ -256,7 +256,7 @@ export function surveyHa(ra, dec) {
   if (!haCache.has(key)) {
     const ctl = new AbortController();
     const timer = setTimeout(() => ctl.abort(), 12000);
-    haCache.set(key, fetch(`${HA_SURVEY}&ra=${ra.toFixed(4)}&dec=${dec.toFixed(4)}`, { signal: ctl.signal })
+    haCache.set(key, fetch(`${HA_SURVEY}&ra=${ra.toFixed(4)}&dec=${dec.toFixed(4)}`, { signal: ctl.signal, priority: 'low' })
       .then((r) => (r.ok ? r.arrayBuffer() : null)).then((b) => (b ? fitsMedian(b) : null))
       .catch(() => null).finally(() => clearTimeout(timer)));
   }
@@ -278,7 +278,7 @@ export function typeCode(sp) {
 let hotData = null;
 /** data/hotstars.json's stars ([name, ra, dec, type], sorted by Dec), loaded once. */
 export function loadHotStars(base = import.meta.url) {
-  hotData ??= fetch(new URL('../data/hotstars.json', base)).then((r) => (r.ok ? r.json() : null))
+  hotData ??= fetch(new URL('../data/hotstars.json', base), { priority: 'low' }).then((r) => (r.ok ? r.json() : null))
     .then((d) => d?.stars ?? []).catch(() => { hotData = null; return []; });
   return hotData;
 }

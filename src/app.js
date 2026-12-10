@@ -1730,7 +1730,7 @@ function renderLineMaps(obj, fov, frameCss) {
   };
   const drawSurveys = async () => {
     const got = await Promise.all(Object.entries(canvases).map(([gas, { hips }]) =>
-      fetch(lineMapUrl(hips, obj, fov, '&width=150&height=100&format=fits'))
+      fetch(lineMapUrl(hips, obj, fov, '&width=150&height=100&format=fits'), { priority: 'low' })
         .then((r) => (r.ok ? r.arrayBuffer() : null)).then((b) => [gas, b && fitsImage(b)]).catch(() => [gas, null])));
     const imgs = Object.fromEntries(got);
     const ha = imgs.ha && lineShades(imgs.ha);
