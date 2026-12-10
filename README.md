@@ -347,7 +347,8 @@ published by `.github/workflows/pages.yml` (the project page from `site/` at the
   `tools/check_gases.py` checks the measured and predicted levels against each other.
 - Narrowband sky: the Northern Sky Narrowband Survey by Stefan Ziegenbalg (CC BY-NC-SA 4.0). Hydrogen-alpha:
   Finkbeiner's (2003) whole-sky composite. Both as CDS HiPS.
-- Dust sky: Planck's 857 GHz map (Planck Collaboration 2020, ESA), as a CDS HiPS.
+- Dust sky: Planck's 857 GHz map (Planck Collaboration 2020, ESA) and AKARI's 140 µm map (Doi et al. 2015,
+  ISAS/JAXA), both as CDS HiPS.
 - Southern hydrogen-alpha: the SuperCOSMOS H-alpha Survey (Parker et al. 2005; courtesy of WFAU, AAO/UKST and STFC)
   and SHASSA (Gaustad et al. 2001; courtesy of Swarthmore College), both as CDS HiPS.
 

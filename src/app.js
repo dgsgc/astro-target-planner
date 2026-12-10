@@ -175,6 +175,8 @@ const SURVEY_MIRRORS = {
   'CDS/P/Finkbeiner': ['https://skies.esac.esa.int/FinkbeinerHa', 'https://alasky.cds.unistra.fr/FinkbeinerHalpha'],
   // Dust: Planck's 857 GHz map (about 5′), which shows the faint dust (IFN) away from the Milky Way.
   'CDS/P/PLANCK/R3/HFI857': ['https://alasky.cds.unistra.fr/PLANCK/R3/HFI_SkyMap_857_R3', 'https://alaskybis.cds.unistra.fr/PLANCK/R3/HFI_SkyMap_857_R3'],
+  // Finer dust: AKARI at 140 µm (about 1′), for dark clouds and dust round nebulae; scan stripes on the faintest IFN.
+  'CDS/P/AKARI/FIS/WideL': ['https://alasky.cds.unistra.fr/AKARI-FIS/WideL', 'https://alaskybis.cds.unistra.fr/AKARI-FIS/WideL'],
   // Southern H-alpha: SHS (UK Schmidt, the southern Milky Way; this copy has no
   // Magellanic Cloud fields; about 1″) and SHASSA (the whole south, coarse). Toulouse's SHASSA copy
   // doesn't let other sites read its data tiles, so it can't stand in.
@@ -217,6 +219,8 @@ const SURVEY_LOOK = {
   'P/Mellinger/color': { gamma: 1.7 },
   // Clean sky reads about 1 MJy/sr, IFN 2-16, dark clouds 30, the Milky Way hundreds: the range is set for IFN, the rest saturates.
   'CDS/P/PLANCK/R3/HFI857': { imgFormat: 'fits', minCut: 1, maxCut: 12, stretch: 'sqrt', colormap: 'grayscale' },
+  // AKARI: clean sky about 2.3 MJy/sr, IFN 4-17, dark clouds 25-50.
+  'CDS/P/AKARI/FIS/WideL': { imgFormat: 'fits', minCut: 2.2, maxCut: 120, stretch: 'asinh', colormap: 'grayscale' },
 };
 let mixLayers = [];   // names of the layers added over the base one
 // Aladin has no plain one-colour maps, so the mixes' tints are made once: black to the colour.
@@ -337,6 +341,7 @@ function showCredits(id) {
   document.querySelector('.shs-credit').hidden = !parts.includes('CDS/P/SHS');
   document.querySelector('.shassa-credit').hidden = !parts.includes('CDS/P/SHASSA/H');
   document.querySelector('.planck-credit').hidden = !parts.includes('CDS/P/PLANCK/R3/HFI857');
+  document.querySelector('.akari-credit').hidden = !parts.includes('CDS/P/AKARI/FIS/WideL');
 }
 
 function clearMix() {
