@@ -34,11 +34,12 @@ jobs:
         shell: pwsh
         run: |
           helper\windows\build_msix.ps1 -OutName Astro-Plan-Sender-Store
+          # The next build starts by clearing build\, so keep the Store copy aside.
+          New-Item -ItemType Directory -Force msix-out | Out-Null
+          Move-Item helper\windows\build\Astro-Plan-Sender-Store.msix msix-out\
           helper\windows\build_msix.ps1 -OutName Astro-Plan-Sender-test -TestSign
+          Move-Item helper\windows\build\Astro-Plan-Sender-test.msix, helper\windows\build\Astro-Plan-Sender-test.cer msix-out\
       - uses: actions/upload-artifact@v4
         with:
           name: Astro-Plan-Sender-MSIX
-          path: |
-            helper/windows/build/Astro-Plan-Sender-Store.msix
-            helper/windows/build/Astro-Plan-Sender-test.msix
-            helper/windows/build/Astro-Plan-Sender-test.cer
+          path: msix-out/
