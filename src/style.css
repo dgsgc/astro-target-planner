@@ -718,3 +718,7 @@ a:hover { text-decoration-thickness: 2px; }
 .night-nav { gap: 6px; }
 .night-nav #night-prev, .night-nav #night-next { width: 30px; height: 28px; padding: 0; display: inline-flex; align-items: center; justify-content: center; font-size: 17px; line-height: 1; }
 .night-nav #night-date { min-width: 96px; }
+/* In the target window the night picker sits with the heading: "When  London time  ‹ Tonight ›". */
+.info-when .sub-head { justify-content: flex-start; gap: 4px 14px; }
+.info-when .night-nav { margin-left: 0; }
+.info-when .night-nav #night-date { min-width: 0; padding: 0 4px; }
