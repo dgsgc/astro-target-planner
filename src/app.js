@@ -1641,16 +1641,12 @@ function renderInfo() {
   $('#info-cap').textContent = `${fmtDeg(fov)} across${rig ? ` · frame: ${rig.name}` : ''}`;
   renderLineMaps(obj, fov, ext ? frame.style.cssText : null);
 
-  // Facts: the same as the small card's, with the best months.
+  // Facts: the same as the small card's (the month strip below gives the best months).
   const facts = [];
   const row = (label, ...v) => { if (v[0]) facts.push(el('dt', {}, label), el('dd', {}, ...v.filter(Boolean))); };
   row('Brightness', info?.mag ?? (realMag(obj.local?.mag) ? `Magnitude ${Number(obj.local.mag).toFixed(1)}` : null));
   row('Size', info?.size);
   if (info?.distance) { const [main, est] = info.distance.split(/ (?=\(estimated)/); row('Distance', main, est ? el('span', { class: 'est' }, ` ${est}`) : null); }
-  const best = rig && hasSite(rig) ? bestMonthsText(obj, rig) : null;
-  row('Best months', best);
-  const star = obj.gas?.star;
-  if (star) row('Lit by', `${star.name}, ${star.type}`, el('span', { class: 'est' }, star.code <= 2 ? ' (Wolf-Rayet)' : star.code < 9 ? ' (hot O star)' : star.code < 10 ? ' (cooler O star)' : ' (B star)'));
   if (info?.links?.length) facts.push(el('dt', {}, 'More info'), el('dd', { class: 'links' }, ...info.links.map((l) => el('a', { href: l.href, target: '_blank', rel: 'noopener' }, `${l.label} ↗`))));
   if (!info && !obj.typed) facts.push(el('dt', {}, ''), el('dd', { class: 'est' }, loadingText('Looking it up…')));
   $('#info-facts').replaceChildren(...facts);
