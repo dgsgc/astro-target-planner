@@ -12,7 +12,8 @@ amateur rig over a few hours:
 Each level has a letter: k = known (agreed by the sources), t = from type
 (what this kind of object nearly always shows; not checked for this one),
 u = not known (the digit is then "-"). Broadband (bb) is how it looks in
-L or RGB without a narrowband filter.
+L or RGB without a narrowband filter. Hα shows in the red channel, so an
+emission nebula with Hα 3 or more is at least 1 here, never 0.
 
 Notes are optional: "ha:", "o3:", "s2:", "bb:" for a gas, "tip:" for the
 filter advice, separated by " | ". A size (arcminutes, "major x minor") is
@@ -48,27 +49,27 @@ M78 | NGC 2068 | rn | 1k 0k 0k 4k | 8x6 | bb: Blue reflection with dark dust; Ba
 IC 434 | Horsehead Nebula|Barnard 33 | hii | 4k 1k 2k 2k | 60x10 | ha: The glowing curtain behind the Horsehead. | o3: Faint and patchy.
 NGC 2024 | Flame Nebula|Sh2-277 | mix | 3k 1k -u 3k | 30x30 | bb: Orange-yellow in RGB, with dust lanes.
 Sh2-276 | Barnard's Loop | hii | 3k 1k 1k 1k | 600x200 | o3: Very faint.
-Sh2-264 | Lambda Orionis Ring|Angelfish Nebula | hii | 3k 1k 1k 0k | 300x300 | o3: Some in the middle, round Lambda Orionis.
+Sh2-264 | Lambda Orionis Ring|Angelfish Nebula | hii | 3k 1k 1k 1k | 300x300 | o3: Some in the middle, round Lambda Orionis.
 NGC 1499 | California Nebula|Sh2-220 | hii | 4k 1k 2k 1k | 160x40 | o3: Faint: lit by one cooler O star (Xi Persei).
 IC 405 | Flaming Star Nebula|Sh2-229|Caldwell 31 | mix | 4k 1k 2k 3k | 50x30 | bb: Blue reflection round AE Aurigae, red Hα beyond.
 IC 410 | Tadpoles|Sh2-236 | hii | 4k 3k 3k 1k | 40x30 | o3: Strong round the Tadpoles.
 IC 417 | Spider Nebula|Sh2-234 | hii | 4k 1k 2k 1k | 13x10
 NGC 1931 | Fly Nebula|Sh2-237 | mix | 3k 1k -u 2k | 4x4
-Sh2-235 | | hii | 3k 1t 2t 0k | 40x30
+Sh2-235 | | hii | 3k 1t 2t 1k | 40x30
 IC 443 | Jellyfish Nebula|Sh2-248 | snr | 4k 2k 3k 1k | 50x40 | o3: Some along the bright rim. | s2: Strong, as in every supernova remnant.
-Sh2-240 | Simeis 147|Spaghetti Nebula | snr | 3k 1k 3k 0k | 200x180 | o3: Very faint.
+Sh2-240 | Simeis 147|Spaghetti Nebula | snr | 3k 1k 3k 1k | 200x180 | o3: Very faint.
 NGC 2237 | Rosette Nebula|Sh2-275|Caldwell 49 | hii | 4k 3k 3k 2k | 80x60 | o3: Strong in the middle, from the cluster's O stars.
 NGC 2174 | Monkey Head Nebula|Sh2-252 | hii | 4k 2k 3k 1k | 40x30
 NGC 2264 | Cone Nebula|Christmas Tree Cluster|Fox Fur Nebula|Sh2-273 | mix | 4k 1k 2k 3k | 60x40 | bb: Blue reflection near the cluster, and dust. | o3: Faint.
 IC 2177 | Seagull Nebula|Sh2-292|Sh2-296 | hii | 4k 1k 2k 2k | 120x40
 Sh2-308 | Dolphin Head Nebula | wr | 1k 4k 0k 0k | 40x40 | ha: Little. | o3: The whole bubble, blown by the Wolf-Rayet star WR 6.
 NGC 2359 | Thor's Helmet|Sh2-298 | wr | 4k 4k 2k 1k | 16x8 | o3: As bright as Hα: blue-green helmet.
-Sh2-261 | Lower's Nebula | hii | 3k 1k 2k 0k | 40x30
+Sh2-261 | Lower's Nebula | hii | 3k 1k 2k 1k | 40x30
 Sh2-274 | Medusa Nebula|Abell 21|PN A66 21 | pn | 3k 3k 1k 0k | 12x10
 NGC 2392 | Eskimo Nebula|Caldwell 39 | pn | 2k 4k 0k 2k | 1x1
-Sh2-284 | | hii | 3k 1t 2t 0k | 50x50
-Sh2-301 | | hii | 3k 2t 2t 0k | 10x10
-Sh2-302 | | hii | 3t 1t 1t 0k | 15x15
+Sh2-284 | | hii | 3k 1t 2t 1k | 50x50
+Sh2-301 | | hii | 3k 2t 2t 1k | 10x10
+Sh2-302 | | hii | 3t 1t 1t 1k | 15x15
 NGC 2467 | Skull and Crossbones Nebula|Sh2-311 | hii | 4k 3k 2k 1k | 16x16
 NGC 2440 | | pn | 3k 4k 2k 1k | 1x1
 
@@ -84,8 +85,8 @@ NGC 7822 | Sh2-171|Cederblad 214 | hii | 4k 2k 3k 1k | 100x60 | o3: Some, round 
 NGC 7380 | Wizard Nebula|Sh2-142 | hii | 4k 2k 3k 1k | 25x20
 Sh2-155 | Cave Nebula|Caldwell 9 | mix | 3k 1k 2k 2k | 50x30 | bb: Dust and a blue reflection edge.
 IC 1396 | Elephant's Trunk Nebula|Sh2-131 | hii | 4k 2k 3k 1k | 170x140 | o3: Across the middle, from the O star HD 206267.
-Sh2-132 | Lion Nebula | hii | 3k 2t 2t 0k | 90x60 | o3: Two Wolf-Rayet stars light it: likely some.
-Sh2-129 | Flying Bat Nebula|Ou 4|Squid Nebula | hii | 3k 1k 2k 0k | 140x120 | o3: Only the Squid (Ou 4) inside it: very faint, 20 hours or more.
+Sh2-132 | Lion Nebula | hii | 3k 2t 2t 1k | 90x60 | o3: Two Wolf-Rayet stars light it: likely some.
+Sh2-129 | Flying Bat Nebula|Ou 4|Squid Nebula | hii | 3k 1k 2k 1k | 140x120 | o3: Only the Squid (Ou 4) inside it: very faint, 20 hours or more.
 Sh2-136 | Ghost Nebula|vdB 141 | rn | 0k 0k 0k 2k | 15x15 | bb: Faint brown dust with a little reflection.
 IC 59 | Gamma Cassiopeiae Nebula|Sh2-185|IC 63 | mix | 3k 0k 1k 3k | 60x40 | ha: Red in IC 63. | bb: Blue reflection in IC 59.
 Sh2-188 | Dolphin's Tail | pn | 3k 2k 1t 0k | 10x8
@@ -93,9 +94,9 @@ Sh2-174 | | pn | 2k 3k 0t 0k | 10x10
 NGC 7023 | Iris Nebula|Caldwell 4 | rn | 0k 0k 0k 4k | 18x18 | bb: Blue reflection in a field of brown dust.
 IC 5146 | Cocoon Nebula|Sh2-125|Caldwell 19 | mix | 3k 0k -u 3k | 12x12 | tip: The dark lane Barnard 168 runs from it.
 NGC 7129 | | rn | 1k 0k 0k 3k | 8x8
-Sh2-173 | | hii | 3k 1t 1t 0k | 30x30
-Sh2-170 | | hii | 3k 1t 1t 0k | 15x15
-Sh2-202 | | hii | 3k 1t 1t 0k | 120x30
+Sh2-173 | | hii | 3k 1t 1t 1k | 30x30
+Sh2-170 | | hii | 3k 1t 1t 1k | 15x15
+Sh2-202 | | hii | 3k 1t 1t 1k | 120x30
 Sh2-216 | | pn | 2k 1k 0t 0k | 100x100 | o3: Very faint; one of the largest planetaries in the sky.
 NGC 1491 | Fossil Footprint Nebula|Sh2-206 | hii | 4k 2t 2t 1k | 25x25
 NGC 1333 | | rn | 1k 0k 0k 3k | 10x10 | ha: Tiny red jets (Herbig-Haro objects).
@@ -115,15 +116,15 @@ NGC 7000 | North America Nebula|Sh2-117|Caldwell 20 | hii | 4k 2k 2k 2k | 120x10
 IC 5070 | Pelican Nebula | hii | 4k 2k 3k 1k | 60x50 | s2: Strong along the Pelican's bright front.
 NGC 6960 | Veil Nebula|NGC 6992|NGC 6995|NGC 6979|Pickering's Triangle|Sh2-103|Cygnus Loop | snr | 4k 4k 3k 1k | 210x160 | o3: As bright as Hα, often just outside it. | s2: Strong, as in every supernova remnant.
 NGC 6888 | Crescent Nebula|Sh2-105|Caldwell 27 | wr | 4k 3k 2k 1k | 18x13 | o3: A shell just outside the Hα: give it plenty of time.
-IC 1318 | Sadr Region|Butterfly Nebula|Sh2-108 | hii | 4k 1k 3k 0k | 240x180 | o3: Faint, in patches.
+IC 1318 | Sadr Region|Butterfly Nebula|Sh2-108 | hii | 4k 1k 3k 1k | 240x180 | o3: Faint, in patches.
 Sh2-101 | Tulip Nebula | hii | 4k 2k 2k 1k | 16x9 | o3: Some, with the blue arc of the Cygnus X-1 shock nearby.
 NGC 6914 | | mix | 3k 0k 1k 3k | 10x10 | bb: Blue reflection among red Hα.
-Sh2-112 | | hii | 3k 1t 2t 0k | 15x15
-Sh2-115 | | hii | 3k 1t 2t 0k | 40x30
-Sh2-119 | | hii | 3k 1t 2t 0k | 60x60
+Sh2-112 | | hii | 3k 1t 2t 1k | 15x15
+Sh2-115 | | hii | 3k 1t 2t 1k | 40x30
+Sh2-119 | | hii | 3k 1t 2t 1k | 60x60
 Sh2-106 | Celestial Snow Angel | hii | 3k 1t 1t 1k | 3x1
-Sh2-86 | NGC 6820 | hii | 3k 1t 2t 0k | 40x30
-Sh2-88 | | hii | 3t 1t 1t 0k | 18x6
+Sh2-86 | NGC 6820 | hii | 3k 1t 2t 1k | 40x30
+Sh2-88 | | hii | 3t 1t 1t 1k | 18x6
 NGC 7026 | | pn | 2t 3t 1t 0k | 1x1
 NGC 6826 | Blinking Planetary|Caldwell 15 | pn | 1k 4k 0k 2k | 1x1
 M57 | NGC 6720|Ring Nebula | pn | 3k 4k 1k 2k | 4x3 | ha: The red outer ring, and very faint loops beyond. | o3: The blue-green inside.
@@ -133,8 +134,8 @@ NGC 7008 | Fetus Nebula | pn | 2k 3k 1t 1k | 2x1
 NGC 7048 | | pn | 2t 3t 1t 0k | 1x1
 NGC 7662 | Blue Snowball|Caldwell 22 | pn | 1k 4k 0k 2k | 1x1
 M1 | NGC 1952|Crab Nebula | snr | 4k 3k 3k 2k | 7x5 | bb: A blue glow of its own (synchrotron light) under the filaments. | tip: SHO for the filaments, RGB for the blue glow.
-NGC 6857 | Sh2-100 | hii | 3t 1t 1t 0k | 5x5
-Sh2-104 | | hii | 3k 1t 2t 0k | 7x7
+NGC 6857 | Sh2-100 | hii | 3t 1t 1t 1k | 5x5
+Sh2-104 | | hii | 3k 1t 2t 1k | 7x7
 NGC 6842 | | pn | 2t 3t 0t 0k | 1x1
 G65.3+5.7 | SNR G065.3+05.7 | snr | 1k 2k 1t 0k | 270x200
 
@@ -143,10 +144,10 @@ M8 | NGC 6523|Lagoon Nebula|Sh2-25 | hii | 4k 2k 2k 3k | 90x40 | o3: Bright in t
 M20 | NGC 6514|Trifid Nebula|Sh2-30 | mix | 3k 2k 1k 3k | 28x28 | bb: The blue reflection half is broadband only.
 M16 | NGC 6611|Eagle Nebula|Sh2-49|IC 4703 | hii | 4k 2k 3k 2k | 35x28 | s2: The Pillars of Creation stand out in SII.
 M17 | NGC 6618|Omega Nebula|Swan Nebula|Sh2-45 | hii | 4k 3k 2k 3k | 46x37
-Sh2-54 | | hii | 3k 1t 1t 0k | 140x60
+Sh2-54 | | hii | 3k 1t 1t 1k | 140x60
 NGC 6559 | | mix | 3k 1t 1t 2k | 15x10
 IC 4604 | Rho Ophiuchi Nebula | rn | 0k 0k 0k 4k | 60x25 | bb: Blue, yellow and dark dust round Antares and Rho Oph. | tip: Sh2-9 round Sigma Sco nearby adds red Hα.
-Sh2-27 | Zeta Ophiuchi Nebula | hii | 3k 0k 1k 0k | 600x600 | o3: None to speak of.
+Sh2-27 | Zeta Ophiuchi Nebula | hii | 3k 0k 1k 1k | 600x600 | o3: None to speak of.
 Sh2-9 | | hii | 3k 0t 1t 1k | 90x90
 IC 4592 | Blue Horsehead Nebula | rn | 0k 0k 0k 3k | 150x90
 NGC 6334 | Cat's Paw Nebula|Sh2-8 | hii | 4k 2k 3k 1k | 35x20
@@ -154,7 +155,7 @@ NGC 6357 | Lobster Nebula|War and Peace Nebula|Sh2-11 | hii | 4k 3k 3k 1k | 50x4
 IC 4628 | Prawn Nebula | hii | 4k 2k 3k 1k | 90x60
 NGC 6302 | Bug Nebula|Butterfly Nebula|Caldwell 69 | pn | 4k 3k 3k 1k | 2x1
 NGC 6188 | Rim Nebula|Fighting Dragons of Ara | hii | 4k 2k 3k 1k | 60x40
-NGC 6164 | Dragon's Egg | wr | 3k 3k 2t 0k | 6x4
+NGC 6164 | Dragon's Egg | wr | 3k 3k 2t 1k | 6x4
 Sh2-68 | | pn | 2t 3k 0t 0k | 7x7
 NGC 6781 | | pn | 3k 3k 1t 1k | 2x2
 NGC 6751 | Glowing Eye Nebula | pn | 3k 2k 1t 1k | 1x1
@@ -169,11 +170,11 @@ IC 2944 | Running Chicken Nebula|Lambda Centauri Nebula | hii | 4k 2k 2k 1k | 75
 NGC 3576 | Statue of Liberty Nebula|NGC 3579|NGC 3581 | hii | 4k 3k 2k 2k | 20x15
 NGC 3603 | | hii | 4k 3k 2k 2k | 12x12
 NGC 2070 | Tarantula Nebula|30 Doradus|Caldwell 103 | hii | 4k 4k 3k 3k | 40x25
-NGC 2736 | Pencil Nebula | snr | 3k 3k 2k 0k | 30x7 | tip: Part of the Vela remnant.
-Vela SNR | Vela Supernova Remnant | snr | 3k 3k 2k 0k | 480x480
-Gum Nebula | Gum 12 | hii | 3k 1k 1k 0k | 2400x2400
+NGC 2736 | Pencil Nebula | snr | 3k 3k 2k 1k | 30x7 | tip: Part of the Vela remnant.
+Vela SNR | Vela Supernova Remnant | snr | 3k 3k 2k 1k | 480x480
+Gum Nebula | Gum 12 | hii | 3k 1k 1k 1k | 2400x2400
 RCW 86 | | snr | 2k 2k 2k 0k | 40x40
-RCW 58 | | wr | 3k 2k 1t 0k | 9x6
+RCW 58 | | wr | 3k 2k 1t 1k | 9x6
 NGC 5189 | Spiral Planetary | pn | 3k 4k 2k 1k | 2x1
 NGC 3132 | Eight-Burst Nebula|Southern Ring | pn | 2k 4k 1k 2k | 1x1
 NGC 2818 | | pn | 2k 4k 2k 1k | 2x1
