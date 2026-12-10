@@ -59,5 +59,5 @@ Result: `windows\build\Astro-Plan-Sender-Setup.exe`.
 
 The installer registers the `asiairplan://` link and the `.asiairplan` file type
 for the current user, and adds a Start-menu shortcut (which opens an empty
-window). Settings live in `%LOCALAPPDATA%\Astro Plan Sender` and are kept on
-uninstall.
+window). Settings live in `%LOCALAPPDATA%\ASIAIR Plan Sender` (the app's name
+before the rename, so earlier settings carry over) and are kept on uninstall.
