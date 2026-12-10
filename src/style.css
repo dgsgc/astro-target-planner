@@ -699,3 +699,13 @@ a:hover { text-decoration-thickness: 2px; }
 @media (prefers-reduced-motion: reduce) { .spin { animation-duration: 2.4s; } }
 .pic-spin { position: absolute; left: calc(50% - 10px); top: calc(50% - 10px); width: 20px; height: 20px; display: none; }
 .info-pic.waiting .pic-spin { display: inline-block; }
+/* In the target window: the night chart on the left, its words and the year on the right. */
+.info-when #when-block { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); column-gap: 18px; align-items: start; }
+.info-when #when-block > .sub-head { grid-column: 1 / -1; }
+.info-when #night-chart { grid-column: 1; grid-row: 2 / span 3; }
+.info-when #night-summary { grid-column: 2; grid-row: 2; margin-top: 0; }
+.info-when #season { grid-column: 2; grid-row: 3; }
+.info-when #night-nosite { grid-column: 1 / -1; }
+@media (max-width: 900px) {
+  .info-when #when-block { display: block; }
+}

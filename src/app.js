@@ -1473,9 +1473,9 @@ async function loadInfo(hit) {
   const wiki = isSdss ? null : await wikiPage(wikiTitles(hit.name, [...names, ...(s?.ids ?? [])])).catch(() => null);
   const type = typeText(isSdss ? { ...local, layer: 'sdss' } : local, s);
   const galaxy = /galax/i.test(type || '');
-  const mag = local.mag != null && local.mag !== '' ? `Magnitude ${Number(local.mag).toFixed(1)}`
-    : s?.mag ? `Magnitude ${s.mag.value.toFixed(1)} (${s.mag.band})`
-      : sdss?.mag ? `Magnitude ${sdss.mag.toFixed(1)} (r)` : null;
+  const mag = realMag(local.mag) ? `Magnitude ${Number(local.mag).toFixed(1)}`
+    : realMag(s?.mag?.value) ? `Magnitude ${s.mag.value.toFixed(1)} (${s.mag.band})`
+      : realMag(sdss?.mag) ? `Magnitude ${sdss.mag.toFixed(1)} (r)` : null;
   const size = local.size ? sizeText(...local.size) : s?.size ? sizeText(...s.size) : null;
   const distance = s?.ly ? distanceText({ ly: s.ly })
     : sdss?.z ? distanceText({ z: sdss.z, photometric: sdss.photometric })
@@ -1530,7 +1530,7 @@ function renderFacts() {
   row('Type', type);
   if (found.solar) row('Phase', info.phase);
   if (found.solar) row('Keep away', info.keep);
-  row('Brightness', ready ? info.mag : local?.mag != null && local.mag !== '' ? `Magnitude ${Number(local.mag).toFixed(1)}` : null);
+  row('Brightness', ready ? info.mag : realMag(local?.mag) ? `Magnitude ${Number(local.mag).toFixed(1)}` : null);
   row('Size', ready ? info.size : local?.size ? sizeText(...local.size) : null);
   if (ready && info.distance) {
     const [main, est] = info.distance.split(/ (?=\(estimated)/);
@@ -1547,6 +1547,9 @@ function renderFacts() {
   renderGasDots($('#found-gases'), found?.gas);
   $('#found-more').hidden = !!(found?.solar || found?.typed);
 }
+
+/** Catalogues use 99 or 999 for "no magnitude". */
+const realMag = (m) => m != null && m !== '' && Number.isFinite(Number(m)) && Number(m) < 50;
 
 /** A small spinning ring and a few words, for things still loading. */
 const loadingText = (text) => el('span', { class: 'loading', role: 'status' }, el('span', { class: 'spin', 'aria-hidden': 'true' }), text);
@@ -1641,7 +1644,7 @@ function renderInfo() {
   // Facts: the same as the small card's, with the best months.
   const facts = [];
   const row = (label, ...v) => { if (v[0]) facts.push(el('dt', {}, label), el('dd', {}, ...v.filter(Boolean))); };
-  row('Brightness', info?.mag ?? (obj.local?.mag ? `Magnitude ${Number(obj.local.mag).toFixed(1)}` : null));
+  row('Brightness', info?.mag ?? (realMag(obj.local?.mag) ? `Magnitude ${Number(obj.local.mag).toFixed(1)}` : null));
   row('Size', info?.size);
   if (info?.distance) { const [main, est] = info.distance.split(/ (?=\(estimated)/); row('Distance', main, est ? el('span', { class: 'est' }, ` ${est}`) : null); }
   const best = rig && hasSite(rig) ? bestMonthsText(obj, rig) : null;
