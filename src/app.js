@@ -15,7 +15,7 @@ import { shareHash, readShare } from './share.js';
 import { startTour } from './tour.js';
 import { nameIndex, findLocal, sesameQueries, squash, catalogueName } from './search.js';
 import { mapFilters, ALIASES, filterKey } from './filters.js';
-import { loadGases, findEntry, kindOf, gasProfile, filterAdvice, surveyHa, surveyLines, surveyDust, galacticLat, lineMeasurable, loadHotStars, hottestStar, starRadius, fitsImage, lineShades, SURE_TEXT } from './gases.js';
+import { loadGases, findEntry, kindOf, gasProfile, filterAdvice, surveyHa, surveyLines, surveyDust, galacticLat, lineMeasurable, loadHotStars, hottestStar, starRadius, fitsImage, fitsValues, lineShades, SURE_TEXT } from './gases.js';
 import { encodeHand } from './handoff.js';
 import { setupMyImages, attachSky, restackImages, skyMoved, isPictureLayer, showPictures, placePictures, namesFromPicture } from './myimages.js';
 import {
@@ -222,28 +222,52 @@ const SURVEY_LOOK = {
   // AKARI: clean sky about 2.3 MJy/sr, IFN 4-17, dark clouds 25-50.
   'CDS/P/AKARI/FIS/WideL': { imgFormat: 'fits', minCut: 2.2, maxCut: 120, stretch: 'asinh', colormap: 'grayscale' },
 };
-// The dust maps' brightness range follows where you look: set for faint IFN
-// away from the Milky Way, rising smoothly towards it (hundreds of times
-// brighter in the plane), so neither is lost to black or white.
+// The dust maps' brightness range follows where you look: read from the dust
+// values round the middle of the view once it settles (one small download),
+// so a clean field near the Milky Way still shows its faint dust. Until that
+// comes back, a guess from the distance to the Milky Way.
 const DUST_RANGE = {
-  'CDS/P/PLANCK/R3/HFI857': { min: 1, max: 12, plane: 600 },
-  'CDS/P/AKARI/FIS/WideL': { min: 2.2, max: 120, plane: 3000 },
+  'CDS/P/PLANCK/R3/HFI857': { min: 1, max: 12, plane: 600, floor: 0.8, span: 10 },
+  'CDS/P/AKARI/FIS/WideL': { min: 2.2, max: 120, plane: 3000, floor: 2, span: 12 },
 };
 let dustCuts = '';
-function followDust() {
-  const r = DUST_RANGE[state.survey];
-  if (!r || !aladin) return;
-  const [ra, dec] = aladin.getRaDec();
-  const b = Math.abs(galacticLat(ra, dec));
-  const t = Math.max(0, Math.min(1, (30 - b) / 28));   // 0 above 30°, 1 within 2° of the plane
-  const max = r.max * (r.plane / r.max) ** t;
-  const min = r.min * (1 + 9 * t);
-  const key = `${min.toFixed(1)},${max.toFixed(0)}`;
+let dustTimer = 0;
+let dustAsk = 0;
+function setDustCuts(min, max) {
+  const key = `${min.toPrecision(3)},${max.toPrecision(3)}`;
   if (key === dustCuts) return;
   try {
     aladin.getOverlayImageLayer(surveyLayerName())?.setCuts(min, max);
     dustCuts = key;
   } catch { /* not ready yet */ }
+}
+function followDust() {
+  const id = state.survey;
+  const r = DUST_RANGE[id];
+  if (!r || !aladin) return;
+  const [ra, dec] = aladin.getRaDec();
+  if (!dustCuts) {
+    const b = Math.abs(galacticLat(ra, dec));
+    const t = Math.max(0, Math.min(1, (30 - b) / 28));
+    setDustCuts(r.min * (1 + 9 * t), r.max * (r.plane / r.max) ** t);
+  }
+  clearTimeout(dustTimer);
+  dustTimer = setTimeout(async () => {
+    // The middle of the view: where the target selector is.
+    const fov = Math.min(30, Math.max(0.3, aladin.getFov()[0] * 0.5));
+    const ask = ++dustAsk;
+    try {
+      const url = `https://alasky.cds.unistra.fr/hips-image-services/hips2fits?hips=${encodeURIComponent(id)}&width=24&height=24&projection=TAN&format=fits&fov=${fov.toFixed(3)}&ra=${ra.toFixed(4)}&dec=${dec.toFixed(4)}`;
+      const res = await fetch(url, { priority: 'low' });
+      const v = res.ok ? fitsValues(await res.arrayBuffer()) : null;
+      if (ask !== dustAsk || state.survey !== id || !v?.length) return;
+      const at = (q) => v[Math.min(v.length - 1, Math.floor(v.length * q))];
+      // From just under the clean parts to above the brightest, never squeezed below the faint-dust range.
+      const min = Math.max(r.floor, at(0.02) * 0.9);
+      const max = Math.max(min * 1.5 + r.span, at(0.995) * 1.15);
+      setDustCuts(min, max);
+    } catch { /* keep the guess */ }
+  }, 450);
 }
 let mixLayers = [];   // names of the layers added over the base one
 // Aladin has no plain one-colour maps, so the mixes' tints are made once: black to the colour.
@@ -356,7 +380,7 @@ async function showSurvey(id) {
   clearMix();
   if (aladin) setSurveyLayer(A.imageHiPS(url, { name: id, ...(SURVEY_LOOK[id] ?? {}) }));
   dustCuts = '';
-  if (DUST_RANGE[id]) for (const ms of [0, 500, 1500]) setTimeout(followDust, ms);
+  if (DUST_RANGE[id]) for (const ms of [0, 800]) setTimeout(followDust, ms);
 }
 
 // Credits under the sky for the surveys that ask for one.
