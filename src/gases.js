@@ -1,12 +1,20 @@
 // What an object glows in (Hα, OIII, SII, broadband), how sure that is, and
 // which filters suit it on a rig.
 //
-// Three sources, best first:
+// Sources, best first:
 //   1. data/gases.json: popular targets checked by hand (tools/build_gases.py).
-//   2. The all-sky Hα survey (Finkbeiner 2003, served by CDS as a sky survey):
-//      a measured Hα level for emission nebulae at least 10′ across.
-//   3. Rules by type: what that kind of object nearly always shows.
-// Where none of them knows (OIII and SII in most faint HII regions), it says so.
+//   2. The Northern Sky Narrowband Survey (Stefan Ziegenbalg, CC BY-NC-SA,
+//      mirrored by CDS): Hα, OIII and SII measured for nebulae at least 3′
+//      across, north of about −17°. Read in the browser, never stored here.
+//   3. The all-sky Hα survey (Finkbeiner 2003): Hα for nebulae at least 10′
+//      across, where the narrowband survey doesn't reach.
+//   4. Predictions: OIII from the hottest star lighting the nebula
+//      (data/hotstars.json) and its Hα; SII from its Hα. For where the
+//      narrowband survey doesn't reach. Checked against it in the north by
+//      tools/check_gases.py: OIII and SII exactly right nearly 2 times in 3,
+//      within a level more than 9 times in 10.
+//   5. Rules by type: what that kind of object nearly always shows.
+// Where none of them knows, it says so.
 
 import { squash } from './search.js';
 
@@ -16,7 +24,7 @@ export const GASES = [
   { key: 's2', label: 'SII' },
   { key: 'bb', label: 'Broadband' },
 ];
-export const SURE_TEXT = { k: 'Known', m: 'Measured', t: 'From type', u: 'Not known' };
+export const SURE_TEXT = { k: 'Known', m: 'Measured', p: 'Predicted', t: 'From type', u: 'Not known' };
 const LEVEL_WORD = ['None', 'Faint', 'Clear', 'Bright', 'Very bright'];
 
 // ---- the hand-checked list ----------------------------------------------------
@@ -112,8 +120,8 @@ export function haLevel(rayleighs) {
   return rayleighs >= 150 ? 4 : rayleighs >= 50 ? 3 : rayleighs >= 15 ? 2 : rayleighs >= 5 ? 1 : 0;
 }
 
-/** The middle value of a small FITS image (a 32-bit float array), or null. */
-export function fitsMedian(buf) {
+/** The values of a small FITS image (32-bit floats), sorted, without blanks; or null. */
+export function fitsValues(buf) {
   const bytes = new Uint8Array(buf);
   const text = (i) => String.fromCharCode(...bytes.subarray(i, i + 80));
   let end = -1;
@@ -131,9 +139,54 @@ export function fitsMedian(buf) {
   const vals = [];
   for (let i = 0; i < n; i++) { const v = view.getFloat32(i * 4, false); if (Number.isFinite(v)) vals.push(v); }
   if (!vals.length) return null;
-  vals.sort((a, b) => a - b);
-  return vals[vals.length >> 1];
+  return vals.sort((a, b) => a - b);
 }
+
+/** The middle value of a small FITS image, or null. */
+export function fitsMedian(buf) {
+  const v = fitsValues(buf);
+  return v ? v[v.length >> 1] : null;
+}
+
+// ---- the narrowband survey -------------------------------------------------------
+
+// Levels from the narrowband survey's rayleighs, the same steps for every gas:
+// fitted to the hand-checked list (tools/build_gases.py notes how).
+export const LINE_STEPS = [6, 30, 80, 300];
+export const lineLevel = (r) => (Number.isFinite(r) ? LINE_STEPS.filter((t) => r >= t).length : null);
+/** Which value of the sorted readings stands for the object: the brighter quarter's start, or the brightest 5 % for big ones (thin filaments). */
+export const lineFigure = (sorted, size) => sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * (size >= 90 ? 0.95 : 0.75)))];
+/** The box read round an object, in degrees. */
+export const lineBox = (size) => Math.max(0.08, Math.min(2.5, ((size ?? 10) / 60) * 0.8));
+
+const NSNS = 'https://alasky.cds.unistra.fr/hips-image-services/hips2fits?width=96&height=96&projection=TAN&format=fits';
+const LINE_HIPS = { ha: 'simg.de/P/NSNS/DR0_2/halpha', o3: 'simg.de/P/NSNS/DR0_2/oiii', s2: 'simg.de/P/NSNS/DR0_2/sii' };
+const lineCache = new Map();
+/**
+ * The narrowband survey's Hα, OIII and SII (rayleighs) over an object of this
+ * size (arcminutes): { ha, o3, s2 }, each null where the survey has nothing.
+ * Null altogether if it can't be reached.
+ */
+export function surveyLines(ra, dec, size) {
+  const box = lineBox(size);
+  const key = `${ra.toFixed(3)},${dec.toFixed(3)},${box.toFixed(3)}`;
+  if (!lineCache.has(key)) {
+    const one = (hips) => {
+      const ctl = new AbortController();
+      const timer = setTimeout(() => ctl.abort(), 15000);
+      return fetch(`${NSNS}&hips=${encodeURIComponent(hips)}&fov=${box.toFixed(4)}&ra=${ra.toFixed(5)}&dec=${dec.toFixed(5)}`, { signal: ctl.signal })
+        .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(r.status))))
+        .then((b) => { const v = fitsValues(b); return v && v.length > 100 ? lineFigure(v, size ?? 10) : null; })
+        .finally(() => clearTimeout(timer));
+    };
+    lineCache.set(key, Promise.all(Object.values(LINE_HIPS).map(one))
+      .then(([ha, o3, s2]) => ({ ha, o3, s2 })).catch(() => { lineCache.delete(key); return null; }));
+  }
+  return lineCache.get(key);
+}
+
+/** True if the narrowband survey can say something useful about this kind and size of object. */
+export const lineMeasurable = (kind, size) => ['hii', 'mix', 'snr', 'wr'].includes(kind) && (size == null || size >= 3);
 
 const HA_SURVEY = 'https://alasky.cds.unistra.fr/hips-image-services/hips2fits?hips=CDS%2FP%2FFinkbeiner&width=9&height=9&fov=0.3&projection=TAN&format=fits';
 const haCache = new Map();
@@ -150,6 +203,62 @@ export function surveyHa(ra, dec) {
   return haCache.get(key);
 }
 
+// ---- the star lighting it -----------------------------------------------------------
+
+/** A spectral type as a number: Wolf-Rayet 2, O3 3 … O9.7 9.7, B0 10, B0.5 10.5; null for anything else. */
+export function typeCode(sp) {
+  const t = String(sp || '').trim().toUpperCase();
+  if (/^W[NCOR]/.test(t)) return 2;
+  let m = /^O[CN]?\s*(\d+(?:\.\d+)?)/.exec(t);
+  if (m) return Math.min(Number(m[1]), 9.9);
+  m = /^B[CN]?\s*(\d+(?:\.\d+)?)/.exec(t);
+  return m ? 10 + Number(m[1]) : null;
+}
+
+let hotData = null;
+/** data/hotstars.json's stars ([name, ra, dec, type], sorted by Dec), loaded once. */
+export function loadHotStars(base = import.meta.url) {
+  hotData ??= fetch(new URL('../data/hotstars.json', base)).then((r) => (r.ok ? r.json() : null))
+    .then((d) => d?.stars ?? []).catch(() => { hotData = null; return []; });
+  return hotData;
+}
+
+const sepDeg = (ra1, de1, ra2, de2) => {
+  const r = Math.PI / 180;
+  const c = Math.sin(de1 * r) * Math.sin(de2 * r) + Math.cos(de1 * r) * Math.cos(de2 * r) * Math.cos((ra1 - ra2) * r);
+  return Math.acos(Math.max(-1, Math.min(1, c))) / r;
+};
+/** The search radius for an object's lighting star, in degrees: half its size, 3′ to 60′. */
+export const starRadius = (size) => Math.max(3, Math.min(60, (size ?? 10) / 2)) / 60;
+
+/** The hottest of these stars within `radius` degrees of ra, dec: { name, type, code }, or null. */
+export function hottestStar(stars, ra, dec, radius) {
+  let lo = 0, hi = stars.length;
+  while (lo < hi) { const mid = (lo + hi) >> 1; if (stars[mid][2] < dec - radius) lo = mid + 1; else hi = mid; }
+  let best = null;
+  for (let i = lo; i < stars.length && stars[i][2] <= dec + radius; i++) {
+    const [name, sra, sdec, type] = stars[i];
+    const code = typeCode(type);
+    if (code == null || (best && code >= best.code)) continue;
+    if (sepDeg(ra, dec, sra, sdec) <= radius) best = { name, type, code };
+  }
+  return best;
+}
+
+/**
+ * OIII and SII levels predicted from the hottest star (its code, or null if
+ * none is listed) and the Hα level: [OIII, SII]. The steps were picked to
+ * match the narrowband survey over about 300 northern nebulae.
+ */
+export function predictLines(code, ha) {
+  if (ha == null) return [null, null];
+  const hot = code != null && code < 9;      // O8.5 or hotter, or Wolf-Rayet
+  const cool = code != null && !hot;          // O9 to B0.5
+  const o3 = hot ? [0, 0, 1, 1, 2][ha] : cool ? (ha >= 4 ? 1 : 0) : [0, 0, 0, 1, 2][ha];
+  const s2 = [0, 0, 1, 1, 2][ha];
+  return [o3, s2];
+}
+
 // ---- the profile ---------------------------------------------------------------
 
 /**
@@ -157,24 +266,54 @@ export function surveyHa(ra, dec) {
  * `entry` is the hand-checked one (or null), `type` the planner's type text,
  * `rayleighs` the survey's Hα (or null), `size` the major axis in arcminutes.
  */
-export function gasProfile({ entry = null, type = null, rayleighs = null, size = null } = {}) {
+export function gasProfile({ entry = null, type = null, rayleighs = null, size = null, lines = null, lit = undefined } = {}) {
   const kind = entry?.k ?? kindOf(type);
   if (!kind) return null;
   const base = entry ? entry.g : BY_KIND[kind] ?? BY_KIND.hii;
   const notes = { ...(entry ? {} : KIND_NOTES[kind] ?? {}), ...(entry?.t ?? {}) };
-  const rows = GASES.map((g, i) => {
+  const said = ['too faint to show', 'faint', 'clear', 'bright', 'very bright'];
+  const rows = [];
+  for (const [i, g] of GASES.entries()) {
     let [level, sure] = base[i];
     let note = notes[g.key] ?? null;
-    // The survey: Hα of emission nebulae not checked by hand, big enough for its 6′ detail.
-    const measurable = ['hii', 'mix', 'snr', 'wr'].includes(kind) && (size == null || size >= 10);
-    if (g.key === 'ha' && sure !== 'k' && measurable && rayleighs != null) {
+    const r = lines?.[g.key];
+    if (sure !== 'k' && r != null && lineMeasurable(kind, size)) {
+      // The narrowband survey, for anything not checked by hand.
+      level = lineLevel(r);
+      sure = 'm';
+      note = `The narrowband survey reads about ${Math.round(Math.max(0, r))} rayleighs: ${said[level]}.`;
+    } else if (g.key === 'ha' && sure !== 'k' && ['hii', 'mix', 'snr', 'wr'].includes(kind) && (size == null || size >= 10) && rayleighs != null) {
+      // The coarser all-sky Hα survey, where the narrowband one doesn't reach.
       level = haLevel(rayleighs);
       sure = 'm';
-      note = `The Hα survey reads about ${Math.round(rayleighs)} rayleighs here: ${['too faint to show', 'faint', 'clear', 'bright', 'very bright'][level]}.`;
+      note = `The Hα survey reads about ${Math.round(rayleighs)} rayleighs here: ${said[level]}.`;
+    } else if (sure !== 'k' && lit !== undefined && ['hii', 'mix'].includes(kind) && (g.key === 'o3' || g.key === 's2')) {
+      // Predicted from the star lighting it (lit: the hottest star, or null if none is listed) and the Hα.
+      const ha = rows[0]?.level;
+      const [o3, s2] = predictLines(lit?.code ?? null, ha);
+      if ((g.key === 'o3' ? o3 : s2) != null) {
+        level = g.key === 'o3' ? o3 : s2;
+        sure = 'p';
+        note = g.key === 'o3' ? o3Reason(lit, o3) : 'Predicted from its Hα: HII regions usually show SII at a tenth to a quarter of their Hα, strongest along the edges.';
+      }
     }
-    return { key: g.key, label: g.label, level, sure, note: note ?? (level == null ? 'Not known.' : null), word: level == null ? 'Not known' : LEVEL_WORD[level] };
-  });
-  return { kind, rows, tip: entry?.t?.tip ?? null, size: entry?.s ?? null, from: entry ? 'list' : 'type' };
+    rows.push({ key: g.key, label: g.label, level, sure, note: note ?? (level == null ? 'Not known.' : null), word: level == null ? 'Not known' : LEVEL_WORD[level] });
+  }
+  return { kind, rows, tip: entry?.t?.tip ?? null, size: entry?.s ?? null, from: entry ? 'list' : 'type', star: lit ?? null };
+}
+
+/** Why OIII is predicted as it is, from the hottest star inside (or null). */
+function o3Reason(lit, level) {
+  if (!lit) {
+    return level >= 2
+      ? 'Predicted from its bright Hα: nebulae this bright usually have some OIII, though no hot O star is listed inside it. A short test shows for sure.'
+      : 'Predicted: no hot O star is listed inside it, so probably little OIII. A short test shows for sure.';
+  }
+  const star = `${lit.name} (${lit.type})`;
+  if (lit.code <= 2) return `Predicted: lit by the Wolf-Rayet star ${star}, hot enough for OIII.`;
+  if (lit.code < 9) return `Predicted: lit by ${star}, an O star hot enough for OIII.`;
+  if (lit.code < 10) return `Predicted: its hottest star, ${star}, is a cooler O star: OIII is usually faint, near the star.`;
+  return `Predicted: its hottest star, ${star}, is too cool for much OIII.`;
 }
 
 // ---- filter advice ----------------------------------------------------------------

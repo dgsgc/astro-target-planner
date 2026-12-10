@@ -682,3 +682,4 @@ a:hover { text-decoration-thickness: 2px; }
   #found-more, #editor-info { display: none; }
 }
 .when-line.form-section { text-transform: none; letter-spacing: normal; font-weight: 400; font-size: 13px; color: var(--text); }
+.sure.p { background: color-mix(in srgb, #9b7be0 25%, transparent); color: var(--text); }

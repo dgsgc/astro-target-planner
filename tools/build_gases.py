@@ -19,9 +19,14 @@ filter advice, separated by " | ". A size (arcminutes, "major x minor") is
 given only where the general catalogues get it wrong for imaging, and a kind
 only where they get the type wrong.
 
-Objects that aren't here still get advice: from their type (galaxies,
-clusters, reflection and dark nebulae are broadband), and Hα measured from
-the all-sky Hα survey.
+Levels are how bright the gas is, not how much it stands out in a picture: a
+faint shell that looks striking after 30 hours is still "clear" or "faint".
+They're on the same scale as the narrowband survey's measurements (see
+tools/check_gases.py), which fill in anything marked "u" here.
+
+Objects that aren't here still get advice: measured from the narrowband
+survey in the north, the all-sky Hα survey and the star lighting them
+(data/hotstars.json) in the south, and from their type.
 
     python3 tools/build_gases.py
 """
@@ -38,17 +43,17 @@ TABLE = r"""
 # ---- Orion, Taurus, Auriga, Monoceros, Gemini ----
 M42 | NGC 1976|Orion Nebula|Sh2-281 | hii | 4k 3k 2k 4k | 85x60 | o3: Bright round the Trapezium, from its hot O stars. | s2: Along the outer edges and the dark bay. | tip: Bright core: needs short frames as well as long ones (HDR).
 M43 | NGC 1982|De Mairan's Nebula | hii | 4k 1k 2k 3k | 20x15 | o3: Weak: lit by one cooler star.
-NGC 1977 | Running Man Nebula|Sh2-279 | rn | 1k 0k 0k 4k | 20x10 | bb: Blue reflection: broadband is the answer.
+NGC 1977 | Running Man Nebula|Sh2-279 | mix | 3k -u -u 4k | 20x10 | ha: Its HII region (Sh2-279) glows strongly behind the blue. | bb: Blue reflection: broadband shows it best.
 M78 | NGC 2068 | rn | 1k 0k 0k 4k | 8x6 | bb: Blue reflection with dark dust; Barnard's Loop nearby is Hα.
 IC 434 | Horsehead Nebula|Barnard 33 | hii | 4k 1k 2k 2k | 60x10 | ha: The glowing curtain behind the Horsehead. | o3: Faint and patchy. | tip: Hα + RGB is the classic; SHO works but OIII adds little.
-NGC 2024 | Flame Nebula|Sh2-277 | mix | 3k 1k 1k 3k | 30x30 | bb: Orange-yellow in RGB, with dust lanes.
+NGC 2024 | Flame Nebula|Sh2-277 | mix | 3k 1k -u 3k | 30x30 | bb: Orange-yellow in RGB, with dust lanes.
 Sh2-276 | Barnard's Loop | hii | 3k 1k 1k 1k | 600x200 | o3: Very faint. | tip: Wide field Hα, or Hα blended into RGB.
 Sh2-264 | Lambda Orionis Ring|Angelfish Nebula | hii | 3k 1k 1k 0k | 300x300 | o3: Some in the middle, round Lambda Orionis.
 NGC 1499 | California Nebula|Sh2-220 | hii | 4k 1k 2k 1k | 160x40 | o3: Faint: lit by one cooler O star (Xi Persei). | tip: Hα or HSS (Hα, SII); OIII only with long hours.
 IC 405 | Flaming Star Nebula|Sh2-229|Caldwell 31 | mix | 4k 1k 2k 3k | 50x30 | bb: Blue reflection round AE Aurigae, red Hα beyond.
 IC 410 | Tadpoles|Sh2-236 | hii | 4k 3k 3k 1k | 40x30 | o3: Strong round the Tadpoles. | tip: A favourite SHO target.
 IC 417 | Spider Nebula|Sh2-234 | hii | 4k 1k 2k 1k | 13x10
-NGC 1931 | Fly Nebula|Sh2-237 | mix | 3k 1k 1k 2k | 4x4
+NGC 1931 | Fly Nebula|Sh2-237 | mix | 3k 1k -u 2k | 4x4
 Sh2-235 | | hii | 3k 1t 2t 0k | 40x30
 IC 443 | Jellyfish Nebula|Sh2-248 | snr | 4k 2k 3k 1k | 50x40 | o3: Some along the bright rim. | s2: Strong, as in every supernova remnant.
 Sh2-240 | Simeis 147|Spaghetti Nebula | snr | 3k 1k 3k 0k | 200x180 | o3: Very faint. | tip: Hα and SII; a big mosaic.
@@ -86,7 +91,7 @@ IC 59 | Gamma Cassiopeiae Nebula|Sh2-185|IC 63 | mix | 3k 0k 1k 3k | 60x40 | ha:
 Sh2-188 | Dolphin's Tail | pn | 3k 2k 1t 0k | 10x8
 Sh2-174 | | pn | 2k 3k 0t 0k | 10x10
 NGC 7023 | Iris Nebula|Caldwell 4 | rn | 0k 0k 0k 4k | 18x18 | bb: Blue reflection in a field of brown dust.
-IC 5146 | Cocoon Nebula|Sh2-125|Caldwell 19 | mix | 3k 0k 1k 3k | 12x12 | tip: RGB with some Hα; the dark lane Barnard 168 runs from it.
+IC 5146 | Cocoon Nebula|Sh2-125|Caldwell 19 | mix | 3k 0k -u 3k | 12x12 | tip: RGB with some Hα; the dark lane Barnard 168 runs from it.
 NGC 7129 | | rn | 1k 0k 0k 3k | 8x8
 Sh2-173 | | hii | 3k 1t 1t 0k | 30x30
 Sh2-170 | | hii | 3k 1t 1t 0k | 15x15
@@ -102,8 +107,8 @@ NGC 6543 | Cat's Eye Nebula|Caldwell 6 | pn | 2k 4k 1k 2k | 1x1 | o3: The bright
 NGC 7139 | | pn | 2t 3t 0t 0k | 1x1
 NGC 1501 | | pn | 2k 4k 0t 1k | 1x1
 Sh2-224 | | snr | 2t 1t 2t 0k | 50x50
-CTB 1 | Medulla Nebula|Abell 85|PN A66 85 | snr | 2k 3k 2k 0k | 40x35 | o3: The bright shell. | tip: Long OIII and Hα.
-HFG1 | PN HFG 1|PK 136+05.1 | pn | 3k 2k 1t 0k | 20x20
+CTB 1 | Medulla Nebula|Abell 85|PN A66 85 | snr | 2k 2k 2k 0k | 40x35 | o3: The shell stands out, but it's faint. | tip: Long OIII and Hα.
+HFG1 | PN HFG 1|PK 136+05.1 | pn | 2k 2k 1t 0k | 20x20
 
 # ---- Cygnus, Lyra, Vulpecula, Lacerta, Cepheus border ----
 NGC 7000 | North America Nebula|Sh2-117|Caldwell 20 | hii | 4k 2k 2k 2k | 120x100 | o3: Some, mostly round the Cygnus Wall. | s2: Clear along the Wall and the dark edges. | tip: SHO: all three show along the Wall.
@@ -177,8 +182,8 @@ NGC 246 | Skull Nebula|Caldwell 56 | pn | 2k 4k 0k 1k | 4x4
 NGC 3918 | Blue Planetary | pn | 1k 4k 0k 2k | 1x1
 
 # ---- Planetary nebulae that are OIII bubbles ----
-Abell 39 | PN A66 39|PK 047+42.1 | pn | 1k 3k 0k 0k | 3x3 | o3: A thin round shell, almost only OIII.
-Abell 7 | PN A66 7 | pn | 2k 3k 1t 0k | 13x13
+Abell 39 | PN A66 39|PK 047+42.1 | pn | 1k 2k 0k 0k | 3x3 | o3: A thin round shell, almost only OIII.
+Abell 7 | PN A66 7 | pn | 1k 2k 1t 0k | 13x13
 Jones-Emberson 1 | PN JnEr 1|PK 164+31.1 | pn | 2k 3k 0t 0k | 7x7
 NGC 2346 | | pn | 2k 3k 1t 1k | 1x1
 IC 1295 | | pn | 2t 3t 0t 0k | 2x2

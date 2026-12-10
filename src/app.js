@@ -15,7 +15,7 @@ import { shareHash, readShare } from './share.js';
 import { startTour } from './tour.js';
 import { nameIndex, findLocal, sesameQueries, squash, catalogueName } from './search.js';
 import { mapFilters, ALIASES, filterKey } from './filters.js';
-import { loadGases, findEntry, kindOf, gasProfile, filterAdvice, surveyHa, SURE_TEXT } from './gases.js';
+import { loadGases, findEntry, kindOf, gasProfile, filterAdvice, surveyHa, surveyLines, lineMeasurable, loadHotStars, hottestStar, starRadius, SURE_TEXT } from './gases.js';
 import { encodeHand } from './handoff.js';
 import { setupMyImages, attachSky, restackImages, skyMoved, isPictureLayer, showPictures, placePictures, namesFromPicture } from './myimages.js';
 import {
@@ -1498,14 +1498,22 @@ async function loadInfo(hit) {
 const KIND_TYPE = { hii: 'Emission nebula (HII region)', snr: 'Supernova remnant', pn: 'Planetary nebula', wr: 'Emission nebula (bubble round a hot star)', rn: 'Reflection nebula' };
 async function addGases(hit) {
   const { index } = await loadGases();
-  const entry = findEntry(index, [hit.name, hit.desig, ...(hit.info?.aka ?? [])]);
+  const names = [hit.name, hit.desig, ...(hit.info?.aka ?? [])];
+  const entry = findEntry(index, names);
   if (entry?.s && entry.k !== 'gal') hit.info.size = sizeText(...entry.s);
   if (entry && KIND_TYPE[entry.k] && kindOf(hit.info?.type) !== entry.k && !(entry.k === 'wr' && kindOf(hit.info?.type) === 'hii')) hit.info.type = KIND_TYPE[entry.k];
+  // The Sharpless catalogue is all HII regions: a type even when the online lookup can't be reached.
+  if (!hit.info.type && names.some((n) => /^sh\s*2\s*-?\s*\d/i.test(n || ''))) hit.info.type = KIND_TYPE.hii;
   const kind = entry?.k ?? kindOf(hit.info?.type);
   const size = entry?.s?.[0] ?? hit.local?.size?.[0] ?? null;
-  const needHa = ['hii', 'mix', 'snr', 'wr'].includes(kind) && entry?.g?.[0]?.[1] !== 'k' && (size == null || size >= 10);
+  const allKnown = entry?.g?.slice(0, 3).every(([, sure]) => sure === 'k');
+  // The narrowband survey first (north of about −17°); the coarser Hα survey where it has nothing.
+  const lines = !allKnown && hit.dec > -20 && lineMeasurable(kind, size) ? await surveyLines(hit.ra, hit.dec, size) : null;
+  const needHa = !lines?.ha && ['hii', 'mix', 'snr', 'wr'].includes(kind) && entry?.g?.[0]?.[1] !== 'k' && (size == null || size >= 10);
   const rayleighs = needHa ? await surveyHa(hit.ra, hit.dec) : null;
-  hit.gas = gasProfile({ entry, type: hit.info?.type, rayleighs, size });
+  // The hottest star inside an emission nebula: shown, and used to predict OIII where it can't be measured.
+  const lit = ['hii', 'mix', 'wr'].includes(kind) ? hottestStar(await loadHotStars(), hit.ra, hit.dec, starRadius(size)) : undefined;
+  hit.gas = gasProfile({ entry, type: hit.info?.type, rayleighs, size, lines, lit });
   hit.gasEntry = entry;
 }
 
@@ -1634,6 +1642,8 @@ function renderInfo() {
   if (info?.distance) { const [main, est] = info.distance.split(/ (?=\(estimated)/); row('Distance', main, est ? el('span', { class: 'est' }, ` ${est}`) : null); }
   const best = rig && hasSite(rig) ? bestMonthsText(obj, rig) : null;
   row('Best months', best);
+  const star = obj.gas?.star;
+  if (star) row('Lit by', `${star.name}, ${star.type}`, el('span', { class: 'est' }, star.code <= 2 ? ' (Wolf-Rayet)' : star.code < 9 ? ' (hot O star)' : star.code < 10 ? ' (cooler O star)' : ' (B star)'));
   if (info?.links?.length) facts.push(el('dt', {}, 'More info'), el('dd', { class: 'links' }, ...info.links.map((l) => el('a', { href: l.href, target: '_blank', rel: 'noopener' }, `${l.label} ↗`))));
   if (!info && !obj.typed) facts.push(el('dt', {}, ''), el('dd', { class: 'est' }, 'Looking it up…'));
   $('#info-facts').replaceChildren(...facts);
@@ -2293,7 +2303,8 @@ function typedCoords(q) {
     const d = parseDec(dec);
     return Number.isFinite(r) && Number.isFinite(d) && r >= 0 && r < 360 && Math.abs(d) <= 90 ? { ra: r, dec: d } : null;
   };
-  if (/[a-z]/i.test(q.replace(/hr?|[dms]/gi, ''))) return null;
+  // A name starts with a letter ("Sh2-29" isn't 2h, −29°); coordinates never do.
+  if (/^[a-z]/i.test(q) || /[a-z]/i.test(q.replace(/hr?|[dms]/gi, ''))) return null;
   let m = q.match(/^(.+?)[,;]\s*(.+)$/);
   if (m) return ok(m[1], m[2]);
   m = q.match(/^(.+?)\s*([+\-−]\s*\d.*)$/);

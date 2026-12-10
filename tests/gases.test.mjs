@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { gasIndex, findEntry, kindOf, gasProfile, filterAdvice, haLevel, fitsMedian, nameKeys } from '../src/gases.js';
+import { gasIndex, findEntry, kindOf, gasProfile, filterAdvice, haLevel, fitsMedian, nameKeys, typeCode, hottestStar, predictLines, lineLevel, lineFigure, lineMeasurable } from '../src/gases.js';
 
 const data = JSON.parse(readFileSync(new URL('../data/gases.json', import.meta.url)));
 const index = gasIndex(data);
@@ -79,4 +79,74 @@ test('the survey’s FITS answer is read', () => {
   const view = new DataView(buf, 2880);
   [1, 2, 3, 4, 50, 6, 7, 8, 9].forEach((v, i) => view.setFloat32(i * 4, v, false));
   assert.equal(fitsMedian(buf), 6);
+});
+
+const hot = JSON.parse(readFileSync(new URL('../data/hotstars.json', import.meta.url))).stars;
+
+test('spectral types as numbers', () => {
+  assert.equal(typeCode('O6.5 V((f))'), 6.5);
+  assert.equal(typeCode('ON9.7 Ia'), 9.7);
+  assert.equal(typeCode('WC8'), 2);
+  assert.equal(typeCode('B0.5 IV'), 10.5);
+  assert.equal(typeCode('B2 V'), 12);
+  assert.equal(typeCode('A0 V'), null);
+  assert.equal(typeCode(''), null);
+});
+
+test('the hot star list is sorted by Dec and every type reads', () => {
+  assert.ok(hot.length > 2000);
+  for (let i = 1; i < hot.length; i++) assert.ok(hot[i][2] >= hot[i - 1][2]);
+  for (const s of hot) assert.ok(typeCode(s[3]) != null && typeCode(s[3]) < 11, s.join(' '));
+});
+
+test('the star lighting a nebula is found', () => {
+  // The Rosette is lit by NGC 2244's O stars; the Heart by IC 1805's O4-O5 stars.
+  const rosette = hottestStar(hot, 97.98, 4.94, 0.6);
+  assert.ok(rosette && rosette.code < 7, JSON.stringify(rosette));
+  const heart = hottestStar(hot, 38.2, 61.45, 0.5);
+  assert.ok(heart && heart.code < 6, JSON.stringify(heart));
+  assert.equal(hottestStar(hot, 0, 89, 0.05), null);
+});
+
+test('predicted OIII follows the star’s heat; SII follows Hα', () => {
+  assert.deepEqual(predictLines(5, 4), [2, 2]);     // hot O star, very bright Hα
+  assert.deepEqual(predictLines(9.5, 4), [1, 2]);   // cooler O star
+  assert.deepEqual(predictLines(10.5, 3), [0, 1]);  // B0.5: little OIII
+  assert.deepEqual(predictLines(null, 2), [0, 1]);  // no hot star listed
+  assert.deepEqual(predictLines(5, null), [null, null]);
+});
+
+test('narrowband survey levels and figures', () => {
+  assert.deepEqual([0, 6, 29, 30, 80, 300, 5000].map(lineLevel), [0, 1, 1, 2, 3, 4, 4]);
+  assert.equal(lineLevel(null), null);
+  const v = Array.from({ length: 100 }, (_, i) => i);
+  assert.equal(lineFigure(v, 20), 75);
+  assert.equal(lineFigure(v, 200), 95);
+  assert.ok(lineMeasurable('hii', 3) && !lineMeasurable('hii', 2) && !lineMeasurable('pn', 10) && !lineMeasurable('gal', 20));
+});
+
+test('measured levels replace rules and guesses, never hand-checked ones', () => {
+  const lines = { ha: 120, o3: 40, s2: 10 };
+  const p = gasProfile({ type: 'Emission nebula (HII region)', size: 20, lines });
+  assert.deepEqual(levels(p).slice(0, 3), [3, 2, 1]);
+  assert.deepEqual(p.rows.slice(0, 3).map((r) => r.sure), ['m', 'm', 'm']);
+  // NGC 7000 is hand-checked: the survey doesn't change it.
+  const n7000 = gasProfile({ entry: findEntry(index, ['NGC 7000']), size: 120, lines: { ha: 1, o3: 1, s2: 1 } });
+  assert.deepEqual(n7000.rows.slice(0, 3).map((r) => r.sure), ['k', 'k', 'k']);
+  // Too small to measure: the rules stand.
+  const small = gasProfile({ type: 'Emission nebula (HII region)', size: 2, lines });
+  assert.equal(small.rows[1].sure, 'u');
+});
+
+test('in the south, OIII and SII are predicted from the star and Hα', () => {
+  const star = { name: 'HD 93129', type: 'O2 If*', code: 3 };
+  const p = gasProfile({ type: 'Emission nebula (HII region)', size: 60, rayleighs: 400, lit: star });
+  assert.deepEqual(levels(p).slice(0, 3), [4, 2, 2]);
+  assert.deepEqual(p.rows.slice(0, 3).map((r) => r.sure), ['m', 'p', 'p']);
+  assert.match(p.rows[1].note, /HD 93129/);
+  const none = gasProfile({ type: 'Emission nebula (HII region)', size: 60, rayleighs: 20, lit: null });
+  assert.deepEqual(levels(none).slice(0, 3), [2, 0, 1]);
+  assert.match(none.rows[1].note, /no hot O star/);
+  // Not looked up: still not known.
+  assert.equal(gasProfile({ type: 'Emission nebula (HII region)', size: 60, rayleighs: 20 }).rows[1].sure, 'u');
 });
