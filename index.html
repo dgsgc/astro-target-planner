@@ -25,7 +25,7 @@
       <header class="brand">
         <div class="brand-row">
           <h1><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="6" width="14" height="11" rx="1.5" fill="none" stroke="currentColor" stroke-width="2.6"/><rect x="14" y="15" width="14" height="11" rx="1.5" fill="none" stroke="currentColor" stroke-width="2.6"/></svg>Astro Target Planner</h1>
-          <span class="brand-btns"><button id="tour-btn" class="ghost small" type="button" title="A quick look round the planner">Tour</button><button id="night-mode" class="ghost small night-toggle" type="button" aria-pressed="false" title="Turn the whole page red, to keep your eyes dark-adapted at the scope"><svg class="btn-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M13 9.6A5.5 5.5 0 0 1 6.4 3 5.5 5.5 0 1 0 13 9.6Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>Night</button></span>
+          
         </div>
         <p class="intro">Frame targets and mosaics on real sky images, then send them to your rig.</p>
         <p class="retire-note app-only" role="note" hidden>This Mac app won’t be updated any more: the planner now runs in your browser at <a href="https://astroimagingtools.com/astro-target-planner/app/" target="_blank" rel="noopener">astroimagingtools.com/astro-target-planner/app</a>, and sends to the ASIAIR through the free Astro Plan Sender. To move your rigs and targets, press <b>Save rigs &amp; targets</b> here, then <b>Open saved file</b> in the browser planner.</p>
@@ -39,6 +39,7 @@
       <section class="card" id="view-card">
         <div class="card-head">
           <h2><button type="button" class="fold" data-fold="view" aria-expanded="true" aria-controls="view-body" title="Show or hide the sky settings"><span class="caret" aria-hidden="true"></span>Sky view<span class="current" data-fold-current="view"></span></button></h2>
+          <button id="night-mode" class="ghost small night-toggle" type="button" aria-pressed="false" title="Turn the whole page red, to keep your eyes dark-adapted at the scope"><svg class="btn-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M13 9.6A5.5 5.5 0 0 1 6.4 3 5.5 5.5 0 1 0 13 9.6Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>Night</button>
         </div>
         <div id="view-body" class="fold-body settings">
         <label class="survey">Sky
@@ -168,6 +169,7 @@
         <summary><span class="lbl-open">Hide this</span><span class="lbl-closed">About, credits and support</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5L6 7.5L9 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
         <nav class="foot-links" aria-label="More about the planner">
           <a href="https://astroimagingtools.com/astro-target-planner/" target="_blank" rel="noopener" class="button ghost small">About the planner</a>
+          <button id="tour-btn" class="ghost small" type="button" title="A quick look round the planner">Tour</button>
           <a href="https://astroimagingtools.com/astro-target-planner/send/" target="_blank" rel="noopener" class="button ghost small">How to send</a>
           <a href="https://astroimagingtools.com/" target="_blank" rel="noopener" class="button ghost small">All the tools</a>
         </nav>
