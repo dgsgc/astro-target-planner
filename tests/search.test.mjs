@@ -51,3 +51,9 @@ test('Sesame is asked the tidy name, or with Nebula and Galaxy added', () => {
 test('every common name has a sensible position', () => {
   for (const [name, ra, dec] of names) assert.ok(ra >= 0 && ra < 360 && Math.abs(dec) <= 90, name);
 });
+
+test('Abell 1 to 86 ask for the planetary nebula, higher numbers the galaxy cluster', () => {
+  assert.deepEqual(sesameQueries('Abell 21'), [{ ask: 'PN A66 21', name: 'Abell 21' }]);
+  assert.deepEqual(sesameQueries('abell 39'), [{ ask: 'PN A66 39', name: 'Abell 39' }]);
+  assert.deepEqual(sesameQueries('Abell 1656'), [{ ask: 'ACO 1656', name: 'Abell 1656' }]);
+});

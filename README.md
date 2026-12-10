@@ -331,6 +331,11 @@ published by `.github/workflows/pages.yml` (the project page from `site/` at the
   CDS when Harvard doesn't answer. SDSS galaxies: SDSS DR16 (Ahumada et al. 2020, VizieR V/154), the same way.
 - Object facts on the card: [SIMBAD](https://simbad.cds.unistra.fr/) (Wenger et al. 2000), asked at Harvard or CDS;
   whether a [Wikipedia](https://en.wikipedia.org/) page exists, from its page summaries.
+- What each target glows in (Hα, OIII, SII) and the filter advice in its window: about 160 popular targets checked by
+  hand in `data/gases.json` (`tools/build_gases.py`), with corrected sizes for nebulae the catalogues get wrong; other
+  nebulae have their Hα read from Finkbeiner's (2003) whole-sky Hα map through the CDS hips2fits service, and
+  everything else gets what its kind of object usually shows. OIII and SII can't be measured from any all-sky survey,
+  so those say "Not known" unless checked by hand.
 - Narrowband sky: the Northern Sky Narrowband Survey by Stefan Ziegenbalg (CC BY-NC-SA 4.0). Hydrogen-alpha:
   Finkbeiner's (2003) whole-sky composite. Both as CDS HiPS.
 - Southern hydrogen-alpha: the SuperCOSMOS H-alpha Survey (Parker et al. 2005; courtesy of WFAU, AAO/UKST and STFC)

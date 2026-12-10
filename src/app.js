@@ -13,8 +13,9 @@ import { parseHorizon, stellariumOptions, horizonRange } from './horizon.js';
 import { finishPlan, monthHours, bestMonths } from './season.js';
 import { shareHash, readShare } from './share.js';
 import { startTour } from './tour.js';
-import { nameIndex, findLocal, sesameQueries, squash } from './search.js';
+import { nameIndex, findLocal, sesameQueries, squash, catalogueName } from './search.js';
 import { mapFilters, ALIASES, filterKey } from './filters.js';
+import { loadGases, findEntry, kindOf, gasProfile, filterAdvice, surveyHa, SURE_TEXT } from './gases.js';
 import { encodeHand } from './handoff.js';
 import { setupMyImages, attachSky, restackImages, skyMoved, isPictureLayer, showPictures, placePictures, namesFromPicture } from './myimages.js';
 import {
@@ -862,6 +863,8 @@ function rigFormValues(form) {
     address: form.elements.address.value.trim(),
     camera: form.elements.preset.value,
     mono: cameraNamed(form.elements.preset.value)?.mono ?? form.elements.sensor.value === 'mono',
+    duo: form.elements.duo.checked,
+    so: form.elements.so.checked,
     scopeBrand: form.elements.scopeBrand.value,
     scope: form.elements.scope.value,
     reducer: form.elements.reducer.value,
@@ -962,6 +965,8 @@ function openRigForm(id, preset = null) {
   loadZones().then(() => autoZoneLabel(form));
   form.elements.controller.value = r.controller || 'asiair';
   form.elements.sensor.value = rigMono(r) ? 'mono' : 'colour';
+  form.elements.duo.checked = !!r.duo;
+  form.elements.so.checked = !!r.so;
   if (Number.isFinite(r.angle)) form.elements.angle.value = Math.round(shownAngle(r, r.angle) * 10) / 10;
   form.dataset.controller = form.elements.controller.value;
   showControllerFields();
@@ -1056,6 +1061,10 @@ function setupEquipment(form) {
   const showSensor = () => { form.querySelector('.sensor-row').hidden = !!E.cameraBrand.value; form.querySelector('.sensor-hint').hidden = !!E.cameraBrand.value; };
   E.cameraBrand.addEventListener('change', showSensor);
   form.addEventListener('rig-form-filled', showSensor);
+  // The dual-band filters only matter for a colour camera.
+  const showDuo = () => { form.querySelector('.duo-row').hidden = cameraNamed(E.preset.value)?.mono ?? E.sensor.value === 'mono'; };
+  for (const k of ['cameraBrand', 'preset', 'sensor']) E[k].addEventListener('change', showDuo);
+  form.addEventListener('rig-form-filled', showDuo);
   E.guideScope.replaceChildren(
     el('option', { value: '' }, 'None'),
     ...GUIDE_SCOPES.map((g) => el('option', { value: g.name }, g.name)),
@@ -1478,7 +1487,26 @@ async function loadInfo(hit) {
     links: infoLinks({ wiki, simbadId: s?.mainId ?? null, galaxy, nedName, sdss: isSdss, astrobin: isSdss ? null : (hit.desig || hit.name), ra: hit.ra, dec: hit.dec }),
     unknown: !s && !sdss,
   };
+  await addGases(hit);
   if (found === hit) renderFound();
+  if (infoObj === hit) renderInfo();
+}
+
+// What it glows in: the hand-checked list first, then the Hα survey and rules
+// by type. A hand-checked size (catalogues get some big nebulae badly wrong)
+// and kind (NGC 6334 isn't a supernova remnant) replace the catalogue's.
+const KIND_TYPE = { hii: 'Emission nebula (HII region)', snr: 'Supernova remnant', pn: 'Planetary nebula', wr: 'Emission nebula (bubble round a hot star)', rn: 'Reflection nebula' };
+async function addGases(hit) {
+  const { index } = await loadGases();
+  const entry = findEntry(index, [hit.name, hit.desig, ...(hit.info?.aka ?? [])]);
+  if (entry?.s && entry.k !== 'gal') hit.info.size = sizeText(...entry.s);
+  if (entry && KIND_TYPE[entry.k] && kindOf(hit.info?.type) !== entry.k && !(entry.k === 'wr' && kindOf(hit.info?.type) === 'hii')) hit.info.type = KIND_TYPE[entry.k];
+  const kind = entry?.k ?? kindOf(hit.info?.type);
+  const size = entry?.s?.[0] ?? hit.local?.size?.[0] ?? null;
+  const needHa = ['hii', 'mix', 'snr', 'wr'].includes(kind) && entry?.g?.[0]?.[1] !== 'k' && (size == null || size >= 10);
+  const rayleighs = needHa ? await surveyHa(hit.ra, hit.dec) : null;
+  hit.gas = gasProfile({ entry, type: hit.info?.type, rayleighs, size });
+  hit.gasEntry = entry;
 }
 
 function renderFacts() {
@@ -1508,6 +1536,188 @@ function renderFacts() {
   if (!ready) rows.push(el('dt', {}, ''), el('dd', { class: 'est' }, 'Looking it up…'));
   box.replaceChildren(...rows);
   box.hidden = !rows.length;
+  renderGasDots($('#found-gases'), found?.gas);
+  $('#found-more').hidden = !!(found?.solar || found?.typed);
+}
+
+const GAS_COLOUR = { ha: 'var(--ha)', o3: 'var(--o3)', s2: 'var(--s2)', bb: 'var(--bb)' };
+/** Hα, OIII and SII as dots (0-4), or "?" when not known. */
+function renderGasDots(box, gas) {
+  if (!gas) { box.hidden = true; return; }
+  box.hidden = false;
+  box.replaceChildren(...gas.rows.filter((r) => r.key !== 'bb').map((r) => el('span', { title: `${r.label}: ${r.word} (${SURE_TEXT[r.sure]})` },
+    el('b', { style: `color:${GAS_COLOUR[r.key]}` }, r.label),
+    r.level == null ? el('span', { class: 'q' }, '?') : el('span', {}, ...[0, 1, 2, 3].map((i) => el('i', { style: i < r.level ? `background:${GAS_COLOUR[r.key]}` : '' }))))));
+}
+
+// ---- the target window --------------------------------------------------------
+// A bigger window for a found object or a saved target: its facts and picture,
+// what it glows in and the filters that suit it on a rig, and the When charts
+// (tonight and the year), which live here on computers and tablets. Phones
+// keep the small card and the When charts in the target's panel.
+let infoObj = null;       // the object shown: a found hit, or { target } for a saved one
+let infoRigId = null;
+const infoOpen = () => $('#info-dialog').open;
+
+function openInfo(obj) {
+  if (isPhone()) return;
+  infoObj = obj;
+  const own = obj.target ? rigById(obj.target.rigId) : activeRig();
+  infoRigId = own?.id ?? state.rigs[0]?.id ?? null;
+  $('#info-sources-text').hidden = true;
+  $('#info-sources').setAttribute('aria-expanded', 'false');
+  placeWhen();
+  if (!$('#info-dialog').open) $('#info-dialog').showModal();
+  renderInfo();
+  if (!obj.info && !obj.typed) loadInfo(obj);
+  // A hand-checked object shows what it glows in at once, before the online facts come back.
+  if (!obj.gas) loadGases().then(({ index }) => {
+    const entry = findEntry(index, [obj.name, obj.desig]);
+    if (!entry || obj.gas) return;
+    obj.gas = gasProfile({ entry, size: entry.s?.[0] });
+    obj.gasEntry = entry;
+    if (infoObj === obj) renderInfo();
+    if (found === obj) renderFacts();
+  });
+}
+
+function closeInfo() {
+  if ($('#info-dialog').open) $('#info-dialog').close();
+}
+
+/** The When charts: in the window on computers and tablets, in the target's panel on phones. */
+function placeWhen() {
+  const block = $('#when-block');
+  const phone = isPhone();
+  const home = phone ? $('#when-line') : $('#info-when');
+  if (phone) { if (block.previousElementSibling !== home) home.after(block); } else if (block.parentNode !== home) home.append(block);
+  $('#when-line').hidden = phone;
+}
+
+/** A found object as a target-like thing for the charts: its place, the chosen panels and the rig. */
+function infoTarget(obj, rig) {
+  if (obj.target) return obj.target;
+  const { cols, rows } = foundSize();
+  return { id: 'found', name: obj.name, ra: obj.ra, dec: obj.dec, cols, rows, overlap: isSa(rig) ? SA_OVERLAP : DEFAULT_OVERLAP, useRigAngle: true, rigId: rig?.id, pa: 0, seqs: [] };
+}
+
+function renderInfo() {
+  if (!infoObj || !infoOpen()) return;
+  const obj = infoObj;
+  const rig = rigById(infoRigId) ?? activeRig();
+  const t = infoTarget(obj, rig);
+  const info = obj.info && !obj.info.loading ? obj.info : null;
+  $('#info-name').textContent = obj.name;
+  const aka = [obj.desig && obj.desig !== obj.name ? obj.desig : '', ...(info?.aka ?? []), `${formatRa(obj.ra)}, ${formatDec(obj.dec)}`].filter(Boolean);
+  $('#info-aka').textContent = aka.join(' · ');
+  $('#info-chips').replaceChildren(...[info?.type && el('span', { class: 'type' }, info.type), info?.size && el('span', {}, info.size)].filter(Boolean));
+
+  // The picture: the object and the rig's frame (or mosaic) on DSS colour.
+  const ext = rig ? mosaicExtent({ cols: t.cols, rows: t.rows, overlap: t.overlap, fov: rigFov(rig) }) : null;
+  const objDeg = (obj.gasEntry?.s?.[0] ?? obj.local?.size?.[0] ?? 20) / 60;
+  const fov = Math.min(12, Math.max(0.25, objDeg * 1.5, ext ? Math.max(ext.width, ext.height * 1.5) * 1.25 : 0));
+  const src = `https://alasky.cds.unistra.fr/hips-image-services/hips2fits?hips=CDS%2FP%2FDSS2%2Fcolor&width=660&height=440&projection=TAN&format=jpg&fov=${fov.toFixed(3)}&ra=${obj.ra.toFixed(5)}&dec=${obj.dec.toFixed(5)}`;
+  if ($('#info-img').getAttribute('src') !== src) $('#info-img').src = src;
+  const frame = $('#info-frame');
+  frame.hidden = !ext;
+  if (ext) {
+    const w = (ext.width / fov) * 100, h = (ext.height / (fov * 2 / 3)) * 100;
+    Object.assign(frame.style, { width: `${w}%`, height: `${h}%`, left: `${50 - w / 2}%`, top: `${50 - h / 2}%` });
+  }
+  $('#info-cap').textContent = `${fmtDeg(fov)} across${rig ? ` · frame: ${rig.name}` : ''}`;
+
+  // Facts: the same as the small card's, with the best months.
+  const facts = [];
+  const row = (label, ...v) => { if (v[0]) facts.push(el('dt', {}, label), el('dd', {}, ...v.filter(Boolean))); };
+  row('Brightness', info?.mag ?? (obj.local?.mag ? `Magnitude ${Number(obj.local.mag).toFixed(1)}` : null));
+  row('Size', info?.size);
+  if (info?.distance) { const [main, est] = info.distance.split(/ (?=\(estimated)/); row('Distance', main, est ? el('span', { class: 'est' }, ` ${est}`) : null); }
+  const best = rig && hasSite(rig) ? bestMonthsText(obj, rig) : null;
+  row('Best months', best);
+  if (info?.links?.length) facts.push(el('dt', {}, 'More info'), el('dd', { class: 'links' }, ...info.links.map((l) => el('a', { href: l.href, target: '_blank', rel: 'noopener' }, `${l.label} ↗`))));
+  if (!info && !obj.typed) facts.push(el('dt', {}, ''), el('dd', { class: 'est' }, 'Looking it up…'));
+  $('#info-facts').replaceChildren(...facts);
+
+  // What it glows in, and the filters for the chosen rig.
+  const gas = obj.gas;
+  $('#info-gas-rows').replaceChildren(...(gas ? gas.rows.map((r) => el('div', { class: 'gasrow' },
+    el('span', { class: 'gname' }, el('i', { style: `background:${GAS_COLOUR[r.key]}` }), r.label),
+    el('span', { class: `gbar${r.level == null ? ' unknown' : ''}`, 'aria-label': r.word }, ...[0, 1, 2, 3].map((i) => el('b', { style: r.level != null && i < r.level ? `background:${GAS_COLOUR[r.key]}` : '' }))),
+    el('span', { class: `sure ${r.sure}` }, r.level === 0 && r.sure === 'k' ? 'None' : SURE_TEXT[r.sure]),
+    el('span', { class: 'gnote' }, r.note ?? r.word))) : [el('p', { class: 'hint' }, info ? 'Not known for this kind of object.' : 'Looking it up…')]));
+  const sel = $('#info-rig');
+  sel.replaceChildren(...state.rigs.map((r) => el('option', { value: r.id }, `${r.name} (${rigMono(r) ? 'mono' : 'colour camera'})`)));
+  if (rig) sel.value = rig.id;
+  $('.info-rig').hidden = !gas || !state.rigs.length;
+  const moon = rig && hasSite(rig) ? shownMoon(rig) : null;
+  const advice = gas && rig ? filterAdvice(gas, { mono: rigMono(rig), duo: !!rig.duo, so: !!rig.so }, moon) : [];
+  $('#info-advice').replaceChildren(...advice.map((a) => el('div', { class: `adv ${a.rank}` },
+    el('span', { class: 'set' }, a.set, a.sub ? el('small', {}, a.sub) : ''),
+    el('span', { class: 'why' }, a.rank === 'best' ? el('strong', {}, 'Best fit. ') : '', a.why))));
+  const tip = gas?.tip;
+  $('#info-tip').hidden = !tip;
+  $('#info-tip').textContent = tip ?? '';
+  if (rig && !rigMono(rig) && !rig.duo && !rig.so && gas && advice.some((a) => a.rank === 'missing')) {
+    $('#info-tip').hidden = false;
+    $('#info-tip').textContent = `${tip ? `${tip} ` : ''}Tick the filters ${rig.name} has in its settings, and the advice matches them.`;
+  }
+
+  // The charts.
+  if (rig) renderNight(t, rig);
+  else { $('#night-nosite').hidden = false; $('#night-nosite-text').textContent = 'Add a rig with its site to see when this is up.'; }
+
+  // The foot: a found object can be added from here.
+  const isFound = !obj.target;
+  $('#info-add').textContent = isFound ? 'Add as target' : 'Close';
+  $('#info-add').hidden = !!obj.solar;
+  const left = $('#info-foot-left');
+  if (isFound) {
+    const panels = $('#found-size').cloneNode(true);
+    panels.id = 'info-size';
+    panels.value = $('#found-size').value;
+    panels.addEventListener('change', () => { $('#found-size').value = panels.value; $('#found-size').dispatchEvent(new Event('change')); renderInfo(); });
+    left.replaceChildren(el('label', {}, 'Panels '), panels);
+  } else {
+    left.replaceChildren();
+  }
+}
+
+/** The shown night's Moon, 0-1 lit, for the filter advice. */
+function shownMoon(rig) {
+  const noon = siteNoon(skyNow(), rigZone(rig));
+  return moonIllumination(new Date(noon.getTime() + 12 * 3600000));
+}
+
+let bestCache = { key: '', text: null };
+function bestMonthsText(obj, rig) {
+  const tz = rigZone(rig);
+  const minAlt = Number.isFinite(rig.minAlt) ? rig.minAlt : DEFAULT_MIN_ALT;
+  const horizon = rig.horizon?.points ?? null;
+  const year = zoneParts(siteNoon(skyNow(), tz), tz).y;
+  const key = [obj.ra, obj.dec, rig.lat, rig.lon, tz, year, minAlt, rig.horizon?.name].join('|');
+  if (bestCache.key !== key) {
+    const b = bestMonths(monthHours({ ra: obj.ra, dec: obj.dec, lat: rig.lat, lon: rig.lon, tz, year, minAlt, horizon }));
+    bestCache = { key, text: b ? `${b.text.charAt(0).toUpperCase()}${b.text.slice(1)} from ${rig.name}’s site` : `Not up in the dark from ${rig.name}’s site` };
+  }
+  return bestCache.text;
+}
+
+/** The target panel's one line for when it's up, with More about it (computers and tablets). */
+function renderWhen(t, rig) {
+  placeWhen();
+  if (isPhone() || (infoOpen() && infoObj?.target === t)) renderNight(t, rig);
+  if (isPhone()) return;
+  const text = $('#when-line-text');
+  if (!hasSite(rig)) { text.textContent = `${rig?.name ?? 'This rig'} has no site yet: add one to see when it’s up.`; return; }
+  const tz = rigZone(rig);
+  const noon = siteNoon(skyNow(), tz);
+  const tonight = noon.getTime() === siteNoon(new Date(), tz).getTime();
+  const minAlt = Number.isFinite(rig.minAlt) ? rig.minAlt : DEFAULT_MIN_ALT;
+  const n = nightSummary(nightSamples({ ra: t.ra, dec: t.dec, lat: rig.lat, lon: rig.lon, noon, step: 10 }), { minAlt, horizon: rig.horizon?.points ?? null });
+  const when = tonight ? 'Tonight' : dayText(noon, tz);
+  const up = n.usableHours > 0 ? `${when}: ${fmtHours(n.usableHours)} up in the dark (${hhmm(n.usableStart)}–${hhmm(n.usableEnd)}).` : `${when}: not up in the dark.`;
+  const best = bestMonthsText(t, rig);
+  text.textContent = `${up} Best months: ${best.replace(/ from .*$/, '')}.`;
 }
 
 function frameFound() {
@@ -1736,7 +1946,7 @@ function renderEditor() {
   box.hidden = !t || !editorOpen;
   if (wasHidden && !box.hidden) { placeEditor(box); slideIn(box); }
   $('.side').classList.toggle('covered', !box.hidden);
-  if (!t || box.hidden) { nightMarker = null; updateSolar(); }
+  if ((!t || box.hidden) && !infoOpen()) { nightMarker = null; updateSolar(); }
   if (!t) return;
   const form = $('#target-form');
   const rigSel = form.elements.rigId;
@@ -1788,7 +1998,7 @@ function renderEditor() {
   // A single frame has no panels to list.
   $('#panel-centres').hidden = n === 1;
   renderCompare(t, rig);
-  renderNight(t, rig);
+  renderWhen(t, rig);
   const rows = $('#panel-rows');
   rows.replaceChildren();
   const ordered = orderPanels(mosaicPanels({ centre: t, pa: targetPa(t), cols: t.cols, rows: t.rows, overlap: t.overlap, fov }), t.order, targetPa(t));
@@ -2036,6 +2246,40 @@ function setupTargetForm() {
   $('#found-clear').addEventListener('click', () => { clearFound(); $('#search').value = ''; $('#search').focus(); });
   $('#found-size').addEventListener('change', () => { renderFound(); draw(); frameFound(); });
   $('#found-add-btn').addEventListener('click', addFound);
+  $('#found-more').addEventListener('click', () => { if (found) openInfo(found); });
+  $('#editor-info').addEventListener('click', async () => {
+    const t = selected();
+    if (!t) return;
+    const { index } = await loadNames();
+    const desig = index.get(squash(t.name))?.desig ?? null;
+    openInfo({ target: t, name: t.name, desig, ra: t.ra, dec: t.dec });
+  });
+  $('#info-close').addEventListener('click', closeInfo);
+  $('#info-dialog').addEventListener('close', () => {
+    const obj = infoObj;
+    infoObj = null;
+    // The target's own panel draws its charts again (they're its, not the found object's).
+    if (obj && !obj.target) nightMarker = null;
+    renderEditor();
+  });
+  $('#info-dialog').addEventListener('click', (e) => { if (e.target === $('#info-dialog')) closeInfo(); });
+  $('#info-rig').addEventListener('change', (e) => { infoRigId = e.target.value; renderInfo(); });
+  $('#info-sources').addEventListener('click', () => {
+    const box = $('#info-sources-text');
+    box.hidden = !box.hidden;
+    $('#info-sources').setAttribute('aria-expanded', String(!box.hidden));
+  });
+  $('#info-show').addEventListener('click', () => {
+    const obj = infoObj;
+    closeInfo();
+    if (obj?.target) frameTarget(obj.target); else frameFound();
+  });
+  $('#info-add').addEventListener('click', () => {
+    const obj = infoObj;
+    closeInfo();
+    if (obj && !obj.target && found === obj) addFound();
+  });
+  window.matchMedia('(max-width: 760px)').addEventListener('change', () => { if (isPhone()) closeInfo(); placeWhen(); renderEditor(); });
   fillNameSuggestions();
 }
 
@@ -2074,11 +2318,28 @@ async function findTarget(q) {
   const lists = await loadNames();
   const local = findLocal(q, lists.index, lists.own);
   if (local) return local;
+  // NGC, IC and Messier objects (and their common names) in OpenNGC's list:
+  // found here without the name service, which now and then refuses the page.
+  const ngc = await sizeListHit(q);
+  if (ngc) return ngc;
   for (const { ask, name } of sesameQueries(q)) {
     const pos = await resolveName(ask);
     if (pos) return { name, ...pos };
   }
   return null;
+}
+
+/** An object in data/sizes.json (OpenNGC, 3′ and larger) by any of its names, as a search hit, or null. */
+async function sizeListHit(q) {
+  const cat = catalogueName(q);
+  const want = desigKey(cat ? cat.label : q);
+  if (!want) return null;
+  const objects = (await loadSizes())?.objects ?? [];
+  const o = objects.find((x) => x[0].some((n) => desigKey(n.replace(/^M(\d)/, 'M$1')) === want));
+  if (!o) return null;
+  const desig = o[0][0];
+  const name = cat ? cat.label : q.trim();
+  return { name, ra: o[1], dec: o[2], desig: desig !== name ? desig : undefined };
 }
 
 /** Common names as suggestions while typing. */
@@ -3619,8 +3880,16 @@ async function objectSize(t) {
   }
   const fromNgc = ngc && { label: ngc[0][0], ra: ngc[1], dec: ngc[2], major: ngc[3], minor: ngc[4], pa: ngc[5], nebula: !GALAXY_TYPES.has(ngc[6]) };
   // Galaxies keep OpenNGC's ellipse; nebulae use the larger Sharpless/LBN size when it's much bigger.
-  if (fromNgc && (!neb || !fromNgc.nebula || neb.major < fromNgc.major * 1.3)) return fromNgc;
-  return neb;
+  const found = fromNgc && (!neb || !fromNgc.nebula || neb.major < fromNgc.major * 1.3) ? fromNgc : neb;
+  // A nebula checked by hand (data/gases.json) has the size imagers frame it at:
+  // the catalogues get some badly wrong (NGC 7000 as 120′ × 30′, IC 1396 as 14′).
+  const { index: gasIdx } = await loadGases();
+  const entry = findEntry(gasIdx, [t.name, common?.desig, found?.label]);
+  if (entry?.s && entry.k !== 'gal') {
+    const [major, minor] = entry.s;
+    return { label: found?.label ?? entry.n, ra: found?.ra ?? t.ra, dec: found?.dec ?? t.dec, major, minor, pa: found && Math.abs(found.major - major) < major * 0.2 ? found.pa : null, nebula: true };
+  }
+  return found;
 }
 
 let fitUndo = null;
@@ -3725,6 +3994,9 @@ function setSkyTime(date, fromPlay = false) {
   if (t) {
     if (nightKey() !== wasNight || (!fromPlay && t.cols * t.rows > 1)) renderEditor();
     else moveNightMarker();
+  }
+  if (infoOpen() && !(t && infoObj?.target === t)) {
+    if (nightKey() !== wasNight) renderInfo(); else moveNightMarker();
   }
 }
 // Lock the view (time bar): the view keeps pointing at the same altitude and

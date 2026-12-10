@@ -126,6 +126,7 @@
             <button type="button" id="found-clear" class="ghost small" aria-label="Clear the search" title="Clear the search">✕</button>
           </div>
           <dl id="found-facts" class="facts" hidden></dl>
+          <div id="found-gases" class="gas-dots" hidden></div>
           <div class="found-add">
             <label>Panels <select id="found-size">
               <option value="1x1">1 × 1 (single)</option>
@@ -138,6 +139,7 @@
               <option value="4x3">4 × 3</option>
               <option value="4x4">4 × 4</option>
             </select></label>
+            <button type="button" id="found-more" class="ghost" title="Its facts, what it glows in and the filters that suit it, and when to shoot it">More about it</button>
             <button type="button" id="found-add-btn">Add as target</button>
           </div>
           <p class="hint" id="found-hint">The frame on the sky shows what it covers with <span id="found-rig"></span>. Columns, rows and overlap can be changed after adding.</p>
@@ -265,6 +267,11 @@
         <p id="seq-note" class="hint" hidden></p>
         <p id="progress-summary" class="summary progress-line" hidden></p>
 
+        <div id="when-line" class="when-line form-section" hidden>
+          <p id="when-line-text" class="summary"></p>
+          <button type="button" id="editor-info" class="ghost small" title="Its facts, what it glows in and the filters that suit it, tonight’s chart and the year">More about it</button>
+        </div>
+        <div id="when-block">
         <div class="sub-head form-section">
           <h3>When <span class="hint" id="night-zone"></span></h3>
           <div class="night-nav">
@@ -278,10 +285,40 @@
         <p id="night-summary" class="summary"></p>
         <div id="season" class="season" hidden></div>
         <p id="night-nosite" class="hint" hidden><span id="night-nosite-text">Add the rig’s site to see when this target is up, with darkness and the moon.</span> <button type="button" id="night-set-site" class="ghost small">Set the site</button></p>
+        </div>
         <div class="done-row"><span class="done-left"><button type="button" id="target-delete" class="danger ghost">Remove</button><button type="button" id="target-share" class="ghost" title="Copy a link that opens the planner with this target added: name, place, mosaic and angle. Your rigs, exposures and notes don’t go with it">Share</button></span><span class="done-right"><button type="button" id="editor-send" class="ghost" title="Send this target, or all for its rig">Send…</button><button type="button" id="editor-done" title="Save and close (changes are kept as you make them)">Save</button></span></div>
       </section>
     </main>
   </div>
+  <dialog id="info-dialog" class="dialog info-dialog" aria-labelledby="info-name">
+    <div class="info-head">
+      <div class="info-title">
+        <h2 id="info-name"></h2>
+        <div class="hint" id="info-aka"></div>
+        <div class="info-chips" id="info-chips"></div>
+      </div>
+      <button type="button" id="info-close" class="ghost small" aria-label="Close" title="Close">✕</button>
+    </div>
+    <div class="info-body">
+      <div class="info-left">
+        <div class="info-pic" id="info-pic"><img id="info-img" alt=""><div class="info-frame" id="info-frame" hidden></div><span class="info-cap" id="info-cap"></span></div>
+        <dl id="info-facts" class="facts"></dl>
+      </div>
+      <div class="info-gas" id="info-gas">
+        <div class="info-gas-head"><span class="label">What it glows in</span><button type="button" id="info-sources" class="link-button" aria-expanded="false">Sources</button></div>
+        <p class="hint info-sources" id="info-sources-text" hidden>Known: checked by hand against published spectra and well-known pictures. Measured: Hα read from the all-sky Hα survey (Finkbeiner 2003, via CDS) at this spot; its detail is about 6′. From type: what this kind of object nearly always shows. Not known: no data; take a few test frames before planning hours.</p>
+        <div id="info-gas-rows"></div>
+        <div class="info-rig">Filters for <select id="info-rig" aria-label="Rig for the filter advice"></select></div>
+        <div id="info-advice" class="advice"></div>
+        <p class="hint" id="info-tip" hidden></p>
+      </div>
+    </div>
+    <div class="info-when" id="info-when"></div>
+    <div class="info-foot">
+      <div class="info-foot-left" id="info-foot-left"></div>
+      <div class="info-foot-right"><button type="button" id="info-show" class="ghost">Show on the sky</button><button type="button" id="info-add">Add as target</button></div>
+    </div>
+  </dialog>
   <dialog id="confirm-dialog" class="dialog confirm" aria-labelledby="confirm-title" aria-describedby="confirm-text">
     <form method="dialog">
       <div class="dialog-head"><h2 id="confirm-title"></h2></div>
@@ -483,6 +520,12 @@
           <option value="mono">Mono, with filters</option>
         </select></label>
         <p class="hint s3 sensor-hint">For a camera typed in by hand. Mono rigs get a filter on each exposure line.</p>
+        <div class="s6 duo-row">
+          <span class="duo-label">Filters it has</span>
+          <label class="check"><input type="checkbox" name="duo"> Hα + OIII dual-band</label>
+          <label class="check"><input type="checkbox" name="so"> SII + OIII dual-band</label>
+          <p class="hint">For the filter advice on each target. A colour camera with no filter, or a UV/IR cut, is always assumed.</p>
+        </div>
       </div>
       <div class="rig-sec sec-solve">
         <h3 class="form-section">Plate solve <span class="hint">optional</span></h3>

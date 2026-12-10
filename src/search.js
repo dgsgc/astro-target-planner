@@ -23,7 +23,8 @@ const CATALOGUES = [
   { re: /^(?:c|caldwell)\s*(\d{1,3})$/i, label: (n) => `Caldwell ${n}` },
   { re: /^(?:cr|collinder)\s*(\d{1,3})$/i, label: (n) => `Collinder ${n}` },
   { re: /^(?:mel|melotte)\s*(\d{1,3})$/i, label: (n) => `Melotte ${n}` },
-  { re: /^(?:abell|aco)\s*(\d{1,4})$/i, label: (n) => `Abell ${n}` },
+  // Abell 1 to 86 are usually the planetary nebulae (Abell 1966), not the galaxy clusters.
+  { re: /^(?:abell|aco)\s*(\d{1,4})$/i, label: (n) => `Abell ${n}`, sesame: (n) => (Number(n) <= 86 ? `PN A66 ${n}` : `ACO ${n}`) },
   { re: /^(?:ugc)\s*(\d{1,5})$/i, label: (n) => `UGC ${n}` },
   { re: /^(?:pgc)\s*(\d{1,7})$/i, label: (n) => `PGC ${n}` },
   { re: /^(?:arp)\s*(\d{1,3})$/i, label: (n) => `Arp ${n}` },
