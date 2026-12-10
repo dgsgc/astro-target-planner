@@ -120,6 +120,64 @@ export function haLevel(rayleighs) {
   return rayleighs >= 150 ? 4 : rayleighs >= 50 ? 3 : rayleighs >= 15 ? 2 : rayleighs >= 5 ? 1 : 0;
 }
 
+/** A small FITS image (32-bit floats): { w, h, data } with rows from the bottom up, as FITS keeps them; or null. */
+export function fitsImage(buf) {
+  const bytes = new Uint8Array(buf);
+  const cards = {};
+  let end = -1;
+  for (let i = 0; i + 80 <= bytes.length; i += 80) {
+    const c = String.fromCharCode(...bytes.subarray(i, i + 80));
+    if (c.startsWith('END ') || c.trim() === 'END') { end = i; break; }
+    if (c[8] === '=') cards[c.slice(0, 8).trim()] = c.slice(10).split('/')[0].trim();
+  }
+  if (end < 0 || cards.BITPIX !== '-32') return null;
+  const w = Number(cards.NAXIS1), h = Number(cards.NAXIS2);
+  const start = Math.ceil((end + 80) / 2880) * 2880;
+  if (!(w > 0 && h > 0) || start + w * h * 4 > bytes.length) return null;
+  const view = new DataView(buf, start, w * h * 4);
+  const data = new Float32Array(w * h);
+  for (let i = 0; i < w * h; i++) data[i] = view.getFloat32(i * 4, false);
+  return { w, h, data };
+}
+
+/**
+ * Grey levels 0-255 for a gas picture (rows top down): stretched from its
+ * faintest to its brightest parts, but never brighter than `floor` rayleighs
+ * counts as white, so a gas that's faint everywhere looks faint, not noisy.
+ */
+export function lineShades({ w, h, data: raw }, floor = 30) {
+  // A 3 × 3 median first: the survey leaves small dark holes where it took stars out.
+  const data = new Float32Array(w * h);
+  const near = [];
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      near.length = 0;
+      for (let dy = -1; dy <= 1; dy++) {
+        for (let dx = -1; dx <= 1; dx++) {
+          const yy = y + dy, xx = x + dx;
+          if (yy >= 0 && yy < h && xx >= 0 && xx < w && Number.isFinite(raw[yy * w + xx])) near.push(raw[yy * w + xx]);
+        }
+      }
+      near.sort((a, b) => a - b);
+      data[y * w + x] = near.length ? near[near.length >> 1] : NaN;
+    }
+  }
+  const vals = Array.from(data).filter(Number.isFinite).sort((a, b) => a - b);
+  if (vals.length < 10) return null;
+  const lo = vals[Math.floor(vals.length * 0.01)];
+  const hi = Math.max(vals[Math.floor(vals.length * 0.995)], lo + floor);
+  const k = 10, top = Math.asinh(k);
+  const out = new Uint8ClampedArray(w * h);
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const v = data[(h - 1 - y) * w + x];
+      const t = Number.isFinite(v) ? Math.max(0, Math.min(1, (v - lo) / (hi - lo))) : 0;
+      out[y * w + x] = Math.round((Math.asinh(t * k) / top) * 255);
+    }
+  }
+  return out;
+}
+
 /** The values of a small FITS image (32-bit floats), sorted, without blanks; or null. */
 export function fitsValues(buf) {
   const bytes = new Uint8Array(buf);

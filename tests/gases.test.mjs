@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { gasIndex, findEntry, kindOf, gasProfile, filterAdvice, haLevel, fitsMedian, nameKeys, typeCode, hottestStar, predictLines, lineLevel, lineFigure, lineMeasurable } from '../src/gases.js';
+import { gasIndex, findEntry, kindOf, gasProfile, filterAdvice, haLevel, fitsMedian, nameKeys, typeCode, hottestStar, predictLines, lineLevel, lineFigure, lineMeasurable, lineShades } from '../src/gases.js';
 
 const data = JSON.parse(readFileSync(new URL('../data/gases.json', import.meta.url)));
 const index = gasIndex(data);
@@ -149,4 +149,15 @@ test('in the south, OIII and SII are predicted from the star and Hα', () => {
   assert.match(none.rows[1].note, /no hot O star/);
   // Not looked up: still not known.
   assert.equal(gasProfile({ type: 'Emission nebula (HII region)', size: 60, rayleighs: 20 }).rows[1].sure, 'u');
+});
+
+test('gas pictures: bright gas shows, faint gas stays dark, rows flip to top down', () => {
+  const w = 10, h = 10;
+  const ramp = new Float32Array(w * h).map((_, i) => (i < 10 ? 200 : 0)); // FITS row 0 (the bottom) bright
+  const shades = lineShades({ w, h, data: ramp });
+  assert.equal(shades[(h - 1) * w], 255);   // bottom row in the picture
+  assert.equal(shades[0], 0);
+  // Noise of a few rayleighs: never stretched to white.
+  const noise = new Float32Array(w * h).map((_, i) => (i * 7919) % 5);
+  assert.ok(Math.max(...lineShades({ w, h, data: noise })) < 200);
 });

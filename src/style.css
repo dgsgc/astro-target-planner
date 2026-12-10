@@ -683,3 +683,11 @@ a:hover { text-decoration-thickness: 2px; }
 }
 .when-line.form-section { text-transform: none; letter-spacing: normal; font-weight: 400; font-size: 13px; color: var(--text); }
 .sure.p { background: color-mix(in srgb, #9b7be0 25%, transparent); color: var(--text); }
+.info-lines { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; }
+.line-map { margin: 0; display: flex; flex-direction: column; gap: 3px; }
+.line-map img, .line-none { width: 100%; aspect-ratio: 3 / 2; border-radius: 6px; border: 1px solid var(--line); background: #05070a; object-fit: cover; display: block; }
+.line-none { display: flex; align-items: center; justify-content: center; text-align: center; font-size: 11px; color: var(--muted); padding: 4px; background: color-mix(in srgb, var(--text) 4%, var(--panel)); }
+.line-map figcaption { font-size: 11.5px; color: var(--muted); display: flex; align-items: center; gap: 5px; }
+.line-map figcaption i { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+.line-map canvas { width: 100%; aspect-ratio: 3 / 2; border-radius: 6px; border: 1px solid var(--line); background: #05070a; display: block; }
+.info-lines .line-note { grid-column: 1 / -1; margin: 0; font-size: 11.5px; }

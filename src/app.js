@@ -15,7 +15,7 @@ import { shareHash, readShare } from './share.js';
 import { startTour } from './tour.js';
 import { nameIndex, findLocal, sesameQueries, squash, catalogueName } from './search.js';
 import { mapFilters, ALIASES, filterKey } from './filters.js';
-import { loadGases, findEntry, kindOf, gasProfile, filterAdvice, surveyHa, surveyLines, lineMeasurable, loadHotStars, hottestStar, starRadius, SURE_TEXT } from './gases.js';
+import { loadGases, findEntry, kindOf, gasProfile, filterAdvice, surveyHa, surveyLines, lineMeasurable, loadHotStars, hottestStar, starRadius, fitsImage, lineShades, SURE_TEXT } from './gases.js';
 import { encodeHand } from './handoff.js';
 import { setupMyImages, attachSky, restackImages, skyMoved, isPictureLayer, showPictures, placePictures, namesFromPicture } from './myimages.js';
 import {
@@ -1633,6 +1633,7 @@ function renderInfo() {
     Object.assign(frame.style, { width: `${w}%`, height: `${h}%`, left: `${50 - w / 2}%`, top: `${50 - h / 2}%` });
   }
   $('#info-cap').textContent = `${fmtDeg(fov)} across${rig ? ` · frame: ${rig.name}` : ''}`;
+  renderLineMaps(obj);
 
   // Facts: the same as the small card's, with the best months.
   const facts = [];
@@ -1690,6 +1691,73 @@ function renderInfo() {
   } else {
     left.replaceChildren();
   }
+}
+
+// Each gas on its own, over the object itself: from the northern narrowband
+// survey (drawn here from its brightness maps, so faint gas looks faint), or in
+// the south Hα only (SHS, or SHASSA where SHS has no plate).
+const H2F = 'https://alasky.cds.unistra.fr/hips-image-services/hips2fits?projection=TAN';
+const NSNS_SOUTH = -17;   // the survey's sky ends about here
+const lineMapUrl = (hips, obj, fov, extra = '') =>
+  `${H2F}&hips=${encodeURIComponent(hips)}&fov=${fov.toFixed(3)}&ra=${obj.ra.toFixed(5)}&dec=${obj.dec.toFixed(5)}${extra}`;
+
+function renderLineMaps(obj) {
+  const box = $('#info-lines');
+  const kind = obj.gas?.kind;
+  const size = obj.gasEntry?.s?.[0] ?? obj.local?.size?.[0] ?? null;
+  const show = ['hii', 'mix', 'snr', 'wr'].includes(kind) || (kind === 'pn' && size >= 3);
+  box.hidden = !show;
+  if (!show) return;
+  const fov = Math.min(4, Math.max(0.15, ((size ?? 20) / 60) * 1.4));
+  const key = `${obj.ra},${obj.dec},${fov}`;
+  if (box.dataset.key === key) return;
+  box.dataset.key = key;
+  const north = obj.dec >= NSNS_SOUTH;
+  const none = (text) => el('span', { class: 'line-none' }, text);
+  const tile = (gas, label, body) => el('figure', { class: 'line-map' }, body,
+    el('figcaption', {}, el('i', { style: `background:${GAS_COLOUR[gas]}` }), label));
+  const survey = (hips, label) => {
+    const canvas = el('canvas', { width: 150, height: 100, 'aria-label': `${label} on its own` });
+    fetch(lineMapUrl(hips, obj, fov, '&width=150&height=100&format=fits'))
+      .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(r.status))))
+      .then((buf) => {
+        const img = fitsImage(buf);
+        const shades = img && lineShades(img);
+        if (!shades) { canvas.replaceWith(none('No data here')); return; }
+        const g = canvas.getContext('2d');
+        const pix = g.createImageData(img.w, img.h);
+        shades.forEach((v, i) => { pix.data[i * 4] = pix.data[i * 4 + 1] = pix.data[i * 4 + 2] = v; pix.data[i * 4 + 3] = 255; });
+        g.putImageData(pix, 0, 0);
+      })
+      .catch(() => canvas.replaceWith(none('Couldn’t load')));
+    return canvas;
+  };
+  const southHa = () => {
+    const img = el('img', { alt: 'Hα on its own', crossorigin: 'anonymous' });
+    img.addEventListener('error', () => img.replaceWith(none('Couldn’t load')));
+    // SHS covers the southern Milky Way; elsewhere its picture is blank, so use SHASSA.
+    img.addEventListener('load', () => {
+      if (img.dataset.fallback) return;
+      try {
+        const c = document.createElement('canvas');
+        c.width = 24; c.height = 16;
+        const g = c.getContext('2d');
+        g.drawImage(img, 0, 0, 24, 16);
+        const d = g.getImageData(0, 0, 24, 16).data;
+        let sum = 0;
+        for (let i = 0; i < d.length; i += 4) sum += d[i];
+        if (sum / (d.length / 4) < 4) { img.dataset.fallback = '1'; img.src = lineMapUrl('CDS/P/SHASSA/H', obj, fov, '&width=150&height=100&format=jpg'); }
+      } catch { /* can't read it: keep it */ }
+    });
+    img.src = lineMapUrl('CDS/P/SHS', obj, fov, '&width=300&height=200&format=jpg&stretch=asinh&min_cut=2600&max_cut=20000');
+    return img;
+  };
+  box.replaceChildren(
+    tile('ha', 'Hα', north ? survey('simg.de/P/NSNS/DR0_2/halpha', 'Hα') : southHa()),
+    tile('o3', 'OIII', north ? survey('simg.de/P/NSNS/DR0_2/oiii', 'OIII') : none('No OIII map this far south')),
+    tile('s2', 'SII', north ? survey('simg.de/P/NSNS/DR0_2/sii', 'SII') : none('No SII map this far south')),
+    el('p', { class: 'hint line-note' }, `Each gas on its own, ${fmtDeg(fov)} across. Brighter means more of that gas here; one that’s faint everywhere stays dark.`),
+  );
 }
 
 /** The shown night's Moon, 0-1 lit, for the filter advice. */
