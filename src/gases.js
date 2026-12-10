@@ -434,7 +434,9 @@ export function gasProfile({ entry = null, type = null, rayleighs = null, size =
     }
     rows.push({ key: g.key, label: g.label, level, sure, note: note ?? (level == null ? 'Not known.' : null), word: level == null ? 'Not known' : LEVEL_WORD[level] });
   }
-  return { kind, rows, tip: entry?.t?.tip ?? null, size: entry?.s ?? null, from: entry ? 'list' : 'type', star: lit ?? null };
+  // Faint dust (IFN) round a galaxy or cluster away from the Milky Way, for the advice.
+  const ifn = ['gal', 'oc', 'gc', 'rn'].includes(kind) && dust >= 0.04 && dust < 0.3 && Math.abs(glat ?? 0) >= 20;
+  return { kind, rows, tip: entry?.t?.tip ?? null, size: entry?.s ?? null, from: entry ? 'list' : 'type', star: lit ?? null, ifn };
 }
 
 /** Why OIII is predicted as it is, from the hottest star inside (or null). */
@@ -485,6 +487,7 @@ export function filterAdvice(profile, { mono = true, duo = false, so = false } =
     } else if (ha === 0 && (o3 ?? 0) === 0) {
       add('avoid', mono ? 'Narrowband' : 'Any dual-band', '', 'Leave it out: it blocks this light and shows only the stars.');
     }
+    if (profile.ifn) out[0].why += ' Faint dust (IFN) in the field: it needs dark skies and long hours to show.';
     if (bright) out[0].why += ' Best on a moonless night: moonlight washes out RGB.';
     return out;
   }

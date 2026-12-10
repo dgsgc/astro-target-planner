@@ -199,3 +199,11 @@ test('dust clouds rated from the dust map; plain "nebula" is not assumed to glow
   const lit = g.gasProfile({ type: 'Bright nebula', size: 20, lines: { ha: 120, o3: 4, s2: 20 } });
   assert.equal(lit.rows[0].sure, 'm');
 });
+
+test('advice mentions IFN round a galaxy with faint dust', async () => {
+  const g = await import('../src/gases.js');
+  const m81 = g.gasProfile({ type: 'Spiral galaxy', mag: 6.9, dims: [27, 14], dust: 0.08, glat: 41 });
+  assert.match(g.filterAdvice(m81, { mono: true })[0].why, /IFN/);
+  const m51 = g.gasProfile({ type: 'Spiral galaxy', mag: 8.4, dims: [11, 7], dust: 0.03, glat: 68 });
+  assert.doesNotMatch(g.filterAdvice(m51, { mono: true })[0].why, /IFN/);
+});
