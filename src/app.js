@@ -1633,7 +1633,7 @@ function renderInfo() {
     Object.assign(frame.style, { width: `${w}%`, height: `${h}%`, left: `${50 - w / 2}%`, top: `${50 - h / 2}%` });
   }
   $('#info-cap').textContent = `${fmtDeg(fov)} across${rig ? ` · frame: ${rig.name}` : ''}`;
-  renderLineMaps(obj);
+  renderLineMaps(obj, fov, ext ? frame.style.cssText : null);
 
   // Facts: the same as the small card's, with the best months.
   const facts = [];
@@ -1693,7 +1693,7 @@ function renderInfo() {
   }
 }
 
-// Each gas on its own, over the object itself: from the northern narrowband
+// Each gas on its own, over the same field as the picture (the chosen rig's frame), from the northern narrowband
 // survey (drawn here from its brightness maps, so faint gas looks faint), or in
 // the south Hα only (SHS, or SHASSA where SHS has no plate).
 const H2F = 'https://alasky.cds.unistra.fr/hips-image-services/hips2fits?projection=TAN';
@@ -1701,20 +1701,20 @@ const NSNS_SOUTH = -17;   // the survey's sky ends about here
 const lineMapUrl = (hips, obj, fov, extra = '') =>
   `${H2F}&hips=${encodeURIComponent(hips)}&fov=${fov.toFixed(3)}&ra=${obj.ra.toFixed(5)}&dec=${obj.dec.toFixed(5)}${extra}`;
 
-function renderLineMaps(obj) {
+function renderLineMaps(obj, fov, frameCss) {
   const box = $('#info-lines');
   const kind = obj.gas?.kind;
   const size = obj.gasEntry?.s?.[0] ?? obj.local?.size?.[0] ?? null;
   const show = ['hii', 'mix', 'snr', 'wr'].includes(kind) || (kind === 'pn' && size >= 3);
   box.hidden = !show;
   if (!show) return;
-  const fov = Math.min(4, Math.max(0.15, ((size ?? 20) / 60) * 1.4));
-  const key = `${obj.ra},${obj.dec},${fov}`;
+  const key = `${obj.ra},${obj.dec},${fov},${frameCss}`;
   if (box.dataset.key === key) return;
   box.dataset.key = key;
   const north = obj.dec >= NSNS_SOUTH;
   const none = (text) => el('span', { class: 'line-none' }, text);
-  const tile = (gas, label, body) => el('figure', { class: 'line-map' }, body,
+  const tile = (gas, label, body) => el('figure', { class: 'line-map' },
+    el('div', { class: 'line-pic' }, body, frameCss ? el('div', { class: 'info-frame', style: frameCss }) : ''),
     el('figcaption', {}, el('i', { style: `background:${GAS_COLOUR[gas]}` }), label));
   // The three are drawn together: OIII and SII are scaled against the Hα picture.
   const canvases = {};
@@ -1763,7 +1763,7 @@ function renderLineMaps(obj) {
     tile('ha', 'Hα', north ? survey('ha', 'simg.de/P/NSNS/DR0_2/halpha', 'Hα') : southHa()),
     tile('o3', 'OIII', north ? survey('o3', 'simg.de/P/NSNS/DR0_2/oiii', 'OIII') : none('No OIII map this far south')),
     tile('s2', 'SII', north ? survey('s2', 'simg.de/P/NSNS/DR0_2/sii', 'SII') : none('No SII map this far south')),
-    el('p', { class: 'hint line-note' }, `Each gas on its own, ${fmtDeg(fov)} across: a rough guide to where it is. OIII and SII are shown against Hα, so a weak one looks dim.`),
+    el('p', { class: 'hint line-note' }, `Each gas on its own, over the same field as the picture: a rough guide to where it is. OIII and SII are shown against Hα, so a weak one looks dim.`),
   );
   if (north) drawSurveys();
 }
