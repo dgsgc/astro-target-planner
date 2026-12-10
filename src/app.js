@@ -173,6 +173,8 @@ const SURVEY_MIRRORS = {
   // amateur survey (about 6″ per pixel), Finkbeiner a coarse whole-sky H-alpha map.
   'simg.de/P/NSNS/DR0_2/ohs8': ['https://alasky.cds.unistra.fr/simg.de/simg.de_P_NSNS_DR0_2_ohs8', 'https://alaskybis.cds.unistra.fr/simg.de/simg.de_P_NSNS_DR0_2_ohs8'],
   'CDS/P/Finkbeiner': ['https://skies.esac.esa.int/FinkbeinerHa', 'https://alasky.cds.unistra.fr/FinkbeinerHalpha'],
+  // Dust: Planck's 857 GHz map (about 5′), which shows the faint dust (IFN) away from the Milky Way.
+  'CDS/P/PLANCK/R3/HFI857': ['https://alasky.cds.unistra.fr/PLANCK/R3/HFI_SkyMap_857_R3', 'https://alaskybis.cds.unistra.fr/PLANCK/R3/HFI_SkyMap_857_R3'],
   // Southern H-alpha: SHS (UK Schmidt, the southern Milky Way; this copy has no
   // Magellanic Cloud fields; about 1″) and SHASSA (the whole south, coarse). Toulouse's SHASSA copy
   // doesn't let other sites read its data tiles, so it can't stand in.
@@ -213,6 +215,8 @@ const SURVEY_LOOK = {
   // Mellinger comes only as JPEG tiles, with a light grey sky: a gamma curve darkens
   // the background and keeps the faint stars and the Milky Way (cuts would clip them).
   'P/Mellinger/color': { gamma: 1.7 },
+  // Clean sky reads about 1 MJy/sr, IFN 2-16, dark clouds 30, the Milky Way hundreds: the range is set for IFN, the rest saturates.
+  'CDS/P/PLANCK/R3/HFI857': { imgFormat: 'fits', minCut: 1, maxCut: 12, stretch: 'sqrt', colormap: 'grayscale' },
 };
 let mixLayers = [];   // names of the layers added over the base one
 // Aladin has no plain one-colour maps, so the mixes' tints are made once: black to the colour.
@@ -332,6 +336,7 @@ function showCredits(id) {
   document.querySelector('.nsns-credit').hidden = !parts.some((p) => p.includes('NSNS'));
   document.querySelector('.shs-credit').hidden = !parts.includes('CDS/P/SHS');
   document.querySelector('.shassa-credit').hidden = !parts.includes('CDS/P/SHASSA/H');
+  document.querySelector('.planck-credit').hidden = !parts.includes('CDS/P/PLANCK/R3/HFI857');
 }
 
 function clearMix() {
