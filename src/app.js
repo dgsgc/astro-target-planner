@@ -4896,9 +4896,9 @@ function renderBackup() {
   line.hidden = !state.targets.length;
   const stale = !savedAt || (changedAt && changedAt > savedAt);
   $('#backup-text').textContent = savedAt
-    ? `Saved to a file ${ago(Date.now() - savedAt)}${stale ? ', changed since' : ''}.`
-    : 'Not saved to a file yet: keep a copy.';
-  line.title = 'Your rigs and targets live in this browser. Save rigs & targets keeps a copy in a file, in case the browser clears its data.';
+    ? `Backed up ${ago(Date.now() - savedAt)}${stale ? ', changed since: back up again' : ''}.`
+    : 'Your rigs and targets are kept only in this browser. Back them up to a file to keep them safe, or to move them to another computer.';
+  line.title = 'Nothing is uploaded: a backup file keeps your rigs and targets safe if the browser clears its data.';
   line.classList.toggle('stale', !!stale);
   $('#export-plan').classList.toggle('ghost', !(stale && state.targets.length));
 }
@@ -4928,8 +4928,8 @@ function setupPlanFiles() {
       if (!Array.isArray(s.rigs) || !Array.isArray(s.targets)) throw new Error('not a plan file');
       const n = (k, w) => `${k} ${w}${k === 1 ? '' : 's'}`;
       const yes = await askUser({
-        title: `Open ${file.name}?`,
-        text: `Your ${n(state.targets.length, 'target')} and ${n(state.rigs.length, 'rig')} will be replaced by the ${n(s.targets.length, 'target')} and ${n(s.rigs.length, 'rig')} in the file. Save first if you want to keep them.`,
+        title: `Restore from ${file.name}?`,
+        text: `Your ${n(state.targets.length, 'target')} and ${n(state.rigs.length, 'rig')} will be replaced by the ${n(s.targets.length, 'target')} and ${n(s.rigs.length, 'rig')} in the file. Back up first if you want to keep them.`,
         ok: 'Replace',
       });
       if (!yes) return;
@@ -5083,7 +5083,7 @@ function tourSteps() {
     { target: () => ($('#open-send')?.hidden === false ? $('#open-send') : $('#target-list')?.closest('.card')), title: 'When, how long, and send',
       text: '<p>Each target has a When chart for the night, exposure lines with filters, nights to finish and the best months.</p><p>When it’s ready, <b>Send these targets to your rig</b>, or <b>Send later</b> if the rig is off.</p>' },
     { target: '#export-plan', title: 'Your plans stay with you',
-      text: '<p>Rigs and targets are kept in this browser, with no account. Press <b>Save rigs &amp; targets</b> now and then for a copy, or to move them to another device.</p><p><b>Night</b> turns the page red at the scope, and <b>Tour</b> shows this again.</p>' },
+      text: '<p>Rigs and targets are kept in this browser, with no account. Press <b>Back up to a file</b> now and then to keep them safe, or to move them to another device.</p><p><b>Night</b> turns the page red at the scope, and <b>Tour</b> shows this again.</p>' },
   ];
 }
 

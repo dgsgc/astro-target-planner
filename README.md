@@ -142,7 +142,7 @@ there. It stores the panels and the first Light line; nothing moves until you st
 - **Favourites, notes and sorting:** star a target in the list (☆/★), and keep notes in its settings (filters still
   to do, framing ideas); a ✎ in the list shows it has some. With two or more targets, **Sort** orders the list as
   added, by name, favourites first, by **transit time** in the night of the sky time, or **highest now** (at the sky
-  time), showing the transit time or altitude beside each. Stars and notes go into Save rigs & targets.
+  time), showing the transit time or altitude beside each. Stars and notes go into the backup file.
 - **Sky time:** the clock button at the top right of the sky shows the time everything is drawn for: **Now**
   (moving on by itself), or any date and time you pick. Its bar has the date and time (in the rig's own time), steps
   of an hour or a day, and a slider across the night from sunset to sunrise, shaded by how dark it is. **Play** runs
@@ -174,7 +174,7 @@ there. It stores the panels and the first Light line; nothing moves until you st
   altitude first or turned) or a N.I.N.A. horizon file (`.hrz`): lines of azimuth and altitude in degrees. Rigs at
   the same site without one get it too. The When chart's dashed line then follows it in the target's direction, a
   target only counts as usable above both it and the lowest altitude, and **Horizon** draws it on the sky (darkened
-  below it with **As seen from the rig**). It's kept with the rig and in the saved file.
+  below it with **As seen from the rig**). It's kept with the rig and in the backup file.
 - **Nights to finish:** under the When chart, how long the exposures take (less what the monitor says is captured)
   and the soonest they could be done using every clear night from the night shown: nights with under half an hour
   usable are passed over, and with the Moon keep-away on, so are nights with the Moon up and too close for most of it.
@@ -202,7 +202,7 @@ there. It stores the panels and the first Light line; nothing moves until you st
   astrometry.net key; the panel itself keeps one line however many pictures you add. **Your images** under Sky
   view → Show shows or hides them all at once, with their names (each keeps its own setting in Manage). A picture
   solved in your account but not added in this browser shows as a faint outline, so you can see what you've shot.
-  Pictures are kept in this browser, not in the saved file.
+  Pictures are kept in this browser, not in the backup file.
 - **Import an ASIAIR's plans:** **Import targets… → From the ASIAIR** has Astro Plan Sender (1.1 or later, with
   direct send set up) read the plans on the ASIAIR and hand them back to the planner, where you tick the ones to
   import. A mosaic comes back as one target with its exposure lines and the frames already taken as progress.
@@ -249,13 +249,13 @@ there. It stores the panels and the first Light line; nothing moves until you st
 ## Questions
 
 **Where are my rigs and targets kept?** In your browser, for that web address, on your own device. Nothing is
-uploaded. Press **Save rigs & targets** now and then to keep a copy (the planner shows when you last did), and
-**Open saved file** to bring them back or move them to another device or browser.
+uploaded. Press **Back up to a file** now and then to keep them safe (the planner shows when you last did), and
+**Restore from a file** to bring them back or move them to another device or browser.
 
 **Can it be an app in my Dock or on my Home Screen?** Yes. Safari on a Mac: **File → Add to Dock**. iPad or iPhone:
 **Share → Add to Home Screen**. Chrome or Edge: the install button at the end of the address bar. It then opens in
-its own window. An installed copy keeps its own rigs and targets, so move them across with **Save rigs & targets**
-and **Open saved file**.
+its own window. An installed copy keeps its own rigs and targets, so move them across with **Back up to a file**
+and **Restore from a file**.
 
 **Can I use it on Windows or an iPad?** Yes. On Windows, the Windows Plan Sender sends to an ASIAIR directly, as on a
 Mac. On an iPad, the copy page (see **By hand** above) gets the panels into the ASIAIR app with one tap and lists
@@ -263,7 +263,7 @@ the lines to add. N.I.N.A. and the Star Tracker Controller work the same everywh
 
 **What about the Mac app?** The planner used to come as a Mac app too. It's been retired now that the browser can do
 everything: its last version (0.1.7) still works, and says how to move your rigs and targets to the browser
-(**Save rigs & targets** in the app, **Open saved file** in the browser).
+(**Save rigs & targets** in the app, **Restore from a file** in the browser).
 
 **Is it made by ZWO?** No. It's an unofficial, free tool. ASIAIR is a ZWO trademark.
 
