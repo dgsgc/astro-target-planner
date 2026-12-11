@@ -454,7 +454,10 @@ async function initSky() {
     showGotoControl: false,
     showShareControl: false,
     showProjectionControl: false,
-    showFrame: true,
+    // No frame picker or mouse coordinates: imagers work in J2000, and the
+    // target's RA and Dec are in its card.
+    showFrame: false,
+    showCooLocation: false,
   });
   overlay = A.graphicOverlay({ lineWidth: 2 });
   aladin.addOverlay(overlay);
@@ -2022,6 +2025,10 @@ function placeEditor(box) {
   box.style.setProperty('--panel-top', `${Math.round(first.top)}px`);
   box.style.setProperty('--panel-left', `${Math.round(first.left)}px`);
   box.style.setProperty('--panel-width', `${Math.round(first.width)}px`);
+  // How far the card reaches into the sky, for the controls it would cover
+  // (its resting place: offsets ignore the slide-in).
+  const cover = box.offsetLeft + box.offsetWidth - $('.sky').getBoundingClientRect().left;
+  $('.layout').style.setProperty('--cover', `${Math.max(0, Math.round(cover + 8))}px`);
 }
 
 // The settings panel slides in from its edge when it opens.
@@ -2331,6 +2338,12 @@ function setupTargetForm() {
     save();
   });
   $('#editor-close').addEventListener('click', closeEditor);
+  // A tap on the dimmed sidebar behind the card closes it, like a popup.
+  $('.side').addEventListener('click', (e) => {
+    // Its cards ignore the pointer while dimmed, so a tap there lands on the
+    // sidebar itself (the click that opened the card came from a list row).
+    if (!isPhone() && e.target === e.currentTarget && e.currentTarget.classList.contains('covered')) closeEditor();
+  });
   $('#editor-done').addEventListener('click', closeEditor);
   $('#editor').addEventListener('keydown', (e) => { if (e.key === 'Escape') closeEditor(); });
 

@@ -50,19 +50,29 @@ body {
 .sky { position: relative; background: var(--sky); min-height: 300px; }
 #aladin { position: absolute; inset: 0; }
 .sky-error { position: absolute; inset: auto 16px 16px 16px; padding: 10px 12px; background: var(--panel); border: 1px solid var(--danger); border-radius: 8px; }
-/* Target settings: a card stacked over the sidebar's cards, under the page
-   title, tinted with the accent so it stands out. The sky stays clear, so the
-   mosaic updates live and the sky can still be dragged to frame the target.
-   --panel-top/left/width line it up with the first card, set by the page. */
+/* Target settings: a card the full height of the window, over the sidebar
+   and reaching a little into the sky, so it reads as part of both. The
+   sidebar dims behind it (a tap there closes it); the sky stays clear, so
+   the mosaic updates live and the sky can still be dragged to frame the
+   target. --panel-left/width come from the sidebar's first card, set by the
+   page; --cover is how far it reaches into the sky. */
 .target-panel {
   --panel: color-mix(in srgb, var(--accent) 9%, var(--bg));
-  position: fixed; top: var(--panel-top, 60px); left: var(--panel-left, 12px); max-height: calc(100dvh - var(--panel-top, 60px) - 12px); width: var(--panel-width, calc(var(--side-w) - 24px)); z-index: 5; overflow-y: auto; overflow-x: hidden;
+  position: fixed; top: 12px; bottom: 12px; left: calc(var(--panel-left, 12px) + 22px); width: calc(var(--panel-width, calc(var(--side-w) - 24px)) + 34px); z-index: 5; overflow-y: auto; overflow-x: hidden;
+  display: flex; flex-direction: column;
   border: 1px solid var(--accent); border-radius: 12px;
-  background: var(--panel); box-shadow: 0 14px 40px rgb(0 0 0 / 0.45);
+  background: var(--panel); box-shadow: 0 18px 50px rgb(0 0 0 / 0.6);
 }
-/* The sidebar's own cards stay out of sight around the panel (not on phones,
-   where the panel is a sheet over the sky). */
-@media (min-width: 761px) { .side.covered > :not(.brand) { visibility: hidden; } }
+.target-panel > * { flex-shrink: 0; }
+.card.target-panel .done-row { margin-top: auto; }
+/* The sidebar dims behind it, and the sky's zoom row and any error move
+   clear of it (not on phones, where the panel is a sheet over the sky). */
+@media (min-width: 761px) {
+  .side.covered { cursor: pointer; }
+  .side.covered > * { opacity: 0.28; filter: saturate(0.4); pointer-events: none; transition: opacity 0.2s; }
+  .layout:has(.side.covered) #aladin .aladin-fov { translate: var(--cover, 0px) 0; }
+  .layout:has(.side.covered) .sky-error { left: calc(16px + var(--cover, 0px)); }
+}
 /* Its sticky header and footer are pinned to 14px padding all round. */
 .card.target-panel { padding: 14px; }
 .target-panel .card-head { position: sticky; top: -14px; margin: -14px -14px 0; height: auto; min-height: 58px; padding: 12px 14px; background: var(--panel); border-bottom: 1px solid color-mix(in srgb, var(--accent) 35%, var(--line)); border-radius: 12px 12px 0 0; z-index: 1; }
