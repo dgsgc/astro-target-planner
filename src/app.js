@@ -2015,7 +2015,7 @@ function closeEditor() {
 const PADLOCK = (open) => `<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="3" y="7" width="10" height="7" rx="1.5"/><path d="${open ? 'M5.5 7V5a2.5 2.5 0 0 1 4.9-.7' : 'M5.5 7V5a2.5 2.5 0 0 1 5 0v2'}"/></svg>`;
 function showLock(t) {
   const b = $('#lock-toggle');
-  b.innerHTML = `${PADLOCK(!t.locked)}<span>${t.locked ? 'Locked' : 'Unlocked: dragging moves it'}</span>`;
+  b.innerHTML = `${PADLOCK(!t.locked)}<span>${t.locked ? (t.cols * t.rows > 1 ? 'Mosaic locked' : 'Target locked') : 'Unlocked: drag to reframe'}</span>`;
   b.classList.toggle('unlocked', !t.locked);
   b.setAttribute('aria-pressed', String(!!t.locked));
   b.title = t.locked
