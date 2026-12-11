@@ -27,7 +27,7 @@ jobs:
         run: |
           mkdir -p _site/app
           cp -R site/. _site/
-          cp -R index.html hand.html src data _site/app/
+          cp -R index.html hand.html sw.js src data _site/app/
       - name: Stamp the planner's files with this version
         # GitHub Pages lets browsers keep files for 10 minutes, so after an update a browser
         # could pair the new page with an old script. A version on every link avoids that.

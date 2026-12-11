@@ -5209,6 +5209,11 @@ shareFromAddress();
 asiairFromAddress();
 window.addEventListener('hashchange', () => { progressFromAddress(); shareFromAddress(); asiairFromAddress(); });
 initSky();
+
+// Offline copy for the installed app (sw.js: network first, so online it changes nothing).
+if ('serviceWorker' in navigator && isSecureContext) {
+  addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => { /* fine: works online as before */ }));
+}
 showWaitingOnOpen();
 setupTour();
 
