@@ -74,7 +74,7 @@ body {
   .layout:has(.side.covered) .sky-error { left: calc(16px + var(--cover, 0px)); }
 }
 /* The top of the card: what the target is and when it's up, at a glance. */
-.t-sum { display: grid; gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.t-sum { display: grid; gap: 12px; padding: 0 0 14px; border-bottom: 1px solid var(--line); }
 .t-sum p { margin: 0; }
 /* The target's name is the card's title, in its own case. */
 #editor-title { font-size: 18px; font-weight: 650; text-transform: none; letter-spacing: normal; color: var(--text); line-height: 1.25; overflow-wrap: anywhere; }
