@@ -2047,10 +2047,9 @@ function showLock(t) {
   b.title = t.locked ? 'Let a drag of the sky move this target again' : 'Keep this target where it is';
 }
 
-// The top of the target card: what it is, the rig's frame, when it's up and
-// what's planned (the filters and best months are in its window). Each folded section shows its
+// The top of the target card: the rig's frame, when it's up and what's
+// planned (what it is, its filters and best months are in its window). Each folded section shows its
 // main setting on its own line.
-const KIND_WORD = { hii: 'Emission nebula', pn: 'Planetary nebula', snr: 'Supernova remnant', wr: 'Emission nebula (a bubble round a hot star)', rn: 'Reflection nebula', mix: 'Emission and reflection nebula', gal: 'Galaxy', dark: 'Dark nebula', gc: 'Globular cluster', oc: 'Open cluster' };
 function renderSummary(t, rig, { fov, ext, n, pa }) {
   $('#editor-title').textContent = t.name;
   $('#sum-rig').textContent = `${rig?.name ?? 'No rig'} · ${n > 1
@@ -2062,17 +2061,6 @@ function renderSummary(t, rig, { fov, ext, n, pa }) {
   $('#fold-place-v').textContent = `${formatRa(t.ra).replace(/\s*[\d.]+s$/, '')}, ${formatDec(t.dec).replace(/\s*[\d.]+″$/, '')}`;
   $('#fold-angle-v').textContent = `${fmtAngle(pa)}${t.useRigAngle ? ' (the rig’s)' : ''}`;
   $('#fold-mosaic-v').textContent = n > 1 ? `${t.cols} × ${t.rows} · ${Math.round(t.overlap * 100)} % overlap` : 'One frame';
-  summaryGas(t);
-}
-
-/** The kind and size, from the hand-checked list (loaded once, the first time it's needed). */
-async function summaryGas(t) {
-  const { index } = await loadGases();
-  if (selected() !== t) return;
-  const entry = findEntry(index, [t.name]);
-  const kind = entry && [entry.n !== t.name ? entry.n : null, KIND_WORD[entry.k], entry.s ? sizeText(...entry.s) : null].filter(Boolean).join(' · ');
-  $('#sum-kind').hidden = !kind;
-  $('#sum-kind').textContent = kind || '';
 }
 
 function renderEditor() {
