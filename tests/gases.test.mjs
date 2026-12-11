@@ -26,8 +26,23 @@ test('entries are found by any of their names, however written', () => {
   assert.equal(findEntry(index, ['M 13'])?.n, 'M13');
   assert.equal(findEntry(index, ['Barnard 72'])?.n, 'B72');
   assert.equal(findEntry(index, ['PN A66 39'])?.n, 'Abell 39');
-  assert.equal(findEntry(index, ['Abell 1656']), null);
+  // Abell's galaxy clusters (bigger numbers) aren't his planetaries.
+  assert.equal(findEntry(index, ['Abell 1656'])?.n, 'Abell 1656');
+  assert.equal(findEntry(index, ['Abell 2000']), null);
+  // Minkowski's planetaries aren't Messier objects.
+  assert.equal(findEntry(index, ['M 2-9'])?.n, 'M2-9');
+  assert.equal(findEntry(index, ['PN M 2-9'])?.n, 'M2-9');
+  assert.equal(findEntry(index, ['M29'])?.n, 'M29');
+  assert.equal(findEntry(index, ['M1-92']), null);
   assert.equal(findEntry(index, ['Nothing listed']), null);
+});
+
+test('the famous nicknames are all here', () => {
+  for (const [nick, n] of [['Heart and Soul', 'Heart and Soul'], ['North America and Pelican', 'North America and Pelican'],
+    ['Coathanger', 'Collinder 399'], ['Rho Ophiuchi', 'Rho Ophiuchi'], ['Pillars of Creation', 'M16'], ['Cygnus Wall', 'NGC 7000'],
+    ['Eastern Veil', 'NGC 6960'], ['Mice Galaxies', 'NGC 4676'], ['Coalsack Nebula', 'Coalsack Nebula'], ['Flying Bat and Squid', 'Sh2-129']]) {
+    assert.equal(findEntry(index, [nick])?.n, n, nick);
+  }
   assert.deepEqual(nameKeys('Caldwell 20'), ['caldwell20', 'c20']);
 });
 

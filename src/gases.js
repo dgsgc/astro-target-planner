@@ -34,6 +34,9 @@ const LEVEL_WORD = ['None', 'Faint', 'Clear', 'Bright', 'Very bright'];
 
 /** Keys a name is found by: squashed, and "Caldwell 20" also as "C 20". */
 export function nameKeys(name) {
+  // Minkowski's planetaries ("M 2-9", "M1-92") keep their hyphen: squashed, M 2-9 would be M29.
+  const mink = /^\s*(?:pn\s*)?m\s*(\d)\s*[-−]\s*(\d+)\s*$/i.exec(String(name));
+  if (mink) return [`m${mink[1]}-${mink[2]}`];
   const k = squash(name);
   const out = [k];
   const m = /^caldwell(\d+)$/.exec(k);

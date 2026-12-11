@@ -1687,7 +1687,8 @@ function renderInfo() {
   const advice = gas && rig ? filterAdvice(gas, { mono: rigMono(rig), duo: !!rig.duo, so: !!rig.so }, moon) : [];
   $('#info-advice').replaceChildren(...advice.map((a) => el('div', { class: `adv ${a.rank}` },
     el('span', { class: 'set' }, a.set, a.sub ? el('small', {}, a.sub) : ''),
-    el('span', { class: 'why' }, a.rank === 'best' ? el('strong', {}, 'Best fit. ') : '', a.why))));
+    el('span', { class: 'why' }, a.rank === 'best' ? el('strong', {}, 'Best fit. ') : '',
+      a.rank === 'best' && a.why ? a.why.charAt(0).toUpperCase() + a.why.slice(1) : a.why))));
   const tip = gas?.tip;
   $('#info-tip').hidden = !tip;
   $('#info-tip').textContent = tip ?? '';
