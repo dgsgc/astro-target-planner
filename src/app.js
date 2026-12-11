@@ -1806,27 +1806,11 @@ function shownMoon(rig) {
   return moonIllumination(new Date(noon.getTime() + 12 * 3600000));
 }
 
-let bestCache = { key: '', text: null };
-function bestMonthsText(obj, rig) {
-  const tz = rigZone(rig);
-  const minAlt = Number.isFinite(rig.minAlt) ? rig.minAlt : DEFAULT_MIN_ALT;
-  const horizon = rig.horizon?.points ?? null;
-  const year = zoneParts(siteNoon(skyNow(), tz), tz).y;
-  const key = [obj.ra, obj.dec, rig.lat, rig.lon, tz, year, minAlt, rig.horizon?.name].join('|');
-  if (bestCache.key !== key) {
-    const b = bestMonths(monthHours({ ra: obj.ra, dec: obj.dec, lat: rig.lat, lon: rig.lon, tz, year, minAlt, horizon }));
-    bestCache = { key, text: b ? `${b.text.charAt(0).toUpperCase()}${b.text.slice(1)} from ${rig.name}’s site` : `Not up in the dark from ${rig.name}’s site` };
-  }
-  return bestCache.text;
-}
-
 /** The target card's lines for when it's up: tonight (or the night shown) and the best months. */
 function renderWhen(t, rig) {
   placeWhen();
   if (isPhone() || (infoOpen() && infoObj?.target === t)) renderNight(t, rig);
-  const site = hasSite(rig);
-  for (const e of document.querySelectorAll('#editor .sum-best')) e.hidden = !site;
-  if (!site) {
+  if (!hasSite(rig)) {
     $('#sum-when-label').textContent = 'When';
     $('#sum-when').textContent = `${rig?.name ?? 'This rig'} has no site yet: add one to see when it’s up.`;
     return;
@@ -1838,7 +1822,6 @@ function renderWhen(t, rig) {
   const n = nightSummary(nightSamples({ ra: t.ra, dec: t.dec, lat: rig.lat, lon: rig.lon, noon, step: 10 }), { minAlt, horizon: rig.horizon?.points ?? null });
   $('#sum-when-label').textContent = tonight ? 'Tonight' : dayText(noon, tz);
   $('#sum-when').textContent = n.usableHours > 0 ? `${fmtHours(n.usableHours)} up in the dark (${hhmm(n.usableStart)}–${hhmm(n.usableEnd)})` : 'Not up in the dark';
-  $('#sum-best').textContent = bestMonthsText(t, rig).replace(/ from .*$/, '');
 }
 
 function frameFound() {
@@ -2064,8 +2047,8 @@ function showLock(t) {
   b.title = t.locked ? 'Let a drag of the sky move this target again' : 'Keep this target where it is';
 }
 
-// The top of the target card: what it is, the rig's frame, when it's up, the
-// filters that suit it and what's planned. Each folded section shows its
+// The top of the target card: what it is, the rig's frame, when it's up and
+// what's planned (the filters and best months are in its window). Each folded section shows its
 // main setting on its own line.
 const KIND_WORD = { hii: 'Emission nebula', pn: 'Planetary nebula', snr: 'Supernova remnant', wr: 'Emission nebula (a bubble round a hot star)', rn: 'Reflection nebula', mix: 'Emission and reflection nebula', gal: 'Galaxy', dark: 'Dark nebula', gc: 'Globular cluster', oc: 'Open cluster' };
 function renderSummary(t, rig, { fov, ext, n, pa }) {
@@ -2079,22 +2062,17 @@ function renderSummary(t, rig, { fov, ext, n, pa }) {
   $('#fold-place-v').textContent = `${formatRa(t.ra).replace(/\s*[\d.]+s$/, '')}, ${formatDec(t.dec).replace(/\s*[\d.]+″$/, '')}`;
   $('#fold-angle-v').textContent = `${fmtAngle(pa)}${t.useRigAngle ? ' (the rig’s)' : ''}`;
   $('#fold-mosaic-v').textContent = n > 1 ? `${t.cols} × ${t.rows} · ${Math.round(t.overlap * 100)} % overlap` : 'One frame';
-  summaryGas(t, rig);
+  summaryGas(t);
 }
 
-/** The kind, size and best filters, from the hand-checked list (loaded once, the first time it's needed). */
-async function summaryGas(t, rig) {
+/** The kind and size, from the hand-checked list (loaded once, the first time it's needed). */
+async function summaryGas(t) {
   const { index } = await loadGases();
   if (selected() !== t) return;
   const entry = findEntry(index, [t.name]);
   const kind = entry && [entry.n !== t.name ? entry.n : null, KIND_WORD[entry.k], entry.s ? sizeText(...entry.s) : null].filter(Boolean).join(' · ');
   $('#sum-kind').hidden = !kind;
   $('#sum-kind').textContent = kind || '';
-  const gas = entry ? gasProfile({ entry, size: entry.s?.[0] }) : null;
-  const moon = rig && hasSite(rig) ? shownMoon(rig) : null;
-  const best = gas && rig ? filterAdvice(gas, { mono: rigMono(rig), duo: !!rig.duo, so: !!rig.so }, moon).find((a) => a.rank === 'best') : null;
-  for (const e of document.querySelectorAll('#editor .sum-filters')) e.hidden = !best;
-  if (best) $('#sum-filters').replaceChildren(el('span', { class: 'best' }, best.set), ` · ${best.why.charAt(0).toUpperCase()}${best.why.slice(1)}`);
 }
 
 function renderEditor() {
