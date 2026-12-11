@@ -2010,13 +2010,17 @@ function closeEditor() {
 }
 
 /** The editor's lock line: a saved target is locked; Unlock lets a drag of the sky move it again. */
+// One padlock button: it shows whether the target (its frame or whole mosaic)
+// is pinned to the sky, and a click switches it.
+const PADLOCK = (open) => `<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="3" y="7" width="10" height="7" rx="1.5"/><path d="${open ? 'M5.5 7V5a2.5 2.5 0 0 1 4.9-.7' : 'M5.5 7V5a2.5 2.5 0 0 1 5 0v2'}"/></svg>`;
 function showLock(t) {
-  $('#lock-state').textContent = t.locked
-    ? 'Position locked: dragging the sky just looks around.'
-    : 'Dragging the sky moves the target. Saving locks it.';
   const b = $('#lock-toggle');
-  b.textContent = t.locked ? 'Unlock to reframe' : 'Lock now';
-  b.title = t.locked ? 'Let a drag of the sky move this target again' : 'Keep this target where it is';
+  b.innerHTML = `${PADLOCK(!t.locked)}<span>${t.locked ? 'Locked' : 'Unlocked: dragging moves it'}</span>`;
+  b.classList.toggle('unlocked', !t.locked);
+  b.setAttribute('aria-pressed', String(!!t.locked));
+  b.title = t.locked
+    ? 'The target is locked to the sky: dragging the sky just looks around. Click to unlock it and reframe by dragging'
+    : 'Dragging the sky moves the target. Click to lock it where it is (saving locks it too)';
 }
 
 // The top of the target card: the rig, when it's up and what's planned (what

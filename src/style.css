@@ -84,6 +84,8 @@ body {
 .t-facts [hidden] { display: none; }
 .t-facts .sum-notes { white-space: pre-line; }
 .t-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: space-between; }
+.lock-btn { display: inline-flex; align-items: center; gap: 6px; }
+.lock-btn.unlocked { color: var(--warn, #e0a13a); border-color: currentColor; }
 /* The settings fold away, each showing its main value when closed. */
 .fold { border-bottom: 1px solid var(--line); }
 .fold > summary { list-style: none; display: flex; align-items: center; gap: 10px; padding: 12px 0; margin: 0; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
