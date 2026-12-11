@@ -37,7 +37,8 @@ import re
 
 # kind: hii (emission nebula / HII region), pn (planetary), snr (supernova
 # remnant), wr (Wolf-Rayet or stellar-wind bubble), rn (reflection),
-# mix (emission + reflection), gal (galaxy), dark.
+# mix (emission + reflection), gal (galaxy), dark, gc (globular cluster),
+# oc (open cluster, star cloud or asterism).
 #
 # name | other names | kind | Hα OIII SII BB | size | notes
 TABLE = r"""
@@ -369,10 +370,72 @@ LDN 1228 | | dark | 0k 0k 0k 2k | 30x20
 LDN 1155 | LDN 1157|LDN 1148 | dark | 0k 0k 0k 2k | 40x30 | bb: Part of the Cepheus Flare: faint dust needs dark skies and long hours.
 LDN 1780 | | dark | 0k 0k 0k 2k | 40x30 | bb: A dust cloud far from the Milky Way, faintly lit red and blue.
 LDN 1616 | | dark | 2k 0k 1k 2k | 20x10 | ha: Its rim glows in Hα.
+# ---- The rest of Messier's list (11 Dec 2026): clusters have no gas of their
+# own; RGB from their brightness. Notes where a cluster sits in a glowing field. ----
+M2 | NGC 7089 | gc | 0k 0k 0k 3k | 16x16
+M3 | NGC 5272 | gc | 0k 0k 0k 3k | 18x18
+M4 | NGC 6121 | gc | 0k 0k 0k 3k | 36x36 | bb: Near Antares, at the edge of the coloured Rho Ophiuchi dust.
+M5 | NGC 5904 | gc | 0k 0k 0k 3k | 23x23
+M9 | NGC 6333 | gc | 0k 0k 0k 3k | 12x12
+M10 | NGC 6254 | gc | 0k 0k 0k 3k | 20x20
+M12 | NGC 6218 | gc | 0k 0k 0k 3k | 16x16
+M13 | NGC 6205|Great Hercules Cluster | gc | 0k 0k 0k 3k | 20x20 | bb: The small galaxy NGC 6207 is in the same field.
+M14 | NGC 6402 | gc | 0k 0k 0k 3k | 11x11
+M15 | NGC 7078 | gc | 0k 0k 0k 3k | 18x18 | o3: A tiny planetary nebula (Pease 1) inside it, only at long focal lengths.
+M19 | NGC 6273 | gc | 0k 0k 0k 3k | 17x17
+M22 | NGC 6656 | gc | 0k 0k 0k 3k | 32x32
+M28 | NGC 6626 | gc | 0k 0k 0k 3k | 11x11
+M30 | NGC 7099 | gc | 0k 0k 0k 3k | 12x12
+M53 | NGC 5024 | gc | 0k 0k 0k 3k | 13x13 | bb: NGC 5053, a fainter globular, is a degree away.
+M54 | NGC 6715 | gc | 0k 0k 0k 3k | 12x12
+M55 | NGC 6809 | gc | 0k 0k 0k 3k | 19x19
+M56 | NGC 6779 | gc | 0k 0k 0k 3k | 9x9
+M62 | NGC 6266 | gc | 0k 0k 0k 3k | 15x15
+M68 | NGC 4590 | gc | 0k 0k 0k 3k | 11x11
+M69 | NGC 6637 | gc | 0k 0k 0k 3k | 10x10
+M70 | NGC 6681 | gc | 0k 0k 0k 3k | 8x8
+M71 | NGC 6838 | gc | 0k 0k 0k 3k | 7x7
+M72 | NGC 6981 | gc | 0k 0k 0k 2k | 7x7
+M75 | NGC 6864 | gc | 0k 0k 0k 2k | 7x7
+M79 | NGC 1904 | gc | 0k 0k 0k 3k | 10x10
+M80 | NGC 6093 | gc | 0k 0k 0k 3k | 10x10
+M92 | NGC 6341 | gc | 0k 0k 0k 3k | 14x14
+M107 | NGC 6171 | gc | 0k 0k 0k 3k | 13x13
+M6 | NGC 6405|Butterfly Cluster | oc | 0k 0k 0k 4k | 25x25
+M7 | NGC 6475|Ptolemy Cluster | oc | 0k 0k 0k 4k | 80x80 | bb: Against a rich Milky Way field with dark lanes.
+M11 | NGC 6705|Wild Duck Cluster | oc | 0k 0k 0k 3k | 14x14
+M18 | NGC 6613 | oc | 0t 0k 0k 3k | 9x9 | ha: The Omega Nebula (M17) glows just north of it.
+M21 | NGC 6531 | oc | 0t 0k 0k 3k | 13x13 | ha: The Trifid Nebula (M20) is beside it, so a wide frame catches both.
+M23 | NGC 6494 | oc | 0k 0k 0k 3k | 27x27
+M24 | IC 4715|Sagittarius Star Cloud|Small Sagittarius Star Cloud | oc | 1k 0k 0k 4k | 90x60 | ha: Faint Hα patches across it. | bb: Dark clouds B92 and B93 and the cluster NGC 6603 in front.
+M25 | IC 4725 | oc | 0k 0k 0k 4k | 32x32
+M26 | NGC 6694 | oc | 0k 0k 0k 3k | 15x15
+M29 | NGC 6913 | oc | 2k 0k 1t 3k | 7x7 | ha: In the Hα glow of the Cygnus Milky Way round Sadr.
+M34 | NGC 1039 | oc | 0k 0k 0k 3k | 35x35
+M35 | NGC 2168 | oc | 0k 0k 0k 3k | 28x28 | bb: The older, redder cluster NGC 2158 is beside it.
+M36 | NGC 1960 | oc | 0k 0k 0k 3k | 12x12
+M37 | NGC 2099 | oc | 0k 0k 0k 3k | 24x24
+M38 | NGC 1912 | oc | 0k 0k 0k 3k | 21x21 | bb: The small cluster NGC 1907 is beside it.
+M39 | NGC 7092 | oc | 0k 0k 0k 4k | 32x32
+M40 | Winnecke 4 | oc | 0k 0k 0k 2k | 1x1 | bb: A double star, not a cluster; the galaxy NGC 4290 is nearby.
+M41 | NGC 2287 | oc | 0k 0k 0k 4k | 38x38
+M44 | NGC 2632|Beehive Cluster|Praesepe | oc | 0k 0k 0k 4k | 95x95
+M46 | NGC 2437 | oc | 0k 0k 0k 3k | 27x27 | bb: The planetary nebula NGC 2438 sits in front of it.
+M47 | NGC 2422 | oc | 0k 0k 0k 4k | 30x30
+M48 | NGC 2548 | oc | 0k 0k 0k 3k | 54x54
+M50 | NGC 2323 | oc | 0k 0k 0k 3k | 16x16
+M52 | NGC 7654 | oc | 1t 0k 0k 3k | 13x13 | bb: The Bubble Nebula is about half a degree away: a wide frame catches both.
+M67 | NGC 2682 | oc | 0k 0k 0k 3k | 30x30
+M73 | NGC 6994 | oc | 0k 0k 0k 2k | 3x3 | bb: Four stars, not a real cluster.
+M93 | NGC 2447 | oc | 0k 0k 0k 3k | 22x22
+M103 | NGC 581 | oc | 0k 0k 0k 3k | 6x6
+M59 | NGC 4621 | gal | 0k 0k 0k 3k | 5x3
+M85 | NGC 4382 | gal | 0k 0k 0k 3k | 7x5
+M89 | NGC 4552 | gal | 0k 0k 0k 3k | 5x5 | bb: Faint shells round it in very deep frames.
 """
 
 LEVEL = re.compile(r"^([0-4-])([ktu])$")
-KINDS = {"hii", "pn", "snr", "wr", "rn", "mix", "gal", "dark", "gc"}
+KINDS = {"hii", "pn", "snr", "wr", "rn", "mix", "gal", "dark", "gc", "oc"}
 
 
 def parse():

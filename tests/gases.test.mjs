@@ -23,7 +23,9 @@ test('entries are found by any of their names, however written', () => {
   assert.equal(findEntry(index, ['C 20'])?.n, 'NGC 7000');
   assert.equal(findEntry(index, ['M 42'])?.n, 'M42');
   assert.equal(findEntry(index, ['Nothing here', 'ngc6888'])?.n, 'NGC 6888');
-  assert.equal(findEntry(index, ['M 13']), null);
+  assert.equal(findEntry(index, ['M 13'])?.n, 'M13');
+  assert.equal(findEntry(index, ['Barnard 72'])?.n, 'B72');
+  assert.equal(findEntry(index, ['Nothing listed']), null);
   assert.deepEqual(nameKeys('Caldwell 20'), ['caldwell20', 'c20']);
 });
 

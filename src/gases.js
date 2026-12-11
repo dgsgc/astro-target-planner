@@ -482,14 +482,16 @@ export function filterAdvice(profile, { mono = true, duo = false, so = false } =
     return out;
   }
 
-  if (!emission || profile.kind === 'gal') {
+  const stars = ['gal', 'oc', 'gc'].includes(profile.kind);
+  if (!emission || stars) {
     // Starlight: galaxies (even ones with bright star-forming knots), clusters, reflection and dark nebulae.
     const what = { dark: 'It’s dust, seen against the stars and sky behind it: every colour counts.',
       rn: 'It’s starlight reflected off dust: every colour counts.' }[profile.kind] ?? 'It’s starlight: every colour counts.';
     add('best', mono ? 'LRGB' : 'No filter', mono ? 'or RGB' : 'or a UV/IR cut', what);
-    if (ha >= 1 && profile.kind === 'gal') {
+    if (ha >= 1 && stars) {
       add('ok', mono ? 'Add Hα' : 'Dual-band', mono ? 'blended into red' : 'as an extra layer',
-        ha >= 2 ? 'Brings out its many pink star-forming knots: well worth it.' : 'Brings out the pink star-forming knots. Optional.');
+        profile.kind !== 'gal' ? 'Brings out the glowing gas round it. Optional.'
+          : ha >= 2 ? 'Brings out its many pink star-forming knots: well worth it.' : 'Brings out the pink star-forming knots. Optional.');
       if ((o3 ?? 0) >= 1 && mono) add('ok', 'Add OIII', 'blended into green and blue', 'Its brightest nebulae show OIII too. Optional.');
     } else if (ha === 0 && (o3 ?? 0) === 0) {
       add('avoid', mono ? 'Narrowband' : 'Any dual-band', '', 'Leave it out: it blocks this light and shows only the stars.');
