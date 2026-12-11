@@ -27,7 +27,7 @@ export const GASES = [
   { key: 's2', label: 'SII' },
   { key: 'bb', label: 'RGB' },
 ];
-export const SURE_TEXT = { k: 'Known', m: 'Measured', p: 'Predicted', t: 'From type', u: 'Not known' };
+export const SURE_TEXT = { k: 'Known', e: 'Estimated', m: 'Measured', p: 'Predicted', t: 'From type', u: 'Not known' };
 const LEVEL_WORD = ['None', 'Faint', 'Clear', 'Bright', 'Very bright'];
 
 // ---- the hand-checked list ----------------------------------------------------
@@ -419,7 +419,7 @@ export function gasProfile({ entry = null, type = null, rayleighs = null, size =
       level = haLevel(rayleighs);
       sure = 'm';
       note = `The Hα survey reads about ${Math.round(rayleighs)} rayleighs here: ${said[level]}.`;
-    } else if (sure !== 'k' && lit !== undefined && ['hii', 'mix'].includes(kind) && (g.key === 'o3' || g.key === 's2')) {
+    } else if ((sure === 't' || sure === 'u') && lit !== undefined && ['hii', 'mix'].includes(kind) && (g.key === 'o3' || g.key === 's2')) {
       // Predicted from the star lighting it (lit: the hottest star, or null if none is listed) and the Hα.
       const ha = rows[0]?.level;
       const [o3, s2] = predictLines(lit?.code ?? null, ha);
@@ -482,7 +482,8 @@ export function filterAdvice(profile, { mono = true, duo = false, so = false } =
     return out;
   }
 
-  const stars = ['gal', 'oc', 'gc'].includes(profile.kind);
+  // Dust shown best in RGB, with only the Milky Way's Hα glowing round it, is still a starlight target.
+  const stars = ['gal', 'oc', 'gc'].includes(profile.kind) || (['dark', 'rn'].includes(profile.kind) && bb > ha);
   if (!emission || stars) {
     // Starlight: galaxies (even ones with bright star-forming knots), clusters, reflection and dark nebulae.
     const what = { dark: 'It’s dust, seen against the stars and sky behind it: every colour counts.',
@@ -507,7 +508,8 @@ export function filterAdvice(profile, { mono = true, duo = false, so = false } =
       add('ok', 'Test OIII and SII', '10 frames each', 'Before planning hours: stack each and look. If one shows, a bicolour or SHO picture is worth it.');
     } else {
       const O = o3 ?? 0, S = s2 ?? 0;
-      if (O >= 2 && S >= 2) {
+      // Planetaries: SII is a thin outer rim beside bright OIII, so SHO only where it's strong.
+      if (O >= 2 && S >= (profile.kind === 'pn' ? 3 : 2)) {
         add('best', 'SHO', 'Hα · OIII · SII', 'All three gases show.');
         add('ok', 'HOO', 'Hα · OIII', 'Natural red and teal; skips SII.');
       } else if (O >= 2) {

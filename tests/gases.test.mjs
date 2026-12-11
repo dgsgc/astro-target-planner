@@ -12,7 +12,7 @@ test('every hand-checked entry is well formed', () => {
     assert.equal(e.g.length, 4, e.n);
     for (const [lv, sure] of e.g) {
       assert.ok(lv === null || (Number.isInteger(lv) && lv >= 0 && lv <= 4), e.n);
-      assert.ok(['k', 't', 'u'].includes(sure), e.n);
+      assert.ok(['k', 'e', 't', 'u'].includes(sure), e.n);
     }
   }
 });
