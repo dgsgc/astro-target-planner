@@ -2090,12 +2090,12 @@ function closeEditor() {
 const PADLOCK = (open) => `<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="3" y="7" width="10" height="7" rx="1.5"/><path d="${open ? 'M5.5 7V5a2.5 2.5 0 0 1 4.9-.7' : 'M5.5 7V5a2.5 2.5 0 0 1 5 0v2'}"/></svg>`;
 function showLock(t) {
   const b = $('#lock-toggle');
-  b.innerHTML = `${PADLOCK(!t.locked)}<span>${t.locked ? (t.cols * t.rows > 1 ? 'Mosaic locked' : 'Target locked') : 'Unlocked: drag to reframe'}</span>`;
+  b.innerHTML = `${PADLOCK(!t.locked)}<span>${t.locked ? 'Tap to unlock and reframe' : 'Tap to lock'}</span>`;
   b.classList.toggle('unlocked', !t.locked);
   b.setAttribute('aria-pressed', String(!!t.locked));
   b.title = t.locked
-    ? 'The target is locked to the sky: dragging the sky just looks around. Click to unlock it and reframe by dragging'
-    : 'Dragging the sky moves the target. Click to lock it where it is (saving locks it too)';
+    ? `The ${t.cols * t.rows > 1 ? 'mosaic' : 'target'} is locked: dragging the sky just looks around. Unlock it to move it by dragging the sky`
+    : `Unlocked: dragging the sky moves the ${t.cols * t.rows > 1 ? 'mosaic' : 'target'}. Lock it where it is (saving locks it too)`;
 }
 
 // The top of the target card: the rig, when it's up and what's planned (what
