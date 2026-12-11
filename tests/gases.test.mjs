@@ -12,7 +12,7 @@ test('every hand-checked entry is well formed', () => {
     assert.equal(e.g.length, 4, e.n);
     for (const [lv, sure] of e.g) {
       assert.ok(lv === null || (Number.isInteger(lv) && lv >= 0 && lv <= 4), e.n);
-      assert.ok(['k', 'e', 't', 'u'].includes(sure), e.n);
+      assert.ok(['k', 'e', 'm', 't', 'u'].includes(sure), e.n);
     }
   }
 });
@@ -25,6 +25,8 @@ test('entries are found by any of their names, however written', () => {
   assert.equal(findEntry(index, ['Nothing here', 'ngc6888'])?.n, 'NGC 6888');
   assert.equal(findEntry(index, ['M 13'])?.n, 'M13');
   assert.equal(findEntry(index, ['Barnard 72'])?.n, 'B72');
+  assert.equal(findEntry(index, ['PN A66 39'])?.n, 'Abell 39');
+  assert.equal(findEntry(index, ['Abell 1656']), null);
   assert.equal(findEntry(index, ['Nothing listed']), null);
   assert.deepEqual(nameKeys('Caldwell 20'), ['caldwell20', 'c20']);
 });

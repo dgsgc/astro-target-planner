@@ -43,6 +43,9 @@ export function nameKeys(name) {
   // Barnard's dark clouds go by "B 72" and "Barnard 72".
   const b = /^(?:b|barnard)0*(\d+)$/.exec(k);
   if (b) out.push(`b${b[1]}`, `barnard${b[1]}`);
+  // Abell's planetaries (1 to 86) go by "Abell 39", "A66 39" and "PN A66 39"; bigger numbers are galaxy clusters.
+  const a = /^(?:abell|pna66|a66)0*(\d{1,2})$/.exec(k);
+  if (a) out.push(`abell${a[1]}`, `pna66${a[1]}`);
   return out;
 }
 
@@ -483,7 +486,7 @@ export function filterAdvice(profile, { mono = true, duo = false, so = false } =
   }
 
   // Dust shown best in RGB, with only the Milky Way's Hα glowing round it, is still a starlight target.
-  const stars = ['gal', 'oc', 'gc'].includes(profile.kind) || (['dark', 'rn'].includes(profile.kind) && bb > ha);
+  const stars = ['gal', 'oc', 'gc'].includes(profile.kind) || (['dark', 'rn'].includes(profile.kind) && bb >= ha);
   if (!emission || stars) {
     // Starlight: galaxies (even ones with bright star-forming knots), clusters, reflection and dark nebulae.
     const what = { dark: 'It’s dust, seen against the stars and sky behind it: every colour counts.',
