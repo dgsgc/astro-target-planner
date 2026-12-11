@@ -467,7 +467,7 @@ async function initSky() {
   ignoreMovesUntil = Date.now() + 1500;
   aladin.on('positionChanged', () => { if (found) requestAnimationFrame(placeFound); else if (!selected()) browseMoved(); });
   aladin.on('zoomChanged', () => { skyMoved(); if (found) requestAnimationFrame(placeFound); else if (!selected()) browseMoved(); });
-  window.addEventListener('resize', () => { if (found) placeFound(); browseMoved(); if (!$('#editor').hidden) placeEditor($('#editor')); });
+  window.addEventListener('resize', () => { dimSoon(); if (found) placeFound(); browseMoved(); if (!$('#editor').hidden) placeEditor($('#editor')); });
   aladin.on('positionChanged', (e) => {
     skyMoved();
     if (!e || !Number.isFinite(e.ra) || Date.now() < ignoreMovesUntil) return;
@@ -483,7 +483,7 @@ async function initSky() {
   setTimeout(() => { draw(); placeAddHere(); }, 400);
   showSurvey(state.survey).then(draw);
   // Your images are redrawn as the view moves (see skyLayers: its handlers are the ones Aladin keeps).
-  showLayer = skyLayers(A, aladin, { onMove: () => { skyMoved(); keepView(); } });
+  showLayer = skyLayers(A, aladin, { onMove: () => { skyMoved(); keepView(); dimSoon(); } });
   for (const l of LAYERS) if (state.layers?.[l.id]) applyLayer(l.id, true);
   updateSolar();
   // Now moves on: the sky and the When chart's marker keep up.
@@ -628,6 +628,7 @@ function draw() {
   overlay.removeAll();
   labels.removeAll();
   const sel = selected();
+  dimPanels = null;
   const panes = [];
   for (const t of state.targets) {
     const rig = rigById(t.rigId);
@@ -638,8 +639,9 @@ function draw() {
     // Scheduler "Panel n" in shooting order.
     const shot = isNina(rig) ? orderPanels(panels, t.order, targetPa(t)) : null;
     const prog = isSel ? panelProgress(t, rig) : null;
+    if (isSel) dimPanels = t.locked ? panels : null;
     for (const p of panels) {
-      overlay.add(A.polygon(p.corners.map((c) => [...c]), { color: rig.color, lineWidth: isSel ? 2.5 : 1, opacity: isSel ? 1 : OTHER_OPACITY }));
+      overlay.add(A.polygon(p.corners.map((c) => [...c]), { color: rig.color, lineWidth: isSel ? 2.5 : 1, opacity: isSel ? (t.locked ? LOCKED_OPACITY : 1) : OTHER_OPACITY }));
       const pr = prog?.byIndex.get(p.index);
       const mark = pr ? (pr.done >= pr.need ? ' ✓' : ` ${pr.done}/${pr.need}`) : '';
       if (isSel && panels.length > 1) panes.push(A.source(p.ra, p.dec, { name: `${shot ? `Panel ${shot.indexOf(p) + 1}` : `${p.row}-${p.col}`}${mark}` }));
@@ -670,6 +672,61 @@ function draw() {
     for (const p of browseFrame()) overlay.add(A.polygon(p.corners.map((c) => [...c]), { color: rig.color, lineWidth: 1.5, opacity: 0.8, lineDash: [6, 4] }));
   }
   if (panes.length) labels.addSources(panes);
+  dimSoon();
+}
+
+// ---- locked target: the sky outside its panels dimmed ------------------
+// A canvas between Aladin's sky picture and its drawing layer, so only the
+// picture darkens: outlines and labels stay as they are. The object outlines
+// fade too, so the target stands out. Unlocking brings the full sky back.
+const LOCKED_OPACITY = 0.75;
+const DIM = 'rgba(4, 8, 12, 0.6)';
+let dimPanels = null;
+let dimCanvas = null;
+let dimPending = false;
+let outlinesFaded = false;
+function dimSoon() {
+  if (dimPending) return;
+  dimPending = true;
+  requestAnimationFrame(() => { dimPending = false; drawDim(); });
+}
+function drawDim() {
+  if (!aladin) return;
+  if (!dimCanvas) {
+    const img = document.querySelector('#aladin .aladin-imageCanvas');
+    if (!img) return;
+    dimCanvas = document.createElement('canvas');
+    dimCanvas.className = 'sky-dim';
+    img.after(dimCanvas);
+  }
+  const on = !!dimPanels;
+  if (on !== outlinesFaded) { outlinesFaded = on; showLayer?.fadeOutlines?.(on); }
+  dimCanvas.hidden = !on;
+  if (!on) return;
+  const [w, h] = aladin.getSize();
+  const dpr = window.devicePixelRatio || 1;
+  if (dimCanvas.width !== Math.round(w * dpr) || dimCanvas.height !== Math.round(h * dpr)) {
+    dimCanvas.width = Math.round(w * dpr);
+    dimCanvas.height = Math.round(h * dpr);
+  }
+  const g = dimCanvas.getContext('2d');
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  g.globalCompositeOperation = 'source-over';
+  g.clearRect(0, 0, w, h);
+  g.fillStyle = DIM;
+  g.fillRect(0, 0, w, h);
+  // Cut each panel out at full strength.
+  g.globalCompositeOperation = 'destination-out';
+  g.fillStyle = '#000';
+  for (const p of dimPanels) {
+    const pts = p.corners.map(([ra, dec]) => aladin.world2pix(ra, dec));
+    // A corner off the visible sphere: leave the sky undimmed rather than guess.
+    if (pts.some((q) => !q || !Number.isFinite(q[0]))) { g.clearRect(0, 0, w, h); return; }
+    g.beginPath();
+    pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)));
+    g.closePath();
+    g.fill();
+  }
 }
 
 // ---- sky layers ----------------------------------------------------------
@@ -2309,6 +2366,7 @@ function setupTargetForm() {
     t.locked = !t.locked;
     if (!t.locked) centreOn(t);
     showLock(t);
+    draw();
     save();
   });
   $('#editor-close').addEventListener('click', closeEditor);

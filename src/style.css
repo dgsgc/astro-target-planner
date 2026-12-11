@@ -761,3 +761,7 @@ a:hover { text-decoration-thickness: 2px; }
 .info-when .night-nav { margin-left: 0; }
 .info-when .night-nav #night-date { min-width: 0; padding: 0 4px; }
 .night-nav #night-prev svg, .night-nav #night-next svg { display: block; }
+
+/* Locked target: the sky outside its panels, dimmed (see drawDim). */
+.sky-dim { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.sky-dim[hidden] { display: none; }

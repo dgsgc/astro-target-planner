@@ -812,6 +812,7 @@ export function skyLayers(A, aladin, { onMove = () => {} } = {}) {
   aladin.addOverlay(outlines);
   let drawn = [];
   let pending = false;
+  let faded = false;   // a locked target is shown: outlines step back
   function drawSoon() {
     if (pending) return;
     pending = true;
@@ -851,7 +852,7 @@ export function skyLayers(A, aladin, { onMove = () => {} } = {}) {
     drawn = list.slice(0, MAX_OUTLINES);
     for (const d of drawn) {
       const [major, minor, pa] = d.o;
-      outlines.add(A.ellipse(d.src.ra, d.src.dec, major / 120, minor / 120, pa ?? 0, { color: d.colour }), false);
+      outlines.add(A.ellipse(d.src.ra, d.src.dec, major / 120, minor / 120, pa ?? 0, faded ? { color: d.colour, opacity: 0.25 } : { color: d.colour }), false);
     }
     outlines.reportChange();
   }
@@ -974,5 +975,6 @@ export function skyLayers(A, aladin, { onMove = () => {} } = {}) {
     }
     return inside && { ra: inside.src.ra, dec: inside.src.dec, data: inside.src.data, catalog: inside.cat, layer: inside.id, outline: inside.src.outline ?? null };
   };
+  show.fadeOutlines = (on) => { faded = on; drawSoon(); };
   return show;
 }
