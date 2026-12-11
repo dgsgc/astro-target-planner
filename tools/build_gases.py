@@ -235,7 +235,7 @@ NGC 891 | Caldwell 23 | gal | 0k 0k 0k 3k | 14x3
 M64 | NGC 4826|Black Eye Galaxy|Sleeping Beauty Galaxy | gal | 0t 0k 0k 4k | 10x5
 
 # ---- Reflection and dark ----
-M45 | Pleiades|Melotte 22|Seven Sisters|Maia Nebula|Merope Nebula | rn | 0k 0k 0k 3k | 120x120 | bb: Blue starlight on dust, and faint dust all round. | tip: Narrowband shows the stars and nothing else.
+M45 | Pleiades|Melotte 22|Seven Sisters|Maia Nebula | rn | 0k 0k 0k 3k | 120x120 | bb: Blue starlight on dust, and faint dust all round. | tip: Narrowband shows the stars and nothing else.
 IC 2118 | Witch Head Nebula | rn | 1k 0k 0k 3e | 180x60 | ha: The nebula is starlight on dust; the sky round it glows faintly in Hα.
 vdB 152 | Ced 201 | rn | 0e 0e 0e 3k | 5x5
 NGC 1999 | | rn | 1e 0e 0e 3e | 2x2
@@ -515,7 +515,7 @@ NGC 1275 | Perseus A|Caldwell 24 | gal | 2t 0t 0t 1t | 2.2x1.7 | ha: Famous red 
 NGC 4889 | Caldwell 35 | gal | 0e 0t 0t 1t | 3x2 | bb: The brightest galaxy of the Coma Cluster: a field full of small galaxies.
 NGC 2867 | Caldwell 90 | pn | 3t 4t 1t 1t | 0.2x0.2 | tip: Tiny: long focal lengths only.
 NGC 3195 | Caldwell 109|Southern Owl Nebula | pn | 2t 3t 1t 1t | 0.6x0.6 | tip: Small: long focal lengths only.
-Coalsack | Caldwell 99 | dark | 0e 0t 0t 4e | 420x300 | bb: Dark against the bright southern Milky Way; the Jewel Box is on its edge. | tip: Wide lens or a mosaic.
+Coalsack | Coalsack Nebula|Caldwell 99 | dark | 1m 0t 0t 4e | 420x300 | bb: Dust seen against the bright southern Milky Way: dark to the eye. The Jewel Box is on its edge. | ha: No gas of its own: the Milky Way round it glows in Hα. | tip: About 6° across: a camera lens or a mosaic.
 NGC 188 | Caldwell 1 | oc | 0k 0k 0k 2k | 14x14
 NGC 559 | Caldwell 8 | oc | 1k 0t 0t 2k | 4x4 | ha: No gas of its own: the Milky Way round it glows faintly in Hα.
 NGC 663 | Caldwell 10 | oc | 0k 0k 0k 3k | 16x16
@@ -1107,7 +1107,6 @@ RCW 72 | | hii | 1m -u -u 0t | 2x2
 RCW 73 | | hii | 2m -u -u 0t | 2x2
 RCW 74 | | hii | 3m -u -u 1t | 15x12
 RCW 75 | | hii | 4m -u -u 1t | 18x13
-RCW 77 | Engraved Hourglass Nebula|Etched Hourglass Nebula | pn | 3m 3t 1t 1t | 1x1
 RCW 78 | | hii | 4m -u -u 1t | 45x30
 RCW 79 | | hii | 2m -u -u 0t | 9x5
 RCW 80 | | snr | 2k 2t 2t 0t | 21x10
@@ -1253,7 +1252,7 @@ Abell 1656 | Coma Cluster|Coma Galaxy Cluster|ACO 1656 | gal | 0t 0t 0t 1e | 90x
 Fornax Cluster | Fornax Galaxy Cluster | gal | 0t 0t 0t 2e | 150x120 | bb: NGC 1399, NGC 1365 and NGC 1316 with many smaller galaxies: a wide frame from the south.
 Abell 2151 | Hercules Galaxy Cluster|ACO 2151 | gal | 0t 0t 0t 1e | 60x60 | bb: Many small, faint galaxies (magnitude 13–16): a long focal length and many hours.
 Ju 1 | Soap Bubble Nebula|PN G075.5+01.7 | pn | 2e 2e 0e 0e | 4.3x4.3 | o3: Very faint: one of the hardest planetaries, 20 hours or more. | ha: A faint ring on the bright Hα of the Crescent Nebula's field.
-MyCn 18 | Engraved Hourglass Nebula|Hourglass Nebula|PN MyCn 18 | pn | 3k 3e 1e 1e | 0.3x0.2 | bb: A dot to most rigs: the Hubble hourglass needs far more resolution than ours.
+MyCn 18 | Engraved Hourglass Nebula|Etched Hourglass Nebula|Hourglass Nebula|PN MyCn 18|RCW 77 | pn | 3k 3e 1e 1e | 0.3x0.2 | bb: A dot to most rigs: the Hubble hourglass needs far more resolution than ours.
 Egg Nebula | CRL 2688|V1610 Cyg | rn | 0e 0t 0t 1e | 0.4x0.2 | bb: Starlight from a dying star, tiny: a long focal length and good seeing.
 Red Rectangle | HD 44179 | rn | 0e 0t 0t 1e | 0.3x0.3 | bb: A 9th-magnitude star with a tiny X round it: a long focal length and good seeing.
 Boomerang Nebula | | rn | 0e 0t 0t 1e | 0.3x0.2 | bb: Tiny and faint: a long focal length from the south.
@@ -1268,7 +1267,6 @@ M2-9 | Twin Jet Nebula|Minkowski's Butterfly|Butterfly Nebula (M2-9)|PN M 2-9 | 
 Hen 2-104 | Southern Crab Nebula|PN Hen 2-104 | pn | 2e 1e 1e 1e | 1x0.5 | tip: Small: long focal lengths only.
 IC 2220 | Toby Jug Nebula | rn | 1m 0t 0t 2e | 5x3 | bb: Starlight from a red giant on its own dust. | ha: The nebula is starlight on dust; the sky round it glows faintly in Hα.
 NGC 2080 | Ghost Head Nebula | hii | 3e 3e 1e 1e | 2.5x2 | tip: In the Large Magellanic Cloud: small, so a long focal length.
-Coalsack Nebula | Coalsack|Caldwell 99 | dark | 1m 0t 0t 4e | 420x300 | bb: Dust seen against the southern Milky Way: dark to the eye. | ha: No gas of its own: the Milky Way round it glows in Hα. | tip: About 6° across: a camera lens.
 Dark Doodad Nebula | Sandqvist 149|Dark Doodad | dark | 1m 0t 0t 3e | 180x15 | bb: A long, thin dust lane in Musca. | ha: No gas of its own: the Milky Way round it glows faintly in Hα.
 Dark Horse Nebula | Great Dark Horse|Prancing Horse | dark | 1m 0t 0t 4k | 420x300 | bb: Dust lanes (the Pipe and Barnard 72 among them) against the bright Milky Way. | ha: No gas of its own: the sky round it glows faintly in Hα. | tip: About 7° across: a camera lens.
 Polaris Flare | | dark | 0k 0t 0t 1k | 360x300 | bb: Faint dust (IFN) lit by the whole Milky Way: dark skies and long hours. The Planck sky shows where it lies.

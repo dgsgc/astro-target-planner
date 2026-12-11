@@ -40,7 +40,7 @@ test('entries are found by any of their names, however written', () => {
 test('the famous nicknames are all here', () => {
   for (const [nick, n] of [['Heart and Soul', 'Heart and Soul'], ['North America and Pelican', 'North America and Pelican'],
     ['Coathanger', 'Collinder 399'], ['Rho Ophiuchi', 'Rho Ophiuchi'], ['Pillars of Creation', 'M16'], ['Cygnus Wall', 'NGC 7000'],
-    ['Eastern Veil', 'NGC 6960'], ['Mice Galaxies', 'NGC 4676'], ['Coalsack Nebula', 'Coalsack Nebula'], ['Flying Bat and Squid', 'Sh2-129']]) {
+    ['Eastern Veil', 'NGC 6960'], ['Mice Galaxies', 'NGC 4676'], ['Coalsack Nebula', 'Coalsack'], ['Flying Bat and Squid', 'Sh2-129']]) {
     assert.equal(findEntry(index, [nick])?.n, n, nick);
   }
   assert.deepEqual(nameKeys('Caldwell 20'), ['caldwell20', 'c20']);
