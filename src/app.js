@@ -461,6 +461,15 @@ async function initSky() {
   });
   overlay = A.graphicOverlay({ lineWidth: 2 });
   aladin.addOverlay(overlay);
+  // The dimming is redrawn in the same frame as Aladin's own outlines, so it
+  // keeps up while the sky is dragged (Aladin's move events are throttled).
+  // drawAllOverlays is Aladin's internal per-frame drawing; without it the
+  // move events still redraw it, just a little behind.
+  const view = aladin.view;
+  if (typeof view?.drawAllOverlays === 'function') {
+    const drawOverlays = view.drawAllOverlays.bind(view);
+    view.drawAllOverlays = (...args) => { const r = drawOverlays(...args); drawDim(); return r; };
+  }
   labels = A.catalog({ name: 'Panes', sourceSize: 0, displayLabel: true, labelColumn: 'name', labelColor: '#ffffff', labelFont: '12px sans-serif' });
   aladin.addCatalog(labels);
   outlineLabels(labels);
