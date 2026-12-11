@@ -515,6 +515,8 @@ button:disabled { opacity: 0.45; cursor: default; }
 a { color: var(--accent); }
 a:hover { text-decoration-thickness: 2px; }
 .in-app .web-only { display: none; }
+/* App Store rules: tips go through Apple, so the app leaves the coffee link out. */
+.in-planner-app .not-store-app { display: none; }
 .start-hint { border: 1px solid var(--accent); border-radius: 8px; padding: 8px 10px; color: var(--text); }
 .start-hint button { margin-top: 6px; display: block; }
 .app-only { display: none; }

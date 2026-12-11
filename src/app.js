@@ -131,6 +131,7 @@ let state = loadState();
 function save() {
   try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch { /* fine: nothing kept */ }
   autoBackupSoon();
+  appBackupSoon();
 }
 
 const rigById = (id) => state.rigs.find((r) => r.id === id);
@@ -4897,10 +4898,16 @@ function renderBackup() {
   const { savedAt, changedAt } = backupInfo();
   line.hidden = !state.targets.length;
   const auto = autoInfo.status;
-  const stale = auto === 'ok' ? false : !savedAt || (changedAt && changedAt > savedAt);
+  const stale = auto === 'ok' || inPlannerApp ? false : !savedAt || (changedAt && changedAt > savedAt);
   const btn = $('#auto-backup');
-  btn.hidden = !autoBackupSupported();
-  if (auto === 'ok') {
+  btn.hidden = !autoBackupSupported() || inPlannerApp;
+  if (inPlannerApp) {
+    $('#backup-text').textContent = appPlace === 'icloud'
+      ? 'Backing up automatically to iCloud Drive (the Astro Target Planner folder), for your other devices too.'
+      : appPlace === 'device'
+        ? 'Backing up automatically on this device. Turn on iCloud Drive for this app to use your plans on your other devices.'
+        : 'Your rigs and targets are backed up automatically.';
+  } else if (auto === 'ok') {
     $('#backup-text').textContent = `Backing up automatically to ${autoInfo.name}.`;
     btn.textContent = 'Stop';
     btn.title = 'Stop backing up automatically (the file stays where it is)';
@@ -4923,6 +4930,91 @@ function renderBackup() {
   renderSafariTip();
 }
 
+// ---- inside the Astro Target Planner app (iPhone, iPad, Apple Silicon Mac) ----
+// The app (apple/ in this repository) keeps a backup in iCloud Drive and hands it to
+// the person's other devices. Before the first backup the page checks the copy in
+// iCloud, so a new, empty install can never write over plans made elsewhere.
+const plannerApp = window.webkit?.messageHandlers?.plannerApp;
+const inPlannerApp = !!plannerApp?.postMessage;
+const APP_DEVICE = { iphone: 'iPhone', ipad: 'iPad', mac: 'Mac' };
+let appPlace = '';         // 'icloud' or 'device', once the app has said
+let appPlatform = '';
+let appChecked = false;    // the copy in iCloud has been looked at
+let appChecking = false;
+let appTimer = null;
+function appBackupSoon() {
+  if (!inPlannerApp || !appChecked) return;
+  clearTimeout(appTimer);
+  appTimer = setTimeout(appBackupNow, 1500);
+}
+async function appBackupNow() {
+  clearTimeout(appTimer);
+  appTimer = null;
+  const text = JSON.stringify({ ...state, app: 'asiair-mosaic-planner', backup: { savedAt: Date.now(), device: appPlatform } }, null, 2);
+  try {
+    const r = await plannerApp.postMessage({ op: 'backup', text });
+    if (r?.ok) { appPlace = r.place; noteBackup('savedAt'); renderBackup(); }
+  } catch { /* tried again after the next change */ }
+}
+// A plan file without its backup note, ready to take in place of this browser's.
+function takePlans(s) {
+  const { backup, ...rest } = s;
+  state = upgrade({ ...defaultState(), lockOnSave: false, ...rest });
+  changed();
+  const t = selected();
+  if (t) frameTarget(t);
+}
+async function checkAppCloud() {
+  if (appChecking) return;
+  appChecking = true;
+  try {
+    let r = null;
+    try { r = await plannerApp.postMessage({ op: 'read' }); } catch { /* none */ }
+    if (r?.place) appPlace = r.place;
+    let s = null;
+    try { s = r?.text ? JSON.parse(r.text) : null; } catch { s = null; }
+    if (!s || !Array.isArray(s.rigs) || !Array.isArray(s.targets)) return;
+    const same = JSON.stringify(s.rigs) === JSON.stringify(state.rigs) && JSON.stringify(s.targets) === JSON.stringify(state.targets);
+    const theirs = s.backup?.savedAt || 0;
+    if (same || theirs <= (backupInfo().changedAt || 0)) return;
+    // Newer plans from another device (or this one, last time).
+    if (state.targets.length) {
+      const n = (k, w) => `${k} ${w}${k === 1 ? '' : 's'}`;
+      const from = APP_DEVICE[s.backup?.device] ? `your ${APP_DEVICE[s.backup.device]}` : 'another device';
+      const when = theirs ? new Date(theirs).toLocaleString([], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
+      const yes = await askUser({
+        title: appPlace === 'icloud' ? 'Newer plans in iCloud' : 'Newer plans saved',
+        text: `Saved from ${from}${when ? ` on ${when}` : ''}: ${n(s.targets.length, 'target')} and ${n(s.rigs.length, 'rig')}. Load them in place of the ${n(state.targets.length, 'target')} here?`,
+        ok: 'Load them',
+        cancel: 'Keep these',
+      });
+      if (!yes) return;
+    }
+    takePlans(s);
+    noteBackup('savedAt');
+  } finally {
+    appChecking = false;
+    const first = !appChecked;
+    appChecked = true;
+    renderBackup();
+    // Anything changed before the check (or kept in place of iCloud's) is backed up now.
+    if (first || (backupInfo().changedAt || 0) > (backupInfo().savedAt || 0)) appBackupSoon();
+  }
+}
+async function setupPlannerApp() {
+  try {
+    const info = await plannerApp.postMessage({ op: 'info' });
+    appPlatform = info?.platform || '';
+    appPlace = info?.place || '';
+  } catch { /* still works */ }
+  document.documentElement.classList.add('in-planner-app');
+  for (const n of document.querySelectorAll('[data-planner-app]')) n.textContent = n.dataset.plannerApp;
+  renderBackup();
+  await checkAppCloud();
+  // Back from another app or device: look again.
+  window.plannerAppActive = () => { if (appChecked) checkAppCloud(); };
+}
+
 // Automatic backup (Chrome and Edge): see autobackup.js.
 let autoInfo = { status: 'off' };
 const planText = () => JSON.stringify({ ...state, app: 'asiair-mosaic-planner' }, null, 2);
@@ -4938,7 +5030,7 @@ function renderSafariTip() {
   if (!tip) return;
   let seen = false;
   try { seen = !!localStorage.getItem(SAFARI_TIP_KEY); } catch { /* show it */ }
-  tip.hidden = inApp || seen || installed() || !(appleTouch || safariMac) || !state.targets.length;
+  tip.hidden = inApp || inPlannerApp || seen || installed() || !(appleTouch || safariMac) || !state.targets.length;
   $('#safari-tip-text').textContent = appleTouch
     ? 'Your browser clears a site’s data if it isn’t used for a while. To keep yours, add the planner to your Home Screen: Share → Add to Home Screen.'
     : 'Safari clears a site’s data if it isn’t used for a while. To keep yours, add the planner to your Dock: File → Add to Dock.';
@@ -4961,7 +5053,8 @@ function setupPlanFiles() {
     try { localStorage.setItem(SAFARI_TIP_KEY, '1'); } catch { /* fine */ }
     renderSafariTip();
   });
-  if (!inApp) {
+  if (inPlannerApp) setupPlannerApp();
+  else if (!inApp) {
     setupAutoBackup({
       text: planText,
       changed: (info) => {
@@ -4993,10 +5086,7 @@ function setupPlanFiles() {
         ok: 'Replace',
       });
       if (!yes) return;
-      state = upgrade({ ...defaultState(), lockOnSave: false, ...s });
-      changed();
-      const t = selected();
-      if (t) frameTarget(t);
+      takePlans(s);
     } catch (err) {
       tell(`Couldn’t open ${file.name}`, `${err.message}.`);
     }

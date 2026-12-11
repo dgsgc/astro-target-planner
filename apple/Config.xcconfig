@@ -1,0 +1,12 @@
+// Build settings for your own copy. Put yours in Local.xcconfig (not in git), for example:
+//   DEVELOPMENT_TEAM = ABCDE12345
+//   TP_BUNDLE_ID = com.yourname.targetplanner
+//   PLANNER_URL = http:/$()/localhost:8765/
+// ($() stops "//" being read as a comment.) PLANNER_URL is the page the app shows: the live planner unless
+// you're testing your own copy.
+
+TP_BUNDLE_ID = io.github.astro-target-planner.ios
+PLANNER_URL = https:/$()/astroimagingtools.com/astro-target-planner/app/
+DEVELOPMENT_TEAM =
+
+#include? "Local.xcconfig"

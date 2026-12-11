@@ -1,0 +1,73 @@
+// Astro Target Planner for iPhone, iPad and Apple Silicon Macs.
+//
+// The planner itself is the live web page (so it's always the current version); the app adds what a
+// web page can't do: it keeps the plans safe in iCloud Drive by itself and brings them to the person's
+// other devices, and it hands files, links to other apps and downloads to the system.
+
+import SwiftUI
+
+@main
+struct TargetPlannerApp: App {
+    @StateObject private var planner = PlannerModel()
+    @Environment(\.scenePhase) private var phase
+
+    var body: some Scene {
+        WindowGroup {
+            PlannerScreen(model: planner)
+                .onChange(of: phase) { _, now in
+                    if now == .active { planner.becameActive() }
+                }
+        }
+    }
+}
+
+/// The planner, or a note when it can't be reached.
+struct PlannerScreen: View {
+    @ObservedObject var model: PlannerModel
+
+    var body: some View {
+        ZStack {
+            Color(red: 0x0f / 255, green: 0x12 / 255, blue: 0x16 / 255).ignoresSafeArea()
+            PlannerWebView(model: model)
+                .opacity(model.state == .ready ? 1 : 0)
+            switch model.state {
+            case .loading:
+                ProgressView().tint(.white)
+            case .offline(let message):
+                OfflineView(message: message) { model.load() }
+            case .ready:
+                EmptyView()
+            }
+        }
+        .preferredColorScheme(.dark)
+    }
+}
+
+struct OfflineView: View {
+    let message: String
+    let retry: () -> Void
+
+    var body: some View {
+        VStack(spacing: 14) {
+            Image(systemName: "wifi.exclamationmark")
+                .font(.system(size: 40))
+                .foregroundStyle(Color(red: 0x3b / 255, green: 0xb3 / 255, blue: 0xa1 / 255))
+            Text("Can’t reach the planner")
+                .font(.title3.weight(.semibold))
+            Text(message)
+                .font(.callout)
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+            Text("Your rigs and targets are safe: they’re kept on this device and backed up to iCloud.")
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+            Button("Try again", action: retry)
+                .buttonStyle(.borderedProminent)
+                .tint(Color(red: 0x3b / 255, green: 0xb3 / 255, blue: 0xa1 / 255))
+                .padding(.top, 4)
+        }
+        .frame(maxWidth: 360)
+        .padding(24)
+    }
+}
