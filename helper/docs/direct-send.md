@@ -82,7 +82,11 @@ move **Astro Plan Sender** to Applications. The first time, macOS asks whether t
 from the internet: press **Open** (it's signed and notarised by Apple). Direct send doesn't need the Accessibility permission the Sender asks about; that's only
 for sending through the ASIAIR app.
 
-**Windows:** download `Astro-Plan-Sender-Setup.exe` from
+**Windows:** install **Astro Plan Sender** from the
+[Microsoft Store](https://apps.microsoft.com/detail/9N6F9ZGMDSDR) (Windows 10 version 2004 or later, or Windows 11). The Store
+keeps it up to date.
+
+Or download `Astro-Plan-Sender-Setup.exe` from
 [the latest Windows release](https://github.com/dgsgc/astro-target-planner/releases/tag/sender-win-v1.1.0) and run it.
 It installs for your user only (no administrator needed). If Windows SmartScreen says it protected your PC, press
 **More info** and **Run anyway**.

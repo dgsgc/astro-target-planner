@@ -3664,7 +3664,8 @@ const onWin = (() => {
 // Mac app, a Mac browser, or Windows. Elsewhere (iPad, Linux…) it's paste by hand.
 const hasSender = inApp || onMac || onWin;
 const SENDER_MAC_URL = 'https://github.com/dgsgc/astro-target-planner/releases/tag/sender-v1.1.0';
-const SENDER_WIN_URL = 'https://github.com/dgsgc/astro-target-planner/releases/tag/sender-win-v1.1.0';
+// Microsoft Store: signed by Microsoft, no SmartScreen warning, updates itself.
+const SENDER_WIN_URL = 'https://apps.microsoft.com/detail/9N6F9ZGMDSDR';
 // How to set up direct send (the key), for both Plan Senders.
 const DIRECT_HOWTO_URL = 'https://astroimagingtools.com/astro-target-planner/send/#direct';
 

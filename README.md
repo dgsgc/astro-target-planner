@@ -55,7 +55,7 @@ The screenshots use example rigs and targets.
 
 | Your rig | What you need | Press |
 |---|---|---|
-| **ASIAIR** (Mac or Windows) | The free Astro Plan Sender for [Mac](https://github.com/dgsgc/astro-target-planner/releases/tag/sender-v1.1.0) or [Windows](https://github.com/dgsgc/astro-target-planner/releases/tag/sender-win-v1.1.0), and your ASIAIR key (set up once) | **Send to ASIAIR**: the Plan Sender opens with your plans; press **Send direct to ASIAIR** there. [Step by step](helper/docs/direct-send.md) |
+| **ASIAIR** (Mac or Windows) | The free Astro Plan Sender for [Mac](https://github.com/dgsgc/astro-target-planner/releases/tag/sender-v1.1.0) or [Windows](https://apps.microsoft.com/detail/9N6F9ZGMDSDR) (Microsoft Store), and your ASIAIR key (set up once) | **Send to ASIAIR**: the Plan Sender opens with your plans; press **Send direct to ASIAIR** there. [Step by step](helper/docs/direct-send.md) |
 | **ASIAIR** (iPad, phone, Linux) | Nothing extra | **Paste into the ASIAIR app by hand**: scan the QR code with the phone or tablet running the ASIAIR app, tap **Copy** there and paste with **Import** |
 | **N.I.N.A. Target Scheduler** | The free [Mosaic Planner Bridge](nina-plugin/) plugin on the N.I.N.A. PC | **Send to N.I.N.A.**: a new tab opens in your browser to confirm; press **Add** |
 | **Star Tracker Controller** | Nothing extra | **Send**: a new tab opens on the controller's page to confirm; press **Save plan** |
@@ -93,8 +93,9 @@ travels in the link itself, not through any server.
 <img src="docs/screenshots/copy-page.jpg" width="260" alt="The copy page on a phone: a Copy 6 panels button, then the exposure lines to add in the ASIAIR app">
 
 **Installing the Plan Sender:** on a Mac, download it, unzip it and move it to Applications; the first time,
-macOS asks whether to open an app downloaded from the internet: press **Open** (it's signed and notarised by Apple). On Windows, run the installer
-(no administrator needed). More: [helper/README.md](helper/README.md) (Mac) and
+macOS asks whether to open an app downloaded from the internet: press **Open** (it's signed and notarised by Apple). On Windows, install it from the
+[Microsoft Store](https://apps.microsoft.com/detail/9N6F9ZGMDSDR), which keeps it up to date (or run the installer from
+[the latest release](https://github.com/dgsgc/astro-target-planner/releases/tag/sender-win-v1.1.0); no administrator needed). More: [helper/README.md](helper/README.md) (Mac) and
 [helper/windows/README.md](helper/windows/README.md) (Windows).
 
 ### N.I.N.A. Target Scheduler
