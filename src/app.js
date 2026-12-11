@@ -7,7 +7,7 @@ import {
 import { LAYERS, skyLayers, upgradeLayers, catalogueFacts } from './layers.js';
 import { moonOnSky, planetPosition, magText, keepAway } from './planets.js';
 import { nearestZone, validZone, siteNoon, zoneLabel, zoneParts, zonedTime, utcText } from './zone.js';
-import { typeText, sizeText, distanceText, otherNames, wikiTitles, infoLinks, astrobinUrl, simbadLookup, sdssLookup, wikiPage } from './info.js';
+import { typeText, sizeText, distanceText, otherNames, wikiTitles, infoLinks, simbadLookup, sdssLookup, wikiPage } from './info.js';
 import { nightSamples, nightSummary, darkness, moonIllumination, moonWaxing, moonPosition, crossings, altAz, hourAngle, floorAt, raDecAt, toJ2000, fromJ2000 } from './sky.js';
 import { parseHorizon, stellariumOptions, horizonRange } from './horizon.js';
 import { finishPlan, monthHours, bestMonths } from './season.js';
@@ -1278,34 +1278,6 @@ function setupRigForm() {
 
 // ---- targets -------------------------------------------------------------
 // A name for a target started from the sky view: Field 1, Field 2…
-// The editor's AstroBin link: others' pictures of what the target is on. A
-// catalogue name is searched as it is; a common name by its catalogue number
-// (AstroBin knows those best); a "Field" target by the object it's centred on.
-const CATALOGUE_NAME = /^(M|NGC|IC|Sh ?2|LBN|LDN|B|Ced|RCW|vdB|vdBH|Cr|Abell|Caldwell|C|PGC|UGC|Mel|Tr|Barnard)[\s-]?\d/i;
-let astrobinFor = '';
-async function showAstrobinLink(t) {
-  const link = $('#astrobin-link');
-  const key = `${t.id}|${t.name}|${t.ra.toFixed(3)},${t.dec.toFixed(3)}`;
-  if (key === astrobinFor) return;
-  astrobinFor = key;
-  link.hidden = true;
-  let name = null;
-  const name0 = t.name.trim();
-  if (CATALOGUE_NAME.test(name0)) name = name0;
-  else {
-    const { index } = await loadNames().catch(() => ({ index: new Map() }));
-    const common = index?.get?.(squash(name0));
-    if (common?.desig) name = common.desig;
-    else if (!/^Field \d+$/i.test(name0) && name0) name = name0;
-    else name = (await objectSize(t).catch(() => null))?.label ?? null;
-  }
-  if (astrobinFor !== key || !name) return;
-  link.href = astrobinUrl(name);
-  link.title = `Others’ pictures of ${name} on AstroBin (opens in a new tab)`;
-  link.textContent = `AstroBin images of ${name}`;
-  link.hidden = false;
-}
-
 function nextFieldName() {
   const used = new Set(state.targets.map((t) => t.name));
   let n = 1;
@@ -2085,7 +2057,6 @@ function renderEditor() {
   editorFor = t.id;
   set('name', t.name);
   set('notes', t.notes ?? '');
-  showAstrobinLink(t);
   rigSel.value = t.rigId; // its options were just rebuilt, so always set it
   set('ra', formatRa(t.ra));
   set('dec', formatDec(t.dec));
