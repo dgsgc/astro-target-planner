@@ -83,6 +83,8 @@ body {
 .t-facts dd { margin: 0; }
 .t-facts [hidden] { display: none; }
 .t-facts .sum-notes { white-space: pre-line; }
+.seq-totals:empty { display: none; }
+.seq-totals { margin-top: 4px; }
 .t-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: space-between; }
 .lock-btn { display: inline-flex; align-items: center; gap: 6px; }
 .lock-btn.unlocked { color: var(--warn, #e0a13a); border-color: currentColor; }

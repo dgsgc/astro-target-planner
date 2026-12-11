@@ -2179,11 +2179,8 @@ function updateSeqSummary(t) {
   const per = sequenceSeconds(used);
   const frames = used.reduce((a, s) => a + (Number(s.repeat) || 0), 0);
   const note = $('#seq-note');
-  note.hidden = !sa && !isNina(rigById(t.rigId));
-  if (!sa) {
-    note.classList.remove('warn');
-    note.textContent = 'Sent straight into Target Scheduler, these lines become its exposure plans, by filter. The bulk-import file can’t carry them: there, use them as a reminder when you pick the template target.';
-  }
+  // (How Target Scheduler takes these lines is explained where they're sent.)
+  note.hidden = !sa;
   if (sa) {
     const extra = t.seqs.length - used.length;
     note.classList.toggle('warn', extra > 0 || !used.length);
@@ -2193,12 +2190,13 @@ function updateSeqSummary(t) {
         ? `The Star Tracker Controller shoots only the first Light line; the other ${extra === 1 ? 'line is' : `${extra} lines are`} ignored. The controller sets the ISO itself; gain and binning don’t apply.`
         : 'The Star Tracker Controller shoots this Light line on every panel and sets the ISO itself, so gain and binning don’t apply.';
   }
-  let text = per
-    ? (n > 1
-      ? `${formatDuration(per)} per panel, ${formatDuration(per * n)} for all ${n} panels (${frames * n} frames).`
-      : `${formatDuration(per)} in all (${frames} frames).`)
-    : '';
-  // Mono rigs: light time per filter, over all panels.
+  // The totals, one to a row: per panel, in all, and (mono rigs) light time per filter over all panels.
+  const rows = [];
+  const row = (label, value) => rows.push(el('dt', {}, label), el('dd', {}, value));
+  if (per) {
+    if (n > 1) row('Per panel', formatDuration(per));
+    row(n > 1 ? `All ${n} panels` : 'In all', `${formatDuration(per * n)} · ${frames * n} frames`);
+  }
   if (per && !sa && rigMono(rigById(t.rigId))) {
     const by = new Map();
     for (const q of used.filter((x) => x.type === 'Light')) {
@@ -2206,10 +2204,10 @@ function updateSeqSummary(t) {
       by.set(f, (by.get(f) || 0) + sequenceSeconds([q]) * n);
     }
     if (by.size > 1 || !by.has('')) {
-      text += ` Lights: ${[...by].map(([f, sec]) => `${f ? filterLabel(f) : 'no filter'} ${formatDuration(sec)}`).join(', ')}.`;
+      row('By filter', [...by].map(([f, sec]) => `${f ? filterLabel(f) : 'No filter'} ${formatDuration(sec)}`).join(' · '));
     }
   }
-  $('#seq-summary').textContent = text;
+  $('#seq-summary').replaceChildren(...rows);
   $('#sum-planned').textContent = per ? `${formatDuration(per * n)}${n > 1 ? ` for all ${n} panels` : ''} (${frames * n} frames)` : 'Nothing yet: add exposures below';
   $('#fold-exp-v').textContent = per ? `${frames * n} frames` : '';
 }

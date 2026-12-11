@@ -285,7 +285,7 @@
           <div class="seq-head"><span class="hint">For every panel</span><button id="add-seq" class="small ghost">Add line</button></div>
           <div class="seq seq-labels" aria-hidden="true"><span>Type</span><span class="f-col">Filter</span><span>Exp (s)</span><span>Gain</span><span>Count</span><span>Bin</span><span></span></div>
           <div id="seq-list" class="seqs"></div>
-          <p id="seq-summary" class="summary"></p>
+          <dl id="seq-summary" class="t-facts seq-totals"></dl>
           <p id="seq-note" class="hint" hidden></p>
           <p id="progress-summary" class="summary progress-line" hidden></p>
         </details>
@@ -398,7 +398,7 @@
           </div>
           <details class="more howto">
             <summary>No plugin? Save a file for Target Scheduler’s bulk import</summary>
-            <p class="hint">Each panel becomes a target, named like “NGC 7000 Panel 1”, with its position and angle.</p>
+            <p class="hint">Each panel becomes a target, named like “NGC 7000 Panel 1”, with its position and angle. The file can’t carry the exposure lines: the panels get the exposure plans of the template target you pick when importing.</p>
             <div class="row"><button id="ts-file" class="ghost small">Save file</button></div>
             <p id="ts-status" class="hint" role="status"></p>
             <ol>
