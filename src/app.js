@@ -2069,7 +2069,7 @@ function showLock(t) {
 // main setting on its own line.
 const KIND_WORD = { hii: 'Emission nebula', pn: 'Planetary nebula', snr: 'Supernova remnant', wr: 'Emission nebula (a bubble round a hot star)', rn: 'Reflection nebula', mix: 'Emission and reflection nebula', gal: 'Galaxy', dark: 'Dark nebula', gc: 'Globular cluster', oc: 'Open cluster' };
 function renderSummary(t, rig, { fov, ext, n, pa }) {
-  $('#sum-name').textContent = t.name;
+  $('#editor-title').textContent = t.name;
   $('#sum-rig').textContent = `${rig?.name ?? 'No rig'} · ${n > 1
     ? `${t.cols} × ${t.rows} panels, covering ${fmtDeg(ext.width)} × ${fmtDeg(ext.height)}`
     : `one frame of ${fmtDeg(fov.width)} × ${fmtDeg(fov.height)}`}`;
