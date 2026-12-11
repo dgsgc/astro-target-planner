@@ -73,6 +73,31 @@ body {
   .layout:has(.side.covered) #aladin .aladin-fov { translate: var(--cover, 0px) 0; }
   .layout:has(.side.covered) .sky-error { left: calc(16px + var(--cover, 0px)); }
 }
+/* The top of the card: what the target is and when it's up, at a glance. */
+.t-sum { display: grid; gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.t-sum p { margin: 0; }
+.t-name { font-size: 19px; font-weight: 650; line-height: 1.2; overflow-wrap: anywhere; }
+.t-kind { color: var(--muted); font-size: 13px; margin-top: 3px !important; }
+.t-facts { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 14px; margin: 0; font-size: 13px; font-variant-numeric: tabular-nums; }
+.t-facts dt { color: var(--muted); }
+.t-facts dd { margin: 0; }
+.t-facts [hidden] { display: none; }
+.t-facts .best { color: var(--accent); font-weight: 600; }
+.t-facts .sum-notes { white-space: pre-line; }
+.t-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+/* The settings fold away, each showing its main value when closed. */
+.fold { border-bottom: 1px solid var(--line); }
+.fold > summary { list-style: none; display: flex; align-items: center; gap: 10px; padding: 12px 0; margin: 0; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+.fold > summary::-webkit-details-marker { display: none; }
+.fold > summary::before { content: '›'; width: 10px; font-size: 17px; line-height: 1; transition: rotate 0.15s; }
+.fold[open] > summary::before { rotate: 90deg; }
+.fold > summary .v { margin-left: auto; text-transform: none; letter-spacing: normal; font-weight: 400; font-size: 13px; color: var(--text); text-align: right; font-variant-numeric: tabular-nums; }
+.fold[open] > summary .v { color: var(--muted); }
+.fold > .form { padding: 2px 0 14px; }
+#fold-exp { padding-bottom: 6px; }
+#fold-exp > :not(summary) { margin-bottom: 8px; }
+.seq-head { display: flex; justify-content: space-between; align-items: center; }
+.t-form + .fold, .t-form { margin: 0; }
 /* Its sticky header and footer are pinned to 14px padding all round. */
 .card.target-panel { padding: 14px; }
 .target-panel .card-head { position: sticky; top: -14px; margin: -14px -14px 0; height: auto; min-height: 58px; padding: 12px 14px; background: var(--panel); border-bottom: 1px solid color-mix(in srgb, var(--accent) 35%, var(--line)); border-radius: 12px 12px 0 0; z-index: 1; }

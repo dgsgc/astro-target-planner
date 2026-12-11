@@ -1629,7 +1629,6 @@ function placeWhen() {
   const phone = isPhone();
   const home = phone ? $('#when-line') : $('#info-when');
   if (phone) { if (block.previousElementSibling !== home) home.after(block); } else if (block.parentNode !== home) home.append(block);
-  $('#when-line').hidden = phone;
 }
 
 /** A found object as a target-like thing for the charts: its place, the chosen panels and the rig. */
@@ -1821,22 +1820,25 @@ function bestMonthsText(obj, rig) {
   return bestCache.text;
 }
 
-/** The target panel's one line for when it's up, with More about it (computers and tablets). */
+/** The target card's lines for when it's up: tonight (or the night shown) and the best months. */
 function renderWhen(t, rig) {
   placeWhen();
   if (isPhone() || (infoOpen() && infoObj?.target === t)) renderNight(t, rig);
-  if (isPhone()) return;
-  const text = $('#when-line-text');
-  if (!hasSite(rig)) { text.textContent = `${rig?.name ?? 'This rig'} has no site yet: add one to see when it’s up.`; return; }
+  const site = hasSite(rig);
+  for (const e of document.querySelectorAll('#editor .sum-best')) e.hidden = !site;
+  if (!site) {
+    $('#sum-when-label').textContent = 'When';
+    $('#sum-when').textContent = `${rig?.name ?? 'This rig'} has no site yet: add one to see when it’s up.`;
+    return;
+  }
   const tz = rigZone(rig);
   const noon = siteNoon(skyNow(), tz);
   const tonight = noon.getTime() === siteNoon(new Date(), tz).getTime();
   const minAlt = Number.isFinite(rig.minAlt) ? rig.minAlt : DEFAULT_MIN_ALT;
   const n = nightSummary(nightSamples({ ra: t.ra, dec: t.dec, lat: rig.lat, lon: rig.lon, noon, step: 10 }), { minAlt, horizon: rig.horizon?.points ?? null });
-  const when = tonight ? 'Tonight' : dayText(noon, tz);
-  const up = n.usableHours > 0 ? `${when}: ${fmtHours(n.usableHours)} up in the dark (${hhmm(n.usableStart)}–${hhmm(n.usableEnd)}).` : `${when}: not up in the dark.`;
-  const best = bestMonthsText(t, rig);
-  text.textContent = `${up} Best months: ${best.replace(/ from .*$/, '')}.`;
+  $('#sum-when-label').textContent = tonight ? 'Tonight' : dayText(noon, tz);
+  $('#sum-when').textContent = n.usableHours > 0 ? `${fmtHours(n.usableHours)} up in the dark (${hhmm(n.usableStart)}–${hhmm(n.usableEnd)})` : 'Not up in the dark';
+  $('#sum-best').textContent = bestMonthsText(t, rig).replace(/ from .*$/, '');
 }
 
 function frameFound() {
@@ -2062,6 +2064,39 @@ function showLock(t) {
   b.title = t.locked ? 'Let a drag of the sky move this target again' : 'Keep this target where it is';
 }
 
+// The top of the target card: what it is, the rig's frame, when it's up, the
+// filters that suit it and what's planned. Each folded section shows its
+// main setting on its own line.
+const KIND_WORD = { hii: 'Emission nebula', pn: 'Planetary nebula', snr: 'Supernova remnant', wr: 'Emission nebula (a bubble round a hot star)', rn: 'Reflection nebula', mix: 'Emission and reflection nebula', gal: 'Galaxy', dark: 'Dark nebula', gc: 'Globular cluster', oc: 'Open cluster' };
+function renderSummary(t, rig, { fov, ext, n, pa }) {
+  $('#sum-name').textContent = t.name;
+  $('#sum-rig').textContent = `${rig?.name ?? 'No rig'} · ${n > 1
+    ? `${t.cols} × ${t.rows} panels, covering ${fmtDeg(ext.width)} × ${fmtDeg(ext.height)}`
+    : `one frame of ${fmtDeg(fov.width)} × ${fmtDeg(fov.height)}`}`;
+  const notes = (t.notes ?? '').trim();
+  for (const e of document.querySelectorAll('#editor .sum-notes')) e.hidden = !notes;
+  $('#sum-notes').textContent = notes;
+  $('#fold-place-v').textContent = `${formatRa(t.ra).replace(/\s*[\d.]+s$/, '')}, ${formatDec(t.dec).replace(/\s*[\d.]+″$/, '')}`;
+  $('#fold-angle-v').textContent = `${fmtAngle(pa)}${t.useRigAngle ? ' (the rig’s)' : ''}`;
+  $('#fold-mosaic-v').textContent = n > 1 ? `${t.cols} × ${t.rows} · ${Math.round(t.overlap * 100)} % overlap` : 'One frame';
+  summaryGas(t, rig);
+}
+
+/** The kind, size and best filters, from the hand-checked list (loaded once, the first time it's needed). */
+async function summaryGas(t, rig) {
+  const { index } = await loadGases();
+  if (selected() !== t) return;
+  const entry = findEntry(index, [t.name]);
+  const kind = entry && [entry.n !== t.name ? entry.n : null, KIND_WORD[entry.k], entry.s ? sizeText(...entry.s) : null].filter(Boolean).join(' · ');
+  $('#sum-kind').hidden = !kind;
+  $('#sum-kind').textContent = kind || '';
+  const gas = entry ? gasProfile({ entry, size: entry.s?.[0] }) : null;
+  const moon = rig && hasSite(rig) ? shownMoon(rig) : null;
+  const best = gas && rig ? filterAdvice(gas, { mono: rigMono(rig), duo: !!rig.duo, so: !!rig.so }, moon).find((a) => a.rank === 'best') : null;
+  for (const e of document.querySelectorAll('#editor .sum-filters')) e.hidden = !best;
+  if (best) $('#sum-filters').replaceChildren(el('span', { class: 'best' }, best.set), ` · ${best.why.charAt(0).toUpperCase()}${best.why.slice(1)}`);
+}
+
 function renderEditor() {
   const t = selected();
   const box = $('#editor');
@@ -2107,7 +2142,6 @@ function renderEditor() {
   set('overlapNum', Math.round(t.overlap * 100));
   set('order', t.order || 'rows');
   $('#order-row').hidden = t.cols * t.rows === 1 || isNina(rigById(t.rigId));
-  $('#editor-title').textContent = t.name;
 
   const rig = rigById(t.rigId);
   const fov = rigFov(rig);
@@ -2116,6 +2150,7 @@ function renderEditor() {
   $('#target-summary').textContent = n > 1
     ? `${n} panels of ${fmtDeg(fov.width)} × ${fmtDeg(fov.height)}, covering ${fmtDeg(ext.width)} × ${fmtDeg(ext.height)}.`
     : `One frame of ${fmtDeg(fov.width)} × ${fmtDeg(fov.height)}.`;
+  renderSummary(t, rig, { fov, ext, n, pa });
 
   $('#panel-angle-head').textContent = isNina(rig) ? 'Angle (PA)' : 'Angle';
   // A single frame has no panels to list.
@@ -2236,6 +2271,8 @@ function updateSeqSummary(t) {
     }
   }
   $('#seq-summary').textContent = text;
+  $('#sum-planned').textContent = per ? `${formatDuration(per * n)}${n > 1 ? ` for all ${n} panels` : ''} (${frames * n} frames)` : 'Nothing yet: add exposures below';
+  $('#fold-exp-v').textContent = per ? `${frames * n} frames` : '';
 }
 
 function setupSeqs() {

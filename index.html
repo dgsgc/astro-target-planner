@@ -218,63 +218,83 @@
       <button id="add-here-sky" class="sky-add" type="button" title="Add the frame in the middle of the sky view as a new target" hidden>Add this target</button>
       <div id="sky-error" class="sky-error" hidden></div>
       <div id="solve-pop" class="solve-pop" role="status" aria-live="polite" hidden></div>
-      <section class="card target-panel" id="editor" role="dialog" aria-labelledby="editor-title" hidden>
+      <section class="card target-panel" id="editor" role="dialog" aria-labelledby="sum-name" hidden>
         <div class="card-head">
           <h2 id="editor-title">Target</h2>
           <div class="tools">
             <button type="button" id="editor-close" class="ghost small" aria-label="Close the target settings" title="Close (the target stays selected)">✕</button>
           </div>
         </div>
-        <form id="target-form" class="form" autocomplete="off">
-          <label class="s3">Name <input name="name" maxlength="60"></label>
-          <label class="s3">Rig <select name="rigId"></select></label>
-          <label class="s3">RA <input name="ra" placeholder="05 35 17.3"></label>
-          <label class="s3">Dec <input name="dec" placeholder="−05 23 28"></label>
-          <label class="s6">Notes <textarea name="notes" rows="2" maxlength="2000" placeholder="Filters still to do, framing ideas, best months…"></textarea></label>
-          <div class="s6 lock-row"><span id="lock-state" class="hint"></span><button type="button" id="lock-toggle" class="ghost small"></button></div>
-
-          <h3 class="form-section">Camera angle</h3>
-          <label class="s6 check"><input type="checkbox" name="useRigAngle"> <span>Use the rig’s angle <span id="rig-angle"></span></span></label>
-          <label class="s6"><span class="hint" id="angle-how">Degrees, as the ASIAIR shows it after a plate solve</span> <span class="pair"><input name="pa" type="range" min="0" max="360" step="0.5" aria-label="Camera angle slider"><input name="paNum" type="number" min="0" max="360" step="0.1" aria-label="Camera angle"></span></label>
-          <p id="angle-note" class="hint s6 warn" hidden></p>
-
-          <h3 class="form-section">Mosaic</h3>
-          <label class="s2">Columns <input name="cols" type="number" min="1" max="12" step="1"></label>
-          <label class="s2">Rows <input name="rows" type="number" min="1" max="12" step="1"></label>
-          <label class="s2">Overlap % <input name="overlapNum" type="number" min="0" max="50" step="1"></label>
-          <div class="s6 fit-row"><button type="button" id="fit-object" class="ghost small" title="Pick the columns, rows and camera angle that cover the object's catalogue size with the fewest panels">Fit to object</button><span id="fit-note" class="hint" aria-live="polite"></span><a id="astrobin-link" class="astrobin-link" target="_blank" rel="noopener" hidden>AstroBin images</a><button type="button" id="compare-rigs" class="ghost small compare-btn" aria-pressed="false" title="Show every rig’s frame on this target, and how many panels each would need for the same sky" hidden>Compare rigs</button></div>
-          <div class="s6 compare-list" id="compare-list" hidden></div>
-          <label class="s6" id="order-row">Panel order <select name="order">
-            <option value="rows">Row by row</option>
-            <option value="serpentine">Back and forth in Dec</option>
-            <option value="west">West first (the order they set)</option>
-          </select></label>
+        <div class="t-sum">
+          <div><p class="t-name" id="sum-name"></p><p class="t-kind" id="sum-kind" hidden></p></div>
+          <dl class="t-facts">
+            <dt>Rig</dt><dd id="sum-rig"></dd>
+            <dt id="sum-when-label">Tonight</dt><dd id="sum-when"></dd>
+            <dt class="sum-best">Best months</dt><dd class="sum-best" id="sum-best"></dd>
+            <dt class="sum-filters" hidden>Filters</dt><dd class="sum-filters" id="sum-filters" hidden></dd>
+            <dt class="sum-planned">Planned</dt><dd class="sum-planned" id="sum-planned"></dd>
+            <dt class="sum-notes" hidden>Notes</dt><dd class="sum-notes" id="sum-notes" hidden></dd>
+          </dl>
+          <div class="lock-row"><span id="lock-state" class="hint"></span><button type="button" id="lock-toggle" class="ghost small"></button></div>
+          <div class="t-actions"><button type="button" id="editor-info" class="ghost small" title="Its facts, what it glows in and the filters that suit it, tonight’s chart and the year">More about it</button></div>
+        </div>
+        <form id="target-form" class="t-form" autocomplete="off">
+          <details class="fold" id="fold-place">
+            <summary>Name, position, notes<span class="v" id="fold-place-v"></span></summary>
+            <div class="form">
+            <label class="s3">Name <input name="name" maxlength="60"></label>
+            <label class="s3">Rig <select name="rigId"></select></label>
+            <label class="s3">RA <input name="ra" placeholder="05 35 17.3"></label>
+            <label class="s3">Dec <input name="dec" placeholder="−05 23 28"></label>
+            <label class="s6">Notes <textarea name="notes" rows="2" maxlength="2000" placeholder="Filters still to do, framing ideas, best months…"></textarea></label>
+            </div>
+          </details>
+          <details class="fold" id="fold-angle">
+            <summary>Camera angle<span class="v" id="fold-angle-v"></span></summary>
+            <div class="form">
+            <label class="s6 check"><input type="checkbox" name="useRigAngle"> <span>Use the rig’s angle <span id="rig-angle"></span></span></label>
+            <label class="s6"><span class="hint" id="angle-how">Degrees, as the ASIAIR shows it after a plate solve</span> <span class="pair"><input name="pa" type="range" min="0" max="360" step="0.5" aria-label="Camera angle slider"><input name="paNum" type="number" min="0" max="360" step="0.1" aria-label="Camera angle"></span></label>
+            <p id="angle-note" class="hint s6 warn" hidden></p>
+            </div>
+          </details>
+          <details class="fold" id="fold-mosaic" open>
+            <summary>Mosaic<span class="v" id="fold-mosaic-v"></span></summary>
+            <div class="form">
+            <label class="s2">Columns <input name="cols" type="number" min="1" max="12" step="1"></label>
+            <label class="s2">Rows <input name="rows" type="number" min="1" max="12" step="1"></label>
+            <label class="s2">Overlap % <input name="overlapNum" type="number" min="0" max="50" step="1"></label>
+            <div class="s6 fit-row"><button type="button" id="fit-object" class="ghost small" title="Pick the columns, rows and camera angle that cover the object's catalogue size with the fewest panels">Fit to object</button><span id="fit-note" class="hint" aria-live="polite"></span><a id="astrobin-link" class="astrobin-link" target="_blank" rel="noopener" hidden>AstroBin images</a><button type="button" id="compare-rigs" class="ghost small compare-btn" aria-pressed="false" title="Show every rig’s frame on this target, and how many panels each would need for the same sky" hidden>Compare rigs</button></div>
+            <div class="s6 compare-list" id="compare-list" hidden></div>
+            <label class="s6" id="order-row">Panel order <select name="order">
+              <option value="rows">Row by row</option>
+              <option value="serpentine">Back and forth in Dec</option>
+              <option value="west">West first (the order they set)</option>
+            </select></label>
+          <p id="target-summary" class="summary s6"></p>
+          <details class="more s6" id="panel-centres">
+            <summary>Panel centres</summary>
+            <div class="table-wrap">
+              <table class="panels">
+                <thead><tr><th>Panel</th><th>RA</th><th>Dec</th><th id="panel-angle-head">Angle</th><th class="done-col" hidden title="Light frames captured, from the Astro Rig Monitor">Done</th></tr></thead>
+                <tbody id="panel-rows"></tbody>
+              </table>
+            </div>
+          </details>
+            </div>
+          </details>
         </form>
-        <p id="target-summary" class="summary"></p>
-        <details class="more" id="panel-centres">
-          <summary>Panel centres</summary>
-          <div class="table-wrap">
-            <table class="panels">
-              <thead><tr><th>Panel</th><th>RA</th><th>Dec</th><th id="panel-angle-head">Angle</th><th class="done-col" hidden title="Light frames captured, from the Astro Rig Monitor">Done</th></tr></thead>
-              <tbody id="panel-rows"></tbody>
-            </table>
-          </div>
+
+        <details class="fold" id="fold-exp" open>
+          <summary>Exposures<span class="v" id="fold-exp-v"></span></summary>
+          <div class="seq-head"><span class="hint">For every panel</span><button id="add-seq" class="small ghost">Add line</button></div>
+          <div class="seq seq-labels" aria-hidden="true"><span>Type</span><span class="f-col">Filter</span><span>Exp (s)</span><span>Gain</span><span>Count</span><span>Bin</span><span></span></div>
+          <div id="seq-list" class="seqs"></div>
+          <p id="seq-summary" class="summary"></p>
+          <p id="seq-note" class="hint" hidden></p>
+          <p id="progress-summary" class="summary progress-line" hidden></p>
         </details>
 
-        <div class="sub-head form-section">
-          <h3>Exposures <span class="hint">for every panel</span></h3>
-          <button id="add-seq" class="small ghost">Add line</button>
-        </div>
-        <div class="seq seq-labels" aria-hidden="true"><span>Type</span><span class="f-col">Filter</span><span>Exp (s)</span><span>Gain</span><span>Count</span><span>Bin</span><span></span></div>
-        <div id="seq-list" class="seqs"></div>
-        <p id="seq-summary" class="summary"></p>
-        <p id="seq-note" class="hint" hidden></p>
-        <p id="progress-summary" class="summary progress-line" hidden></p>
-
-        <div id="when-line" class="when-line form-section" hidden>
-          <p id="when-line-text" class="summary"></p>
-          <button type="button" id="editor-info" class="ghost small" title="Its facts, what it glows in and the filters that suit it, tonight’s chart and the year">More about it</button>
-        </div>
+        <div id="when-line" hidden></div>
         <div id="when-block">
         <div class="sub-head form-section">
           <h3>When <span class="hint" id="night-zone"></span></h3>
