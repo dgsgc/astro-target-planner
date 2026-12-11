@@ -1485,7 +1485,9 @@ async function loadInfo(hit) {
   const wiki = isSdss ? null : await wikiPage(wikiTitles(hit.name, [...names, ...(s?.ids ?? [])])).catch(() => null);
   const type = typeText(isSdss ? { ...local, layer: 'sdss' } : local, s);
   const galaxy = /galax/i.test(type || '');
-  const mag = realMag(local.mag) ? `Magnitude ${Number(local.mag).toFixed(1)}`
+  // Dark clouds have no magnitude (catalogues give an opacity class in its place).
+  const dark = /dark/i.test(type || '');
+  const mag = dark ? null : realMag(local.mag) ? `Magnitude ${Number(local.mag).toFixed(1)}`
     : realMag(s?.mag?.value) ? `Magnitude ${s.mag.value.toFixed(1)} (${s.mag.band})`
       : realMag(sdss?.mag) ? `Magnitude ${sdss.mag.toFixed(1)} (r)` : null;
   const size = local.size ? sizeText(...local.size) : s?.size ? sizeText(...s.size) : null;
@@ -1496,7 +1498,7 @@ async function loadInfo(hit) {
   hit.info = {
     type, mag, size, distance,
     // As numbers, for the RGB rating.
-    magValue: [local.mag, s?.mag?.value, sdss?.mag].filter((m) => realMag(m)).map(Number)[0] ?? null,
+    magValue: dark ? null : [local.mag, s?.mag?.value, sdss?.mag].filter((m) => realMag(m)).map(Number)[0] ?? null,
     dims: local.size ?? s?.size ?? null,
     aka: otherNames(s?.ids ?? [], [hit.name, hit.desig]),
     links: infoLinks({ wiki, simbadId: s?.mainId ?? null, galaxy, nedName, sdss: isSdss, astrobin: isSdss ? null : (hit.desig || hit.name), ra: hit.ra, dec: hit.dec }),
@@ -1549,7 +1551,7 @@ function renderFacts() {
   row('Type', type);
   if (found.solar) row('Phase', info.phase);
   if (found.solar) row('Keep away', info.keep);
-  row('Brightness', ready ? info.mag : realMag(local?.mag) ? `Magnitude ${Number(local.mag).toFixed(1)}` : null);
+  row('Brightness', ready ? info.mag : realMag(local?.mag) && !/dark/i.test(local?.type ?? '') ? `Magnitude ${Number(local.mag).toFixed(1)}` : null);
   row('Size', ready ? info.size : local?.size ? sizeText(...local.size) : null);
   if (ready && info.distance) {
     const [main, est] = info.distance.split(/ (?=\(estimated)/);
