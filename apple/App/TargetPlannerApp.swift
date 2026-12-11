@@ -53,6 +53,13 @@ struct PlannerScreen: View {
             for case let scene as UIWindowScene in UIApplication.shared.connectedScenes {
                 scene.sizeRestrictions?.minimumSize = CGSize(width: 900, height: 600)
                 scene.titlebar?.titleVisibility = .hidden
+                #if DEBUG
+                // Store screenshots: launch with -windowSize 1440x900 for an exact window size.
+                if let size = UserDefaults.standard.string(forKey: "windowSize"),
+                   let w = Double(size.split(separator: "x").first ?? ""), let h = Double(size.split(separator: "x").last ?? "") {
+                    scene.requestGeometryUpdate(.Mac(systemFrame: CGRect(x: 80, y: 60, width: w, height: h)))
+                }
+                #endif
             }
         }
         #endif
