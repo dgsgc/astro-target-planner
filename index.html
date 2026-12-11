@@ -218,9 +218,9 @@
       <button id="add-here-sky" class="sky-add" type="button" title="Add the frame in the middle of the sky view as a new target" hidden>Add this target</button>
       <div id="sky-error" class="sky-error" hidden></div>
       <div id="solve-pop" class="solve-pop" role="status" aria-live="polite" hidden></div>
-      <section class="card target-panel" id="editor" role="dialog" aria-labelledby="editor-title" hidden>
+      <section class="card target-panel" id="editor" role="dialog" aria-label="Target settings" hidden>
         <div class="card-head">
-          <h2 id="editor-title">Target</h2>
+          <h2 id="editor-title"><label class="title-edit" title="Rename this target"><input id="t-name" name="name" form="target-form" maxlength="60" aria-label="Target name" autocomplete="off" spellcheck="false" enterkeyhint="done"><svg class="pencil" viewBox="0 0 16 16" aria-hidden="true"><path d="M10.5 2.5l3 3L6 13H3v-3z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></label></h2>
           <div class="tools">
             <button type="button" id="editor-close" class="ghost small" aria-label="Close the target settings" title="Close (the target stays selected)">✕</button>
           </div>
@@ -236,10 +236,9 @@
         </div>
         <form id="target-form" class="t-form" autocomplete="off">
           <details class="t-fold" id="fold-place">
-            <summary>Name, position, notes<span class="v" id="fold-place-v"></span></summary>
+            <summary>Rig, position, notes<span class="v" id="fold-place-v"></span></summary>
             <div class="form">
-            <label class="s3">Name <input name="name" maxlength="60"></label>
-            <label class="s3">Rig <select name="rigId"></select></label>
+            <label class="s6">Rig <select name="rigId"></select></label>
             <label class="s3">RA <input name="ra" placeholder="05 35 17.3"></label>
             <label class="s3">Dec <input name="dec" placeholder="−05 23 28"></label>
             <label class="s6">Notes <textarea name="notes" rows="2" maxlength="2000" placeholder="Filters still to do, framing ideas, best months…"></textarea></label>

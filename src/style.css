@@ -77,7 +77,14 @@ body {
 .t-sum { display: grid; gap: 12px; padding: 0 0 14px; border-bottom: 1px solid var(--line); }
 .t-sum p { margin: 0; }
 /* The target's name is the card's title, in its own case. */
-#editor-title { font-size: 18px; font-weight: 650; text-transform: none; letter-spacing: normal; color: var(--text); line-height: 1.25; overflow-wrap: anywhere; }
+#editor-title { flex: 1; min-width: 0; font-size: 18px; font-weight: 650; text-transform: none; letter-spacing: normal; color: var(--text); line-height: 1.25; }
+/* The title is the name box: it reads as a title until pointed at or tapped. */
+.title-edit { display: flex; align-items: center; gap: 6px; margin: 0 8px 0 -6px; cursor: text; }
+.title-edit input { flex: 0 1 auto; min-width: 4ch; max-width: 100%; field-sizing: content; font: inherit; color: inherit; background: transparent; border: 1px solid transparent; border-radius: 6px; padding: 3px 6px; margin: 0; text-overflow: ellipsis; }
+.title-edit:hover input { border-color: var(--line); }
+.title-edit input:focus { outline: none; border-color: var(--accent); background: var(--bg); }
+.title-edit .pencil { flex: none; width: 15px; height: 15px; color: var(--muted); }
+.title-edit:hover .pencil, .title-edit input:focus + .pencil { color: var(--accent); }
 .t-facts { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 14px; margin: 0; font-size: 13px; font-variant-numeric: tabular-nums; }
 .t-facts dt { color: var(--muted); }
 .t-facts dd { margin: 0; }

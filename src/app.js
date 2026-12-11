@@ -2102,7 +2102,6 @@ function showLock(t) {
 // it is, its filters and best months are in its window). Each folded section
 // shows its main setting on its own line.
 function renderSummary(t, rig, { n, pa }) {
-  $('#editor-title').textContent = t.name;
   $('#sum-rig').textContent = rig?.name ?? 'No rig';
   const notes = (t.notes ?? '').trim();
   for (const e of document.querySelectorAll('#editor .sum-notes')) e.hidden = !notes;
@@ -2349,6 +2348,16 @@ function setupTargetForm() {
     }
     changed();
   });
+  // The name is the card's title, outside the form's own box, so its typing is picked up here.
+  const title = $('#t-name');
+  title.addEventListener('input', () => {
+    const t = selected();
+    if (!t) return;
+    t.name = title.value.trim() || 'Target';
+    changed();
+  });
+  title.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === 'Escape') { e.preventDefault(); title.blur(); } });
+  title.addEventListener('blur', () => setTimeout(renderEditor));
   // Tidy the coordinate text once the person leaves the field.
   form.addEventListener('focusout', () => setTimeout(renderEditor));
 
