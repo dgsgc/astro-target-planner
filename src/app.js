@@ -2019,14 +2019,12 @@ function showLock(t) {
   b.title = t.locked ? 'Let a drag of the sky move this target again' : 'Keep this target where it is';
 }
 
-// The top of the target card: the rig's frame, when it's up and what's
-// planned (what it is, its filters and best months are in its window). Each folded section shows its
-// main setting on its own line.
-function renderSummary(t, rig, { fov, ext, n, pa }) {
+// The top of the target card: the rig, when it's up and what's planned (what
+// it is, its filters and best months are in its window). Each folded section
+// shows its main setting on its own line.
+function renderSummary(t, rig, { n, pa }) {
   $('#editor-title').textContent = t.name;
-  $('#sum-rig').textContent = `${rig?.name ?? 'No rig'} · ${n > 1
-    ? `${t.cols} × ${t.rows} panels, covering ${fmtDeg(ext.width)} × ${fmtDeg(ext.height)}`
-    : `one frame of ${fmtDeg(fov.width)} × ${fmtDeg(fov.height)}`}`;
+  $('#sum-rig').textContent = rig?.name ?? 'No rig';
   const notes = (t.notes ?? '').trim();
   for (const e of document.querySelectorAll('#editor .sum-notes')) e.hidden = !notes;
   $('#sum-notes').textContent = notes;
@@ -2087,7 +2085,7 @@ function renderEditor() {
   $('#target-summary').textContent = n > 1
     ? `${n} panels of ${fmtDeg(fov.width)} × ${fmtDeg(fov.height)}, covering ${fmtDeg(ext.width)} × ${fmtDeg(ext.height)}.`
     : `One frame of ${fmtDeg(fov.width)} × ${fmtDeg(fov.height)}.`;
-  renderSummary(t, rig, { fov, ext, n, pa });
+  renderSummary(t, rig, { n, pa });
 
   $('#panel-angle-head').textContent = isNina(rig) ? 'Angle (PA)' : 'Angle';
   // A single frame has no panels to list.
