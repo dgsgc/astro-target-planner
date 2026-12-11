@@ -250,7 +250,10 @@ there. It stores the panels and the first Light line; nothing moves until you st
 
 **Where are my rigs and targets kept?** In your browser, for that web address, on your own device. Nothing is
 uploaded. Press **Back up to a file** now and then to keep them safe (the planner shows when you last did), and
-**Restore from a file** to bring them back or move them to another device or browser.
+**Restore from a file** to bring them back or move them to another device or browser. In Chrome and Edge on a
+computer, **Back up automatically** keeps one file of your choice up to date after every change (put it in OneDrive,
+iCloud Drive or Dropbox for a copy off the computer). Safari, and every browser on an iPad or iPhone, clears a
+site's data if it isn't used for a while: add the planner to your Dock or Home Screen to keep yours.
 
 **Can it be an app in my Dock or on my Home Screen?** Yes. Safari on a Mac: **File → Add to Dock**. iPad or iPhone:
 **Share → Add to Home Screen**. Chrome or Edge: the install button at the end of the address bar. It then opens in

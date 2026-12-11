@@ -4,6 +4,7 @@ import {
   sequenceSeconds, formatDuration, formatRa, formatDec, parseRa, parseDec,
   asiairToPa, paToAsiair, senderFile, panelsToCover, targetSchedulerCsv, orderPanels, PANEL_ORDERS, rigPlanUrl, separation, fitMosaic, panelName, tsPanelName, bridgeUrl, bridgeRequest, fitGrid,
 } from './mosaic.js';
+import { autoBackupSupported, setupAutoBackup, chooseAutoBackup, resumeAutoBackup, stopAutoBackup, autoBackupSoon } from './autobackup.js';
 import { LAYERS, skyLayers, upgradeLayers, catalogueFacts } from './layers.js';
 import { moonOnSky, planetPosition, magText, keepAway } from './planets.js';
 import { nearestZone, validZone, siteNoon, zoneLabel, zoneParts, zonedTime, utcText } from './zone.js';
@@ -129,6 +130,7 @@ const firstVisit = (() => { try { return !localStorage.getItem(STORE_KEY); } cat
 let state = loadState();
 function save() {
   try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch { /* fine: nothing kept */ }
+  autoBackupSoon();
 }
 
 const rigById = (id) => state.rigs.find((r) => r.id === id);
@@ -4894,23 +4896,81 @@ function renderBackup() {
   if (!line || inApp) return;
   const { savedAt, changedAt } = backupInfo();
   line.hidden = !state.targets.length;
-  const stale = !savedAt || (changedAt && changedAt > savedAt);
-  $('#backup-text').textContent = savedAt
-    ? `Backed up ${ago(Date.now() - savedAt)}${stale ? ', changed since: back up again' : ''}.`
-    : 'Your rigs and targets are kept only in this browser. Back them up to a file to keep them safe, or to move them to another computer.';
+  const auto = autoInfo.status;
+  const stale = auto === 'ok' ? false : !savedAt || (changedAt && changedAt > savedAt);
+  const btn = $('#auto-backup');
+  btn.hidden = !autoBackupSupported();
+  if (auto === 'ok') {
+    $('#backup-text').textContent = `Backing up automatically to ${autoInfo.name}.`;
+    btn.textContent = 'Stop';
+    btn.title = 'Stop backing up automatically (the file stays where it is)';
+  } else if (auto === 'needs-click' || auto === 'error') {
+    $('#backup-text').textContent = auto === 'error'
+      ? `Automatic backup couldn’t save to ${autoInfo.name}.`
+      : `Automatic backup to ${autoInfo.name} is paused until you allow it.`;
+    btn.textContent = auto === 'error' ? 'Try again' : 'Carry on';
+    btn.title = 'Let the planner keep saving to that file (the browser asks first)';
+  } else {
+    $('#backup-text').textContent = savedAt
+      ? `Backed up ${ago(Date.now() - savedAt)}${stale ? ', changed since: back up again' : ''}.`
+      : 'Your rigs and targets are kept only in this browser. Back them up to a file to keep them safe, or to move them to another computer.';
+    btn.textContent = 'Back up automatically';
+    btn.title = 'Pick a file once (in OneDrive, iCloud Drive or Dropbox, say) and the planner keeps it up to date after every change';
+  }
   line.title = 'Nothing is uploaded: a backup file keeps your rigs and targets safe if the browser clears its data.';
-  line.classList.toggle('stale', !!stale);
+  line.classList.toggle('stale', !!stale || auto === 'needs-click' || auto === 'error');
   $('#export-plan').classList.toggle('ghost', !(stale && state.targets.length));
+  renderSafariTip();
+}
+
+// Automatic backup (Chrome and Edge): see autobackup.js.
+let autoInfo = { status: 'off' };
+const planText = () => JSON.stringify({ ...state, app: 'asiair-mosaic-planner' }, null, 2);
+
+// Safari (and every browser on an iPad or iPhone) removes a site's data after 7
+// days of use without a visit; a Dock or Home Screen copy keeps its own count.
+const SAFARI_TIP_KEY = 'asiair-mosaic-planner.safari-tip';
+const appleTouch = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const safariMac = !appleTouch && /Safari\//.test(navigator.userAgent) && !/Chrome|Chromium|Edg|OPR|Firefox/.test(navigator.userAgent);
+const installed = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+function renderSafariTip() {
+  const tip = $('#safari-tip');
+  if (!tip) return;
+  let seen = false;
+  try { seen = !!localStorage.getItem(SAFARI_TIP_KEY); } catch { /* show it */ }
+  tip.hidden = inApp || seen || installed() || !(appleTouch || safariMac) || !state.targets.length;
+  $('#safari-tip-text').textContent = appleTouch
+    ? 'Your browser clears a site’s data if it isn’t used for a while. To keep yours, add the planner to your Home Screen: Share → Add to Home Screen.'
+    : 'Safari clears a site’s data if it isn’t used for a while. To keep yours, add the planner to your Dock: File → Add to Dock.';
 }
 
 // ---- plan files ----------------------------------------------------------
 function exportPlan() {
-  download(`mosaic-plan-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify({ ...state, app: 'asiair-mosaic-planner' }, null, 2), 'application/json');
+  download(`mosaic-plan-${new Date().toISOString().slice(0, 10)}.json`, planText(), 'application/json');
   noteBackup('savedAt');
   renderBackup();
 }
 function setupPlanFiles() {
   $('#export-plan').addEventListener('click', exportPlan);
+  $('#auto-backup').addEventListener('click', () => {
+    if (autoInfo.status === 'ok') stopAutoBackup();
+    else if (autoInfo.status === 'off') chooseAutoBackup('astro-target-planner-backup.json');
+    else resumeAutoBackup();
+  });
+  $('#safari-tip-ok').addEventListener('click', () => {
+    try { localStorage.setItem(SAFARI_TIP_KEY, '1'); } catch { /* fine */ }
+    renderSafariTip();
+  });
+  if (!inApp) {
+    setupAutoBackup({
+      text: planText,
+      changed: (info) => {
+        autoInfo = info;
+        if (info.status === 'ok' && info.savedAt) noteBackup('savedAt');
+        renderBackup();
+      },
+    });
+  }
   renderBackup();
   $('#import-plan').addEventListener('change', async (e) => {
     const file = e.target.files[0];
