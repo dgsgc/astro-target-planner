@@ -689,7 +689,7 @@ function draw() {
 // picture darkens: outlines and labels stay as they are. The object outlines
 // fade too, so the target stands out. Unlocking brings the full sky back.
 const LOCKED_OPACITY = 0.75;
-const DIM = 'rgba(4, 8, 12, 0.6)';
+const DIM = 'rgba(0, 0, 0, 0.6)';
 let dimPanels = null;
 let dimCanvas = null;
 let dimPending = false;
@@ -706,12 +706,21 @@ function drawDim() {
     if (!img) return;
     dimCanvas = document.createElement('canvas');
     dimCanvas.className = 'sky-dim';
+    // Placed here rather than in style.css, so a stale cached style sheet can't leave it covering the sky.
+    dimCanvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;display:none';
     img.after(dimCanvas);
   }
   const on = !!dimPanels;
   if (on !== outlinesFaded) { outlinesFaded = on; showLayer?.fadeOutlines?.(on); }
-  dimCanvas.hidden = !on;
-  if (!on) return;
+  if (!on) {
+    // Off: emptied as well as hidden, so nothing dim can show whatever the styles say.
+    if (dimCanvas.style.display !== 'none') {
+      dimCanvas.style.display = 'none';
+      dimCanvas.getContext('2d').clearRect(0, 0, dimCanvas.width, dimCanvas.height);
+    }
+    return;
+  }
+  dimCanvas.style.display = 'block';
   const [w, h] = aladin.getSize();
   const dpr = window.devicePixelRatio || 1;
   if (dimCanvas.width !== Math.round(w * dpr) || dimCanvas.height !== Math.round(h * dpr)) {
