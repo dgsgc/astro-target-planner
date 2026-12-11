@@ -134,10 +134,10 @@ NGC 6781 | | pn | 3k 3k 1t 1k | 2x2
 NGC 7008 | Fetus Nebula | pn | 2k 3k 1t 1k | 2x1
 NGC 7048 | | pn | 2t 3t 1t 0k | 1x1
 NGC 7662 | Blue Snowball|Caldwell 22 | pn | 1k 4k 0k 2k | 1x1
-M1 | NGC 1952|Crab Nebula | snr | 4k 3k 3k 2k | 7x5 | bb: A blue glow of its own (synchrotron light) under the filaments. | tip: SHO for the filaments, RGB for the blue glow.
+M1 | NGC 1952|Crab Nebula|Sh2-244 | snr | 4k 3k 3k 2k | 7x5 | bb: A blue glow of its own (synchrotron light) under the filaments. | tip: SHO for the filaments, RGB for the blue glow.
 NGC 6857 | Sh2-100 | hii | 3t 1t 1t 1k | 5x5
 Sh2-104 | | hii | 3k 1t 2t 1k | 7x7
-NGC 6842 | | pn | 2t 3t 0t 0k | 1x1
+NGC 6842 | Sh2-95 | pn | 2t 3t 0t 0k | 1x1
 G65.3+5.7 | SNR G065.3+05.7 | snr | 1k 2k 1t 0k | 270x200
 
 # ---- Sagittarius, Scorpius, Serpens, Ophiuchus, Scutum, Aquila ----
@@ -154,7 +154,7 @@ IC 4592 | Blue Horsehead Nebula | rn | 0k 0k 0k 3k | 150x90
 NGC 6334 | Cat's Paw Nebula|Sh2-8 | hii | 4k 2k 3k 1k | 35x20
 NGC 6357 | Lobster Nebula|War and Peace Nebula|Sh2-11 | hii | 4k 3k 3k 1k | 50x40
 IC 4628 | Prawn Nebula | hii | 4k 2k 3k 1k | 90x60
-NGC 6302 | Bug Nebula|Butterfly Nebula|Caldwell 69 | pn | 4k 3k 3k 1k | 2x1
+NGC 6302 | Bug Nebula|Butterfly Nebula|Caldwell 69|Sh2-6 | pn | 4k 3k 3k 1k | 2x1
 NGC 6188 | Rim Nebula|Fighting Dragons of Ara | hii | 4k 2k 3k 1k | 60x40
 NGC 6164 | Dragon's Egg | wr | 3k 3k 2t 1k | 6x4
 Sh2-68 | | pn | 2t 3k 0t 0k | 7x7
@@ -340,7 +340,7 @@ IC 5076 | | rn | 1t 0k 0k 2k | 7x7
 IC 1287 | | rn | 1t 0k 0k 2k | 20x20
 IC 2087 | | rn | 0k 0k 0k 2k | 4x4
 IC 2631 | | rn | 0k 0k 0k 3k | 7x7
-NGC 1555 | Hind's Variable Nebula | rn | 1t 0k 0k 2k | 1x1 | bb: Changes brightness over months, with T Tauri.
+NGC 1555 | Hind's Variable Nebula|Sh2-238 | rn | 1t 0k 0k 2k | 1x1 | bb: Changes brightness over months, with T Tauri.
 NGC 2261 | Hubble's Variable Nebula|Caldwell 46 | rn | 0k 0k 0k 3k | 2x1 | bb: Changes shape over weeks, with R Monocerotis.
 NGC 2245 | | rn | 0t 0k 0k 2k | 2x2
 NGC 2170 | | rn | 1t 0k 0k 3k | 3x3
@@ -432,6 +432,54 @@ M103 | NGC 581 | oc | 0k 0k 0k 3k | 6x6
 M59 | NGC 4621 | gal | 0k 0k 0k 3k | 5x3
 M85 | NGC 4382 | gal | 0k 0k 0k 3k | 7x5
 M89 | NGC 4552 | gal | 0k 0k 0k 3k | 5x5 | bb: Faint shells round it in very deep frames.
+# ---- Sharpless regions the survey can't read live (11 Dec 2026): compact
+# ones of 1-2'. The survey's box dilutes them and its peak picks up star
+# residue, so each level sits between the two (at most one above the box
+# reading, two for Hα), marked "from type". ----
+Sh2-57 |  | hii | 3t 0t 2t 1t | 2x2
+Sh2-61 |  | hii | 1t 0t 1t 0t | 2x2
+Sh2-83 |  | hii | 3t 1t 1t 1t | 2x2
+Sh2-93 |  | hii | 4t 1t 1t 1t | 1x1
+Sh2-120 |  | hii | 3t 0t 2t 1t | 1x1
+Sh2-121 |  | hii | 3t 1t 2t 1t | 1x1
+Sh2-127 |  | hii | 3t 1t 1t 1t | 2x2
+Sh2-128 |  | hii | 3t 1t 1t 1t | 1x1
+Sh2-138 |  | hii | 3t 1t 2t 1t | 1x1
+Sh2-146 |  | hii | 4t 1t 2t 1t | 2x2
+Sh2-147 |  | hii | 3t 0t 2t 1t | 2x2
+Sh2-148 |  | hii | 4t 1t 2t 1t | 2x2
+Sh2-149 |  | hii | 4t 1t 2t 1t | 1x1
+Sh2-152 |  | hii | 4t 1t 2t 1t | 2x2
+Sh2-156 |  | hii | 4t 2t 2t 1t | 2x2
+Sh2-167 |  | hii | 3t 0t 1t 1t | 2x2
+Sh2-172 |  | hii | 2t 1t 2t 0t | 1x1
+Sh2-175 |  | hii | 3t 0t 2t 1t | 2x2
+Sh2-179 | PN BV 2 | pn | 3t 1t 2t 0t | 1x1
+Sh2-182 |  | hii | 1t 1t 1t 0t | 2x2
+Sh2-186 |  | hii | 1t 0t 1t 0t | 1x1
+Sh2-189 | Abell 3|PN A66 3 | pn | 3t 1t 1t 0t | 2x2
+Sh2-191 |  | hii | 3t 1t 2t 1t | 2x2
+Sh2-192 |  | hii | 3t 1t 2t 1t | 1x1
+Sh2-193 |  | hii | 3t 1t 2t 1t | 2x2
+Sh2-194 |  | hii | 3t 1t 2t 1t | 2x2
+Sh2-208 |  | hii | 2t 0t 1t 0t | 1x1
+Sh2-211 |  | hii | 1t 0t 0t 0t | 2x2
+Sh2-213 |  | hii | 2t 1t 1t 0t | 1x1
+Sh2-215 |  | hii | 3t 1t 1t 1t | 2x2
+Sh2-233 |  | hii | 1t 0t 0t 0t | 2x2
+Sh2-256 |  | hii | 4t 1t 3t 1t | 1x1
+Sh2-258 |  | hii | 2t 0t 1t 0t | 1x1
+Sh2-259 |  | hii | 2t 0t 1t 0t | 2x2
+Sh2-266 |  | hii | 2t 1t 2t 0t | 1x1
+Sh2-270 |  | hii | 3t 1t 2t 1t | 1x1
+Sh2-271 |  | hii | 4t 1t 2t 1t | 2x2
+Sh2-272 |  | hii | 4t 1t 2t 1t | 1x1
+Sh2-285 |  | hii | 3t 1t 2t 1t | 1x1
+Sh2-288 |  | hii | 3t 1t 2t 1t | 1x1
+Sh2-299 |  | hii | 3t 1t 1t 1t | 1x1
+Sh2-71 | PN G035.9-01.1 | pn | 3k 3k 1t 1k | 2x1.5 | tip: Small and complex: a long focal length and HOO.
+Sh2-78 | CTSS 3 | pn | 2k 2k 0t 0k | 12x12 | tip: Very faint: about 20 hours of Hα and OIII.
+Sh2-52 | Abell 65|PN A66 65 | pn | 1t 2t 0t 0k | 2x2
 """
 
 LEVEL = re.compile(r"^([0-4-])([ktu])$")
