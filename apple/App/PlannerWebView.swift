@@ -27,7 +27,7 @@ final class PlannerModel: NSObject, ObservableObject {
     }()
 
     static var platform: String {
-        if ProcessInfo.processInfo.isiOSAppOnMac { return "mac" }
+        if ProcessInfo.processInfo.isMacCatalystApp || ProcessInfo.processInfo.isiOSAppOnMac { return "mac" }
         return UIDevice.current.userInterfaceIdiom == .pad ? "ipad" : "iphone"
     }
 
@@ -73,8 +73,13 @@ final class PlannerModel: NSObject, ObservableObject {
         webView.evaluateJavaScript("window.plannerAppActive && window.plannerAppActive()", completionHandler: nil)
     }
 
-    /// Hands a finished download (a backup, a plan file, a text list) to the share sheet: Save to Files, AirDrop, Mail…
+    /// Hands a finished download (a backup, a plan file, a text list) to the person: a Save panel on the Mac,
+    /// the share sheet (Save to Files, AirDrop, Mail…) on iPhone and iPad.
     fileprivate func share(_ url: URL) {
+        #if targetEnvironment(macCatalyst)
+        let picker = UIDocumentPickerViewController(forExporting: [url], asCopy: true)
+        topController()?.present(picker, animated: true)
+        #else
         let sheet = UIActivityViewController(activityItems: [url], applicationActivities: nil)
         if let pop = sheet.popoverPresentationController {
             pop.sourceView = webView
@@ -82,6 +87,7 @@ final class PlannerModel: NSObject, ObservableObject {
             pop.permittedArrowDirections = []
         }
         topController()?.present(sheet, animated: true)
+        #endif
     }
 
     fileprivate func topController() -> UIViewController? {

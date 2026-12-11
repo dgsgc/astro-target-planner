@@ -8,10 +8,12 @@ what a web page can't do:
   Files), a second or two after each change. Without iCloud the file stays on the device.
 - **Brings plans to your other devices:** when the app opens or comes back to the front, it checks the
   iCloud copy. Newer plans load by themselves on a device with no targets; otherwise it asks first.
-- Files the planner makes (backups, plan files) go to the share sheet; links to other sites open in the
-  browser; links to other apps (the Plan Sender's `asiairplan:`) open those apps.
+- Files the planner makes (backups, plan files) go to the share sheet (a Save panel on the Mac); links to
+  other sites open in the browser; links to other apps (the Plan Sender's `asiairplan:`) open those apps.
 
-Apple Silicon Macs run the iPad app as it is (Designed for iPad).
+The Mac version is the same app built with Mac Catalyst and the Mac look, so it runs on Intel and Apple
+Silicon Macs (macOS 14 or later). It has the same bundle id, so it's one App Store app on iPhone, iPad
+and Mac.
 
 ## Building
 
@@ -21,6 +23,22 @@ git); see `Config.xcconfig`. To test against a copy of the planner on your Mac:
     PLANNER_URL = http:/$()/localhost:8765/
 
 The icon is drawn by `swift tools/make_icon.swift`.
+
+## Releasing
+
+Most changes need no app release. The apps show the live planner page, so a change pushed to `main`
+(published by GitHub Pages) reaches the browser, the iPhone, iPad and Mac apps, and the Windows app at
+the same time. The apps check for a newer page each time they open.
+
+Only a change to the app around the page needs a new build. Then:
+
+    tools/release.sh 1.1      # or no version to keep it and only raise the build number
+
+This builds the iPhone/iPad and Mac apps with one version and build number and uploads both to App Store
+Connect for TestFlight. Submitting for review and releasing are done afterwards in App Store Connect.
+
+If the page starts using something only a newer app can do, check the app's version first (the `info`
+reply's `version`), so people on an older app aren't left with a broken button.
 
 ## How the page and the app talk
 

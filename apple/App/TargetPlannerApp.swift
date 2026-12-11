@@ -1,4 +1,4 @@
-// Astro Target Planner for iPhone, iPad and Apple Silicon Macs.
+// Astro Target Planner for iPhone, iPad and Mac (Mac Catalyst, so Intel Macs too).
 //
 // The planner itself is the live web page (so it's always the current version); the app adds what a
 // web page can't do: it keeps the plans safe in iCloud Drive by itself and brings them to the person's
@@ -17,6 +17,14 @@ struct TargetPlannerApp: App {
                 .onChange(of: phase) { _, now in
                     if now == .active { planner.becameActive() }
                 }
+        }
+        .commands {
+            // One planner window: it holds the one web view, and a second window would show nothing.
+            CommandGroup(replacing: .newItem) {}
+            CommandGroup(after: .toolbar) {
+                Button("Reload Planner") { planner.load() }
+                    .keyboardShortcut("r")
+            }
         }
     }
 }
@@ -40,6 +48,14 @@ struct PlannerScreen: View {
             }
         }
         .preferredColorScheme(.dark)
+        #if targetEnvironment(macCatalyst)
+        .onAppear {
+            for case let scene as UIWindowScene in UIApplication.shared.connectedScenes {
+                scene.sizeRestrictions?.minimumSize = CGSize(width: 900, height: 600)
+                scene.titlebar?.titleVisibility = .hidden
+            }
+        }
+        #endif
     }
 }
 
