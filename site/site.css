@@ -179,7 +179,6 @@ h3.step span { width: 28px; height: 28px; border-radius: 50%; display: grid; pla
 .get .btns { margin-top: auto; padding-top: 6px; }
 .store { display: inline-flex; align-items: center; height: 48px; border-radius: 10px; }
 .store img { display: block; height: 48px; width: auto; }
-.store.ms { padding: 0 18px; background: #000; color: #fff; border: 1px solid #a6a6a6; font-weight: 600; font-size: 16px; text-decoration: none; }
 .store[aria-disabled="true"] { cursor: default; }
 .getnote { margin: 14px 0 0; }
 @media (max-width: 900px) { .getgrid { grid-template-columns: 1fr; } }
