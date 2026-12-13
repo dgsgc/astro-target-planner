@@ -51,7 +51,7 @@
       <h3>What you need</h3>
       <ul>
         <li>An <b>ASIAIR</b>, switched on and on the same network as your computer (or reachable over Tailscale).</li>
-        <li>A <b>Mac</b> (Apple Silicon, macOS 13 or later) or a <b>Windows 10 or 11</b> PC, with the <a href="../app/">planner</a> open in a browser.</li>
+        <li>A <b>Mac</b> (Apple Silicon, macOS 13 or later) or a <b>Windows 10 or 11</b> PC, with the <a href="../app/">planner</a> open in a browser. Intel Mac? The Plan Sender needs Apple Silicon: use the <a href="#by-hand">QR code route</a> instead.</li>
         <li>Your <b>ASIAIR key</b>, a small file you take once from your own copy of the ASIAIR app (step 1, about five minutes).</li>
       </ul>
       <p class="small">Unofficial: ZWO doesn't publish this connection, and doesn't make or support the Plan Sender. <a href="#why-key">Why there's a key</a>.</p>
@@ -82,6 +82,7 @@ if ($t -match '(?s)-----BEGIN [A-Z ]*PRIVATE KEY-----.*?-----END [A-Z ]*PRIVATE 
         <div data-for="asiair:mac"><h4 class="oslabel">On a Mac</h4>
             <p>Download the Plan Sender, unzip it and move <b>Astro Plan Sender</b> to Applications. The first time, macOS asks whether to open an app downloaded from the internet: press <b>Open</b>. It's signed and notarised by Apple. Had the older ASIAIR Plan Sender? Move it to the Bin: your settings carry over.</p>
             <p><a class="btn" data-asset="sender" href="https://github.com/dgsgc/astro-target-planner/releases/download/sender-v1.1.0/Astro-Plan-Sender.zip">Download for Mac</a></p>
+            <p class="small">Intel Mac? The Plan Sender needs Apple Silicon: use the <a href="#by-hand">QR code route</a> instead.</p>
             <p class="small">Direct send doesn't need the Accessibility permission the Plan Sender may ask about: that's only for <a href="#asiair-app">sending through the ASIAIR app</a>.</p>
           </div>
         <div data-for="asiair:win"><h4 class="oslabel">On Windows</h4>
