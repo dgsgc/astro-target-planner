@@ -171,6 +171,18 @@ dialog.info .iclose { background: none; border: 1px solid var(--line); color: va
 /* Get it: step 1 the planner, step 2 a card per rig type */
 h3.step { display: flex; align-items: center; gap: 10px; margin: 30px 0 12px; }
 h3.step span { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-size: 15px; color: var(--accent); background: rgba(59,179,161,.14); border: 1px solid rgba(59,179,161,.35); flex: none; }
+.getgrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.get { display: flex; flex-direction: column; }
+.get h4 { margin: 0 0 8px; font-size: 19px; }
+.get p { color: var(--text2); margin: 0 0 10px; }
+.get b { color: var(--text); }
+.get .btns { margin-top: auto; padding-top: 6px; }
+.store { display: inline-flex; align-items: center; height: 48px; border-radius: 10px; }
+.store img { display: block; height: 48px; width: auto; }
+.store.ms { padding: 0 18px; background: #000; color: #fff; border: 1px solid #a6a6a6; font-weight: 600; font-size: 16px; text-decoration: none; }
+.store[aria-disabled="true"] { cursor: default; }
+.getnote { margin: 14px 0 0; }
+@media (max-width: 900px) { .getgrid { grid-template-columns: 1fr; } }
 .get-app { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
 .get-app p { margin: 0 0 8px; }
 .get-app .tips { margin: 0; padding-left: 20px; color: var(--text2); font-size: 15.5px; }

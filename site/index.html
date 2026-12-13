@@ -103,18 +103,28 @@
 <section id="get">
   <div class="wrap">
     <h2>Get started</h2>
-    <p class="muted">Free, with no account: your rigs and targets stay on your device.</p>
-    <h3 class="sub step"><span>1</span>Open the planner</h3>
-    <div class="card get-app">
-      <div>
-        <p>It runs in any modern browser on a Mac, Windows, Linux or an iPad. Nothing to install.</p>
-        <ul class="tips">
-          <li>Keep it in the Dock or on the Home Screen: in Safari, <b>File → Add to Dock</b> (<b>Share → Add to Home Screen</b> on an iPad); in Chrome or Edge, the install button in the address bar.</li>
-          <li>Press <b>Back up to a file</b> now and then for a copy, or to move them to another device.</li>
-        </ul>
+    <p class="muted">Free everywhere, with no account, ads or in-app purchases.</p>
+    <h3 class="sub step"><span>1</span>Get the planner</h3>
+    <div class="getgrid">
+      <div class="card get">
+        <h4>In your browser</h4>
+        <p>Any modern browser on a Mac, Windows, Linux, a Chromebook or an iPad. Nothing to install: in Chrome or Edge, <b>Install</b> in the address bar gives it its own window.</p>
+        <div class="btns"><a class="btn primary" href="app/">Open the planner</a></div>
       </div>
-      <a class="btn primary" href="app/">Open the planner</a>
+      <div class="card get">
+        <h4>iPhone, iPad and Mac</h4>
+        <p>The same planner as an app, backed up to iCloud Drive by itself. Newer plans from your other Apple devices are offered when it opens.</p>
+        <p class="small">iOS and iPadOS 17, macOS 14 or later.</p>
+        <div class="btns"><a class="store" data-store="apple" aria-disabled="true"><img src="img/app-store-badge.svg" width="144" height="48" alt="Download on the App Store"></a></div>
+      </div>
+      <div class="card get">
+        <h4>Windows</h4>
+        <p>The planner in its own window from the Microsoft Store, backed up by itself to a file you choose, for example in OneDrive.</p>
+        <p class="small">Windows 10 or 11.</p>
+        <div class="btns"><a class="store ms" data-store="microsoft" aria-disabled="true">Get it from Microsoft</a></div>
+      </div>
     </div>
+    <p class="small getnote">Your rigs and targets stay on the device you plan on. <b>Back up to a file</b> keeps a copy and moves them between devices, for example from a Windows PC to an iPad.</p>
     <h3 class="sub step"><span>2</span>To send plans, add your rig's helper</h3>
     <div class="picker" hidden>
       <label>My rig is run by <select data-pick="ctl" aria-label="Rig controller"><option value="asiair">an ASIAIR</option><option value="nina">N.I.N.A. (Target Scheduler)</option><option value="tracker">a Star Tracker Controller</option></select></label>
@@ -123,7 +133,7 @@
     <div class="choice" data-for="asiair:mac">
       <div class="card">
         <h4>Astro Plan Sender for Mac <span class="badge">Recommended</span></h4>
-        <p><b>Direct send</b> writes your plans straight to the ASIAIR in a few seconds, every panel with its exposures, gain and filters. Nothing is started. It needs a one-time key setup, about five minutes.</p>
+        <p><b>Direct send</b> writes your plans straight to the ASIAIR in a few seconds, every panel with its exposures, gain and filters. Nothing is started. It needs a one-time key setup, about five minutes. <b>Send</b> in the planner, in the browser or the Mac app, hands the plans to it.</p>
         <p class="small" data-ver="sender">Apple Silicon, macOS 13 or later.</p>
         <div class="btns"><a class="btn primary" data-asset="sender" href="https://github.com/dgsgc/astro-target-planner/releases/download/sender-v1.1.0/Astro-Plan-Sender.zip">Download for Mac</a><a class="btn" href="send/#direct">Step by step</a></div>
       </div>
@@ -138,8 +148,8 @@
         <h4>Astro Plan Sender for Windows <span class="badge">Recommended</span></h4>
         <p><b>Direct send</b> writes your plans straight to the ASIAIR in a few seconds, every panel with its exposures, gain and filters. Nothing is started. It needs a one-time key setup, about five minutes.</p>
         <p class="small" data-ver="sender-win">Windows 10 or 11.</p>
-        <div class="btns"><a class="btn primary" href="https://apps.microsoft.com/detail/9N6F9ZGMDSDR">Get it from the Microsoft Store</a><a class="btn" href="send/#direct">Step by step</a></div>
-        <p class="small">Or <a data-asset="sender-win" href="https://github.com/dgsgc/astro-target-planner/releases/download/sender-win-v1.1.0/Astro-Plan-Sender-Setup.exe">download the installer</a> from GitHub.</p>
+        <div class="btns"><a class="btn primary" data-asset="sender-win" href="https://github.com/dgsgc/astro-target-planner/releases/download/sender-win-v1.1.0/Astro-Plan-Sender-Setup.exe">Download for Windows</a><a class="btn" href="send/#direct">Step by step</a></div>
+        <p class="small" style="margin-top:10px">It isn't code-signed yet, so Windows may warn the first time: <b>More info → Run anyway</b>.</p>
       </div>
       <div class="card alt">
         <h4>No key?</h4>
@@ -150,7 +160,7 @@
     <div class="choice" data-for="asiair:other">
       <div class="card">
         <h4>Nothing to install</h4>
-        <p>Scan the planner's QR code with the phone or tablet that runs the ASIAIR app. One tap copies the panels to paste with <b>Import</b>, and the exposure lines to add are listed.</p>
+        <p>Plan in the app or the browser, then scan the planner's QR code with the phone or tablet that runs the ASIAIR app. One tap copies the panels to paste with <b>Import</b>, and the exposure lines to add are listed.</p>
         <div class="btns"><a class="btn" href="send/#by-hand">How it works</a></div>
       </div>
       <div class="card alt">
@@ -176,7 +186,7 @@
         <div class="btns"><a class="btn" href="https://astroimagingtools.com/star-tracker-controller/">About the controller</a><a class="btn" href="send/#tracker">How it works</a></div>
       </div>
     </div>
-    <p class="small" style="margin-top:16px">Planning ahead with the rig switched off? <b>Send later</b> keeps the plans until it's back. <a href="send/">All the ways to send</a>.</p>
+    <p class="small" style="margin-top:16px">Planning ahead with the rig switched off? <b>Send later</b> keeps the plans until it's back. <a href="send/">All the ways to send</a>. Unofficial: not made by or affiliated with ZWO. Nothing on a rig is changed except writing the plan you send.</p>
   </div>
 </section>
 
@@ -185,11 +195,11 @@
   <div class="wrap">
     <h2>Questions</h2>
     <div class="faq">
-      <details><summary>Where are my rigs and targets kept?</summary><p>In your browser, on your own device. Nothing is uploaded. Press Back up to a file to keep a copy, or to move them to another device or browser.</p></details>
-      <details><summary>Do I need to install anything?</summary><p>Not to plan: it runs in any modern browser. To send plans, an ASIAIR needs the free Plan Sender on a Mac or Windows PC, and N.I.N.A. needs the free Mosaic Planner Bridge plugin. A Star Tracker Controller needs nothing.</p></details>
+      <details><summary>Where are my rigs and targets kept?</summary><p>On your own device: in the browser you plan in, or in the app. Nothing is uploaded. The iPhone, iPad and Mac app also backs up to your iCloud Drive, and the Windows app to a file you choose. Press Back up to a file to keep a copy, or to move them to another device, browser or app.</p></details>
+      <details><summary>Do I need to install anything?</summary><p>Not to plan: it runs in any modern browser, and there are free apps for iPhone, iPad, Mac and Windows if you prefer. To send plans, an ASIAIR needs the free Plan Sender on a Mac or Windows PC, and N.I.N.A. needs the free Mosaic Planner Bridge plugin. A Star Tracker Controller needs nothing.</p></details>
       <details><summary>Can it change anything on my rig?</summary><p>It only ever adds plans. It never starts one, moves a mount or touches a camera.</p></details>
-      <details><summary>Can I use it on Windows or an iPad?</summary><p>Yes. On Windows, the Windows Plan Sender sends to an ASIAIR directly, as on a Mac. On an iPad, a QR code gets the panels into the ASIAIR app with one tap and lists the exposure lines to add.</p></details>
-      <details><summary>Can it be an app in my Dock or on my Home Screen?</summary><p>Yes. Safari on a Mac: File → Add to Dock. iPad or iPhone: Share → Add to Home Screen. Chrome or Edge: the install button in the address bar. An installed copy keeps its own rigs and targets, so move them across with Back up to a file and Restore from a file.</p></details>
+      <details><summary>Can I use it on Windows or an iPad?</summary><p>Yes, in the browser or the app for each. On Windows, the Windows Plan Sender sends to an ASIAIR directly, as on a Mac. On an iPad or iPhone, a QR code gets the panels into the ASIAIR app with one tap and lists the exposure lines to add.</p></details>
+      <details><summary>Can it be an app in my Dock or on my Home Screen?</summary><p>Yes: get the app from the App Store or the Microsoft Store, or add the browser version. Safari on a Mac: File → Add to Dock. iPad or iPhone: Share → Add to Home Screen. Chrome or Edge: the install button in the address bar. An installed copy keeps its own rigs and targets, so move them across with Back up to a file and Restore from a file.</p></details>
       <details><summary>Is it made by ZWO?</summary><p>No. It's an unofficial, free tool. ASIAIR is a ZWO trademark.</p></details>
     </div>
   </div>
