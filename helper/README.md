@@ -29,7 +29,7 @@ step-by-step instructions, with screenshots: **[Send plans straight to your ASIA
 
 ## Reading plans back for the planner
 
-In the planner, **Import targets… → From the ASIAIR → Read plans with Astro Plan Sender** opens the Plan Sender
+In the planner, **Import → From the ASIAIR → Read plans with Astro Plan Sender** opens the Plan Sender
 (1.1 or later) with a **Read plans** button. It reads every plan on the ASIAIR through direct send (the same address,
 key and Astro Rig Monitor relay) and opens the planner again with them, where you tick the ones to import. A mosaic
 comes back as one target you can extend, with its exposure lines and the frames already taken as progress. Reading
@@ -38,8 +38,9 @@ started.
 
 ## What you need
 
-- A Mac with Apple silicon (M1 or later), macOS 13 or later.
-- The [planner](https://astroimagingtools.com/astro-target-planner/app/) open in a browser on the same Mac.
+- A Mac with Apple Silicon (M1 or later), macOS 13 or later. On an Intel Mac, use the planner's QR code route
+  instead ([By hand](../README.md#asiair)).
+- The planner on the same Mac: in a browser, or the Target Planner app.
 - For direct send: your ASIAIR key ([how to get it](docs/direct-send.md#step-1-get-your-key-once)).
 - For sending through the ASIAIR app: the ASIAIR app for Mac, from the App Store, connected to your ASIAIR. Tested
   with ASIAIR app 3.0.0 and ASIAIR firmware 14.39.

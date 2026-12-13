@@ -14,7 +14,8 @@ Unofficial. Not made or supported by ZWO.
 ## What you need
 
 - Windows 10 or 11 (x64), with Microsoft Edge (every Windows 10 and 11 PC has it; the window uses it).
-- The [planner](https://astroimagingtools.com/astro-target-planner/app/) open in a browser on the same PC.
+- The [planner](https://astroimagingtools.com/astro-target-planner/app/) on the same PC: in a browser, or the
+  Target Planner app from the Microsoft Store (coming soon).
 - Your own ASIAIR key file, taken once from your own copy of the ASIAIR app:
   [step 1 of the guide](../docs/direct-send.md#step-1-get-your-key-once).
 - The ASIAIR switched on and on the same network (or Tailscale).
@@ -24,7 +25,8 @@ Unofficial. Not made or supported by ZWO.
 1. Install **Astro Plan Sender** from the [Microsoft Store](https://apps.microsoft.com/detail/9N6F9ZGMDSDR).
    Or download `Astro-Plan-Sender-Setup.exe` from
    [the latest release](https://github.com/dgsgc/astro-target-planner/releases/tag/sender-win-v1.1.0) and run it
-   (it installs for your user only; no administrator needed).
+   (it installs for your user only; no administrator needed). It isn't code-signed, so Windows may warn the first
+   time: **More info → Run anyway**. The Store version is signed by Microsoft and updates itself.
 2. In the planner, give the rig its ASIAIR address (the cog beside the rig → **ASIAIR**).
 3. Press **Send…**, tick the targets and press **Send to ASIAIR**. The browser asks to open the Plan Sender the
    first time; allow it. (Or use **Save as a file** and open the `.asiairplan` file.)
@@ -61,4 +63,5 @@ Result: `windows\build\Astro-Plan-Sender-Setup.exe`.
 The installer registers the `asiairplan://` link and the `.asiairplan` file type
 for the current user, and adds a Start-menu shortcut (which opens an empty
 window). Settings live in `%LOCALAPPDATA%\ASIAIR Plan Sender` (the app's name
-before the rename, so earlier settings carry over) and are kept on uninstall.
+before the rename, so earlier settings carry over) and are kept on uninstall. The Microsoft Store version keeps
+its settings in its own app folder instead, and uninstalling removes them.

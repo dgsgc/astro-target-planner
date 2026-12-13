@@ -16,7 +16,7 @@ plans, by filter. No retyping coordinates, no Framing Assistant, no bulk-import 
   5.10 and 5.11 use the same database). Since 0.2.10 it also accepts database versions 24 to 28: Target Scheduler
   keeps one database for every N.I.N.A. version, so running a N.I.N.A. 3.3 build once leaves it newer, and those
   versions only add columns the plugin leaves at their defaults.
-- **The planner** in any browser (online, nothing to install), on a computer, tablet or phone on the
+- **The planner** in any browser (online, nothing to install) or the Target Planner app, on a computer, tablet or phone on the
   **same network** as the N.I.N.A. PC (or on Tailscale). It can be the N.I.N.A. PC itself.
 
 ## Install
@@ -88,7 +88,7 @@ the same sky, so they count as matching.
 
 ## Import targets into the planner
 
-The planner's **Import targets… → From N.I.N.A.** opens the plugin's Import page
+The planner's **Import → From N.I.N.A.** opens the plugin's Import page
 (`http://<N.I.N.A. PC>:1891/import`), which lists the loaded profile's Target Scheduler projects. Active projects
 are ticked; projects the planner already has are marked and left unticked (the planner never overwrites a
 target). The ticked ones go back to the planner tab: a mosaic whose panels form a regular grid comes back as one
