@@ -179,7 +179,8 @@ h3.step span { width: 28px; height: 28px; border-radius: 50%; display: grid; pla
 .get .btns { margin-top: auto; padding-top: 6px; }
 .store { display: inline-flex; align-items: center; height: 48px; border-radius: 10px; }
 .store img { display: block; height: 48px; width: auto; }
-.store[aria-disabled="true"] { cursor: default; }
+.store[aria-disabled="true"] { cursor: default; position: relative; }
+.store[aria-disabled="true"]::after { content: "Coming soon"; position: absolute; top: -9px; right: -8px; padding: 1px 7px; border-radius: 99px; font-size: 11px; font-weight: 700; letter-spacing: .02em; line-height: 16px; white-space: nowrap; color: #04201b; background: var(--accent); box-shadow: 0 0 0 2px var(--panel); }
 .store[data-store^="microsoft"] img { border-radius: 5px; box-shadow: 0 0 0 1px rgba(255, 255, 255, .28); }
 .getnote { margin: 14px 0 0; }
 @media (max-width: 900px) { .getgrid { grid-template-columns: 1fr; } }
