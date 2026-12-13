@@ -15,7 +15,7 @@ Unofficial. Not made or supported by ZWO.
 
 - Windows 10 or 11 (x64), with Microsoft Edge (every Windows 10 and 11 PC has it; the window uses it).
 - The [planner](https://astroimagingtools.com/astro-target-planner/app/) on the same PC: in a browser, or the
-  Target Planner app from the Microsoft Store (coming soon).
+  [Target Planner app](https://apps.microsoft.com/detail/9MT1B82XTBS6) from the Microsoft Store.
 - Your own ASIAIR key file, taken once from your own copy of the ASIAIR app:
   [step 1 of the guide](../docs/direct-send.md#step-1-get-your-key-once).
 - The ASIAIR switched on and on the same network (or Tailscale).
