@@ -41,6 +41,7 @@
 <meta property="og:image" content="https://astroimagingtools.com/astro-target-planner/img/og.jpg">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='4' y='6' width='14' height='11' rx='1.5' fill='none' stroke='%233bb3a1' stroke-width='2.6'/%3E%3Crect x='14' y='15' width='14' height='11' rx='1.5' fill='none' stroke='%233bb3a1' stroke-width='2.6'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="site.css?v=202612131817">
+<link rel="stylesheet" href="https://astroimagingtools.com/design/feedback.css?v=1">
 </head>
 <body>
 
@@ -188,6 +189,30 @@
   </div>
 </section>
 
+<section id="feedback" class="fbsec" style="--fb:#3bb3a1;--fbt:#04171a">
+  <div class="wrap">
+    <h2>Feedback</h2>
+    <div class="fbgrid">
+      <div class="fbintro">
+        <p class="muted">Questions, ideas, or how it went, good or bad. It comes straight to me, not to a public page.</p>
+        <p class="fbgh">A problem with the Plan Sender or the N.I.N.A. plugin? <a href="https://github.com/dgsgc/astro-target-planner/issues">Open an issue on GitHub</a>.</p>
+      </div>
+      <form class="fbform" action="https://astro-interest-form.dgsgc.workers.dev/" method="post" novalidate>
+        <input type="hidden" name="tool" value="atp"><input type="hidden" name="kind" value="feedback">
+        <div class="fbrow">
+          <label>Name<input name="name" autocomplete="name" required maxlength="200"></label>
+          <label><em style="font-style:normal">Email <span>(optional, for a reply)</span></em><input name="email" type="email" autocomplete="email" maxlength="320"></label>
+        </div>
+        <label><em style="font-style:normal">Your setup <span>(optional)</span></em><input name="setup" maxlength="200" placeholder="e.g. iPad and two ASIAIRs"></label>
+        <label>Your message<textarea name="message" required maxlength="5000"></textarea></label>
+        <div class="hp" aria-hidden="true"><label>Company<input name="company" tabindex="-1" autocomplete="off"></label></div>
+        <button class="fbbtn" type="submit">Send feedback</button>
+        <div class="fbout" aria-live="polite"></div>
+      </form>
+    </div>
+  </div>
+</section>
+
 </main>
 
 <dialog id="info-pictures" class="info" aria-labelledby="info-pictures-h">
@@ -272,5 +297,6 @@
 })();
 </script>
 <script src="pick.js"></script>
+<script src="https://astroimagingtools.com/design/feedback.js?v=1" defer></script>
 </body>
 </html>
