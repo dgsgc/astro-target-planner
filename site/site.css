@@ -171,6 +171,7 @@ dialog.info .iclose { background: none; border: 1px solid var(--line); color: va
 /* Get it: step 1 the planner, step 2 a card per rig type */
 h3.step { display: flex; align-items: center; gap: 10px; margin: 30px 0 12px; }
 h3.step span { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-size: 15px; color: var(--accent); background: rgba(59,179,161,.14); border: 1px solid rgba(59,179,161,.35); flex: none; }
+.getlead { color: var(--text2); margin: -2px 0 14px; }
 .getgrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 .get { display: flex; flex-direction: column; }
 .get h4 { margin: 0 0 8px; font-size: 19px; }
