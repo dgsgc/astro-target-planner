@@ -180,6 +180,7 @@ h3.step span { width: 28px; height: 28px; border-radius: 50%; display: grid; pla
 .store { display: inline-flex; align-items: center; height: 48px; border-radius: 10px; }
 .store img { display: block; height: 48px; width: auto; }
 .store[aria-disabled="true"] { cursor: default; }
+.store[data-store^="microsoft"] img { border-radius: 5px; box-shadow: 0 0 0 1px rgba(255, 255, 255, .28); }
 .getnote { margin: 14px 0 0; }
 @media (max-width: 900px) { .getgrid { grid-template-columns: 1fr; } }
 .get-app { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
