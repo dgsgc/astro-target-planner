@@ -271,7 +271,7 @@ header .wrap { min-height: 72px; }
 /* "Your rig" selector (pick.js): one question, then only the options that apply */
 .picker { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; margin: 6px 0 18px; font-size: 17px; }
 .picker label { display: inline-flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-.picker select { font: inherit; font-weight: 600; color: var(--text); background: #20252c; border: 1px solid #3c434e; border-radius: 10px; padding: 9px 38px 9px 14px; cursor: pointer;
+.picker select { max-width: 100%; text-overflow: ellipsis; font: inherit; font-weight: 600; color: var(--text); background: #20252c; border: 1px solid #3c434e; border-radius: 10px; padding: 9px 38px 9px 14px; cursor: pointer;
   appearance: none; -webkit-appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%233bb3a1' stroke-width='2'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 13px center; background-size: 12px 8px; }
 .picker select:hover, .picker select:focus { border-color: var(--accent); outline: none; }
 .choice { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 16px; align-items: stretch; }
