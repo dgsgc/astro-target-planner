@@ -8,9 +8,10 @@ can plan every rig side by side.
 Linux, a Chromebook or an iPad). Free and open source (MIT), with no account, ads or in-app purchases: your rigs and
 targets stay on your own device. ([Project page](https://astroimagingtools.com/astro-target-planner/))
 
-**Apps:** the same planner as an app for Windows 10 or 11 from the
-[Microsoft Store](https://apps.microsoft.com/detail/9MT1B82XTBS6), and soon for iPhone, iPad and Mac from the App
-Store (iOS and iPadOS 17 or macOS 14 or later; waiting for Apple's review). The apps keep a backup of your rigs and
+**Apps:** the same planner as an app for iPhone and iPad from the
+[App Store](https://apps.apple.com/app/id6846090572) (iOS and iPadOS 17 or later; the Mac version, macOS 14 or later,
+is waiting for Apple's review and comes on the same listing) and for Windows 10 or 11 from the
+[Microsoft Store](https://apps.microsoft.com/detail/9MT1B82XTBS6). The apps keep a backup of your rigs and
 targets: to iCloud Drive by themselves on Apple devices, and on Windows to a file you choose once with **Back up
 automatically** (for example in OneDrive). The browser is all you need; the apps are optional.
 Formerly **Astro Mosaic Planner** (renamed 2 Dec 2026): old links forward here, and rigs, targets and pictures saved
@@ -269,7 +270,7 @@ plans: for an ASIAIR, the free Plan Sender on an Apple Silicon Mac or a Windows 
 installed; for N.I.N.A., the free Mosaic Planner Bridge plugin. A Star Tracker Controller needs nothing.
 
 **Can it be an app in my Dock or on my Home Screen?** Yes: get the app from the App Store or the Microsoft Store
-(the App Store app is coming soon), or add the browser version. Safari on a Mac: **File → Add to Dock**. iPad or iPhone:
+(the Mac version is coming soon), or add the browser version. Safari on a Mac: **File → Add to Dock**. iPad or iPhone:
 **Share → Add to Home Screen**. Chrome or Edge: the install button at the end of the address bar. It then opens in
 its own window. An installed copy keeps its own rigs and targets, so move them across with **Back up to a file**
 and **Restore from a file**.
