@@ -462,6 +462,17 @@ async function initSky() {
     showFrame: false,
     showCooLocation: false,
   });
+  // Aladin changes the survey's brightness and contrast while the right mouse
+  // button is dragged, with no way back in the planner, so the right button is
+  // kept from reaching it (the planner uses it for nothing).
+  const skyBox = $('#aladin');
+  const rightButton = (e) => {
+    const down = e.type.endsWith('down') || e.type.endsWith('up') || e.type === 'contextmenu';
+    if (down ? e.button === 2 : (e.buttons & 2)) { e.stopImmediatePropagation(); e.preventDefault(); }
+  };
+  for (const type of ['pointerdown', 'pointermove', 'pointerup', 'mousedown', 'mousemove', 'mouseup', 'contextmenu']) {
+    skyBox.addEventListener(type, rightButton, { capture: true });
+  }
   overlay = A.graphicOverlay({ lineWidth: 2 });
   aladin.addOverlay(overlay);
   // The dimming is redrawn in the same frame as Aladin's own outlines, so it
