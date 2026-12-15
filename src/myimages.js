@@ -640,6 +640,13 @@ function setOpacity(rec, v) {
   try { aladin?.getOverlayImageLayer(layerName(rec.id))?.setOpacity(v); } catch { /* not shown */ }
 }
 
+let namesOn = true;
+/** Pictures' names on the sky on or off (What I've imaged → Names). */
+export function showPictureNames(on) {
+  namesOn = !!on;
+  drawOutlines();
+}
+
 function drawOutlines() {
   if (!aladin || !A) return;
   if (!outlines) {
@@ -662,7 +669,8 @@ function drawOutlines() {
       shape.isInStroke = () => false; // no hover highlight
       outlines.add(shape);
     }
-    // The name just inside the picture's top-left corner.
+    // The name just inside the picture's top-left corner (unless names are hidden).
+    if (!namesOn) continue;
     const [c0, , , c3] = rec.corners;
     outlineNames.addSources([A.source(c0[0] + (c3[0] - c0[0]) * 0.04, c0[1] + (c3[1] - c0[1]) * 0.04, { name: rec.name })]);
   }

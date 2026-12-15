@@ -46,6 +46,8 @@ let chosen = null;
 let hooks = {};
 let card = null;
 let pictures = [];
+const NAMES = 'atp-coverage-names';
+let namesOn = (() => { try { return localStorage.getItem(NAMES) !== '0'; } catch { return true; } })();
 
 /** Solved pictures from Your images, as fields of their own kind. */
 function readPictures() {
@@ -140,7 +142,7 @@ function draw() {
     const sel = chosen === f;
     if (f.kind === 'picture') {
       overlay.add(A.polygon(f.corners.map((c) => [...c]), { color: PICS_COLOUR, lineWidth: sel ? 3 : 1.4, opacity: 0.9 }));
-      if (Math.max(f.w, f.h) > fov / 40) srcs.push(A.source(normRa(f.ra), f.dec, { label: f.hours ? `${f.target} · ${hours(f.hours * 3600)}` : f.target }));
+      if (namesOn && Math.max(f.w, f.h) > fov / 40) srcs.push(A.source(normRa(f.ra), f.dec, { label: f.hours ? `${f.target} · ${hours(f.hours * 3600)}` : f.target }));
       continue;
     }
     const corners = frameCorners(f.ra, f.dec, f.angle ?? 0, f.w, f.h).map((c) => [...c]);
@@ -150,7 +152,7 @@ function draw() {
       ...(short.has(f) || f.angle == null ? { lineDash: [6, 4] } : {}),
     }));
     // Names only once the fields are big enough on screen to be read.
-    if (Math.max(f.w, f.h) > fov / 40) srcs.push(A.source(normRa(f.ra), f.dec, { label: `${f.target} · ${hours(t.seconds)}` }));
+    if (namesOn && Math.max(f.w, f.h) > fov / 40) srcs.push(A.source(normRa(f.ra), f.dec, { label: `${f.target} · ${hours(t.seconds)}` }));
   }
   labels.addSources(srcs);
 }
@@ -192,6 +194,7 @@ export function setupCoverage(h) {
   if (!coverageOn()) return;
   hooks = h;
   load();
+  hooks.showPictureNames?.(namesOn);
   readPictures();
   hooks.onPicturesChanged?.(() => { readPictures(); if (card) refresh(); });
   const folder = el('input', { type: 'file', hidden: true, multiple: true, webkitdirectory: true });
@@ -216,6 +219,18 @@ export function setupCoverage(h) {
       el('button', { type: 'button', class: 'small', onclick: () => folder.click(), title: 'Pick a folder (sub-folders too). Light frames: only the start of each file is read. Finished pictures (JPEG, PNG) go to Your images and are plate-solved.' }, 'Read an image folder…'),
       el('button', { type: 'button', class: 'ghost small', onclick: () => file.click(), title: 'A field list written by Astro Session Downloader' }, 'Open field list…'),
       bits.clear, folder, file),
+    el('div', { class: 'row' },
+      bits.names = el('button', {
+        type: 'button', class: 'chip small', 'aria-pressed': String(namesOn),
+        title: 'Show or hide the names of your fields and pictures on the sky',
+        onclick: () => {
+          namesOn = !namesOn;
+          try { localStorage.setItem(NAMES, namesOn ? '1' : '0'); } catch { /* fine */ }
+          bits.names.setAttribute('aria-pressed', String(namesOn));
+          hooks.showPictureNames?.(namesOn);
+          draw();
+        },
+      }, 'Names on the sky')),
     bits.status, bits.chips, bits.totals, bits.card,
     el('h3', { class: 'cov-head' }, 'In this view'), bits.view);
   const after = document.querySelector('#rigs-card');
