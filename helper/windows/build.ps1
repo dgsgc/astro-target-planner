@@ -61,6 +61,9 @@ if (-not $Build) {
 Set-Content -Path (Join-Path $Stage "VERSION") -Value $Version -Encoding ascii
 Set-Content -Path (Join-Path $Stage "BUILD") -Value $Build -Encoding ascii
 Copy-Item (Join-Path $Here "icon.ico") (Join-Path $Stage "icon.ico")
+# The licence and the third-party notices go beside the program (installer and Store copy).
+$Root = Split-Path (Split-Path $Here)
+Copy-Item (Join-Path $Root "LICENSE"), (Join-Path $Root "THIRD-PARTY-NOTICES.md") $Stage
 
 # Check the bundle runs before packing it: imports, then an offline self-test
 # (parse a plan, build the import_plan calls, match a filter to a wheel slot).

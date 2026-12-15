@@ -5,7 +5,7 @@ import { panelsToCover } from '../src/mosaic.js';
 import { shareHash, readShare } from '../src/share.js';
 import { zonedTime } from '../src/zone.js';
 
-const site = { lat: 51.48, lon: 0.33 };
+const site = { lat: 51.48, lon: 0 };
 const tz = 'Europe/London';
 const orion = { ra: 83.82, dec: -5.39 };
 const veil = { ra: 312.0, dec: 31.0 };

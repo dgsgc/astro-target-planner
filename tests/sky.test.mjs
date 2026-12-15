@@ -41,14 +41,14 @@ test('altitude: Polaris sits near the latitude, a star on the meridian at 90 −
 });
 
 test('a London night in late November', () => {
-  // Grays (51.48 N, 0.32 E), 29–30 Nov 2026. Almanac values: sunset about 15:55,
-  // astronomical dark from about 17:58, sunrise about 07:43 (all GMT).
+  // Greenwich (51.48 N, 0.00), 29–30 Nov 2026. Almanac values: sunset about 15:55,
+  // astronomical dark from about 17:59, sunrise about 07:44 (all GMT).
   const noon = new Date('2026-11-29T12:00:00Z');
-  const samples = nightSamples({ ra: 10.68, dec: 41.27, lat: 51.48, lon: 0.32, noon, step: 2 });
+  const samples = nightSamples({ ra: 10.68, dec: 41.27, lat: 51.48, lon: 0, noon, step: 2 });
   const n = nightSummary(samples, { minAlt: 30 });
-  nearTime(n.sunset, '2026-11-29T15:54Z', 4);
-  nearTime(n.sunrise, '2026-11-30T07:43Z', 4);
-  nearTime(n.darkStart, '2026-11-29T17:58Z', 6);
+  nearTime(n.sunset, '2026-11-29T15:55Z', 4);
+  nearTime(n.sunrise, '2026-11-30T07:44Z', 4);
+  nearTime(n.darkStart, '2026-11-29T17:59Z', 6);
   assert.equal(n.neverDark, false);
   // M31 crosses the meridian in the evening, nearly overhead (90 − 51.5 + 41.3 = 79.8°).
   near(n.meridian.alt, 79.8, 0.5);
@@ -58,7 +58,7 @@ test('a London night in late November', () => {
 
 test('a UK midsummer night never gets astronomically dark', () => {
   const noon = new Date('2026-06-21T11:00:00Z');
-  const n = nightSummary(nightSamples({ ra: 299.9, dec: 40.7, lat: 51.48, lon: 0.32, noon }), { minAlt: 30 });
+  const n = nightSummary(nightSamples({ ra: 299.9, dec: 40.7, lat: 51.48, lon: 0, noon }), { minAlt: 30 });
   assert.equal(n.neverDark, true);
   assert.equal(n.darkStart, null);
   assert.ok(n.usableHours > 0, 'Cygnus is usable in nautical darkness');

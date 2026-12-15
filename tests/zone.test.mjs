@@ -6,10 +6,10 @@ import { nearestZone, zoneParts, zoneOffset, zonedTime, siteNoon, zoneLabel, utc
 const zones = JSON.parse(readFileSync(new URL('../data/zones.json', import.meta.url))).zones;
 
 test('the nearest zone city to a site', () => {
-  assert.equal(nearestZone(zones, 51.48, 0.33), 'Europe/London');
-  // Kagga Kamma: nearest is Maseru, the same time as Johannesburg.
-  const kkro = nearestZone(zones, -32.74, 19.56);
-  assert.equal(zoneOffset(new Date('2026-12-02T12:00:00Z'), kkro), 120);
+  assert.equal(nearestZone(zones, 51.48, 0), 'Europe/London');
+  // Sutherland (SAAO): South African time, as Johannesburg.
+  const saao = nearestZone(zones, -32.38, 20.81);
+  assert.equal(zoneOffset(new Date('2026-12-02T12:00:00Z'), saao), 120);
   assert.equal(nearestZone(zones, -31.27, 149.06), 'Australia/Sydney');
   // Near a border the nearest city can be over it: Paranal (Chile) comes out
   // as Salta (Argentina). That's why a rig's zone can be picked by hand.

@@ -331,6 +331,9 @@ published by `.github/workflows/pages.yml` (the project page from `site/` at the
 - `helper/`: the Astro Plan Sender for Mac, the command-line `asiair-send` and the Plan Sender for Windows
   (`helper/windows/`). See [helper/README.md](helper/README.md).
 - `nina-plugin/`: the Mosaic Planner Bridge plugin for N.I.N.A.
+- `windows-app/`: how the Windows planner app in the Microsoft Store is packaged. See
+  [windows-app/README.md](windows-app/README.md).
+- `data/`: the planner's data files and their sources and licences. See [data/README.md](data/README.md).
 - `apple/`: the iPhone, iPad and Mac app (it shows the live planner page and adds the iCloud backup). See
   [apple/README.md](apple/README.md).
 
@@ -380,4 +383,5 @@ It's free. If it helps your imaging, you can [buy me a coffee](https://buymeacof
 ## Licence
 
 MIT: see [LICENSE](LICENSE). The planner, the Plan Senders and the N.I.N.A. plugin are all under it. Data and services
-from others keep their own licences (see Credits).
+from others keep their own licences: see Credits, [data/README.md](data/README.md) and
+[THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) (the software the Windows Plan Sender ships with).
