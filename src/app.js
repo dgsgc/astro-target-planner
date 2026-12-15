@@ -4961,13 +4961,13 @@ function renderBackup() {
   renderSafariTip();
 }
 
-// ---- inside the Astro Target Planner app (iPhone, iPad, Apple Silicon Mac) ----
-// The app (apple/ in this repository) keeps a backup in iCloud Drive and hands it to
+// ---- inside the Astro Target Planner app (iPhone, iPad, Apple Silicon Mac, Android) ----
+// The app (apple/ and android/ in this repository) keeps a backup (iCloud Drive, or Android’s own backup) and hands it to
 // the person's other devices. Before the first backup the page checks the copy in
 // iCloud, so a new, empty install can never write over plans made elsewhere.
 const plannerApp = window.webkit?.messageHandlers?.plannerApp;
 const inPlannerApp = !!plannerApp?.postMessage;
-const APP_DEVICE = { iphone: 'iPhone', ipad: 'iPad', mac: 'Mac' };
+const APP_DEVICE = { iphone: 'iPhone', ipad: 'iPad', mac: 'Mac', android: 'Android device' };
 let appPlace = '';         // 'icloud' or 'device', once the app has said
 let appPlatform = '';
 let appChecked = false;    // the copy in iCloud has been looked at
