@@ -236,6 +236,10 @@ there. It stores the panels and the first Light line; nothing moves until you st
   without solving it again. astrometry.net doesn't let web pages call it, so requests go through a small relay
   (`relay/`, a Cloudflare Worker) that passes on only the planner's requests and keeps nothing.
   astrometry.net has no way to delete a picture; you can only **Hide** it on its page there, signed in.
+- **Backup solver:** when astrometry.net is down (it can't be reached, won't take the picture or hasn't started
+  on it after a minute and a half) or can't find the field, the same copy goes to
+  [Steersman](https://solve.steersman.com)'s free solver instead, through the same relay. Steersman solves it in
+  memory and doesn't keep it. The picture's tooltip in Manage says which solver placed it.
 - **Hard pictures:** dense Milky Way mosaics of 20 panels or so, deep narrowband with the stars reduced, and
   batches of many pictures at once all solve this way. What helps:
   - **The object's name in the file name**, so the search starts in the right place.

@@ -8,6 +8,11 @@
 // another browser, every picture solved there shows as an outline; adding the
 // file again shows the picture itself, without solving it again.
 //
+// When astrometry.net is down (it can't be reached, won't take the picture or
+// hasn't started on it after a minute and a half) or can't find the field, the
+// same copy is sent to Steersman's free solver instead, also through the relay.
+// Steersman solves in memory and keeps nothing.
+//
 // Pictures are kept in this browser's IndexedDB (not in the planner's save file).
 
 import { readFits, readXisf, readFitsHeader, wcsFromHeader, wcsForPicture, wcsFootprint, pixelToSky, stretchToRgba } from './fits.js';
@@ -26,6 +31,8 @@ const SOLVE_TIMEOUT_MS = 10 * 60 * 1000;
 const PENDING_POLL_MS = 30 * 1000;
 const PENDING_GIVE_UP_MS = 24 * 3600 * 1000;
 const OUTLINE = '#3bb3a1';
+// How long astrometry.net may take to start on a picture before Steersman is tried.
+const ANET_START_MS = 90 * 1000;
 
 let A = null;
 let aladin = null;
@@ -399,6 +406,90 @@ async function checkPending() {
   watchPending();
 }
 
+// ---- Steersman, the backup solver --------------------------------------------
+
+/**
+ * A Steersman solution as the small header astrometry.net gives (what
+ * wcsForPicture takes): a TAN projection about the picture's centre, rows
+ * counted from the top. Checked against Steersman's own outline of the
+ * picture, so a change in its conventions shows up as "couldn't be read"
+ * rather than a picture in the wrong place.
+ */
+export function steersmanHeader(answer) {
+  const s = answer?.solution;
+  if (!s || !(s.focal_length_px > 0) || !(s.width > 0) || !(s.height > 0)) return null;
+  const scale = 206264.806 / s.focal_length_px / 3600;
+  const roll = (s.roll_deg * Math.PI) / 180;
+  const flip = s.parity === -1 ? -1 : 1;
+  const header = {
+    CTYPE1: 'RA---TAN', CTYPE2: 'DEC--TAN', CRVAL1: s.ra_deg, CRVAL2: s.dec_deg,
+    CRPIX1: s.width / 2 + 0.5, CRPIX2: s.height / 2 + 0.5,
+    CD1_1: flip * scale * Math.cos(roll), CD1_2: -scale * Math.sin(roll),
+    CD2_1: flip * scale * Math.sin(roll), CD2_2: scale * Math.cos(roll),
+    IMAGEW: s.width, IMAGEH: s.height,
+  };
+  const corner = answer.sky_footprint?.boundary?.[0];
+  const wcs = wcsFromHeader(header);
+  if (!wcs) return null;
+  if (corner) {
+    // The outline starts at the top-left corner of the picture.
+    const p = pixelToSky(wcs, 0.5, 0.5);
+    const off = Math.hypot((((p.ra - corner[0] + 540) % 360) - 180) * Math.cos((corner[1] * Math.PI) / 180), p.dec - corner[1]);
+    if (!(off < 0.02 * scale * Math.hypot(s.width, s.height))) return null;
+  }
+  return header;
+}
+
+/** Solve a copy with Steersman: its header, or null if it couldn't find the field. */
+async function steersmanSolve(blob) {
+  const fields = rigFields().filter((f) => f && f.width > 0);
+  const tries = [null];
+  if (fields.length) {
+    const min = Math.max(0.05, 0.5 * Math.min(...fields.map((f) => Math.min(f.width, f.height))));
+    const max = Math.min(150, 5 * Math.max(...fields.map((f) => Math.max(f.width, f.height))));
+    tries.unshift({ hints: { fov_width_deg: { min: Math.round(min * 1000) / 1000, max: Math.round(max * 100) / 100 } } });
+  }
+  for (const options of tries) {
+    for (let attempt = 0; ; attempt++) {
+      let res;
+      try {
+        res = await fetch(`${RELAY}/steersman/v1/solve`, {
+          method: 'POST', body: blob,
+          headers: { 'Content-Type': 'application/octet-stream', ...(options ? { 'X-Solver-Options': JSON.stringify(options) } : {}) },
+        });
+      } catch {
+        throw new Error('Neither astrometry.net nor the backup solver (Steersman) can be reached just now. Try again in a while.');
+      }
+      if (res.status === 429 && attempt < 3) { await wait(1000 * Math.min(15, Number(res.headers.get('Retry-After')) || 5)); continue; }
+      if (!res.ok) throw new Error(`The backup solver (Steersman) answered with an error (${res.status}). Try again in a while.`);
+      const answer = await res.json();
+      if (answer.outcome !== 'solved') break; // not found: try without hints
+      const header = steersmanHeader(answer);
+      if (!header) throw new Error('The backup solver’s plate solution couldn’t be read.');
+      return header;
+    }
+  }
+  return null;
+}
+
+/** Solve with Steersman and put the picture on the sky: true when it's placed. */
+async function solveWithSteersman(rec, copy) {
+  const solution = await steersmanSolve(copy);
+  if (!solution) return false;
+  const wcs = wcsForPicture(solution, rec.w, rec.h);
+  if (!wcs) throw new Error('The backup solver’s plate solution couldn’t be read.');
+  // An astrometry.net job still running for it is left alone: the account check skips it.
+  if (rec.solving?.jobId) hiddenJob(rec.solving.jobId);
+  Object.assign(rec, { wcs, solution, solvedBy: 'steersman', ...placeOf(wcs, rec.w, rec.h) });
+  delete rec.solving;
+  delete rec.solveBlob;
+  if (!images.includes(rec)) images.push(rec);
+  await saveImage(rec);
+  renderList();
+  drawOutlines();
+  return true;
+}
+
 // ---- the account: solved pictures from other browsers ------------------------
 
 let syncing = false;
@@ -418,6 +509,8 @@ async function syncAccount() {
         if (info.status !== 'success' || !info.calibration) continue;
         // Being solved from this browser: it's placed by checkPending.
         if (images.some((r) => r.solving && sameFile(r.fileName, info.original_filename))) continue;
+        // Placed here by the backup solver while astrometry.net was slow: keep that one.
+        if (images.some((r) => r.solvedBy && sameFile(r.fileName, info.original_filename))) { hiddenJob(jobId); continue; }
         const solution = await jobSolution(jobId);
         const w = Number(solution.IMAGEW);
         const h = Number(solution.IMAGEH);
@@ -797,7 +890,7 @@ function renderList() {
       onchange: () => saveImage(rec),
     });
     return el('li', { class: rec.shown ? '' : 'off' },
-      el('label', { class: 'image-name', title: rec.size ? `${rec.name} · ${rec.size} pixels${rec.jobId ? ' · solved by astrometry.net' : ''}` : rec.name },
+      el('label', { class: 'image-name', title: rec.size ? `${rec.name} · ${rec.size} pixels${rec.solvedBy === 'steersman' ? ' · solved by Steersman' : rec.jobId ? ' · solved by astrometry.net' : ''}` : rec.name },
         el('input', {
           type: 'checkbox', checked: rec.shown, 'aria-label': `Show ${rec.name}`,
           onchange: (e) => { rec.shown = e.target.checked; saveImage(rec); refreshVisible(); renderList(); },
@@ -858,7 +951,23 @@ async function addFile(file, count) {
     popStep(1, { solving: true, thumb });
     const copy = await read.solveCopy();
     const [hint, ...next] = await searchesFor(read, file.name);
-    const subid = await submit(copy, file.name, hint);
+    let subid;
+    try { subid = await submit(copy, file.name, hint); } catch (err) {
+      if (/doesn’t know that key/.test(err.message)) throw err;
+      // astrometry.net is down: the backup solver instead.
+      popStep(2, { solving: true });
+      const rec = { ...base, wcs: null };
+      let placed = false;
+      try { placed = await solveWithSteersman(rec, copy); } catch { /* reported below */ }
+      if (!placed) throw err;
+      popStep(3, { solving: true });
+      goTo(rec.ra, rec.dec, (rec.fov || 1) * 1.3);
+      refreshVisible();
+      skyMoved();
+      message(`astrometry.net couldn’t be reached, so ${rec.name} was solved by Steersman instead.`);
+      popDone();
+      return;
+    }
     // Kept as "solving" from here on, so it isn't lost if the page is closed.
     const rec = { ...base, wcs: null, solving: { subid, jobId: null, hint: !!hint, next, started: Date.now() }, ...(next.length ? { solveBlob: copy } : {}) };
     images.push(rec);
@@ -866,12 +975,25 @@ async function addFile(file, count) {
     renderList();
     popStep(2, { solving: true });
     watched.add(rec.id);
+    let backup = '';
     try {
       const start = Date.now();
       let errors = 0;
+      let triedBackup = false;
+      // astrometry.net down, slow to start or not finding it: try Steersman once.
+      const tryBackup = async () => {
+        if (triedBackup) return false;
+        triedBackup = true;
+        try { return await solveWithSteersman(rec, copy); } catch { return false; }
+      };
       for (;;) {
         await wait(5000);
         if (!images.includes(rec)) { popClose(); return; } // removed meanwhile
+        if (!rec.solving) break; // placed meanwhile
+        if (!rec.solving.jobId && Date.now() - start > ANET_START_MS && await tryBackup()) {
+          backup = `astrometry.net hadn’t started on ${rec.name}, so it was solved by Steersman instead.`;
+          break;
+        }
         if (Date.now() - start > SOLVE_TIMEOUT_MS) {
           popLater(`astrometry.net is taking a long time over ${file.name}. It’s in Your images as “solving”, and goes on the sky by itself once it’s found (while the planner is open, now or later).`);
           return;
@@ -879,11 +1001,17 @@ async function addFile(file, count) {
         let result;
         try { result = await checkSolving(rec); errors = 0; } catch (err) {
           if (++errors < 4) continue;
+          if (await tryBackup()) { backup = `astrometry.net stopped answering, so ${rec.name} was solved by Steersman instead.`; break; }
           popLater(`${err.message} ${file.name} stays in Your images as “solving” and is checked again later.`);
           return;
         }
         if (result === 'waiting') continue;
-        if (result === 'failed') { dropSolving(rec); throw new Error(rec.solving.failure); }
+        if (result === 'failed') {
+          const failure = rec.solving.failure;
+          if (await tryBackup()) { backup = `astrometry.net couldn’t find ${rec.name}, but Steersman did.`; break; }
+          dropSolving(rec);
+          throw new Error(failure);
+        }
         break;
       }
     } finally {
@@ -894,7 +1022,7 @@ async function addFile(file, count) {
     goTo(rec.ra, rec.dec, (rec.fov || 1) * 1.3);
     refreshVisible();
     skyMoved();
-    message('');
+    message(backup);
     popDone();
   } finally {
     // The card keeps its own copy of the address until it closes.
