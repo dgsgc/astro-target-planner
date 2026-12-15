@@ -200,6 +200,7 @@ export function setupCoverage(h) {
   const folder = el('input', { type: 'file', hidden: true, multiple: true, webkitdirectory: true });
   const file = el('input', { type: 'file', hidden: true, accept: '.json,application/json' });
   bits.status = el('p', { class: 'hint cov-status' });
+  bits.report = el('div', { class: 'cov-report' });
   bits.chips = el('div', { class: 'cov-chips' });
   bits.totals = el('div', { class: 'cov-totals' });
   bits.view = el('ul', { class: 'list cov-list' });
@@ -231,7 +232,7 @@ export function setupCoverage(h) {
           draw();
         },
       }, 'Names on the sky')),
-    bits.status, bits.chips, bits.totals, bits.card,
+    bits.status, bits.report, bits.chips, bits.totals, bits.card,
     el('h3', { class: 'cov-head' }, 'In this view'), bits.view);
   const after = document.querySelector('#rigs-card');
   after.after(card);
@@ -266,23 +267,48 @@ export function setupCoverage(h) {
 
 let sending = false;
 let tiffs = [];
+// A picture's name, short enough for a list (the full name in its tooltip).
+const shortName = (name) => {
+  const s = String(name).replace(/\.[a-z0-9]+$/i, '').replace(/_/g, ' ');
+  return s.length > 42 ? `${s.slice(0, 40)}…` : s;
+};
+const nameList = (names) => el('ul', { class: 'cov-names' }, ...names.map((n) => el('li', { title: n }, shortName(n))));
+const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+
 async function sendPictures(pics) {
   if (sending) { status('Still working through the last folder of pictures: wait for it to finish, then pick again.', true); return; }
   if (!hooks.addPictureFolder) return;
   sending = true;
-  const before = fields.length ? bits.status.textContent.replace(/\.$/, '.') : '';
-  const note = (p) => status(`${before ? `${before} ` : ''}Pictures: ${p.done} of ${p.total} sent to be solved${p.skipped ? `, ${p.skipped} already in Your images` : ''}${p.waiting ? ' (waiting for astrometry.net to finish some)' : ''}. They go on the sky as they’re solved; keep the planner open.`);
+  bits.report.replaceChildren();
+  const note = (p) => {
+    const line = p.retrying
+      ? `astrometry.net was busy for some pictures: trying those again in a minute.`
+      : `Sending pictures to be solved: ${p.done} of ${p.total}${p.waiting ? ', waiting for astrometry.net to finish some' : ''}.`;
+    bits.report.replaceChildren(el('p', { class: 'cov-line' }, line), el('p', { class: 'hint' }, 'Keep the planner open. Pictures go on the sky as they’re solved.'));
+  };
   try {
     const r = await hooks.addPictureFolder(pics, note);
-    const bits2 = [];
-    if (r.added) bits2.push(`${r.added} picture${r.added === 1 ? '' : 's'} added (solving ones go on the sky by themselves)`);
-    if (r.skipped) bits2.push(`${r.skipped} already in Your images`);
-    if (tiffs.length) bits2.push(`${tiffs.length} TIFF file${tiffs.length === 1 ? '' : 's'} left out (a browser can’t read TIFF: save as JPEG): ${tiffs.join(', ')}`);
-    if (r.tooBig.length) bits2.push(`${r.tooBig.length} too big for a browser (over 150 MB: export a 4000–6000 px JPEG): ${r.tooBig.join(', ')}`);
-    if (r.stopped) bits2.push('stopped: astrometry.net can’t be reached just now. Pick the folder again later: pictures already added are skipped');
-    else if (r.failed.length) bits2.push(`not added: ${r.failed.map((s) => s.replace(/\.$/, '')).join('; ')}`);
-    const said = bits2.join('. ');
-    status(`${before ? `${before} ` : ''}${said.charAt(0).toUpperCase()}${said.slice(1)}.`, r.failed.length > 0 || r.tooBig.length > 0);
+    const parts = [];
+    const head = [];
+    if (r.added) head.push(`${plural(r.added, 'picture')} added: ${r.placed} on the sky${r.solving ? `, ${r.solving} still being solved (they go on the sky by themselves)` : ''}.`);
+    if (r.skipped) head.push(`${plural(r.skipped, 'picture')} already in Your images.`);
+    if (!head.length) head.push('No pictures added.');
+    parts.push(el('p', { class: 'cov-line' }, head.join(' ')));
+    const group = (title, advice, names) => el('details', { class: 'cov-group' },
+      el('summary', {}, title), advice ? el('p', { class: 'hint' }, advice) : null, nameList(names));
+    const busy = r.failed.filter((f) => f.kind === 'busy');
+    const key = r.failed.filter((f) => f.kind === 'key');
+    const unreadable = r.failed.filter((f) => f.kind === 'unreadable');
+    const other = r.failed.filter((f) => f.kind === 'other');
+    if (key.length) parts.push(el('p', { class: 'cov-warn' }, 'Add your astrometry.net key under Your images → Manage, then pick the folder again.'));
+    if (busy.length) parts.push(group(`${plural(busy.length, 'picture')} not solved: astrometry.net was busy`, 'Pick the folder again later. Pictures already added are skipped, so only these are tried.', busy.map((f) => f.name)));
+    if (r.stopped && !key.length) parts.push(el('p', { class: 'cov-warn' }, `Stopped: astrometry.net can’t be reached just now${r.notTried ? `, so ${plural(r.notTried, 'picture')} weren’t tried` : ''}. Pick the folder again later.`));
+    if (r.tooBig.length) parts.push(group(`${plural(r.tooBig.length, 'picture')} too big for a browser`, 'Over 150 MB. Export a JPEG about 4000–6000 px across and add that.', r.tooBig));
+    if (unreadable.length) parts.push(group(`${plural(unreadable.length, 'picture')} couldn’t be opened`, 'Save a JPEG about 4000 px across and add that.', unreadable.map((f) => f.name)));
+    if (tiffs.length) parts.push(group(`${plural(tiffs.length, 'TIFF file')} left out`, 'A browser can’t read TIFF. Save them as JPEG.', tiffs));
+    if (other.length) parts.push(el('details', { class: 'cov-group' }, el('summary', {}, `${plural(other.length, 'picture')} not added`),
+      el('ul', { class: 'cov-names' }, ...other.map((f) => el('li', { title: f.name }, `${shortName(f.name)}: ${f.why.replace(/\.$/, '')}`)))));
+    bits.report.replaceChildren(...parts);
   } finally { sending = false; }
 }
 

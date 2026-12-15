@@ -828,3 +828,10 @@ a:hover { text-decoration-thickness: 2px; }
 .cov-bar { display: grid; grid-template-columns: 4.5em 1fr auto; gap: 8px; align-items: center; font-size: 13px; font-variant-numeric: tabular-nums; }
 .cov-track { height: 7px; border-radius: 4px; background: var(--line); overflow: hidden; }
 .cov-track span { display: block; height: 100%; background: var(--accent); }
+.cov-report { display: flex; flex-direction: column; gap: 4px; margin-top: 6px; font-size: 13px; }
+.cov-report:empty { display: none; }
+.cov-line { margin: 0; }
+.cov-report p.cov-warn { margin: 0; }
+.cov-group summary { cursor: pointer; color: var(--warn); }
+.cov-group .hint { margin: 2px 0 2px 14px; }
+.cov-names { margin: 2px 0 4px; padding-left: 28px; color: var(--muted); font-size: 12px; }

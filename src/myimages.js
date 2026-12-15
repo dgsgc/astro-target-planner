@@ -1075,11 +1075,13 @@ export const FOLDER_PICTURE_MAX = 150 * 1024 * 1024;
 const FOLDER_IN_FLIGHT = 4;
 
 /**
- * Adds finished pictures from a folder to Your images. progress({ done, total, added, skipped, failed, waiting })
- * is called as it goes. Resolves with { added, skipped, failed: ["name: why"], tooBig: [names] }.
+ * Adds finished pictures from a folder to Your images. progress({ done, total, added, skipped, failed, waiting, retrying })
+ * is called as it goes. Resolves with { added, skipped, tooBig: [names], failed: [{ name, why, kind }], stopped, solving, placed }.
+ * kind: 'busy' (astrometry.net down or overloaded; worth trying later), 'key', 'unreadable' or 'other'.
+ * Pictures that failed because astrometry.net was busy are tried once more at the end.
  */
 export async function addPictureFolder(files, progress = () => {}) {
-  const out = { added: 0, skipped: 0, failed: [], tooBig: [] };
+  const out = { added: 0, skipped: 0, failed: [], tooBig: [], stopped: false };
   const todo = [];
   for (const f of files) {
     if (images.some((r) => sameFile(r.fileName, f.name) && (r.wcs || r.solving || Number.isFinite(r.ra)))) out.skipped++;
@@ -1088,58 +1090,91 @@ export async function addPictureFolder(files, progress = () => {}) {
   }
   const total = todo.length;
   let done = 0;
-  const tell = (waiting = false) => progress({ done, total, added: out.added, skipped: out.skipped, failed: out.failed.length, waiting });
+  let retrying = false;
+  const tell = (waiting = false) => progress({ done, total, added: out.added, skipped: out.skipped, failed: out.failed.length, waiting, retrying });
   if (todo.length && !prefs.key) {
-    out.failed.push(`${todo.length} picture${todo.length === 1 ? '' : 's'}: add your astrometry.net key under Your images → Manage to have them solved`);
+    out.failed.push(...todo.map((f) => ({ name: f.name, why: 'no astrometry.net key', kind: 'key' })));
     return out;
   }
-  for (const file of todo) {
-    tell();
+  const kindOf = (err, why) => (err instanceof RangeError || /memory|allocation|couldn’t be opened|too big/i.test(why) ? 'unreadable'
+    : /doesn’t know that key/.test(why) ? 'key'
+      : /can’t be reached|connection|answered with an error \(5\d\d\)|busy|timed? ?out/i.test(why) ? 'busy' : 'other');
+  const addOne = async (file) => {
     // Wait while astrometry.net has its share already.
     while (images.filter((r) => r.solving && Date.now() - r.solving.started < 20 * 60 * 1000).length >= FOLDER_IN_FLIGHT) {
       tell(true);
       await wait(5000);
       await checkPending();
     }
-    try {
-      const read = await readImageFile(file);
-      const base = { id: newId(), shown: true, opacity: 1, added: Date.now(), ...read };
-      for (const k of ['solveCopy', 'pcl', 'shrink', 'place']) delete base[k];
-      if (read.wcs || read.avm) {
-        const rec = read.wcs ? { ...base, ...placeOf(read.wcs, read.w, read.h) } : { ...base, ra: read.avm.ra, dec: read.avm.dec, fov: read.avm.fov };
-        images.push(rec);
-        await saveImage(rec);
-      } else {
-        const copy = await read.solveCopy();
-        const [hint, ...next] = await searchesFor(read, file.name);
-        let subid = null;
-        try { subid = await submit(copy, file.name, hint); } catch (err) {
-          if (/doesn’t know that key/.test(err.message)) throw err;
-          // astrometry.net is down: the backup solver instead.
-          const rec = { ...base, wcs: null };
-          if (!(await solveWithSteersman(rec, copy).catch(() => false))) throw err;
-        }
-        if (subid != null) {
-          const rec = { ...base, wcs: null, solving: { subid, jobId: null, hint: !!hint, next, started: Date.now() }, ...(next.length ? { solveBlob: copy } : {}) };
-          images.push(rec);
-          await saveImage(rec);
-        }
-      }
-      out.added++;
-      out.downInARow = 0;
-    } catch (err) {
-      const why = err instanceof RangeError || /memory|allocation/i.test(String(err)) ? 'too big for this browser to read' : (err.message || String(err));
-      out.failed.push(`${file.name}: ${why}`);
-      if (/doesn’t know that key/.test(why)) break;
-      // astrometry.net down and the backup solver not finding them either: stop, rather than fail every picture.
-      out.downInARow = /can’t be reached|connection/.test(why) ? (out.downInARow || 0) + 1 : 0;
-      if (out.downInARow >= 3) { out.stopped = true; break; }
+    const read = await readImageFile(file);
+    const base = { id: newId(), shown: true, opacity: 1, added: Date.now(), ...read };
+    for (const k of ['solveCopy', 'pcl', 'shrink', 'place']) delete base[k];
+    if (read.wcs || read.avm) {
+      const rec = read.wcs ? { ...base, ...placeOf(read.wcs, read.w, read.h) } : { ...base, ra: read.avm.ra, dec: read.avm.dec, fov: read.avm.fov };
+      images.push(rec);
+      await saveImage(rec);
+      return;
     }
-    done++;
-    renderList();
-    drawOutlines();
-    refreshVisible();
+    const copy = await read.solveCopy();
+    const [hint, ...next] = await searchesFor(read, file.name);
+    let subid = null;
+    try { subid = await submit(copy, file.name, hint); } catch (err) {
+      if (/doesn’t know that key/.test(err.message)) throw err;
+      // astrometry.net is down: the backup solver instead.
+      const rec = { ...base, wcs: null };
+      if (!(await solveWithSteersman(rec, copy).catch(() => false))) throw err;
+    }
+    if (subid != null) {
+      const rec = { ...base, wcs: null, solving: { subid, jobId: null, hint: !!hint, next, started: Date.now() }, ...(next.length ? { solveBlob: copy } : {}) };
+      images.push(rec);
+      await saveImage(rec);
+    }
+  };
+  const run = async (list) => {
+    const failed = [];
+    let downInARow = 0;
+    for (const file of list) {
+      tell();
+      try {
+        await addOne(file);
+        out.added++;
+        downInARow = 0;
+      } catch (err) {
+        const why = err.message || String(err);
+        const kind = kindOf(err, why);
+        failed.push({ name: file.name, why, kind, file });
+        if (kind === 'key') { out.stopped = true; break; }
+        // astrometry.net down and the backup solver not finding them either: stop, rather than fail every picture.
+        downInARow = kind === 'busy' ? downInARow + 1 : 0;
+        if (downInARow >= 3) { out.stopped = true; break; }
+      }
+      done++;
+      renderList();
+      drawOutlines();
+      refreshVisible();
+    }
+    return failed;
+  };
+  let failed = await run(todo);
+  // astrometry.net was busy for some: give it a minute, then once more.
+  const busy = failed.filter((f) => f.kind === 'busy');
+  if (busy.length && !out.stopped) {
+    retrying = true;
+    tell(true);
+    await wait(60 * 1000);
+    done -= busy.length;
+    const again = await run(busy.map((f) => f.file));
+    failed = [...failed.filter((f) => f.kind !== 'busy'), ...again];
   }
+  out.failed = failed.map(({ name, why, kind }) => ({ name, why, kind }));
+  if (out.stopped) {
+    const tried = new Set([...todo.slice(0, done).map((f) => f.name), ...out.failed.map((f) => f.name)]);
+    out.notTried = todo.filter((f) => !tried.has(f.name)).length;
+  }
+  const names = new Set(todo.map((f) => f.name.toLowerCase()));
+  const mine = images.filter((r) => names.has(String(r.fileName).toLowerCase()));
+  out.solving = mine.filter((r) => r.solving).length;
+  out.placed = mine.filter((r) => !r.solving).length;
   watchPending();
   tell();
   return out;
