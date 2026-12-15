@@ -211,9 +211,9 @@ export function setupCoverage(h) {
     el('div', { class: 'card-head' },
       el('h2', {}, 'What I’ve imaged'),
       el('span', { class: 'cov-test', title: 'Only you see this: it’s being tried out' }, 'Test')),
-    el('p', { class: 'hint' }, 'Every field you’ve shot, with its hours, read from your light frames’ headers. Nothing is uploaded.'),
+    el('p', { class: 'hint' }, 'Every field you’ve shot, with its hours, read from your light frames’ headers (nothing is uploaded), and your finished pictures from Your images. A folder of finished pictures is plate-solved through astrometry.net with your key, a few at a time.'),
     el('div', { class: 'row' },
-      el('button', { type: 'button', class: 'small', onclick: () => folder.click(), title: 'Pick the folder your light frames are in (sub-folders too). Only the start of each file is read.' }, 'Read an image folder…'),
+      el('button', { type: 'button', class: 'small', onclick: () => folder.click(), title: 'Pick a folder (sub-folders too). Light frames: only the start of each file is read. Finished pictures (JPEG, PNG, TIFF) go to Your images and are plate-solved.' }, 'Read an image folder…'),
       el('button', { type: 'button', class: 'ghost small', onclick: () => file.click(), title: 'A field list written by Astro Session Downloader' }, 'Open field list…'),
       bits.clear, folder, file),
     bits.status, bits.chips, bits.totals, bits.card,
@@ -222,10 +222,14 @@ export function setupCoverage(h) {
   after.after(card);
 
   folder.addEventListener('change', async () => {
-    const list = [...folder.files].filter((f) => /\.(fits?|fts)$/i.test(f.name) && !/^\._/.test(f.name));
+    const all = [...folder.files].filter((f) => !/^\._/.test(f.name));
     folder.value = '';
-    if (!list.length) { status('No FITS files in that folder.', true); return; }
-    await readFolder(list);
+    const frames = all.filter((f) => /\.(fits?|fts)$/i.test(f.name));
+    const pics = all.filter((f) => /\.(jpe?g|png|tiff?)$/i.test(f.name));
+    if (!frames.length && !pics.length) { status('No FITS frames or pictures (JPEG, PNG, TIFF) in that folder.', true); return; }
+    // Light frames first (seconds), then the pictures go to Your images to be solved (minutes each).
+    if (frames.length) await readFolder(frames);
+    if (pics.length) await sendPictures(pics);
   });
   file.addEventListener('change', async () => {
     const f = file.files[0];
@@ -242,6 +246,26 @@ export function setupCoverage(h) {
     } catch (err) { status(err.message || String(err), true); }
   });
   refresh();
+}
+
+let sending = false;
+async function sendPictures(pics) {
+  if (sending) { status('Still working through the last folder of pictures: wait for it to finish, then pick again.', true); return; }
+  if (!hooks.addPictureFolder) return;
+  sending = true;
+  const before = fields.length ? bits.status.textContent.replace(/\.$/, '.') : '';
+  const note = (p) => status(`${before ? `${before} ` : ''}Pictures: ${p.done} of ${p.total} sent to be solved${p.skipped ? `, ${p.skipped} already in Your images` : ''}${p.waiting ? ' (waiting for astrometry.net to finish some)' : ''}. They go on the sky as they’re solved; keep the planner open.`);
+  try {
+    const r = await hooks.addPictureFolder(pics, note);
+    const bits2 = [];
+    if (r.added) bits2.push(`${r.added} picture${r.added === 1 ? '' : 's'} added (solving ones go on the sky by themselves)`);
+    if (r.skipped) bits2.push(`${r.skipped} already in Your images`);
+    if (r.tooBig.length) bits2.push(`${r.tooBig.length} too big for a browser (over 150 MB: export a 4000–6000 px JPEG): ${r.tooBig.join(', ')}`);
+    if (r.stopped) bits2.push('stopped: astrometry.net can’t be reached just now. Pick the folder again later: pictures already added are skipped');
+    else if (r.failed.length) bits2.push(`not added: ${r.failed.map((s) => s.replace(/\.$/, '')).join('; ')}`);
+    const said = bits2.join('. ');
+    status(`${before ? `${before} ` : ''}${said.charAt(0).toUpperCase()}${said.slice(1)}.`, r.failed.length > 0 || r.tooBig.length > 0);
+  } finally { sending = false; }
 }
 
 async function readFolder(list) {

@@ -108,4 +108,7 @@ test('a finished picture’s name can give its hours', () => {
   assert.equal(hoursFromName('M31 100h.jpg'), 100);
   assert.equal(hoursFromName('NGC 7000 12.5 hours.png'), 12.5);
   assert.equal(hoursFromName('Coal Sack 20 panel.jpg'), null);
+  assert.equal(hoursFromName('Alpha_centauri_069x120sec_6480s_2026-05-02_2115_paneled_mosaic_final.png'), 1.8);
+  assert.equal(hoursFromName('Carina_MonsterMosaic_527x600sec_311100s_drizzle-1-0x.png'), 86.4);
+  assert.equal(hoursFromName('Comet 30s.png'), null);
 });
