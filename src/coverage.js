@@ -192,17 +192,51 @@ export function fieldsFromSubs(subs) {
   });
 }
 
+/**
+ * Fields of the same rig and target that are really one: a meridian flip turns
+ * the frame half round, and a frame that wasn't plate-solved only knows where
+ * the mount thought it was (often a fifth of a field out). Their nights are
+ * added together; a solved field's outline wins.
+ */
+export function mergeFields(list) {
+  const out = [];
+  const sameAngle = (a, b) => a == null || b == null || Math.abs(((a - b) % 180 + 270) % 180 - 90) < 6;
+  for (const f of [...list].sort((a, b) => Number(b.solved) - Number(a.solved))) {
+    const side = Math.min(f.w || 1, f.h || 1);
+    const g = out.find((x) => x.rig === f.rig && x.target === f.target && sameAngle(x.angle, f.angle)
+      && separation(x.ra, x.dec, f.ra, f.dec) < side * (x.solved && f.solved ? 0.1 : 0.3) + 1e-6);
+    if (!g) { out.push({ ...f, nights: structuredClone(f.nights) }); continue; }
+    for (const [n, byF] of Object.entries(f.nights)) {
+      g.nights[n] ??= {};
+      for (const [k, [subs, s]] of Object.entries(byF)) {
+        const have = g.nights[n][k] ?? [0, 0];
+        g.nights[n][k] = [have[0] + subs, have[1] + s];
+      }
+    }
+  }
+  return out;
+}
+
 /** Checks a coverage file (from ASD or saved here) and returns its fields, or throws. */
 export function parseCoverage(json) {
   const d = typeof json === 'string' ? JSON.parse(json) : json;
   if (!d || d.format !== 'atp-coverage' || !Array.isArray(d.fields)) throw new Error('This isn’t a field list from Astro Session Downloader (format atp-coverage).');
-  return d.fields.filter((f) => Number.isFinite(f?.ra) && Number.isFinite(f?.dec) && f.nights && typeof f.nights === 'object')
+  // A field with no rig name is named after its camera and focal length (within 2% counts as the same).
+  const rigs = [];
+  const rigOf = (f) => {
+    if (str(f.rig)) return str(f.rig);
+    const focal = Number(f.focal_mm) || null;
+    let r = rigs.find((x) => x.camera === str(f.camera) && (x.focal === focal || (x.focal && focal && Math.abs(x.focal - focal) <= x.focal * 0.02)));
+    if (!r) { r = { camera: str(f.camera), focal, label: rigLabel({ camera: str(f.camera), focal_mm: focal, creator: '' }) }; rigs.push(r); }
+    return r.label;
+  };
+  return mergeFields(d.fields.filter((f) => Number.isFinite(f?.ra) && Number.isFinite(f?.dec) && f.nights && typeof f.nights === 'object')
     .map((f) => ({
-      ...f, rig: str(f.rig) || 'Unknown rig', target: str(f.target) || 'Unnamed',
+      ...f, rig: rigOf(f), target: str(f.target) || 'Unnamed',
       // An unsolved ASIAIR frame's own camera angle (ROTATOR), as the ASIAIR shows it, is a guide to the angle.
       angle: Number.isFinite(f.angle) ? f.angle : Number.isFinite(f.asiair_angle) ? asiairToPa(f.asiair_angle) : null,
       nights: Object.fromEntries(Object.entries(f.nights).map(([n, byF]) => [n, Object.fromEntries(Object.entries(byF || {}).map(([k, v]) => [filterName(k), v]))])),
-    }));
+    })));
 }
 
 /**

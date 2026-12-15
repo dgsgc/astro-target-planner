@@ -90,3 +90,16 @@ test('a field list from Astro Session Downloader is checked', () => {
   assert.deepEqual(Object.keys(asiair.nights['2026-09-01']), ['Ha']);
   assert.throws(() => parseCoverage({ fields: [] }));
 });
+
+test('a field list joins a flipped frame and the mount’s own position for the same field', () => {
+  const night = (n) => ({ [n]: { Ha: [1, 300] } });
+  const list = parseCoverage({ format: 'atp-coverage', version: 1, fields: [
+    { rig: '', camera: 'ZWO ASI533MM Pro', focal_mm: 715, target: 'IC 5070', ra: 312.64556, dec: 44.34882, angle: 87.32, w: 0.906, h: 0.906, solved: true, nights: night('2026-09-01') },
+    { rig: '', camera: 'ZWO ASI533MM Pro', focal_mm: 713, target: 'IC 5070', ra: 312.88605, dec: 44.45861, angle: null, asiair_angle: 93, w: 0.906, h: 0.906, solved: false, nights: night('2026-09-02') },
+    { rig: '', camera: 'ZWO ASI533MM Pro', focal_mm: 715, target: 'IC 5070', ra: 312.646, dec: 44.349, angle: 267.4, w: 0.906, h: 0.906, solved: true, nights: night('2026-09-02') },
+  ] });
+  assert.equal(list.length, 1);
+  assert.equal(list[0].rig, 'ASI533MM Pro · 715 mm');
+  assert.equal(list[0].solved, true);
+  assert.deepEqual(list[0].nights['2026-09-02'].Ha, [2, 600]);
+});
