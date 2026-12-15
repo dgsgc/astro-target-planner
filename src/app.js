@@ -11,6 +11,7 @@ import { nearestZone, validZone, siteNoon, zoneLabel, zoneParts, zonedTime, utcT
 import { typeText, sizeText, distanceText, otherNames, wikiTitles, infoLinks, simbadLookup, sdssLookup, wikiPage } from './info.js';
 import { nightSamples, nightSummary, darkness, moonIllumination, moonWaxing, moonPosition, crossings, altAz, hourAngle, floorAt, raDecAt, toJ2000, fromJ2000 } from './sky.js';
 import { parseHorizon, stellariumOptions, horizonRange } from './horizon.js';
+import { canTrace, openTrace } from './traceview.js';
 import { finishPlan, monthHours, bestMonths } from './season.js';
 import { shareHash, readShare } from './share.js';
 import { startTour } from './tour.js';
@@ -929,6 +930,22 @@ function setupHorizonPicker() {
   const input = $('#rig-horizon-file');
   $('#rig-horizon-load').addEventListener('click', () => input.click());
   $('#rig-horizon-clear').addEventListener('click', () => { formHorizon = null; showFormHorizon(); });
+  // Phones and tablets: trace the skyline with the phone's compass and tilt.
+  const trace = $('#rig-horizon-trace');
+  trace.hidden = !canTrace();
+  trace.addEventListener('click', async () => {
+    const form = $('#rig-form');
+    const lat = parseFloat(form.elements.lat.value);
+    const lon = parseFloat(form.elements.lon.value);
+    const info = $('#rig-horizon-info');
+    try {
+      const got = await openTrace(Number.isFinite(lat) && Number.isFinite(lon) ? { lat, lon } : null);
+      if (got) { formHorizon = got; showFormHorizon(); }
+    } catch (err) {
+      info.textContent = err.message || String(err);
+      info.classList.add('warn');
+    }
+  });
   input.addEventListener('change', async () => {
     const files = [...input.files];
     input.value = '';
