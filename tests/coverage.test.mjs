@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { fromFileName, nightOf, subFromHeader, fieldsFromSubs, fieldTotals, shortPanels, panelOf, parseCoverage, filterName } from '../src/coverage.js';
+import { fromFileName, nightOf, subFromHeader, fieldsFromSubs, fieldTotals, shortPanels, panelOf, parseCoverage, filterName, hoursFromName } from '../src/coverage.js';
 
 const close = (a, b, tol = 0.01) => assert.ok(Math.abs(a - b) < tol, `${a} vs ${b}`);
 
@@ -102,4 +102,10 @@ test('a field list joins a flipped frame and the mount’s own position for the 
   assert.equal(list[0].rig, 'ASI533MM Pro · 715 mm');
   assert.equal(list[0].solved, true);
   assert.deepEqual(list[0].nights['2026-09-02'].Ha, [2, 600]);
+});
+
+test('a finished picture’s name can give its hours', () => {
+  assert.equal(hoursFromName('M31 100h.jpg'), 100);
+  assert.equal(hoursFromName('NGC 7000 12.5 hours.png'), 12.5);
+  assert.equal(hoursFromName('Coal Sack 20 panel.jpg'), null);
 });

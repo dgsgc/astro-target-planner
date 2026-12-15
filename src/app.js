@@ -20,7 +20,7 @@ import { nameIndex, findLocal, sesameQueries, squash, catalogueName } from './se
 import { mapFilters, ALIASES, filterKey } from './filters.js';
 import { loadGases, findEntry, kindOf, gasProfile, filterAdvice, surveyHa, surveyLines, surveyDust, galacticLat, lineMeasurable, loadHotStars, hottestStar, starRadius, fitsImage, lineShades, SURE_TEXT } from './gases.js';
 import { encodeHand } from './handoff.js';
-import { setupMyImages, attachSky, restackImages, skyMoved, isPictureLayer, showPictures, placePictures, namesFromPicture } from './myimages.js';
+import { setupMyImages, attachSky, restackImages, skyMoved, isPictureLayer, showPictures, placePictures, namesFromPicture, solvedPictures, onPicturesChanged } from './myimages.js';
 import {
   CAMERAS, TELESCOPES, REDUCERS, GUIDE_SCOPES, GUIDE_CAMERAS,
   allCameras, cameraNamed, telescopeNamed, reducerNamed, guideScopeNamed, guideScale, currentCameraName,
@@ -5242,6 +5242,8 @@ setupCoverage({
     aladin.setFoV(Math.min(180, Math.max(0.05, fov)));
   },
   confirm: (text) => askUser({ title: 'Forget the fields?', text, ok: 'Forget', danger: true }),
+  pictures: solvedPictures,
+  onPicturesChanged,
   findTarget: (name) => state.targets.find((t) => progressKey(t.name) === progressKey(name.replace(/(_\d+-\d+|\s+Panel\s+\d+)$/i, ''))) ?? null,
   openTarget: (t) => { state.selectedId = t.id; editorOpen = true; changed(); frameTarget(t); },
   planField: (name, f) => {

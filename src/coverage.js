@@ -300,3 +300,9 @@ export const hours = (s) => {
   const h = s / 3600;
   return h >= 10 ? `${Math.round(h)} h` : `${(Math.round(h * 10) / 10).toFixed(1)} h`;
 };
+
+/** Hours a finished picture's file name gives ("M31 100h", "NGC 7000 12.5 hours"), or null. */
+export function hoursFromName(name) {
+  const m = str(name).match(/(?:^|[\s_\-(])(\d+(?:\.\d+)?)\s*(?:h|hr|hrs|hours?)(?=$|[\s_\-).])/i);
+  return m ? Number(m[1]) : null;
+}

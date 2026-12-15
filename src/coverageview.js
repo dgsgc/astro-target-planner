@@ -5,13 +5,16 @@
 
 import { readFitsHeader } from './fits.js';
 import { frameCorners, normRa, separation } from './mosaic.js';
-import { subFromHeader, fieldsFromSubs, parseCoverage, fieldTotals, shortPanels, panelOf, hours } from './coverage.js';
+import { subFromHeader, fieldsFromSubs, parseCoverage, fieldTotals, shortPanels, panelOf, hours, hoursFromName } from './coverage.js';
 
 const FLAG = 'atp-coverage';
 const STORE = 'atp-coverage-data';
 const COLOURS = ['#f2c14e', '#e85d8a', '#5b8ff0', '#3bb3a1', '#b07cf0', '#f2802e', '#9bd35a', '#e0e0e0'];
 const FILTER_ORDER = ['Ha', 'OIII', 'SII', 'L', 'R', 'G', 'B', 'OSC', 'None'];
 const FILTER_LABEL = { Ha: 'Hα', None: 'No filter' };
+// Finished pictures solved under Your images: their own outline, hours only if the file name says.
+const PICS = 'Finished pictures';
+const PICS_COLOUR = '#d8dde6';
 
 export function coverageOn() {
   try {
@@ -42,6 +45,17 @@ let pick = { rigs: null, filters: null, when: 'all' };
 let chosen = null;
 let hooks = {};
 let card = null;
+let pictures = [];
+
+/** Solved pictures from Your images, as fields of their own kind. */
+function readPictures() {
+  pictures = (hooks.pictures?.() || []).map((p) => ({
+    kind: 'picture', id: p.id, rig: PICS, target: p.name || p.fileName || 'Picture', fileName: p.fileName,
+    ra: p.ra, dec: p.dec, angle: p.angle, w: p.w, h: p.h, corners: p.corners, solved: true,
+    hours: hoursFromName(p.fileName || p.name),
+  }));
+  if (chosen?.kind === 'picture') chosen = pictures.find((p) => p.id === chosen.id) ?? null;
+}
 
 function load() {
   try {
@@ -58,8 +72,10 @@ function save() {
   }
 }
 
-const rigNames = () => [...new Set(fields.map((f) => f.rig))].sort();
-const rigColour = (rig) => COLOURS[rigNames().indexOf(rig) % COLOURS.length];
+const dataRigs = () => [...new Set(fields.map((f) => f.rig))].sort();
+const rigNames = () => [...dataRigs(), ...(pictures.length ? [PICS] : [])];
+const rigColour = (rig) => (rig === PICS ? PICS_COLOUR : COLOURS[dataRigs().indexOf(rig) % COLOURS.length]);
+const anything = () => fields.length > 0 || pictures.length > 0;
 const filtersSeen = () => {
   const s = new Set();
   for (const f of fields) for (const byF of Object.values(f.nights)) for (const k of Object.keys(byF)) s.add(k || 'None');
@@ -92,7 +108,14 @@ function shown() {
     totals.set(f, t);
     list.push(f);
   }
-  return { list, totals, short: shortPanels(list, totals) };
+  const short = shortPanels(list, totals);
+  if (!pick.rigs || pick.rigs.has(PICS)) {
+    for (const p of pictures) {
+      totals.set(p, { seconds: (p.hours || 0) * 3600, subs: 0, nights: [], byFilter: {} });
+      list.push(p);
+    }
+  }
+  return { list, totals, short };
 }
 
 const filterText = (k) => FILTER_LABEL[k] ?? k;
@@ -103,7 +126,7 @@ function draw() {
   if (!overlay) return;
   overlay.removeAll();
   labels.removeAll();
-  if (!fields.length) return;
+  if (!anything()) return;
   const { list, totals, short } = shown();
   const fov = aladin?.getFov?.()[0] ?? 60;
   const srcs = [];
@@ -114,8 +137,13 @@ function draw() {
     // Brighter with more hours: 1 h faint, 30 h+ full.
     const strength = Math.max(0.35, Math.min(1, 0.35 + Math.log10(Math.max(1, h)) / Math.log10(30) * 0.65));
     const colour = rigColour(f.rig);
-    const corners = frameCorners(f.ra, f.dec, f.angle ?? 0, f.w, f.h).map((c) => [...c]);
     const sel = chosen === f;
+    if (f.kind === 'picture') {
+      overlay.add(A.polygon(f.corners.map((c) => [...c]), { color: PICS_COLOUR, lineWidth: sel ? 3 : 1.4, opacity: 0.9 }));
+      if (Math.max(f.w, f.h) > fov / 40) srcs.push(A.source(normRa(f.ra), f.dec, { label: f.hours ? `${f.target} · ${hours(f.hours * 3600)}` : f.target }));
+      continue;
+    }
+    const corners = frameCorners(f.ra, f.dec, f.angle ?? 0, f.w, f.h).map((c) => [...c]);
     overlay.add(A.polygon(corners, {
       color: colour, lineWidth: sel ? 3 : 1.6, opacity: strength,
       fill: true, fillColor: hexA(colour, 0.03 + strength * 0.09),
@@ -145,7 +173,7 @@ export function attachCoverageSky(view, lib) {
   // Aladin doesn't report every move (a search's jump, for one), so the list also follows the view itself.
   let last = '';
   setInterval(() => {
-    if (document.hidden || !fields.length) return;
+    if (document.hidden || !anything()) return;
     const [ra, dec] = aladin.getRaDec();
     const key = `${ra.toFixed(2)} ${dec.toFixed(2)} ${aladin.getFov()[0].toFixed(2)}`;
     if (key !== last) { const zoomed = last.split(' ')[2] !== key.split(' ')[2]; last = key; listInView(); if (zoomed) draw(); }
@@ -164,6 +192,8 @@ export function setupCoverage(h) {
   if (!coverageOn()) return;
   hooks = h;
   load();
+  readPictures();
+  hooks.onPicturesChanged?.(() => { readPictures(); if (card) refresh(); });
   const folder = el('input', { type: 'file', hidden: true, multiple: true, webkitdirectory: true });
   const file = el('input', { type: 'file', hidden: true, accept: '.json,application/json' });
   bits.status = el('p', { class: 'hint cov-status' });
@@ -247,14 +277,14 @@ async function readFolder(list) {
 function refresh() {
   if (!card) return;
   bits.clear.hidden = !fields.length;
-  if (!fields.length) {
+  if (!anything()) {
     status('Pick the folder your light frames are in. Plate-solved frames give the exact angle; others are drawn dashed at the ASIAIR’s camera angle (or upright).');
     bits.chips.replaceChildren(); bits.totals.replaceChildren(); bits.view.replaceChildren(); bits.card.hidden = true;
     draw();
     return;
   }
   if (!bits.status.textContent || /^Pick the folder/.test(bits.status.textContent)) {
-    status(`${fields.length} fields · ${source}${made ? `, ${new Date(made).toLocaleDateString([], { day: 'numeric', month: 'short', year: 'numeric' })}` : ''}.`);
+    status(fields.length ? `${fields.length} fields · ${source}${made ? `, ${new Date(made).toLocaleDateString([], { day: 'numeric', month: 'short', year: 'numeric' })}` : ''}${pictures.length ? ` · ${pictures.length} finished picture${pictures.length === 1 ? '' : 's'}` : ''}.` : `${pictures.length} finished picture${pictures.length === 1 ? '' : 's'} from Your images. Read an image folder to add your frames and their hours.`);
   }
   chips();
   totals();
@@ -296,6 +326,8 @@ function totals() {
   const nights = new Set();
   const targets = new Set();
   for (const f of list) {
+    // Finished pictures aren't counted: their frames may be here already.
+    if (f.kind === 'picture') continue;
     s += t.get(f).seconds;
     for (const n of t.get(f).nights) nights.add(n);
     targets.add(`${f.rig}\n${panelOf(f.target).base}`);
@@ -305,7 +337,7 @@ function totals() {
 }
 
 function listInView() {
-  if (!card || !fields.length) return;
+  if (!card || !anything()) return;
   const { list, totals: t, short } = shown();
   let inView = list;
   if (aladin) {
@@ -324,9 +356,9 @@ function listInView() {
       el('button', { type: 'button', class: 'cov-pick', onclick: () => choose(f, true) },
         el('span', { class: 'cov-dot', style: `background:${rigColour(f.rig)}` }),
         el('span', { class: 'cov-name' }, f.target,
-          el('small', {}, `${f.rig} · ${fl}`),
+          el('small', {}, f.kind === 'picture' ? `Finished picture${f.hours ? '' : ' · hours not in its name'}` : `${f.rig} · ${fl}`),
           sh ? el('small', { class: 'cov-warn' }, `Needs ${shortText(sh)} more to match the other panels`) : null),
-        el('b', {}, hours(tt.seconds))));
+        el('b', {}, f.kind === 'picture' && !f.hours ? '–' : hours(tt.seconds))));
   }), ...(more ? [el('li', { class: 'hint' }, `and ${more} more: zoom in to see them`)] : []),
   ...(inView.length ? [] : [el('li', { class: 'hint' }, 'Nothing imaged here yet.')]));
 }
@@ -342,9 +374,18 @@ function choose(f, go) {
 }
 
 function showCard() {
-  const f = chosen && fields.includes(chosen) ? chosen : null;
+  const f = chosen && (fields.includes(chosen) || pictures.includes(chosen)) ? chosen : null;
   bits.card.hidden = !f;
   if (!f) return;
+  if (f.kind === 'picture') {
+    bits.card.replaceChildren(
+      el('div', { class: 'cov-card-head' }, el('b', {}, f.target), el('button', { type: 'button', class: 'ghost small', 'aria-label': 'Close', onclick: () => choose(null) }, '×')),
+      el('p', { class: 'hint' }, `Finished picture, plate-solved under Your images · ${f.w.toFixed(2)}° × ${f.h.toFixed(2)}°${f.hours ? ` · ${hours(f.hours * 3600)} (from its name)` : ' · its name gives no hours (add e.g. “40h” to it)'}`),
+      el('div', { class: 'row' },
+        el('button', { type: 'button', class: 'small', onclick: () => hooks.planField?.(f.target, f) }, 'Plan this field'),
+        el('button', { type: 'button', class: 'ghost small', onclick: () => hooks.goTo?.(f.ra, f.dec, Math.max(f.w || 1, f.h || 1) * 1.5) }, 'Go there')));
+    return;
+  }
   const { totals: t, short } = shown();
   const all = t.get(f) ?? fieldTotals(f);
   const sh = short.get(f);

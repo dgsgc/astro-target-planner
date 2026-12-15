@@ -851,7 +851,20 @@ function setupWindow(input) {
   $('#images-add').addEventListener('click', () => { closeWindow(); input.click(); });
 }
 
+const pictureWatchers = [];
+/** Called whenever the pictures change (added, solved, removed). */
+export function onPicturesChanged(fn) { pictureWatchers.push(fn); }
+
+/** Every solved picture, for What I've imaged: name, file name, centre, angle, size and corners. */
+export function solvedPictures() {
+  return images.filter((r) => r.wcs && r.w && !r.solving).map((r) => {
+    const f = frameOf(r);
+    return { id: r.id, name: r.name, fileName: r.fileName, ra: f.ra, dec: f.dec, angle: f.pa, w: f.width, h: f.height, corners: r.corners || placeOf(r.wcs, r.w, r.h).corners, added: r.added };
+  });
+}
+
 function renderList() {
+  for (const fn of pictureWatchers) { try { fn(); } catch { /* a watcher's own problem */ } }
   renderSummary();
   const list = $('#image-list');
   if (!list) return;
