@@ -213,7 +213,7 @@ export function setupCoverage(h) {
       el('span', { class: 'cov-test', title: 'Only you see this: it’s being tried out' }, 'Test')),
     el('p', { class: 'hint' }, 'Every field you’ve shot, with its hours, read from your light frames’ headers (nothing is uploaded), and your finished pictures from Your images. A folder of finished pictures is plate-solved through astrometry.net with your key, a few at a time.'),
     el('div', { class: 'row' },
-      el('button', { type: 'button', class: 'small', onclick: () => folder.click(), title: 'Pick a folder (sub-folders too). Light frames: only the start of each file is read. Finished pictures (JPEG, PNG, TIFF) go to Your images and are plate-solved.' }, 'Read an image folder…'),
+      el('button', { type: 'button', class: 'small', onclick: () => folder.click(), title: 'Pick a folder (sub-folders too). Light frames: only the start of each file is read. Finished pictures (JPEG, PNG) go to Your images and are plate-solved.' }, 'Read an image folder…'),
       el('button', { type: 'button', class: 'ghost small', onclick: () => file.click(), title: 'A field list written by Astro Session Downloader' }, 'Open field list…'),
       bits.clear, folder, file),
     bits.status, bits.chips, bits.totals, bits.card,
@@ -225,8 +225,9 @@ export function setupCoverage(h) {
     const all = [...folder.files].filter((f) => !/^\._/.test(f.name));
     folder.value = '';
     const frames = all.filter((f) => /\.(fits?|fts)$/i.test(f.name));
-    const pics = all.filter((f) => /\.(jpe?g|png|tiff?)$/i.test(f.name));
-    if (!frames.length && !pics.length) { status('No FITS frames or pictures (JPEG, PNG, TIFF) in that folder.', true); return; }
+    const pics = all.filter((f) => /\.(jpe?g|png|webp)$/i.test(f.name));
+    tiffs = all.filter((f) => /\.tiff?$/i.test(f.name)).map((f) => f.name);
+    if (!frames.length && !pics.length) { status(`No FITS frames or pictures (JPEG, PNG) in that folder${tiffs.length ? `; TIFF files can’t be read in a browser, so save those as JPEG` : ''}.`, true); return; }
     // Light frames first (seconds), then the pictures go to Your images to be solved (minutes each).
     if (frames.length) await readFolder(frames);
     if (pics.length) await sendPictures(pics);
@@ -249,6 +250,7 @@ export function setupCoverage(h) {
 }
 
 let sending = false;
+let tiffs = [];
 async function sendPictures(pics) {
   if (sending) { status('Still working through the last folder of pictures: wait for it to finish, then pick again.', true); return; }
   if (!hooks.addPictureFolder) return;
@@ -260,6 +262,7 @@ async function sendPictures(pics) {
     const bits2 = [];
     if (r.added) bits2.push(`${r.added} picture${r.added === 1 ? '' : 's'} added (solving ones go on the sky by themselves)`);
     if (r.skipped) bits2.push(`${r.skipped} already in Your images`);
+    if (tiffs.length) bits2.push(`${tiffs.length} TIFF file${tiffs.length === 1 ? '' : 's'} left out (a browser can’t read TIFF: save as JPEG): ${tiffs.join(', ')}`);
     if (r.tooBig.length) bits2.push(`${r.tooBig.length} too big for a browser (over 150 MB: export a 4000–6000 px JPEG): ${r.tooBig.join(', ')}`);
     if (r.stopped) bits2.push('stopped: astrometry.net can’t be reached just now. Pick the folder again later: pictures already added are skipped');
     else if (r.failed.length) bits2.push(`not added: ${r.failed.map((s) => s.replace(/\.$/, '')).join('; ')}`);
