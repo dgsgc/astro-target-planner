@@ -4,7 +4,8 @@
 //
 //   { format: 'atp-coverage', version: 1, made, source, fields: [ {
 //       rig, target, camera, telescope, focal_mm,
-//       ra, dec, angle (east of north, null if not known), w, h (degrees), solved,
+//       ra, dec, angle (east of north, null if not known), asiair_angle (ROTATOR, optional),
+//       w, h (degrees), solved,
 //       nights: { 'YYYY-MM-DD': { Ha: [subs, seconds], ... } } } ] }
 //
 // "Night" is the local date the night began, worked out from the site's
@@ -188,7 +189,12 @@ export function parseCoverage(json) {
   const d = typeof json === 'string' ? JSON.parse(json) : json;
   if (!d || d.format !== 'atp-coverage' || !Array.isArray(d.fields)) throw new Error('This isn’t a field list from Astro Session Downloader (format atp-coverage).');
   return d.fields.filter((f) => Number.isFinite(f?.ra) && Number.isFinite(f?.dec) && f.nights && typeof f.nights === 'object')
-    .map((f) => ({ ...f, rig: str(f.rig) || 'Unknown rig', target: str(f.target) || 'Unnamed', angle: Number.isFinite(f.angle) ? f.angle : null }));
+    .map((f) => ({
+      ...f, rig: str(f.rig) || 'Unknown rig', target: str(f.target) || 'Unnamed',
+      // An unsolved ASIAIR frame's own camera angle (ROTATOR), as the ASIAIR shows it, is a guide to the angle.
+      angle: Number.isFinite(f.angle) ? f.angle : Number.isFinite(f.asiair_angle) ? asiairToPa(f.asiair_angle) : null,
+      nights: Object.fromEntries(Object.entries(f.nights).map(([n, byF]) => [n, Object.fromEntries(Object.entries(byF || {}).map(([k, v]) => [filterName(k), v]))])),
+    }));
 }
 
 /**

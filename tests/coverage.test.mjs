@@ -82,5 +82,8 @@ test('a mosaic panel behind the others needs more time', () => {
 test('a field list from Astro Session Downloader is checked', () => {
   const ok = parseCoverage({ format: 'atp-coverage', version: 1, fields: [{ rig: 'A', target: 'M 1', ra: 83.6, dec: 22, w: 1, h: 1, angle: null, nights: {} }, { ra: 'x' }] });
   assert.equal(ok.length, 1);
+  const asiair = parseCoverage({ format: 'atp-coverage', version: 1, fields: [{ rig: 'A', target: 'M 1', ra: 83.6, dec: 22, w: 1, h: 1, angle: null, asiair_angle: 356, solved: false, nights: { '2026-09-01': { H: [2, 600] } } }] })[0];
+  close(asiair.angle, 184);
+  assert.deepEqual(Object.keys(asiair.nights['2026-09-01']), ['Ha']);
   assert.throws(() => parseCoverage({ fields: [] }));
 });
