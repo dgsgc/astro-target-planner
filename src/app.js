@@ -12,6 +12,7 @@ import { typeText, sizeText, distanceText, otherNames, wikiTitles, infoLinks, si
 import { nightSamples, nightSummary, darkness, moonIllumination, moonWaxing, moonPosition, crossings, altAz, hourAngle, floorAt, raDecAt, toJ2000, fromJ2000 } from './sky.js';
 import { parseHorizon, stellariumOptions, horizonRange } from './horizon.js';
 import { canTrace, openTrace } from './traceview.js';
+import { setupCoverage, attachCoverageSky } from './coverageview.js';
 import { finishPlan, monthHours, bestMonths } from './season.js';
 import { shareHash, readShare } from './share.js';
 import { startTour } from './tour.js';
@@ -500,6 +501,7 @@ async function initSky() {
   // Clicking a labelled object on the sky finds it (see setupFastDrag).
   setupFastDrag($('#aladin'));
   attachSky(aladin);
+  attachCoverageSky(aladin, A);
   if (t && !was) frameTarget(t);
   // Shapes added while the view is still starting up get lost, so draw
   // again once it has had a moment, and after the survey is chosen.
@@ -5230,6 +5232,23 @@ setupMyImages({
   picturesOn: state.layers?.pictures !== false,
   // Where a picture's name says it is (the planner's own lists, then Sesame).
   findPlace: async (name) => { const f = await findTarget(name); return f && { ra: f.ra, dec: f.dec }; },
+});
+// What I've imaged (being tried out: only after opening the planner with ?coverage).
+setupCoverage({
+  goTo: (ra, dec, fov) => {
+    if (!aladin) return;
+    ignoreMovesUntil = Date.now() + 600;
+    aladin.gotoRaDec(ra, dec);
+    aladin.setFoV(Math.min(180, Math.max(0.05, fov)));
+  },
+  confirm: (text) => askUser({ title: 'Forget the fields?', text, ok: 'Forget', danger: true }),
+  findTarget: (name) => state.targets.find((t) => progressKey(t.name) === progressKey(name.replace(/(_\d+-\d+|\s+Panel\s+\d+)$/i, ''))) ?? null,
+  openTarget: (t) => { state.selectedId = t.id; editorOpen = true; changed(); frameTarget(t); },
+  planField: (name, f) => {
+    addTarget(name, f.ra, f.dec);
+    const t = selected();
+    if (t && Number.isFinite(f.angle)) { t.pa = paToAsiair(f.angle); t.useRigAngle = false; changed(); }
+  },
 });
 changed();
 progressFromAddress();
