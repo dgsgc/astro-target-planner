@@ -57,7 +57,10 @@ test('frames become fields; a flip and a slightly different focal length stay on
     base,
     { ...base, focal_mm: 574, angle: 268, ra: 10.70, night: '2026-09-02', filter: 'OIII' },
     { ...base, target: 'M 33', ra: 23.46, dec: 30.66 },
+    { ...base, dateObs: '2026-09-01T22:00:00', target: 'M 33', ra: 23.46, dec: 30.66 },
+    { ...base, dateObs: '2026-09-01T22:00:00', target: 'M 33', ra: 23.46, dec: 30.66 },
   ]);
+  assert.equal(fieldTotals(fields.find((f) => f.target === 'M 33')).subs, 2);
   assert.equal(fields.length, 2);
   const m31 = fields.find((f) => f.target === 'M 31');
   close(m31.angle % 180, 88, 0.5);

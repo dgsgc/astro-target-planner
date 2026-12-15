@@ -108,6 +108,7 @@ export function subFromHeader(h, fileName = '') {
     ra, dec, angle, w: width, h: height, solved,
     filter,
     seconds: Number.isFinite(exposure) ? exposure : (named.exposure || 0),
+    dateObs: str(h['DATE-OBS']) || null,
     night: h['DATE-OBS'] ? nightOf(str(h['DATE-OBS']), num(h.SITELONG ?? h['SITE-LON'] ?? h.LONG)) : null,
   };
 }
@@ -140,8 +141,15 @@ export function fieldsFromSubs(subs) {
     if (!r) { r = { camera: s.camera, creator: s.creator, focal: s.focal_mm, label: rigLabel(s) }; rigs.push(r); }
     return r.label;
   };
+  // The same frame kept in two folders (a copy in a work folder) counts once.
+  const seen = new Set();
   for (const s of subs) {
     if (!s) continue;
+    if (s.dateObs) {
+      const key = `${s.dateObs}|${s.camera}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+    }
     const rig = rigOf(s);
     const side = Math.min(s.w || 1, s.h || 1);
     const g = groups.find((x) => x.rig === rig && x.target === s.target && separation(x.ra, x.dec, s.ra, s.dec) < side * 0.1 + 1e-6);
