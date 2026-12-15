@@ -12,6 +12,7 @@ import { typeText, sizeText, distanceText, otherNames, wikiTitles, infoLinks, si
 import { nightSamples, nightSummary, darkness, moonIllumination, moonWaxing, moonPosition, crossings, altAz, hourAngle, floorAt, raDecAt, toJ2000, fromJ2000 } from './sky.js';
 import { parseHorizon, stellariumOptions, horizonRange } from './horizon.js';
 import { canTrace, openTrace } from './traceview.js';
+import { canPoint, askSensors, followPhone, lineUpCorrection, corrected } from './pointview.js';
 import { setupCoverage, attachCoverageSky } from './coverageview.js';
 import { finishPlan, monthHours, bestMonths } from './season.js';
 import { shareHash, readShare } from './share.js';
@@ -4177,7 +4178,7 @@ function updateSolar() {
   if (!showLayer?.solarTime) return;
   const { date, picked, hover } = solarTime();
   const rig = activeRig();
-  const site = hasSite(rig) ? { lat: rig.lat, lon: rig.lon } : null;
+  const site = pointing?.site ?? (hasSite(rig) ? { lat: rig.lat, lon: rig.lon } : null);
   const keep = moonKeep();
   const minAlt = rig && Number.isFinite(rig.minAlt) ? rig.minAlt : DEFAULT_MIN_ALT;
   const horizon = rig?.horizon?.points ?? null;
@@ -5233,6 +5234,108 @@ setupMyImages({
   // Where a picture's name says it is (the planner's own lists, then Sesame).
   findPlace: async (name) => { const f = await findTarget(name); return f && { ra: f.ra, dec: f.dec }; },
 });
+// ---- point the phone at the sky ------------------------------------------------
+// Being tried out with tracing (?trace, phones and tablets): the view follows
+// where the back of the phone points, turned so the horizon is level, for now
+// and where the phone is (GPS, else the rig's site).
+let pointing = null;   // { site, follow, latest, fix, frozen, wasUpright, bar }
+function setupPointer() {
+  const button = $('#point-sky');
+  button.hidden = !canPoint();
+  button.addEventListener('click', () => (pointing ? stopPointing() : startPointing()));
+}
+const whereAmI = () => new Promise((resolve) => {
+  if (!navigator.geolocation) { resolve(null); return; }
+  navigator.geolocation.getCurrentPosition(
+    (p) => resolve({ lat: p.coords.latitude, lon: p.coords.longitude, gps: true }),
+    () => resolve(null),
+    { enableHighAccuracy: false, maximumAge: 10 * 60 * 1000, timeout: 10000 });
+});
+async function startPointing() {
+  const button = $('#point-sky');
+  const note = $('#solar-time');
+  try { await askSensors(); } catch (err) { note.textContent = err.message; note.hidden = false; return; }
+  button.classList.add('on');
+  button.querySelector('span').textContent = 'Finding you…';
+  const rig = activeRig();
+  const site = (await whereAmI()) ?? (hasSite(rig) ? { lat: rig.lat, lon: rig.lon, gps: false } : null);
+  button.querySelector('span').textContent = 'Point';
+  if (!site) {
+    button.classList.remove('on');
+    note.textContent = 'Pointing needs to know where you are: allow location for this site, or give the rig a latitude and longitude.';
+    note.hidden = false;
+    return;
+  }
+  if (simTime) setSkyTime(null);
+  const readout = el('span', { class: 'point-read' }, 'Hold the phone up and point it at the sky');
+  const lineUp = el('button', { type: 'button', class: 'small ghost' }, 'Line up');
+  const stop = el('button', { type: 'button', class: 'small' }, 'Stop');
+  const bar = el('div', { class: 'point-bar' }, readout, lineUp, stop);
+  const cross = el('div', { class: 'point-cross', 'aria-hidden': 'true' });
+  $('main.sky').append(cross, bar);
+  pointing = { site, latest: null, fix: { az: 0, alt: 0 }, frozen: null, wasUpright: !!state.layers?.upright, bar, cross, readout, lineUp, raf: 0 };
+  // The view turned with the horizon level, like the sky outside.
+  // (Not saved: the chip and the saved settings stay as they were.)
+  if (!pointing.wasUpright) showLayer?.('upright', true);
+  solarKey = '';
+  updateSolar();
+  if (aladin && aladin.getFoV()[0] < 30) aladin.setFoV(60);
+  stop.addEventListener('click', stopPointing);
+  lineUp.addEventListener('click', () => {
+    const p = pointing;
+    if (!p.frozen) {
+      if (!p.latest) return;
+      // Hold the view still: the user drags the star they're pointing at into the crosshair.
+      p.frozen = p.latest;
+      lineUp.textContent = 'Done';
+      readout.textContent = 'Drag that star into the circle';
+      return;
+    }
+    const [ra, dec] = aladin.getRaDec();
+    const now = new Date();
+    const q = fromJ2000(ra, dec, now);
+    const real = altAz(q.ra, q.dec, p.site.lat, p.site.lon, now);
+    p.fix = lineUpCorrection(p.frozen, real);
+    p.frozen = null;
+    lineUp.textContent = 'Line up';
+  });
+  pointing.follow = followPhone((r) => {
+    if (!pointing) return;
+    pointing.latest = r;
+    if (pointing.raf) return;
+    pointing.raf = requestAnimationFrame(movePointer);
+  });
+}
+function movePointer() {
+  const p = pointing;
+  if (!p) return;
+  p.raf = 0;
+  if (p.frozen || !p.latest || !aladin) return;
+  const r = corrected(p.latest, p.fix);
+  const now = new Date();
+  const q = raDecAt(r.alt, r.az, p.site.lat, p.site.lon, now);
+  const j = toJ2000(q.ra, q.dec, now);
+  ignoreMovesUntil = Date.now() + 600;
+  aladin.gotoRaDec(j.ra, j.dec);
+  const fixed = Math.abs(p.fix.az) + Math.abs(p.fix.alt) > 0.05;
+  p.readout.textContent = `${r.north ? `${Math.round(r.az)}° ${compassName(r.az)}` : 'No compass yet: Line up on a star'} · ${Math.round(r.alt)}° up${fixed ? ' · lined up' : ''}${p.site.gps ? '' : ' · from the rig’s site'}`;
+}
+const compassName = (az) => ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'][Math.round(az / 45) % 8];
+function stopPointing() {
+  const p = pointing;
+  if (!p) return;
+  pointing = null;
+  p.follow?.stop();
+  cancelAnimationFrame(p.raf);
+  p.bar.remove();
+  p.cross.remove();
+  $('#point-sky').classList.remove('on');
+  if (!p.wasUpright && !state.layers?.upright) showLayer?.('upright', false);
+  solarKey = '';
+  updateSolar();
+}
+setupPointer();
+
 // What I've imaged (being tried out: only after opening the planner with ?coverage).
 setupCoverage({
   goTo: (ra, dec, fov) => {

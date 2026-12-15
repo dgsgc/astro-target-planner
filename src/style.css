@@ -835,3 +835,11 @@ a:hover { text-decoration-thickness: 2px; }
 .cov-group summary { cursor: pointer; color: var(--warn); }
 .cov-group .hint { margin: 2px 0 2px 14px; }
 .cov-names { margin: 2px 0 4px; padding-left: 28px; color: var(--muted); font-size: 12px; }
+.point-pill svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.5; }
+.point-pill.on { color: #9fe3d6; border-color: #9fe3d6; }
+.point-cross { position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; margin: -22px 0 0 -22px; border: 1.5px solid rgb(159 227 214 / 0.85); border-radius: 50%; pointer-events: none; z-index: 5; }
+.point-cross::before, .point-cross::after { content: ''; position: absolute; background: rgb(159 227 214 / 0.85); }
+.point-cross::before { left: 50%; top: -10px; bottom: -10px; width: 1.5px; margin-left: -0.75px; }
+.point-cross::after { top: 50%; left: -10px; right: -10px; height: 1.5px; margin-top: -0.75px; }
+.point-bar { position: absolute; left: 50%; bottom: 44px; transform: translateX(-50%); display: flex; align-items: center; gap: 8px; padding: 6px 8px 6px 12px; width: min(400px, calc(100% - 20px)); box-sizing: border-box; border-radius: 12px; background: rgb(8 11 16 / 0.8); border: 1px solid rgb(255 255 255 / 0.16); color: #e6e9ee; font-size: 13px; z-index: 6; }
+.point-read { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
