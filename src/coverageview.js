@@ -215,9 +215,10 @@ export function setupCoverage(h) {
     el('div', { class: 'card-head' },
       el('h2', {}, 'What I’ve imaged'),
       el('span', { class: 'cov-test', title: 'Only you see this: it’s being tried out' }, 'Test')),
-    el('p', { class: 'hint' }, 'Every field you’ve shot, with its hours, read from your light frames’ headers (nothing is uploaded), and your finished pictures from Your images. A folder of finished pictures is plate-solved through astrometry.net with your key, a few at a time.'),
+    el('p', { class: 'hint' }, 'Every field you’ve shot, with its hours, read from your light frames’ headers (nothing is uploaded), and your finished pictures from Your images. Finished pictures are plate-solved by Steersman: a small copy is sent and nothing is kept. The solutions are saved in the folder, so your other devices that can open it don’t solve them again.'),
     el('div', { class: 'row' },
-      el('button', { type: 'button', class: 'small', onclick: () => folder.click(), title: 'Pick a folder (sub-folders too). Light frames: only the start of each file is read. Finished pictures (JPEG, PNG) go to Your images and are plate-solved.' }, 'Read an image folder…'),
+      el('button', { type: 'button', class: 'small', onclick: () => (canKeepFolder() ? pickFolder() : folder.click()), title: 'Pick a folder (sub-folders too); a shared folder works from all your devices. Light frames: only the start of each file is read. Finished pictures (JPEG, PNG) go to Your images and are plate-solved once.' }, 'Read an image folder…'),
+      bits.again = el('button', { type: 'button', class: 'ghost small', hidden: true, onclick: () => readAgain() }),
       el('button', { type: 'button', class: 'ghost small', onclick: () => file.click(), title: 'A field list written by Astro Session Downloader' }, 'Open field list…'),
       bits.clear, folder, file),
     el('div', { class: 'row' },
@@ -238,16 +239,23 @@ export function setupCoverage(h) {
   after.after(card);
 
   folder.addEventListener('change', async () => {
-    const all = [...folder.files].filter((f) => !/^\._/.test(f.name));
+    const all = [...folder.files];
     folder.value = '';
-    const frames = all.filter((f) => /\.(fits?|fts)$/i.test(f.name));
-    const pics = all.filter((f) => /\.(jpe?g|png|webp)$/i.test(f.name));
-    tiffs = all.filter((f) => /\.tiff?$/i.test(f.name)).map((f) => f.name);
-    if (!frames.length && !pics.length) { status(`No FITS frames or pictures (JPEG, PNG) in that folder${tiffs.length ? `; TIFF files can’t be read in a browser, so save those as JPEG` : ''}.`, true); return; }
-    // Light frames first (seconds), then the pictures go to Your images to be solved (minutes each).
-    if (frames.length) await readFolder(frames);
-    if (pics.length) await sendPictures(pics);
+    folderDir = null;
+    await readPicked(all);
   });
+  // The folder kept from last time (Chrome, Edge): new pictures are read by
+  // themselves if the browser still allows it, else one click on Read again.
+  if (canKeepFolder()) {
+    savedFolder().then((h) => {
+      if (!h) return;
+      folderDir = h;
+      showAgain();
+      readAgain(true);
+    });
+  }
+  // Pictures still with astrometry.net land later: their solutions go in the file too.
+  hooks.onPicturesChanged?.(() => { if (folderDir && !sending) writeSoon(); });
   file.addEventListener('change', async () => {
     const f = file.files[0];
     file.value = '';
@@ -265,6 +273,128 @@ export function setupCoverage(h) {
   refresh();
 }
 
+// ---- the image folder ------------------------------------------------------------
+// Chrome and Edge can keep hold of the folder (asking again each visit with one
+// click) and write into it; elsewhere the folder is picked each time and only read.
+// Plate solutions are kept in the folder in a small file, so every device that
+// can see the folder (a network share, iCloud Drive…) puts the pictures on the
+// sky without solving them again.
+const SOLUTIONS_FILE = 'Astro Target Planner solutions.json';
+const canKeepFolder = () => typeof window.showDirectoryPicker === 'function';
+let folderDir = null; // the folder's handle (Chrome, Edge)
+let folderNames = []; // the pictures in it, for the solutions file
+let folderSaved = {}; // what the solutions file held when read
+
+function handleStore(mode, fn) {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open('atp-folder', 1);
+    req.onupgradeneeded = () => req.result.createObjectStore('h');
+    req.onerror = () => reject(req.error);
+    req.onsuccess = () => {
+      try {
+        const tx = req.result.transaction('h', mode);
+        const r = fn(tx.objectStore('h'));
+        tx.oncomplete = () => resolve(r?.result);
+        tx.onerror = () => reject(tx.error);
+      } catch (err) { reject(err); }
+    };
+  });
+}
+const savedFolder = () => handleStore('readonly', (st) => st.get('images')).catch(() => null);
+const keepFolder = (h) => handleStore('readwrite', (st) => (h ? st.put(h, 'images') : st.delete('images'))).catch(() => {});
+
+/** Every file in a folder and its sub-folders (Chrome, Edge). */
+async function filesIn(dir, out = [], depth = 0) {
+  for await (const entry of dir.values()) {
+    if (entry.name.startsWith('.')) continue;
+    if (entry.kind === 'file') out.push(await entry.getFile());
+    else if (depth < 8) await filesIn(entry, out, depth + 1);
+  }
+  return out;
+}
+
+/** The folder's saved plate solutions: { name (lower case): { header, by } }. */
+async function solutionsIn(files) {
+  const f = files.find((x) => x.name === SOLUTIONS_FILE && (!x.webkitRelativePath || x.webkitRelativePath.split('/').length <= 2));
+  if (!f) return {};
+  try {
+    const d = JSON.parse(await f.text());
+    return d && d.app === 'astro-target-planner' && d.pictures && typeof d.pictures === 'object' ? d.pictures : {};
+  } catch { return {}; }
+}
+
+/** Writes the solutions file into the folder, if there's anything new and we may. */
+async function writeSolutions() {
+  if (!folderDir || !folderNames.length || !hooks.pictureSolutions) return;
+  try {
+    if ((await folderDir.queryPermission({ mode: 'readwrite' })) !== 'granted') return;
+    const now = hooks.pictureSolutions(folderNames);
+    const merged = { ...folderSaved, ...now };
+    const fresh = Object.keys(now).some((k) => JSON.stringify(now[k].header) !== JSON.stringify(folderSaved[k]?.header));
+    if (!fresh) return;
+    const fh = await folderDir.getFileHandle(SOLUTIONS_FILE, { create: true });
+    const w = await fh.createWritable();
+    await w.write(JSON.stringify({ app: 'astro-target-planner', about: 'Plate solutions of the pictures in this folder, so the planner puts them on the sky on any device without solving them again.', saved: new Date().toISOString(), pictures: merged }, null, 1));
+    await w.close();
+    folderSaved = merged;
+  } catch { /* read-only folder, or the permission went: fine, next time */ }
+}
+let writeTimer = 0;
+const writeSoon = () => { clearTimeout(writeTimer); writeTimer = setTimeout(writeSolutions, 3000); };
+
+/** Reads a picked folder: light frames, then finished pictures. */
+async function readPicked(all, { framesToo = true } = {}) {
+  all = all.filter((f) => !/^\._/.test(f.name));
+  const frames = framesToo ? all.filter((f) => /\.(fits?|fts)$/i.test(f.name)) : [];
+  const pics = all.filter((f) => /\.(jpe?g|png|webp)$/i.test(f.name));
+  tiffs = all.filter((f) => /\.tiff?$/i.test(f.name)).map((f) => f.name);
+  if (!frames.length && !pics.length) {
+    if (framesToo) status(`No FITS frames or pictures (JPEG, PNG) in that folder${tiffs.length ? `; TIFF files can’t be read in a browser, so save those as JPEG` : ''}.`, true);
+    return;
+  }
+  folderSaved = await solutionsIn(all);
+  folderNames = pics.map((f) => f.name);
+  // Light frames first (seconds), then the pictures (each solved once, ever).
+  if (frames.length) await readFolder(frames);
+  if (pics.length) await sendPictures(pics, folderSaved);
+  writeSoon();
+}
+
+async function pickFolder() {
+  let dir;
+  try { dir = await window.showDirectoryPicker({ id: 'atp-images', mode: 'readwrite' }); } catch (err) {
+    if (err?.name === 'AbortError') return;
+    try { dir = await window.showDirectoryPicker({ id: 'atp-images' }); } catch { return; }
+  }
+  folderDir = dir;
+  await keepFolder(dir);
+  showAgain();
+  status(`Reading ${dir.name}…`);
+  await readPicked(await filesIn(dir));
+}
+async function readAgain(auto = false) {
+  if (!folderDir) return;
+  let ok = await folderDir.queryPermission({ mode: 'readwrite' }).catch(() => 'denied');
+  if (ok !== 'granted' && !auto) ok = await folderDir.requestPermission({ mode: 'readwrite' }).catch(() => 'denied');
+  if (ok !== 'granted' && !auto) ok = await folderDir.requestPermission({ mode: 'read' }).catch(() => 'denied');
+  if (ok !== 'granted') return;
+  try {
+    status(`Reading ${folderDir.name}…`);
+    // Opening the planner: only new pictures (frames are read when asked).
+    await readPicked(await filesIn(folderDir), { framesToo: !auto });
+  } catch (err) {
+    status(`Couldn’t read ${folderDir.name}: ${err.message || err}. Is the share connected?`, true);
+  }
+}
+function showAgain() {
+  if (!bits.again) return;
+  bits.again.hidden = !folderDir;
+  if (folderDir) {
+    bits.again.textContent = `Read “${folderDir.name}” again`;
+    bits.again.title = 'Picks up new pictures and frames. Pictures solved before (on any device) aren’t solved again.';
+  }
+}
+
 let sending = false;
 let tiffs = [];
 // A picture's name, short enough for a list (the full name in its tooltip).
@@ -275,7 +405,7 @@ const shortName = (name) => {
 const nameList = (names) => el('ul', { class: 'cov-names' }, ...names.map((n) => el('li', { title: n }, shortName(n))));
 const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
-async function sendPictures(pics) {
+async function sendPictures(pics, solutions = {}) {
   if (sending) { status('Still working through the last folder of pictures: wait for it to finish, then pick again.', true); return; }
   if (!hooks.addPictureFolder) return;
   sending = true;
@@ -287,10 +417,12 @@ async function sendPictures(pics) {
     bits.report.replaceChildren(el('p', { class: 'cov-line' }, line), el('p', { class: 'hint' }, 'Keep the planner open. Pictures go on the sky as they’re solved.'));
   };
   try {
-    const r = await hooks.addPictureFolder(pics, note);
+    const r = await hooks.addPictureFolder(pics, note, { solutions });
     const parts = [];
     const head = [];
-    if (r.added) head.push(`${plural(r.added, 'picture')} added: ${r.placed} on the sky${r.solving ? `, ${r.solving} still being solved (they go on the sky by themselves)` : ''}.`);
+    if (r.fromFolder) head.push(`${plural(r.fromFolder, 'picture')} put on the sky from the folder’s saved solutions.`);
+    if (r.attached) head.push(`${plural(r.attached, 'picture')} matched to solutions in your astrometry.net account.`);
+    if (r.added) head.push(`${plural(r.added, 'picture')} solved: ${r.placed} on the sky${r.solving ? `, ${r.solving} still with astrometry.net (they go on the sky by themselves)` : ''}.`);
     if (r.skipped) head.push(`${plural(r.skipped, 'picture')} already in Your images.`);
     if (!head.length) head.push('No pictures added.');
     parts.push(el('p', { class: 'cov-line' }, head.join(' ')));
@@ -298,11 +430,13 @@ async function sendPictures(pics) {
       el('summary', {}, title), advice ? el('p', { class: 'hint' }, advice) : null, nameList(names));
     const busy = r.failed.filter((f) => f.kind === 'busy');
     const key = r.failed.filter((f) => f.kind === 'key');
+    const notFound = r.failed.filter((f) => f.kind === 'notfound');
     const unreadable = r.failed.filter((f) => f.kind === 'unreadable');
     const other = r.failed.filter((f) => f.kind === 'other');
     if (key.length) parts.push(el('p', { class: 'cov-warn' }, 'Add your astrometry.net key under Your images → Manage, then pick the folder again.'));
-    if (busy.length) parts.push(group(`${plural(busy.length, 'picture')} not solved: astrometry.net was busy`, 'Pick the folder again later. Pictures already added are skipped, so only these are tried.', busy.map((f) => f.name)));
-    if (r.stopped && !key.length) parts.push(el('p', { class: 'cov-warn' }, `Stopped: astrometry.net can’t be reached just now${r.notTried ? `, so ${plural(r.notTried, 'picture')} weren’t tried` : ''}. Pick the folder again later.`));
+    if (notFound.length) parts.push(group(`${plural(notFound.length, 'picture')} not found on the sky`, 'Steersman couldn’t place these. With an astrometry.net key (Your images → Manage) they’re tried there too; or plate-solve them in ASTAP or Siril and add that copy.', notFound.map((f) => f.name)));
+    if (busy.length) parts.push(group(`${plural(busy.length, 'picture')} not solved: the plate solver was busy`, 'Read the folder again later. Pictures already added are skipped, so only these are tried.', busy.map((f) => f.name)));
+    if (r.stopped && !key.length) parts.push(el('p', { class: 'cov-warn' }, `Stopped: the plate solver can’t be reached just now${r.notTried ? `, so ${plural(r.notTried, 'picture')} weren’t tried` : ''}. Read the folder again later.`));
     if (r.tooBig.length) parts.push(group(`${plural(r.tooBig.length, 'picture')} too big for a browser`, 'Over 150 MB. Export a JPEG about 4000–6000 px across and add that.', r.tooBig));
     if (unreadable.length) parts.push(group(`${plural(unreadable.length, 'picture')} couldn’t be opened`, 'Save a JPEG about 4000 px across and add that.', unreadable.map((f) => f.name)));
     if (tiffs.length) parts.push(group(`${plural(tiffs.length, 'TIFF file')} left out`, 'A browser can’t read TIFF. Save them as JPEG.', tiffs));

@@ -458,10 +458,10 @@ async function steersmanSolve(blob) {
           headers: { 'Content-Type': 'application/octet-stream', ...(options ? { 'X-Solver-Options': JSON.stringify(options) } : {}) },
         });
       } catch {
-        throw new Error('Neither astrometry.net nor the backup solver (Steersman) can be reached just now. Try again in a while.');
+        throw new Error('Steersman, the plate solver, can’t be reached just now. Try again in a while.');
       }
       if (res.status === 429 && attempt < 3) { await wait(1000 * Math.min(15, Number(res.headers.get('Retry-After')) || 5)); continue; }
-      if (!res.ok) throw new Error(`The backup solver (Steersman) answered with an error (${res.status}). Try again in a while.`);
+      if (!res.ok) throw new Error(`Steersman, the plate solver, answered with an error (${res.status}). Try again in a while.`);
       const answer = await res.json();
       if (answer.outcome !== 'solved') break; // not found: try without hints
       const header = steersmanHeader(answer);
@@ -492,10 +492,14 @@ async function solveWithSteersman(rec, copy) {
 
 // ---- the account: solved pictures from other browsers ------------------------
 
-let syncing = false;
-async function syncAccount() {
-  if (!prefs.key || syncing) return;
-  syncing = true;
+// One check at a time; anyone asking while it runs waits for the same one.
+let syncRun = null;
+function syncAccount() {
+  if (!prefs.key) return Promise.resolve();
+  syncRun ??= checkAccount().finally(() => { syncRun = null; });
+  return syncRun;
+}
+async function checkAccount() {
   status('Checking your astrometry.net account…');
   try {
     const { jobs = [] } = await withSession('/api/myjobs/');
@@ -531,7 +535,7 @@ async function syncAccount() {
     status(`Your astrometry.net account: ${jobs.length} solved picture${jobs.length === 1 ? '' : 's'}${added ? `, ${added} new here` : ''}.`);
   } catch (err) {
     status(err.message || String(err));
-  } finally { syncing = false; }
+  }
 }
 
 // ---- on the sky ----------------------------------------------------------------
@@ -863,6 +867,23 @@ const pictureWatchers = [];
 /** Called whenever the pictures change (added, solved, removed). */
 export function onPicturesChanged(fn) { pictureWatchers.push(fn); }
 
+/**
+ * Plate solutions of the pictures with these file names, for the folder's
+ * solutions file: { name (lower case): { header, by } }. Only solved ones.
+ */
+export function pictureSolutions(names) {
+  const want = new Set([...names].map((n) => n.toLowerCase()));
+  const out = {};
+  for (const r of images) {
+    const n = String(r.fileName || '').toLowerCase();
+    if (!want.has(n) || !r.solution || r.solving || !r.wcs) continue;
+    const header = {};
+    for (const [k, v] of Object.entries(r.solution)) if (/^(CTYPE|CRVAL|CRPIX|CD\d_\d|CDELT|CROTA|PC\d_\d|A_|B_|AP_|BP_|IMAGE[WH]|EQUINOX|RADESYS|LONPOLE|LATPOLE)/.test(k)) header[k] = v;
+    out[n] = { header, by: r.solvedBy || (r.jobId ? 'astrometry.net' : 'file') };
+  }
+  return out;
+}
+
 /** Every solved picture, for What I've imaged: name, file name, centre, angle, size and corners. */
 export function solvedPictures() {
   return images.filter((r) => r.wcs && r.w && !r.solving).map((r) => {
@@ -952,13 +973,10 @@ async function addFile(file, count) {
       return;
     }
     // Already solved in the account (from another browser): attach the picture, no new solve.
-    const known = images.find((r) => r.jobId && r.solution && !r.blob && sameFile(r.fileName, file.name));
+    const known = outlineFor(file.name);
     if (known) {
       popStep(1, { thumb });
-      Object.assign(known, { blob: read.blob, format: read.format, w: read.w, h: read.h, size: read.size, shown: true });
-      known.wcs = wcsForPicture(known.solution, read.w, read.h);
-      Object.assign(known, placeOf(known.wcs, read.w, read.h));
-      await saveImage(known);
+      await attachPicture(known, read);
       renderList();
       drawOutlines();
       goTo(known.ra, known.dec, known.fov * 1.3);
@@ -1068,37 +1086,87 @@ async function addFiles(files) {
 // ---- a whole folder of finished pictures (What I've imaged) ---------------------
 // Quietly, one after another: no card per picture and the sky isn't moved.
 // Pictures already here (solved or being solved) are skipped, so picking the
-// folder again carries on where it stopped. At most a few are with
-// astrometry.net at once, to be kind to the free service; the rest wait here.
+// folder again carries on where it stopped. Pictures in the folder's solutions
+// file (solved before on any device) aren't solved again. The rest go to
+// Steersman (no key needed, keeps nothing); those it can't place go to
+// astrometry.net if there's a key, at most a few at once to be kind to the
+// free service.
 
 export const FOLDER_PICTURE_MAX = 150 * 1024 * 1024;
 const FOLDER_IN_FLIGHT = 4;
 
 /**
  * Adds finished pictures from a folder to Your images. progress({ done, total, added, skipped, failed, waiting, retrying })
- * is called as it goes. Resolves with { added, skipped, tooBig: [names], failed: [{ name, why, kind }], stopped, solving, placed }.
- * kind: 'busy' (astrometry.net down or overloaded; worth trying later), 'key', 'unreadable' or 'other'.
- * Pictures that failed because astrometry.net was busy are tried once more at the end.
+ * is called as it goes. solutions: the folder's saved ones, { name (lower case): { header } }.
+ * Resolves with { added, attached, fromFolder, skipped, tooBig: [names], failed: [{ name, why, kind }], stopped, solving, placed }.
+ * kind: 'busy' (the solver down or overloaded; worth trying later), 'notfound', 'key', 'unreadable' or 'other'.
+ * Pictures that failed because the solver was busy are tried once more at the end.
  */
-export async function addPictureFolder(files, progress = () => {}) {
-  const out = { added: 0, skipped: 0, failed: [], tooBig: [], stopped: false };
-  const todo = [];
+export async function addPictureFolder(files, progress = () => {}, { solutions = {} } = {}) {
+  const out = { added: 0, attached: 0, fromFolder: 0, skipped: 0, failed: [], tooBig: [], stopped: false };
+  // Solved before, on any device, and kept in the folder's solutions file: no solving at all.
+  const fromFile = [];
+  const rest = [];
   for (const f of files) {
-    if (images.some((r) => sameFile(r.fileName, f.name) && (r.wcs || r.solving || Number.isFinite(r.ra)))) out.skipped++;
+    const known = solutions[f.name.toLowerCase()];
+    if (known?.header && !images.some((r) => sameFile(r.fileName, f.name) && r.blob && r.wcs)) fromFile.push([f, known]);
+    else rest.push(f);
+  }
+  for (const [f, known] of fromFile) {
+    try {
+      const read = await readImageFile(f);
+      const wcs = wcsForPicture(known.header, read.w, read.h);
+      if (!wcs) throw new Error('its saved plate solution couldn’t be read');
+      const old = images.find((r) => sameFile(r.fileName, f.name));
+      if (old) {
+        // An outline from the account, or a picture still being solved: the saved solution wins.
+        if (old.solving?.jobId) hiddenJob(old.solving.jobId);
+        delete old.solving; delete old.solveBlob;
+        Object.assign(old, { blob: read.blob, format: read.format, w: read.w, h: read.h, size: read.size, shown: true, wcs, solution: known.header, ...placeOf(wcs, read.w, read.h) });
+        await saveImage(old);
+      } else {
+        const rec = { id: newId(), shown: true, opacity: 1, added: Date.now(), ...read, wcs, solution: known.header, solvedBy: known.by || 'folder', ...placeOf(wcs, read.w, read.h) };
+        for (const k of ['solveCopy', 'pcl', 'shrink', 'place', 'avm']) delete rec[k];
+        images.push(rec);
+        await saveImage(rec);
+      }
+      out.fromFolder++;
+    } catch (err) {
+      rest.push(f); // solve it again instead
+    }
+  }
+  if (fromFile.length) { renderList(); drawOutlines(); refreshVisible(); }
+  files = rest;
+  // Pictures solved from other devices first, so they aren't sent to be solved again.
+  await syncAccount().catch(() => {});
+  const todo = [];
+  const attach = [];
+  for (const f of files) {
+    if (outlineFor(f.name)) attach.push(f);
+    else if (images.some((r) => sameFile(r.fileName, f.name) && (r.wcs || r.solving || Number.isFinite(r.ra)))) out.skipped++;
     else if (f.size > FOLDER_PICTURE_MAX) out.tooBig.push(f.name);
     else todo.push(f);
   }
+  // Solved already (on another device, with the same key): just the picture, no solving.
+  for (const f of attach) {
+    try {
+      const known = outlineFor(f.name);
+      if (known) { await attachPicture(known, await readImageFile(f)); out.attached++; }
+    } catch (err) {
+      out.failed.push({ name: f.name, why: err.message || String(err), kind: err instanceof RangeError ? 'unreadable' : 'other' });
+    }
+    progress({ done: 0, total: todo.length, added: out.added, attached: out.attached, skipped: out.skipped, failed: out.failed.length });
+  }
+  if (attach.length) { renderList(); drawOutlines(); refreshVisible(); }
   const total = todo.length;
   let done = 0;
   let retrying = false;
   const tell = (waiting = false) => progress({ done, total, added: out.added, skipped: out.skipped, failed: out.failed.length, waiting, retrying });
-  if (todo.length && !prefs.key) {
-    out.failed.push(...todo.map((f) => ({ name: f.name, why: 'no astrometry.net key', kind: 'key' })));
-    return out;
-  }
+  const attachFailed = out.failed;
   const kindOf = (err, why) => (err instanceof RangeError || /memory|allocation|couldn’t be opened|too big/i.test(why) ? 'unreadable'
     : /doesn’t know that key/.test(why) ? 'key'
-      : /can’t be reached|connection|answered with an error \(5\d\d\)|busy|timed? ?out/i.test(why) ? 'busy' : 'other');
+      : /couldn’t find where/.test(why) ? 'notfound'
+        : /can’t be reached|connection|answered with an error \(5\d\d\)|busy|timed? ?out/i.test(why) ? 'busy' : 'other');
   const addOne = async (file) => {
     // Wait while astrometry.net has its share already.
     while (images.filter((r) => r.solving && Date.now() - r.solving.started < 20 * 60 * 1000).length >= FOLDER_IN_FLIGHT) {
@@ -1116,14 +1184,14 @@ export async function addPictureFolder(files, progress = () => {}) {
       return;
     }
     const copy = await read.solveCopy();
+    // Steersman first: no key needed, and it keeps nothing.
+    let steersErr = null;
+    const rec0 = { ...base, wcs: null };
+    try { if (await solveWithSteersman(rec0, copy)) return; } catch (err) { steersErr = err; }
+    // Not found (or Steersman down): astrometry.net, if there's a key for it.
+    if (!prefs.key) throw steersErr || new Error('Steersman couldn’t find where this picture is on the sky');
     const [hint, ...next] = await searchesFor(read, file.name);
-    let subid = null;
-    try { subid = await submit(copy, file.name, hint); } catch (err) {
-      if (/doesn’t know that key/.test(err.message)) throw err;
-      // astrometry.net is down: the backup solver instead.
-      const rec = { ...base, wcs: null };
-      if (!(await solveWithSteersman(rec, copy).catch(() => false))) throw err;
-    }
+    const subid = await submit(copy, file.name, hint);
     if (subid != null) {
       const rec = { ...base, wcs: null, solving: { subid, jobId: null, hint: !!hint, next, started: Date.now() }, ...(next.length ? { solveBlob: copy } : {}) };
       images.push(rec);
@@ -1166,7 +1234,7 @@ export async function addPictureFolder(files, progress = () => {}) {
     const again = await run(busy.map((f) => f.file));
     failed = [...failed.filter((f) => f.kind !== 'busy'), ...again];
   }
-  out.failed = failed.map(({ name, why, kind }) => ({ name, why, kind }));
+  out.failed = [...attachFailed, ...failed.map(({ name, why, kind }) => ({ name, why, kind }))];
   if (out.stopped) {
     const tried = new Set([...todo.slice(0, done).map((f) => f.name), ...out.failed.map((f) => f.name)]);
     out.notTried = todo.filter((f) => !tried.has(f.name)).length;
@@ -1178,6 +1246,16 @@ export async function addPictureFolder(files, progress = () => {}) {
   watchPending();
   tell();
   return out;
+}
+
+// A picture solved from another browser shows here as an outline until its file is added.
+const outlineFor = (name) => images.find((r) => r.jobId && r.solution && !r.blob && sameFile(r.fileName, name));
+/** Puts the picture itself into an outline from the account: no new solve. */
+async function attachPicture(known, read) {
+  Object.assign(known, { blob: read.blob, format: read.format, w: read.w, h: read.h, size: read.size, shown: true });
+  known.wcs = wcsForPicture(known.solution, read.w, read.h);
+  Object.assign(known, placeOf(known.wcs, read.w, read.h));
+  await saveImage(known);
 }
 
 // ---- pictures for the planner's import ----------------------------------------
