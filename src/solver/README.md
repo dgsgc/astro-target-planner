@@ -19,5 +19,5 @@ the planner, MIT).
 The source for everything in this folder is astrometry.net 0.97 plus the files
 in `tools/astrometry-wasm/`.
 
-**Status: not yet decided by the owner** whether to ship this GPL part in the
-public repo (kept on a local branch until then).
+The rest of the planner stays under the MIT licence: it only exchanges
+messages with the worker. See also `THIRD-PARTY-NOTICES.md`.

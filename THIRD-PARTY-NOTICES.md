@@ -23,6 +23,19 @@ replace it with your own version, built from its source at the link above: it's 
 `python\Lib\site-packages`. The source of the version we ship is on its project's release pages, or from us on
 request through this repository's issues.
 
+## The on-device plate solver (`src/solver/`)
+
+Being tried out, not yet offered. `src/solver/atp-solver.js` and `atp-solver.wasm` are
+[astrometry.net](https://github.com/dstndstn/astrometry.net) 0.97's star finder and solving engine, built as
+WebAssembly by `tools/astrometry-wasm/build.sh`. astrometry.net's own code is BSD-3-Clause
+([its licence](src/solver/ASTROMETRY-NET-LICENSE)), but it includes code under the GPL (the qfits FITS library from
+the European Southern Observatory, `ctmf.c` and `md5.c`), so **these two built files are under the GNU GPL,
+version 3 or later**. They're a separate program: the planner runs them in a Web Worker and only exchanges
+messages with them. The rest of the planner stays under the MIT licence. The source is astrometry.net 0.97 plus
+the files in `tools/astrometry-wasm/`; the small maths routines in `tools/astrometry-wasm/gsl-lite` (used instead
+of the GNU Scientific Library) were written for the planner and are MIT. The star catalogue it uses is
+astrometry.net's index files, downloaded by the user.
+
 ## Everything else
 
 - **Astro Plan Sender for Mac:** only Apple's own frameworks; no third-party code.
