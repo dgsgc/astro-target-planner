@@ -18,7 +18,7 @@
 import { readFits, readXisf, readFitsHeader, wcsFromHeader, wcsForPicture, wcsFootprint, pixelToSky, stretchToRgba } from './fits.js';
 import { solveHints, namesFromFile, headerPlace, rigsNamed, joinSearches } from './solvehints.js';
 import { bearing } from './mosaic.js';
-import { localSolveEnabled, catalogueStatus, solveLocally, downloadCatalogue, removeCatalogue, CATALOGUE_BYTES } from './localsolver.js';
+import { localSolveEnabled, catalogueStatus, solveLocally, downloadCatalogue, removeCatalogue, removeSmallFields, rigsNeedingSmallFields, CATALOGUE_BYTES, SMALL_FIELDS_BYTES } from './localsolver.js';
 
 const DB_NAME = 'astro-mosaic-planner-images';
 const STORE = 'images';
@@ -560,13 +560,52 @@ function setupLocalSolve() {
     }
     busy = null;
     await show();
+    await showSmall();
   });
   remove.addEventListener('click', async () => {
     await removeCatalogue();
     await show();
   });
-  $('#image-manage').addEventListener('click', () => { show(); });
-  show();
+
+  // The small-field add-on: offered only when one of the rigs needs it.
+  const small = $('#small-fields'), why = $('#small-fields-why'), smallGet = $('#small-get'), smallRemove = $('#small-remove'), smallStatus = $('#small-status');
+  let smallBusy = false;
+  const showSmall = async () => {
+    const std = await catalogueStatus();
+    const st = await catalogueStatus('small');
+    const needs = rigsNeedingSmallFields(rigFields());
+    const names = rigNames();
+    small.hidden = !std.complete || (!needs.length && !st.files);
+    if (small.hidden) return;
+    const who = needs.map((i) => names[i]).filter(Boolean);
+    why.textContent = needs.length
+      ? `${who.length === 1 ? who[0] + ' has a field' : who.join(' and ') + ' have fields'} too small for the standard star catalogue. The small-field part (${mb(SMALL_FIELDS_BYTES)}) solves fields down to about 0.2°; without it, these pictures are solved online.`
+      : 'The small-field part solves fields down to about 0.2° (none of your rigs needs it now).';
+    smallGet.hidden = st.complete || smallBusy;
+    smallRemove.hidden = !st.files || smallBusy;
+    smallGet.textContent = st.files ? `Finish downloading the small-field part (${mb(SMALL_FIELDS_BYTES - st.bytes)} to go)` : `Download the small-field part (${mb(SMALL_FIELDS_BYTES)})`;
+    if (!smallBusy) smallStatus.textContent = st.complete ? `Small-field part ready (${mb(st.bytes)}).` : '';
+  };
+  smallGet.addEventListener('click', async () => {
+    smallBusy = true;
+    smallGet.hidden = true;
+    smallRemove.hidden = true;
+    try {
+      await downloadCatalogue(({ done, total }) => { smallStatus.textContent = `Downloading the small-field part: ${mb(done)} of ${mb(total)}…`; }, undefined, 'small');
+    } catch (err) {
+      smallStatus.textContent = err.message || String(err);
+    }
+    smallBusy = false;
+    await showSmall();
+  });
+  smallRemove.addEventListener('click', async () => {
+    await removeSmallFields();
+    await showSmall();
+  });
+
+  const showAll = async () => { await show(); await showSmall(); };
+  $('#image-manage').addEventListener('click', () => { showAll(); });
+  showAll();
 }
 
 // ---- the account: solved pictures from other browsers ------------------------
