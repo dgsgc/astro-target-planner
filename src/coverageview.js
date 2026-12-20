@@ -215,7 +215,7 @@ export function setupCoverage(h) {
     el('div', { class: 'card-head' },
       el('h2', {}, 'What I’ve imaged'),
       el('span', { class: 'cov-test', title: 'Only you see this: it’s being tried out' }, 'Test')),
-    el('p', { class: 'hint' }, 'Every field you’ve shot, with its hours, read from your light frames’ headers (nothing is uploaded), and your finished pictures from Your images. Finished pictures are plate-solved by Steersman: a small copy is sent and nothing is kept. The solutions are saved in the folder, so your other devices that can open it don’t solve them again.'),
+    el('p', { class: 'hint' }, 'Every field you’ve shot, with its hours, read from your light frames’ headers (nothing is uploaded), and your finished pictures from Your images. Finished pictures are plate-solved by Steersman: a small copy is sent and nothing is kept. Pictures already solved by ASTAP (a .wcs file beside each) aren’t sent anywhere. The solutions are saved in the folder, so your other devices that can open it don’t solve them again.'),
     el('div', { class: 'row' },
       el('button', { type: 'button', class: 'small', onclick: () => (canKeepFolder() ? pickFolder() : folder.click()), title: 'Pick a folder (sub-folders too); a shared folder works from all your devices. Light frames: only the start of each file is read. Finished pictures (JPEG, PNG) go to Your images and are plate-solved once.' }, 'Read an image folder…'),
       bits.again = el('button', { type: 'button', class: 'ghost small', hidden: true, onclick: () => readAgain() }),
@@ -313,14 +313,46 @@ async function filesIn(dir, out = [], depth = 0) {
   return out;
 }
 
-/** The folder's saved plate solutions: { name (lower case): { header, by } }. */
-async function solutionsIn(files) {
+/**
+ * A .wcs file's header (as ASTAP writes beside a picture it solved: FITS header
+ * cards, with or without line ends), or null.
+ */
+export function wcsFileHeader(text) {
+  const body = /[\r\n]/.test(text)
+    ? text.split(/\r?\n/).map((l) => l.slice(0, 80).padEnd(80)).join('')
+    : text;
+  let cards;
+  try { ({ cards } = readFitsHeader(new TextEncoder().encode(body.includes('END     ') || /END\s*$/.test(body) ? body : `${body}${'END'.padEnd(80)}`))); } catch { return null; }
+  if (!Number.isFinite(Number(cards.CRVAL1)) || !Number.isFinite(Number(cards.CRPIX1))) return null;
+  // The size of the picture it was solved on, so a different-sized copy still lands right.
+  if (!cards.IMAGEW && cards.NAXIS1) cards.IMAGEW = Number(cards.NAXIS1);
+  if (!cards.IMAGEH && cards.NAXIS2) cards.IMAGEH = Number(cards.NAXIS2);
+  return cards;
+}
+
+const stem = (name) => name.replace(/\.[^.]+$/, '').toLowerCase();
+
+/**
+ * The folder's plate solutions: the solutions file, plus .wcs files beside
+ * pictures (from ASTAP, solved offline). { name (lower case): { header, by } }.
+ */
+async function solutionsIn(files, pics) {
+  let out = {};
   const f = files.find((x) => x.name === SOLUTIONS_FILE && (!x.webkitRelativePath || x.webkitRelativePath.split('/').length <= 2));
-  if (!f) return {};
-  try {
-    const d = JSON.parse(await f.text());
-    return d && d.app === 'astro-target-planner' && d.pictures && typeof d.pictures === 'object' ? d.pictures : {};
-  } catch { return {}; }
+  if (f) {
+    try {
+      const d = JSON.parse(await f.text());
+      if (d && d.app === 'astro-target-planner' && d.pictures && typeof d.pictures === 'object') out = d.pictures;
+    } catch { /* start afresh */ }
+  }
+  const byStem = new Map(pics.map((p) => [stem(p.name), p.name.toLowerCase()]));
+  for (const w of files.filter((x) => /\.wcs$/i.test(x.name) && x.size < 200000)) {
+    const name = byStem.get(stem(w.name));
+    if (!name || out[name]) continue;
+    const header = wcsFileHeader(await w.text());
+    if (header) out[name] = { header, by: 'astap' };
+  }
+  return out;
 }
 
 /** Writes the solutions file into the folder, if there's anything new and we may. */
@@ -352,7 +384,7 @@ async function readPicked(all, { framesToo = true } = {}) {
     if (framesToo) status(`No FITS frames or pictures (JPEG, PNG) in that folder${tiffs.length ? `; TIFF files can’t be read in a browser, so save those as JPEG` : ''}.`, true);
     return;
   }
-  folderSaved = await solutionsIn(all);
+  folderSaved = await solutionsIn(all, pics);
   folderNames = pics.map((f) => f.name);
   // Light frames first (seconds), then the pictures (each solved once, ever).
   if (frames.length) await readFolder(frames);
