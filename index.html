@@ -465,6 +465,12 @@
       <ul id="image-list" class="image-list" hidden></ul>
       <p id="image-none" class="hint">No pictures yet.</p>
       <p class="hint">FITS or XISF with a plate solution, or a JPEG or PNG with AVM sky coordinates, are read on this computer and kept in this browser only.</p>
+      <details class="anet" id="local-solve" open hidden>
+        <summary>Solving on this device</summary>
+        <p class="hint">Download the star catalogue once and pictures without a plate solution are solved here, with nothing sent anywhere. It works without an internet connection afterwards.</p>
+        <p class="catalogue-buttons"><button type="button" id="catalogue-get" class="ghost">Download the star catalogue (356 MB)</button> <button type="button" id="catalogue-remove" class="ghost small" hidden>Remove it</button></p>
+        <p id="catalogue-status" class="hint" role="status"></p>
+      </details>
       <details class="anet" id="anet" open>
         <summary>Solving pictures with astrometry.net</summary>
         <p class="hint">Pictures without a plate solution (a finished JPEG, say) can be solved by <a href="https://nova.astrometry.net" target="_blank" rel="noopener">astrometry.net</a> with your own free key: sign in there and copy the API key from your profile page.</p>

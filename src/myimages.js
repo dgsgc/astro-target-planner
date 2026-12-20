@@ -18,6 +18,7 @@
 import { readFits, readXisf, readFitsHeader, wcsFromHeader, wcsForPicture, wcsFootprint, pixelToSky, stretchToRgba } from './fits.js';
 import { solveHints, namesFromFile, headerPlace, rigsNamed, joinSearches } from './solvehints.js';
 import { bearing } from './mosaic.js';
+import { localSolveEnabled, catalogueStatus, solveLocally, downloadCatalogue, removeCatalogue, CATALOGUE_BYTES } from './localsolver.js';
 
 const DB_NAME = 'astro-mosaic-planner-images';
 const STORE = 'images';
@@ -490,6 +491,84 @@ async function solveWithSteersman(rec, copy) {
   return true;
 }
 
+// ---- solving on this device (being tried out: ?localsolve) --------------------
+
+/** True when this browser has the star catalogue and on-device solving is switched on. */
+async function canSolveOnDevice() {
+  if (!localSolveEnabled()) return false;
+  try { return (await catalogueStatus()).complete; } catch { return false; }
+}
+
+/**
+ * Solve with astrometry.net on this device and put the picture on the sky:
+ * true when it's placed. First with the rigs' pixel scale (quick), then
+ * without (slower). Nothing is sent anywhere.
+ */
+async function solveOnDevice(rec, copy, read, onProgress) {
+  // read.w is the copy's width; read.shrink how much smaller it is than the original.
+  const scales = rigScales().filter((v) => Number.isFinite(v) && v > 0);
+  const tries = [];
+  if (scales.length && read.shrink > 0 && read.w) {
+    tries.push({ hints: { width: read.w, scaleLow: 0.45 * Math.min(...scales) * read.shrink, scaleHigh: 2.2 * Math.max(...scales) * read.shrink }, timeLimit: 20 });
+  }
+  tries.push({ hints: {}, timeLimit: 60 });
+  for (const t of tries) {
+    if (read.place && Number.isFinite(read.place.ra)) Object.assign(t.hints, { ra: read.place.ra, dec: read.place.dec, radius: 10 });
+    const solution = await solveLocally(copy, { ...t, onProgress });
+    if (!solution) continue;
+    const wcs = wcsForPicture(solution, rec.w, rec.h);
+    if (!wcs) continue;
+    Object.assign(rec, { wcs, solution, solvedBy: 'this device', ...placeOf(wcs, rec.w, rec.h) });
+    delete rec.solving;
+    delete rec.solveBlob;
+    if (!images.includes(rec)) images.push(rec);
+    await saveImage(rec);
+    renderList();
+    drawOutlines();
+    return true;
+  }
+  return false;
+}
+
+/** The "Solving on this device" part of Your images → Manage (only with ?localsolve). */
+function setupLocalSolve() {
+  if (!localSolveEnabled()) return;
+  const box = $('#local-solve');
+  const get = $('#catalogue-get'), remove = $('#catalogue-remove'), status = $('#catalogue-status');
+  const mb = (b) => `${Math.round(b / 1e6)} MB`;
+  box.hidden = false;
+  let busy = null;
+  const show = async () => {
+    const st = await catalogueStatus();
+    if (st.unsupported) { status.textContent = 'This browser can’t keep the star catalogue.'; get.hidden = true; return; }
+    get.hidden = st.complete || !!busy;
+    remove.hidden = !st.files || !!busy;
+    get.textContent = st.files ? `Finish downloading the star catalogue (${mb(CATALOGUE_BYTES - st.bytes)} to go)` : `Download the star catalogue (${mb(CATALOGUE_BYTES)})`;
+    if (!busy) status.textContent = st.complete ? `Star catalogue ready (${mb(st.bytes)}): pictures are solved on this device first.` : '';
+  };
+  get.addEventListener('click', async () => {
+    busy = new AbortController();
+    get.hidden = true;
+    remove.hidden = true;
+    try {
+      await downloadCatalogue(({ done, total }) => { status.textContent = `Downloading the star catalogue: ${mb(done)} of ${mb(total)}…`; }, busy.signal);
+    } catch (err) {
+      status.textContent = err.message || String(err);
+      busy = null;
+      await show();
+      return;
+    }
+    busy = null;
+    await show();
+  });
+  remove.addEventListener('click', async () => {
+    await removeCatalogue();
+    await show();
+  });
+  $('#image-manage').addEventListener('click', () => { show(); });
+  show();
+}
+
 // ---- the account: solved pictures from other browsers ------------------------
 
 // One check at a time; anyone asking while it runs waits for the same one.
@@ -855,6 +934,7 @@ function closeWindow() {
 function setupWindow(input) {
   const dlg = $('#images-dialog');
   $('#image-manage').addEventListener('click', () => { renderList(); dlg.showModal(); });
+  setupLocalSolve();
   $('#images-close').addEventListener('click', closeWindow);
   $('#images-done').addEventListener('click', closeWindow);
   // A click on the dimmed sky around the window closes it.
@@ -984,6 +1064,21 @@ async function addFile(file, count) {
       message('');
       popDone();
       return;
+    }
+    if (!read.pcl && await canSolveOnDevice()) {
+      popStep(1, { solving: true, thumb });
+      const rec = { ...base, wcs: null };
+      let placed = false;
+      try { placed = await solveOnDevice(rec, await read.solveCopy(), read); } catch { /* online next */ }
+      if (placed) {
+        popStep(3, { solving: true });
+        goTo(rec.ra, rec.dec, (rec.fov || 1) * 1.3);
+        refreshVisible();
+        skyMoved();
+        message(`${rec.name} was solved on this device.`);
+        popDone();
+        return;
+      }
     }
     if (read.pcl) throw new Error(`${file.name} keeps its plate solution only in PixInsight’s own form. Save it as FITS from PixInsight, which writes the solution as FITS keywords${prefs.key ? '' : ', or add your astrometry.net key under Your images → Manage to have it solved there'}.`);
     if (!prefs.key) throw new Error(`${file.name} ${NO_SOLUTION_NO_KEY}`);
@@ -1184,9 +1279,13 @@ export async function addPictureFolder(files, progress = () => {}, { solutions =
       return;
     }
     const copy = await read.solveCopy();
-    // Steersman first: no key needed, and it keeps nothing.
-    let steersErr = null;
     const rec0 = { ...base, wcs: null };
+    // On this device first, when the star catalogue is here: nothing is sent anywhere.
+    if (await canSolveOnDevice()) {
+      try { if (await solveOnDevice(rec0, copy, read)) { out.onDevice = (out.onDevice || 0) + 1; return; } } catch { /* online next */ }
+    }
+    // Steersman next: no key needed, and it keeps nothing.
+    let steersErr = null;
     try { if (await solveWithSteersman(rec0, copy)) return; } catch (err) { steersErr = err; }
     // Not found (or Steersman down): astrometry.net, if there's a key for it.
     if (!prefs.key) throw steersErr || new Error('Steersman couldn’t find where this picture is on the sky');

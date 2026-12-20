@@ -7,3 +7,6 @@ nina-plugin/**/obj/
 
 # Wrangler (Cloudflare) local state for the relay
 relay/.wrangler/
+
+# Star catalogue for on-device solving (local testing copy)
+star-catalogue
