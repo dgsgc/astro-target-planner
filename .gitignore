@@ -9,4 +9,4 @@ nina-plugin/**/obj/
 relay/.wrangler/
 
 # Star catalogue for on-device solving (local testing copy)
-star-catalogue
+/star-catalogue

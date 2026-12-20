@@ -1,0 +1,13 @@
+{
+  "rules": [
+    {
+      "allowed": {
+        "origins": ["https://astroimagingtools.com", "https://dgsgc.github.io", "http://localhost:8765", "http://localhost:8770"],
+        "methods": ["GET", "HEAD"],
+        "headers": ["*"]
+      },
+      "exposeHeaders": ["Content-Length"],
+      "maxAgeSeconds": 86400
+    }
+  ]
+}
