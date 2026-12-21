@@ -217,19 +217,18 @@
   <div class="ibody">
     <p>Add pictures under <b>Sky view → Your images</b>. A FITS or XISF file with a plate solution in its header (Siril, PixInsight and ASTAP can write one), or a JPEG or PNG with sky coordinates, goes straight on the sky and never leaves your computer.</p>
     <h4>Solving the rest</h4>
+    <p>No account or key needed. Open <b>Your images → Manage</b>:</p>
     <ul class="ilist">
-      <li><b>Get a free key:</b> make an account at <a href="https://nova.astrometry.net">nova.astrometry.net</a> and copy the API key from your profile page.</li>
-      <li><b>Paste it once:</b> under <b>Your images → Manage</b>. It stays in your browser.</li>
-      <li><b>Add the picture:</b> it's usually solved in under a minute and goes on the sky by itself. A slow one keeps going at astrometry.net and appears when it's found, even after a reload.</li>
+      <li><b>On this device:</b> download the star catalogue once (356 MB, kept in your browser). Pictures are then solved in the page itself with astrometry.net's solver, nothing is sent anywhere and it works offline; most take a few seconds. Fields under about 0.6° across need an extra small-field part (987 MB), offered only when one of your rigs needs it.</li>
+      <li><b>Online:</b> if this device can't place a picture, or there's no catalogue, a copy at most 2048 pixels across goes to Steersman (through the project's relay), then SkySolver. Both are free and say they keep nothing.</li>
+      <li><b>ASTAP:</b> if you solve pictures yourself in ASTAP, pick each picture together with the .wcs file ASTAP wrote beside it. It goes straight on the sky with nothing sent.</li>
     </ul>
     <h4>Hard pictures</h4>
     <ul class="ilist">
-      <li><b>Name the object in the file name</b>, such as “NGC 7000 North America mosaic.jpg”, so the search starts in the right place.</li>
-      <li><b>Keep the rig that took it in your rig list</b>, or put its name in the file name, so the scale is known.</li>
-      <li><b>Export a smaller copy of a huge file:</b> a JPEG about 4000–6000 pixels across. Browsers can't open files of hundreds of MB, and only a 2048-pixel copy is sent anyway.</li>
+      <li><b>Keep the rig that took it in your rig list</b>, so the scale is known.</li>
+      <li><b>Export a smaller copy of a huge file:</b> a JPEG about 4000–6000 pixels across. Browsers can't open files of hundreds of MB.</li>
       <li><b>Leave the stars in:</b> star-reduced pictures solve, starless ones can't.</li>
     </ul>
-    <p class="small">The copy sent to astrometry.net is kept in your account there, marked not public (unlisted, not private). It can't be deleted, only hidden on its page there. If astrometry.net is down or can't find a picture, it's sent to Steersman's free solver instead, which solves it in memory and doesn't keep it.</p>
   </div>
 </dialog>
 <dialog id="zoom" aria-label="Larger picture"><img alt=""><div class="zbar"><span id="zoomCap"></span><button type="button" id="zoomClose" aria-label="Close">×</button></div></dialog>
