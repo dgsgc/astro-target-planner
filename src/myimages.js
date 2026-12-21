@@ -1238,9 +1238,19 @@ async function readFolder(source, { quiet = false } = {}) {
     const known = { ...(saved && !saved.removed ? saved.pictures : {}) };
     const inFolder = await solutionsInFolder(source.files, pics);
     for (const [n, v] of Object.entries(inFolder)) if (!known[n]) known[n] = v;
-    // Already here with its picture: nothing to do.
+    // Already here with its picture (added one by one before): it joins the folder, so its
+    // solution is shared with the other devices, and isn't read or solved again.
+    for (const f of pics) {
+      const had = images.find((r) => r.blob && !r.folder && sameFile(r.fileName, f.name));
+      if (had) { had.folder = source.name; saveImage(had); }
+    }
     const todo = pics.filter((f) => !images.some((r) => r.blob && sameFile(r.fileName, f.name)));
-    if (!todo.length) { folderState.delete(k); if (!quiet) message(`All ${pics.length} pictures in “${source.name}” are already here.`); return; }
+    if (!todo.length) {
+      folderState.delete(k);
+      folderHooks.set(noteFolderPictures(folderHooks.get(), { name: source.name, device: folderHooks.device(), pictures: folderSolutions(source.name) }));
+      if (!quiet) message(pics.length === 1 ? `The picture in “${source.name}” is already here.` : `All ${pics.length} pictures in “${source.name}” are already here.`);
+      return;
+    }
     const r = await addPictureFolder(todo, (p) => {
       message(p.retrying ? `“${source.name}”: the online plate solvers were busy, trying those again in a minute.`
         : p.total ? `“${source.name}”: solving ${Math.min(p.done + 1, p.total)} of ${p.total}…` : `Reading “${source.name}”…`);
