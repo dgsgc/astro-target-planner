@@ -843,3 +843,7 @@ a:hover { text-decoration-thickness: 2px; }
 .point-cross::after { top: 50%; left: -10px; right: -10px; height: 1.5px; margin-top: -0.75px; }
 .point-bar { position: absolute; left: 50%; bottom: 44px; transform: translateX(-50%); display: flex; align-items: center; gap: 8px; padding: 6px 8px 6px 12px; width: min(400px, calc(100% - 20px)); box-sizing: border-box; border-radius: 12px; background: rgb(8 11 16 / 0.8); border: 1px solid rgb(255 255 255 / 0.16); color: #e6e9ee; font-size: 13px; z-index: 6; }
 .point-read { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Dragging the sky mustn't select the page around it (shows as a blue tint, most of all in the Mac app). */
+main.sky { -webkit-user-select: none; user-select: none; }
+main.sky input, main.sky textarea, main.sky select { -webkit-user-select: auto; user-select: auto; }
