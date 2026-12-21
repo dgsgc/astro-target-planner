@@ -21,7 +21,8 @@ import { nameIndex, findLocal, sesameQueries, squash, catalogueName } from './se
 import { mapFilters, ALIASES, filterKey } from './filters.js';
 import { loadGases, findEntry, kindOf, gasProfile, filterAdvice, surveyHa, surveyLines, surveyDust, galacticLat, lineMeasurable, loadHotStars, hottestStar, starRadius, fitsImage, lineShades, SURE_TEXT } from './gases.js';
 import { encodeHand } from './handoff.js';
-import { setupMyImages, attachSky, restackImages, skyMoved, isPictureLayer, showPictures, placePictures, namesFromPicture, solvedPictures, onPicturesChanged, addPictureFolder, showPictureNames, pictureSolutions } from './myimages.js';
+import { setupMyImages, attachSky, restackImages, skyMoved, isPictureLayer, showPictures, placePictures, namesFromPicture, solvedPictures, onPicturesChanged, addPictureFolder, showPictureNames, pictureSolutions, foldersChanged, readKeptFolders, appFolderSupport } from './myimages.js';
+import { mergeFolders } from './folders.js';
 import {
   CAMERAS, TELESCOPES, REDUCERS, GUIDE_SCOPES, GUIDE_CAMERAS,
   allCameras, cameraNamed, telescopeNamed, reducerNamed, guideScopeNamed, guideScale, currentCameraName,
@@ -4986,6 +4987,16 @@ function renderBackup() {
 const plannerApp = window.webkit?.messageHandlers?.plannerApp;
 const inPlannerApp = !!plannerApp?.postMessage;
 const APP_DEVICE = { iphone: 'iPhone', ipad: 'iPad', mac: 'Mac', android: 'Android device' };
+/** This computer or phone in a word, for "added on your Mac" (browsers). */
+function thisDeviceName() {
+  const ua = navigator.userAgent;
+  if (/iPad|Macintosh.*Mobile|Macintosh/.test(ua) && navigator.maxTouchPoints > 1) return 'iPad';
+  if (/iPhone/.test(ua)) return 'iPhone';
+  if (/Android/.test(ua)) return 'Android device';
+  if (/Mac OS X|Macintosh/.test(ua)) return 'Mac';
+  if (/Windows/.test(ua)) return 'Windows PC';
+  return 'other computer';
+}
 let appPlace = '';         // 'icloud' or 'device', once the app has said
 let appPlatform = '';
 let appChecked = false;    // the copy in iCloud has been looked at
@@ -5008,7 +5019,8 @@ async function appBackupNow() {
 // A plan file without its backup note, ready to take in place of this browser's.
 function takePlans(s) {
   const { backup, ...rest } = s;
-  state = upgrade({ ...defaultState(), lockOnSave: false, ...rest });
+  const folders = mergeFolders(state.folders || [], Array.isArray(rest.folders) ? rest.folders : []);
+  state = upgrade({ ...defaultState(), lockOnSave: false, ...rest, folders });
   changed();
   const t = selected();
   if (t) frameTarget(t);
@@ -5023,6 +5035,11 @@ async function checkAppCloud() {
     let s = null;
     try { s = r?.text ? JSON.parse(r.text) : null; } catch { s = null; }
     if (!s || !Array.isArray(s.rigs) || !Array.isArray(s.targets)) return;
+    // Folder solutions from another device join these quietly: nothing here is lost.
+    if (Array.isArray(s.folders)) {
+      const merged = mergeFolders(state.folders || [], s.folders);
+      if (JSON.stringify(merged) !== JSON.stringify(state.folders || [])) { state.folders = merged; save(); foldersChanged(); }
+    }
     const same = JSON.stringify(s.rigs) === JSON.stringify(state.rigs) && JSON.stringify(s.targets) === JSON.stringify(state.targets);
     const theirs = s.backup?.savedAt || 0;
     if (same || theirs <= (backupInfo().changedAt || 0)) return;
@@ -5050,11 +5067,38 @@ async function checkAppCloud() {
     if (first || (backupInfo().changedAt || 0) > (backupInfo().savedAt || 0)) appBackupSoon();
   }
 }
+// Folders through the app (newer Apple and Android apps): it picks the folder, remembers it,
+// lists its files and reads each one when asked, as base64.
+let appFolders = null;
+function appFolderSource(r) {
+  if (!r || !r.name || !Array.isArray(r.files)) throw new Error(r?.error || 'the folder couldn’t be read');
+  const read = async (f) => {
+    const got = await plannerApp.postMessage({ op: 'folderRead', name: r.name, path: f.path });
+    if (!got?.data) throw new Error(got?.error || `${f.name} couldn’t be read`);
+    const bin = atob(got.data);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new File([bytes], f.name);
+  };
+  return {
+    name: r.name,
+    files: r.files.map((f) => ({ name: f.name, size: f.size, path: f.path, open: () => read(f), text: async () => (await read(f)).text() })),
+    write: (file, text) => plannerApp.postMessage({ op: 'folderWrite', name: r.name, file, text }),
+  };
+}
 async function setupPlannerApp() {
   try {
     const info = await plannerApp.postMessage({ op: 'info' });
     appPlatform = info?.platform || '';
     appPlace = info?.place || '';
+    if (info?.folders) {
+      appFolders = {
+        pick: async () => { const r = await plannerApp.postMessage({ op: 'folderPick' }); return r?.cancelled ? null : appFolderSource(r); },
+        open: async (name) => appFolderSource(await plannerApp.postMessage({ op: 'folderOpen', name })),
+      };
+      readKeptFolders();
+    }
+    appFolderSupport(!!info?.folders);
     // Newer apps have Back Up and Restore in their File menu (Mac, iPad): the buttons go.
     if (info?.menu) document.documentElement.classList.add('app-file-menu');
   } catch { /* still works */ }
@@ -5222,6 +5266,7 @@ function setupPlanFiles() {
 // ---- wiring --------------------------------------------------------------
 function changed() {
   save();
+  foldersChanged();
   keepSafe();
   if ($('#view-card')) { showFold('view'); showFold('images'); }
   renderRigs();
@@ -5294,6 +5339,16 @@ setupMyImages({
   rigScales: () => state.rigs.map((r) => rigScale(r)),
   rigNames: () => state.rigs.map((r) => r.name),
   picturesOn: state.layers?.pictures !== false,
+  // Folders of pictures: their plate solutions live with the plans, so every device
+  // (iCloud in the apps, or a backup file) puts them on the sky without solving again.
+  folders: {
+    get: () => state.folders || [],
+    set: (folders) => { state.folders = folders; save(); },
+    device: () => APP_DEVICE[appPlatform] || thisDeviceName(),
+    ask: (o) => askUser(o),
+    // The Apple and Android apps open folders themselves (and remember them): set once the app says it can.
+    get app() { return appFolders; },
+  },
   // Where a picture's name says it is (the planner's own lists, then Sesame).
   findPlace: async (name) => { const f = await findTarget(name); return f && { ra: f.ra, dec: f.dec }; },
 });

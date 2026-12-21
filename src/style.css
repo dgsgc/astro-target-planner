@@ -874,3 +874,10 @@ main.sky input, main.sky textarea, main.sky select { -webkit-user-select: auto; 
 .images-intro ul { margin: 0 0 6px; padding-left: 18px; }
 .images-intro li { margin: 0 0 3px; }
 .images-intro b { color: var(--text); font-weight: 600; }
+
+/* Folders of pictures. */
+.folder-note { display: flex; flex-direction: column; gap: 4px; }
+.folder-note p { margin: 0; }
+.folder-list { margin-bottom: 4px; }
+.folder-row .folder-count { flex: 1 1 auto; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.folder-mark { width: 12px; height: 9px; flex: none; border: 1.5px solid currentColor; border-radius: 2px; border-top-left-radius: 0; opacity: 0.8; display: inline-block; }

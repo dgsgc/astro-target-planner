@@ -13,6 +13,7 @@
 import { readFits, readXisf, wcsFromHeader, wcsForPicture, wcsFootprint, pixelToSky, stretchToRgba } from './fits.js';
 import { namesFromFile, headerPlace } from './solvehints.js';
 import { wcsFileHeader } from './wcsfile.js';
+import { SOLUTIONS_FILE, picturesIn, folderNameOf, noteFolderPictures, removeFolder, folderNamed } from './folders.js';
 import { bearing } from './mosaic.js';
 import { catalogueStatus, solveLocally, downloadCatalogue, removeCatalogue, removeSmallFields, rigsNeedingSmallFields, CATALOGUE_BYTES, SMALL_FIELDS_BYTES } from './localsolver.js';
 
@@ -63,7 +64,7 @@ async function withStore(mode, fn) {
   } finally { db.close(); }
 }
 
-const saveImage = (rec) => withStore('readwrite', (s) => s.put(rec)).catch(() => message('This browser wouldn’t keep the image (private browsing, or storage full): it’s shown until the page is closed.'));
+const saveImage = (rec) => (rec.virtual ? Promise.resolve() : withStore('readwrite', (s) => s.put(rec))).catch(() => message('This browser wouldn’t keep the image (private browsing, or storage full): it’s shown until the page is closed.'));
 const forgetImage = (id) => withStore('readwrite', (s) => s.delete(id)).catch(() => {});
 
 function loadPrefs() {
@@ -802,15 +803,19 @@ export function onPicturesChanged(fn) { pictureWatchers.push(fn); }
  * Plate solutions of the pictures with these file names, for the folder's
  * solutions file: { name (lower case): { header, by } }. Only solved ones.
  */
+/** A file, or a stand-in that opens one when asked (a folder in the Apple or Android app). */
+const asFile = async (f) => (typeof f.open === 'function' ? f.open() : f);
+
+const SOLUTION_KEYS = /^(CTYPE|CRVAL|CRPIX|CD\d_\d|CDELT|CROTA|PC\d_\d|A_|B_|AP_|BP_|IMAGE[WH]|EQUINOX|RADESYS|LONPOLE|LATPOLE)/;
+const trimmedSolution = (solution) => Object.fromEntries(Object.entries(solution).filter(([k]) => SOLUTION_KEYS.test(k)));
+
 export function pictureSolutions(names) {
   const want = new Set([...names].map((n) => n.toLowerCase()));
   const out = {};
   for (const r of images) {
     const n = String(r.fileName || '').toLowerCase();
     if (!want.has(n) || !r.solution || r.solving || !r.wcs) continue;
-    const header = {};
-    for (const [k, v] of Object.entries(r.solution)) if (/^(CTYPE|CRVAL|CRPIX|CD\d_\d|CDELT|CROTA|PC\d_\d|A_|B_|AP_|BP_|IMAGE[WH]|EQUINOX|RADESYS|LONPOLE|LATPOLE)/.test(k)) header[k] = v;
-    out[n] = { header, by: r.solvedBy || (r.jobId ? 'astrometry.net' : 'file') };
+    out[n] = { header: trimmedSolution(r.solution), by: r.solvedBy || (r.jobId ? 'astrometry.net' : 'file') };
   }
   return out;
 }
@@ -831,8 +836,10 @@ function renderList() {
   renderSummary();
   const list = $('#image-list');
   if (!list) return;
-  list.hidden = !images.length;
-  list.replaceChildren(...images.map((rec) => {
+  // A folder's pictures are one row in the folder list, however many there are.
+  const single = images.filter((r) => !r.folder);
+  list.hidden = !single.length;
+  list.replaceChildren(...single.map((rec) => {
     const goButton = el('button', {
       type: 'button', class: 'ghost small', title: `Go to ${rec.name} on the sky`, 'aria-label': `Go to ${rec.name}`,
       onclick: () => {
@@ -985,7 +992,8 @@ export const FOLDER_PICTURE_MAX = 150 * 1024 * 1024;
  * kind: 'busy' (the online solvers down or overloaded; worth trying later), 'notfound', 'unreadable' or 'other'.
  * Pictures that failed because the solvers were busy are tried once more at the end.
  */
-export async function addPictureFolder(files, progress = () => {}, { solutions = {} } = {}) {
+export async function addPictureFolder(files, progress = () => {}, { solutions = {}, folder = '' } = {}) {
+  const tag = folder ? { folder } : {};
   const out = { added: 0, attached: 0, fromFolder: 0, skipped: 0, failed: [], tooBig: [], stopped: false };
   // Solved before, on any device, and kept in the folder's solutions file: no solving at all.
   const fromFile = [];
@@ -997,17 +1005,18 @@ export async function addPictureFolder(files, progress = () => {}, { solutions =
   }
   for (const [f, known] of fromFile) {
     try {
-      const read = await readImageFile(f);
+      const read = await readImageFile(await asFile(f));
       const wcs = wcsForPicture(known.header, read.w, read.h);
       if (!wcs) throw new Error('its saved plate solution couldn’t be read');
       const old = images.find((r) => sameFile(r.fileName, f.name));
       if (old) {
         // An outline without its picture: the saved solution wins.
         delete old.solving; delete old.solveBlob;
-        Object.assign(old, { blob: read.blob, format: read.format, w: read.w, h: read.h, size: read.size, shown: true, wcs, solution: known.header, ...placeOf(wcs, read.w, read.h) });
+        if (old.virtual) { delete old.virtual; old.id = newId(); old.added = Date.now(); }
+        Object.assign(old, { ...tag, blob: read.blob, format: read.format, w: read.w, h: read.h, size: read.size, shown: true, wcs, solution: known.header, ...placeOf(wcs, read.w, read.h) });
         await saveImage(old);
       } else {
-        const rec = { id: newId(), shown: true, opacity: 1, added: Date.now(), ...read, wcs, solution: known.header, solvedBy: known.by || 'folder', ...placeOf(wcs, read.w, read.h) };
+        const rec = { id: newId(), shown: true, opacity: 1, added: Date.now(), ...tag, ...read, wcs, solution: known.header, solvedBy: known.by || 'folder', ...placeOf(wcs, read.w, read.h) };
         for (const k of ['solveCopy', 'pcl', 'shrink', 'place', 'avm']) delete rec[k];
         images.push(rec);
         await saveImage(rec);
@@ -1031,7 +1040,7 @@ export async function addPictureFolder(files, progress = () => {}, { solutions =
   for (const f of attach) {
     try {
       const known = outlineFor(f.name);
-      if (known) { await attachPicture(known, await readImageFile(f)); out.attached++; }
+      if (known) { Object.assign(known, tag); await attachPicture(known, await readImageFile(await asFile(f))); out.attached++; }
     } catch (err) {
       out.failed.push({ name: f.name, why: err.message || String(err), kind: err instanceof RangeError ? 'unreadable' : 'other' });
     }
@@ -1047,8 +1056,8 @@ export async function addPictureFolder(files, progress = () => {}, { solutions =
     : /couldn’t find where/.test(why) ? 'notfound'
       : /can’t be reached|connection|answered with an error \(5\d\d\)|busy|timed? ?out/i.test(why) ? 'busy' : 'other');
   const addOne = async (file) => {
-    const read = await readImageFile(file);
-    const base = { id: newId(), shown: true, opacity: 1, added: Date.now(), ...read };
+    const read = await readImageFile(await asFile(file));
+    const base = { id: newId(), shown: true, opacity: 1, added: Date.now(), ...tag, ...read };
     for (const k of ['solveCopy', 'pcl', 'shrink', 'place']) delete base[k];
     if (read.wcs || read.avm) {
       const rec = read.wcs ? { ...base, ...placeOf(read.wcs, read.w, read.h) } : { ...base, ra: read.avm.ra, dec: read.avm.dec, fov: read.avm.fov };
@@ -1111,13 +1120,328 @@ export async function addPictureFolder(files, progress = () => {}, { solutions =
 }
 
 // A picture solved in an astrometry.net account before (from another browser) shows as an outline until its file is added.
-const outlineFor = (name) => images.find((r) => r.jobId && r.solution && !r.blob && sameFile(r.fileName, name));
+const outlineFor = (name) => images.find((r) => r.solution && !r.blob && sameFile(r.fileName, name));
 /** Puts the picture itself into such an outline: no new solve. */
 async function attachPicture(known, read) {
+  // An outline from a folder's saved solutions becomes a picture kept on this device.
+  if (known.virtual) { delete known.virtual; known.id = newId(); known.added = Date.now(); }
   Object.assign(known, { blob: read.blob, format: read.format, w: read.w, h: read.h, size: read.size, shown: true });
   known.wcs = wcsForPicture(known.solution, read.w, read.h);
   Object.assign(known, placeOf(known.wcs, read.w, read.h));
   await saveImage(known);
+}
+
+// ---- folders of pictures (Your images → Add a folder) ----------------------------
+// The pictures stay in the folder (a shared one works from every device). What
+// the planner keeps is each picture's plate solution, with the plans (folders.js),
+// so the planner's other copies (iCloud in the apps, or a backup file) put them on
+// the sky as outlines straight away, and show the pictures once the folder is
+// opened there, without solving anything again. Chrome and Edge also write the
+// solutions into the folder (for devices that don't share the plans) and keep hold
+// of it between visits; the Apple and Android apps open folders themselves.
+
+let folderHooks = null; // { get, set, device, app?, ask }
+const folderState = new Map(); // folder name (lower case) → 'reading' | 'unreachable'
+const fkey = (name) => String(name || '').trim().toLowerCase();
+const liveFolders = () => (folderHooks?.get() || []).filter((f) => !f.removed);
+const canKeepFolder = () => typeof window.showDirectoryPicker === 'function' && window.isSecureContext;
+// iPhone and iPad browsers can't open a folder, nor can apps older than the folder support.
+const appleTouch = () => /iP(hone|ad|od)/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+let inOldApp = false;
+const folderOk = () => !!folderHooks?.app || (!inOldApp && (canKeepFolder() || !appleTouch()));
+/** The page is in one of the planner's apps; folders: whether that app opens folders itself. */
+export function appFolderSupport(folders) {
+  inOldApp = !folders;
+  showFolderButtons();
+}
+function showFolderButtons() {
+  for (const n of document.querySelectorAll('#image-folder, #images-add-folder, .folder-intro')) n.hidden = !folderOk();
+  renderFolders();
+}
+
+function handleDb(mode, fn) {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open('atp-picture-folders', 1);
+    req.onupgradeneeded = () => req.result.createObjectStore('h');
+    req.onerror = () => reject(req.error);
+    req.onsuccess = () => {
+      try {
+        const tx = req.result.transaction('h', mode);
+        const r = fn(tx.objectStore('h'));
+        tx.oncomplete = () => resolve(r?.result);
+        tx.onerror = () => reject(tx.error);
+      } catch (err) { reject(err); }
+    };
+  });
+}
+const keptHandle = (name) => handleDb('readonly', (st) => st.get(fkey(name))).catch(() => null);
+const keepHandle = (name, h) => handleDb('readwrite', (st) => (h ? st.put(h, fkey(name)) : st.delete(fkey(name)))).catch(() => {});
+
+/** Every file in a folder and its sub-folders (Chrome, Edge), opened only when read. */
+async function handleFiles(dir, out = [], depth = 0) {
+  for await (const entry of dir.values()) {
+    if (entry.name.startsWith('.')) continue;
+    if (entry.kind === 'file') out.push(entry);
+    else if (depth < 8) await handleFiles(entry, out, depth + 1);
+  }
+  return out;
+}
+const lazyFromHandle = async (entry) => { const f = await entry.getFile(); return { name: f.name, size: f.size, open: async () => f, text: () => f.text() }; };
+
+/** The plate solutions kept in the folder: its solutions file, and ASTAP's .wcs files beside pictures. */
+async function solutionsInFolder(files, pics) {
+  let out = {};
+  const file = files.find((x) => x.name === SOLUTIONS_FILE && (!x.path || !x.path.includes('/')));
+  if (file) {
+    try {
+      const d = JSON.parse(await file.text());
+      if (d?.app === 'astro-target-planner' && d.pictures && typeof d.pictures === 'object') out = d.pictures;
+    } catch { /* start afresh */ }
+  }
+  const byStem = new Map(pics.map((p) => [baseName(p.name).toLowerCase(), p.name.toLowerCase()]));
+  for (const w of files.filter((x) => /\.wcs$/i.test(x.name) && x.size < 200000)) {
+    const name = byStem.get(baseName(w.name).toLowerCase());
+    if (!name || out[name]) continue;
+    const header = wcsFileHeader(await w.text());
+    if (header) out[name] = { header, by: 'astap' };
+  }
+  return out;
+}
+
+/** What the planner keeps about a folder's pictures: solution, size and who solved it. */
+function folderSolutions(folder) {
+  const out = {};
+  for (const r of images) {
+    if (r.virtual || !r.folder || fkey(r.folder) !== fkey(folder) || !r.solution || !r.wcs || !r.w || r.solving) continue;
+    out[String(r.fileName).toLowerCase()] = { file: r.fileName, header: trimmedSolution(r.solution), by: r.solvedBy || 'file', w: r.w, h: r.h };
+  }
+  return out;
+}
+
+/** Puts a picked folder's pictures on the sky. source: { name, files (with name, size, text?, open?), write? }. */
+async function readFolder(source, { quiet = false } = {}) {
+  const k = fkey(source.name);
+  if (folderState.get(k) === 'reading') return;
+  folderState.set(k, 'reading');
+  renderFolders();
+  try {
+    const pics = picturesIn(source.files);
+    if (!pics.length) {
+      folderState.delete(k);
+      if (!quiet) message(`No pictures (JPEG, PNG) in “${source.name}”. FITS files in a folder are left out: a folder of subs would take hours. Add finished FITS pictures one by one.`);
+      return;
+    }
+    const saved = folderNamed(folderHooks.get(), source.name);
+    const known = { ...(saved && !saved.removed ? saved.pictures : {}) };
+    const inFolder = await solutionsInFolder(source.files, pics);
+    for (const [n, v] of Object.entries(inFolder)) if (!known[n]) known[n] = v;
+    // Already here with its picture: nothing to do.
+    const todo = pics.filter((f) => !images.some((r) => r.blob && sameFile(r.fileName, f.name)));
+    if (!todo.length) { folderState.delete(k); if (!quiet) message(`All ${pics.length} pictures in “${source.name}” are already here.`); return; }
+    const r = await addPictureFolder(todo, (p) => {
+      message(p.retrying ? `“${source.name}”: the online plate solvers were busy, trying those again in a minute.`
+        : p.total ? `“${source.name}”: solving ${Math.min(p.done + 1, p.total)} of ${p.total}…` : `Reading “${source.name}”…`);
+    }, { solutions: known, folder: source.name });
+    // Keep the solutions with the plans (and in the folder, where that's allowed).
+    const sol = folderSolutions(source.name);
+    folderHooks.set(noteFolderPictures(folderHooks.get(), { name: source.name, device: folderHooks.device(), pictures: sol }));
+    if (source.write) {
+      const merged = { ...inFolder, ...Object.fromEntries(Object.entries(sol).map(([n, v]) => [n, { header: v.header, by: v.by }])) };
+      if (JSON.stringify(merged) !== JSON.stringify(inFolder)) {
+        source.write(SOLUTIONS_FILE, JSON.stringify({ app: 'astro-target-planner', about: 'Plate solutions of the pictures in this folder, so Astro Target Planner puts them on the sky on any device without solving them again.', saved: new Date().toISOString(), pictures: merged }, null, 1)).catch(() => {});
+      }
+    }
+    folderState.delete(k);
+    const parts = [];
+    const shown = r.fromFolder + r.attached;
+    if (shown) parts.push(`${shown} put on the sky from saved solutions`);
+    if (r.added) parts.push(`${r.added} solved`);
+    if (r.failed.length) parts.push(`${r.failed.length} couldn’t be placed (plate-solve those in ASTAP: it writes a .wcs file beside each, then read the folder again)`);
+    if (r.tooBig.length) parts.push(`${r.tooBig.length} too big to read (over 150 MB)`);
+    if (r.stopped) parts.push('the online solvers can’t be reached just now, so the rest wait for next time');
+    if (parts.length && !(quiet && !r.added && !shown)) message(`“${source.name}”: ${parts.join('; ')}.`);
+  } catch (err) {
+    folderState.set(k, 'unreachable');
+    if (!quiet) message(`Couldn’t read “${source.name}”: ${err.message || err}. Is the drive or share connected?`);
+  } finally {
+    if (folderState.get(k) === 'reading') folderState.delete(k);
+    renderList();
+    drawOutlines();
+    refreshVisible();
+    renderFolders();
+  }
+}
+
+/** A folder from Chrome or Edge: kept between visits, and the solutions file written into it. */
+async function sourceFromHandle(dir) {
+  const entries = await handleFiles(dir);
+  const files = await Promise.all(entries.map(async (e) => { const f = await lazyFromHandle(e); return f; }));
+  const top = new Set();
+  for await (const e of dir.values()) top.add(e.name);
+  for (const f of files) if (top.has(f.name) && f.name === SOLUTIONS_FILE) f.path = f.name;
+  const write = async (name, text) => {
+    if ((await dir.queryPermission({ mode: 'readwrite' })) !== 'granted') return;
+    const fh = await dir.getFileHandle(name, { create: true });
+    const w = await fh.createWritable();
+    await w.write(text);
+    await w.close();
+  };
+  return { name: dir.name, files, write };
+}
+
+const folderInput = () => {
+  let input = $('#image-folder-input');
+  if (!input) {
+    input = el('input', { type: 'file', id: 'image-folder-input', hidden: true, multiple: true });
+    input.webkitdirectory = true;
+    input.addEventListener('change', () => {
+      const all = [...input.files];
+      input.value = '';
+      const name = folderNameOf(all);
+      if (!all.length || !name) return;
+      for (const f of all) f.path = f.webkitRelativePath.split('/').slice(1).join('/');
+      readFolder({ name, files: all });
+    });
+    document.body.append(input);
+  }
+  return input;
+};
+
+/** Add a folder… (or open a known one on this device). */
+async function pickFolder() {
+  message('');
+  if (folderHooks?.app) {
+    try {
+      const src = await folderHooks.app.pick();
+      if (src) readFolder(src);
+    } catch (err) { message(`Couldn’t open the folder: ${err.message || err}.`); }
+    return;
+  }
+  if (canKeepFolder()) {
+    let dir;
+    try { dir = await window.showDirectoryPicker({ id: 'atp-picture-folder', mode: 'readwrite' }); } catch (err) {
+      if (err?.name === 'AbortError') return;
+      try { dir = await window.showDirectoryPicker({ id: 'atp-picture-folder' }); } catch { return; }
+    }
+    await keepHandle(dir.name, dir);
+    readFolder(await sourceFromHandle(dir));
+    return;
+  }
+  folderInput().click();
+}
+
+/** Opens a folder known here again: kept (Chrome, Edge, the apps) or picked once more. */
+async function reopenFolder(f, { quiet = false } = {}) {
+  if (folderHooks?.app?.open) {
+    try {
+      const src = await folderHooks.app.open(f.name);
+      if (src) { folderState.delete(fkey(f.name)); return readFolder(src, { quiet }); }
+    } catch { folderState.set(fkey(f.name), 'unreachable'); renderFolders(); return; }
+  }
+  if (canKeepFolder()) {
+    const dir = await keptHandle(f.name);
+    if (dir) {
+      let ok = await dir.queryPermission({ mode: 'readwrite' }).catch(() => 'denied');
+      if (ok !== 'granted' && !quiet) ok = await dir.requestPermission({ mode: 'readwrite' }).catch(() => 'denied');
+      if (ok !== 'granted' && !quiet) ok = await dir.requestPermission({ mode: 'read' }).catch(() => 'denied');
+      if (ok !== 'granted') return;
+      try { return readFolder(await sourceFromHandle(dir), { quiet }); } catch {
+        folderState.set(fkey(f.name), 'unreachable');
+        renderFolders();
+        return;
+      }
+    }
+  }
+  if (!quiet) pickFolder();
+}
+
+/** A folder's files from elsewhere (the apps' own folder pickers): { name, files: [{ name, size, path, open(), text() }], write? }. */
+export const addFolderFiles = (source) => readFolder(source);
+
+/** Outlines for the pictures of folders not opened on this device (from the plans). */
+export function foldersChanged() {
+  if (!folderHooks) return;
+  const folders = liveFolders();
+  const live = new Set(folders.map((f) => fkey(f.name)));
+  // A folder removed on any device: its pictures go here too.
+  for (const r of images.filter((x) => x.folder && !live.has(fkey(x.folder)) && !x.virtual)) { removeLayer(r); forgetImage(r.id); }
+  images = images.filter((r) => !r.virtual && !(r.folder && !live.has(fkey(r.folder))));
+  for (const f of folders) {
+    for (const [n, p] of Object.entries(f.pictures || {})) {
+      const file = p.file || n;
+      if (!p.header || !p.w || images.some((r) => sameFile(r.fileName, file))) continue;
+      const wcs = wcsForPicture(p.header, p.w, p.h);
+      if (!wcs) continue;
+      images.push({ id: `v:${fkey(f.name)}:${n}`, virtual: true, folder: f.name, fileName: file, name: baseName(file), solution: p.header, solvedBy: p.by, w: p.w, h: p.h, wcs, ...placeOf(wcs, p.w, p.h), shown: true, opacity: 1, added: f.at || 0 });
+    }
+  }
+  renderList();
+  drawOutlines();
+  renderFolders();
+}
+
+/** The note in the Your images card, and the folder rows in its window. */
+function renderFolders() {
+  const note = $('#folder-note');
+  const rows = $('#folder-list');
+  const folders = liveFolders();
+  const here = folderHooks?.device?.() || '';
+  const counts = (f) => {
+    const mine = images.filter((r) => r.folder && fkey(r.folder) === fkey(f.name));
+    return { all: Object.keys(f.pictures || {}).length, outlines: mine.filter((r) => !r.blob).length, shown: mine.filter((r) => r.blob).length };
+  };
+  if (note) {
+    const lines = [];
+    for (const f of folders) {
+      const k = fkey(f.name);
+      const { outlines } = counts(f);
+      const st = folderState.get(k);
+      if (st === 'reading') { lines.push(el('p', {}, `Reading “${f.name}”…`)); continue; }
+      if (!outlines || prefs.folderHidden?.[k]) continue;
+      const from = f.device && f.device !== here ? ` (added on your ${f.device})` : '';
+      const text = st === 'unreachable'
+        ? `“${f.name}” can’t be reached just now, so ${outlines} of its pictures show as outlines.`
+        : `${outlines} picture${outlines === 1 ? '' : 's'} from “${f.name}”${from} show as outlines. Open the folder here to see them.`;
+      lines.push(el('p', {}, folderOk() ? text : `${outlines} picture${outlines === 1 ? '' : 's'} from “${f.name}”${from} show as outlines. Open that folder in the planner on a computer to see them.`, ' ',
+        folderOk() ? el('button', { type: 'button', class: 'link-btn', onclick: () => reopenFolder(f) }, st === 'unreachable' ? 'Try again' : 'Open the folder…') : null, folderOk() ? ' · ' : null,
+        el('button', { type: 'button', class: 'link-btn', title: 'Keep these as outlines on this device and stop reminding me', onclick: () => {
+          prefs.folderHidden = { ...(prefs.folderHidden || {}), [k]: true };
+          savePrefs();
+          renderFolders();
+        } }, 'Not on this device')));
+    }
+    note.replaceChildren(...lines.slice(0, 3));
+    note.hidden = !lines.length;
+    const badge = document.querySelector('[data-fold-current="images"]');
+    if (badge && $('#images-card')?.classList.contains('folded') && lines.length) badge.textContent = `${$('#image-summary')?.dataset.count || ''} · folder to open`;
+  }
+  if (rows) {
+    rows.hidden = !folders.length;
+    rows.replaceChildren(...folders.map((f) => {
+      const { all, outlines, shown } = counts(f);
+      const busy = folderState.get(fkey(f.name)) === 'reading';
+      const what = `${all} picture${all === 1 ? '' : 's'}${outlines ? `, ${shown} here and ${outlines} as outlines` : ''}`;
+      return el('li', { class: 'folder-row' },
+        el('span', { class: 'image-name', title: `${f.name}: ${what}${f.device ? `. Added on your ${f.device}` : ''}` },
+          el('span', { class: 'folder-mark', 'aria-hidden': 'true' }), el('span', {}, f.name)),
+        el('span', { class: 'hint folder-count' }, what),
+        !folderOk() ? null : el('button', { type: 'button', class: 'ghost small', disabled: busy, title: 'Adds new pictures, and shows the ones that are outlines here. Pictures solved before (on any device) aren’t solved again.', onclick: () => reopenFolder(f) }, busy ? 'Reading…' : outlines ? 'Open here' : 'Read again'),
+        el('button', { type: 'button', class: 'ghost small', title: `Remove ${f.name} from the planner on all your devices`, 'aria-label': `Remove ${f.name}`, onclick: async () => {
+          const ok = await (folderHooks.ask?.({ title: `Remove “${f.name}”?`, text: 'Its pictures come off the sky here and on your other devices. The folder and the pictures in it aren’t touched, and you can add it again.', ok: 'Remove', danger: true }) ?? Promise.resolve(true));
+          if (!ok) return;
+          keepHandle(f.name, null);
+          folderHooks.set(removeFolder(folderHooks.get(), f.name));
+          foldersChanged();
+        } }, '✕'));
+    }));
+  }
+}
+
+/** Folders kept from last time (Chrome, Edge, the apps): new pictures read by themselves. */
+export async function readKeptFolders() {
+  for (const f of liveFolders()) {
+    if (folderHooks?.app?.open || (canKeepFolder() && await keptHandle(f.name))) await reopenFolder(f, { quiet: true });
+  }
 }
 
 // ---- pictures for the planner's import ----------------------------------------
@@ -1167,8 +1491,9 @@ export async function placePictures(files) {
 export const namesFromPicture = (fileName) => namesFromFile(fileName);
 
 /** Set up the Your images list. goTo(ra, dec, fov) moves the view without moving a target. */
-export async function setupMyImages({ aladinLib, goTo: go, rigFields: fields, rigScales: scales, rigNames: names, picturesOn: on = true }) {
+export async function setupMyImages({ aladinLib, goTo: go, rigFields: fields, rigScales: scales, rigNames: names, picturesOn: on = true, folders = null }) {
   picturesOn = on;
+  folderHooks = folders;
   A = aladinLib;
   goTo = go;
   if (fields) rigFields = fields;
@@ -1196,8 +1521,13 @@ export async function setupMyImages({ aladinLib, goTo: go, rigFields: fields, ri
       message(`${stuck.length === 1 ? `${stuck[0].fileName} was` : `${stuck.length} pictures were`} still waiting for astrometry.net, which the planner no longer uses. Add ${stuck.length === 1 ? 'it' : 'them'} again to have ${stuck.length === 1 ? 'it' : 'them'} solved.`);
     }
   } catch { images = []; }
+  $('#image-folder')?.addEventListener('click', pickFolder);
+  showFolderButtons();
+  $('#images-add-folder')?.addEventListener('click', () => { closeWindow(); pickFolder(); });
+  foldersChanged();
   renderList();
   if (aladin) { drawOutlines(); refreshVisible(); }
+  readKeptFolders();
 }
 
 /** Once the sky view is running: draw outlines and the pictures near the view. */

@@ -93,10 +93,12 @@
         <div id="images-body" class="fold-body">
         <div class="my-images">
           <div class="image-add-row"><button type="button" id="image-add" class="ghost small">Add your images…</button>
+            <button type="button" id="image-folder" class="ghost small" title="A folder of finished pictures (JPEG, PNG), on this computer or a shared drive. Each is plate-solved once; your other devices use the same solutions.">Add a folder…</button>
             <button type="button" id="image-manage" class="ghost small" title="Your pictures (show, fade, go to, remove) and how they’re plate-solved">Manage…</button>
             <input type="file" id="image-file" accept=".fit,.fits,.fts,.xisf,.jpg,.jpeg,.png,.webp,.wcs" multiple hidden></div>
           <p id="image-summary" class="hint"></p>
           <p id="image-msg" class="hint image-msg" role="status" hidden></p>
+          <div id="folder-note" class="hint folder-note" role="status" hidden></div>
         </div>
         </div>
       </section>
@@ -485,6 +487,7 @@
       <button type="button" id="images-close" class="ghost small" aria-label="Close" title="Close">✕</button>
     </div>
     <div class="images-body">
+      <ul id="folder-list" class="image-list folder-list" hidden></ul>
       <ul id="image-list" class="image-list" hidden></ul>
       <p id="image-none" class="hint">No pictures yet.</p>
       <div class="images-intro hint">
@@ -494,6 +497,7 @@
           <li><b>Not solved</b>: plate-solved for you, in the ways below.</li>
         </ul>
         <p>Your pictures stay on this device. Only if one is solved online is a small copy sent, and it isn’t kept.</p>
+        <p class="folder-intro"><b>A folder</b> (Add a folder…) of finished JPEG or PNG pictures, on this computer or a shared drive, is solved once: your other devices use the same solutions and show its pictures when they open the folder.</p>
       </div>
       <details class="anet" id="local-solve" open>
         <summary>Solving on this device</summary>
@@ -515,7 +519,7 @@
         <p class="hint">If you plate-solve your pictures yourself in <a href="https://www.hnsky.org/astap.htm" target="_blank" rel="noopener">ASTAP</a>, it writes a .wcs file beside each one. Pick the pictures and their .wcs files together, as many as you like at once: each picture is matched to the .wcs file with the same name and goes straight on the sky, with nothing sent anywhere. Pictures without one are solved as usual.</p>
       </details>
     </div>
-    <div class="confirm-foot"><button type="button" id="images-add" class="ghost">Add your images…</button><button type="button" id="images-done">Done</button></div>
+    <div class="confirm-foot"><button type="button" id="images-add" class="ghost">Add your images…</button><button type="button" id="images-add-folder" class="ghost">Add a folder…</button><button type="button" id="images-done">Done</button></div>
   </dialog>
   <dialog id="import-dialog" class="dialog import-dialog" aria-labelledby="import-title">
     <div class="dialog-head">

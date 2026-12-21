@@ -21,6 +21,8 @@ final class PlannerModel: NSObject, ObservableObject {
     let webView: WKWebView
     private var triedCache = false
     private var downloads: [ObjectIdentifier: URL] = [:]
+    /// Your images → Add a folder: picked, remembered and read here.
+    let folders = PictureFolders()
 
     static let plannerURL: URL = {
         let s = (Bundle.main.object(forInfoDictionaryKey: "PlannerURL") as? String) ?? ""
@@ -125,6 +127,8 @@ final class PlannerModel: NSObject, ObservableObject {
         topController()?.present(picker, animated: true)
     }
 
+    func presenter() -> UIViewController? { topController() }
+
     fileprivate func topController() -> UIViewController? {
         let scene = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first
         var top = scene?.keyWindow?.rootViewController
@@ -155,7 +159,7 @@ private final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
                 let place = await CloudBackup.shared.prepare()
                 // menu: Back Up and Restore are in the File menu (no menu bar on iPhone, so it keeps the page's buttons).
                 replyHandler(["platform": PlannerModel.platform, "version": PlannerModel.version, "place": place.rawValue,
-                              "menu": PlannerModel.platform != "iphone"], nil)
+                              "menu": PlannerModel.platform != "iphone", "folders": true], nil)
             case "read":
                 let text = await CloudBackup.shared.read()
                 let place = await CloudBackup.shared.prepare()
@@ -164,6 +168,16 @@ private final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
                 guard let text = body["text"] as? String else { replyHandler(nil, "No text"); return }
                 let place = await CloudBackup.shared.save(text)
                 replyHandler(["ok": place != nil, "place": place?.rawValue ?? ""], nil)
+            case "folderPick":
+                guard let model = self.model else { replyHandler(nil, "Gone"); return }
+                replyHandler(await model.folders.pick(from: model.presenter()), nil)
+            case "folderOpen":
+                replyHandler(self.model?.folders.reopen(body["name"] as? String ?? ""), nil)
+            case "folderRead":
+                replyHandler(self.model?.folders.read(body["name"] as? String ?? "", path: body["path"] as? String ?? ""), nil)
+            case "folderWrite":
+                replyHandler(self.model?.folders.write(body["name"] as? String ?? "", file: body["file"] as? String ?? "",
+                                                       text: body["text"] as? String ?? ""), nil)
             default:
                 replyHandler(nil, "Unknown op \(op)")
             }

@@ -10,6 +10,10 @@
 //   {op: 'backup', text}         → {ok, place}
 //   {op: 'camera'}               → {hfov, vfov} of the back camera in degrees (sensor held sideways), or null
 //   {op: 'share', name, data}    → files the page offers as downloads (a data: URL), to the share sheet
+//   {op: 'folderPick'}           → Android's folder picker: {name, files: [{name, path, size}]} or {cancelled}
+//   {op: 'folderOpen', name}     → a folder picked before: its listing, or {error}
+//   {op: 'folderRead', name, path} → {data: base64}
+//   {op: 'folderWrite', name, file, text} → {ok}
 // The app calls `window.plannerAppActive()` when it comes back to the front.
 //
 // The backup file is the app's own planner-backup.json; Android's backup copies it to the person's
@@ -87,6 +91,14 @@ class MainActivity : ComponentActivity() {
         }
         fileCallback?.onReceiveValue(uris)
         fileCallback = null
+    }
+
+    // Your images → Add a folder.
+    private val folders by lazy { PictureFolders(this) }
+    private var folderWait: java.util.concurrent.CompletableFuture<Uri?>? = null
+    private val pickFolder = registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
+        folderWait?.complete(uri)
+        folderWait = null
     }
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -181,7 +193,8 @@ class MainActivity : ComponentActivity() {
                 "info" -> out.put("reply", JSONObject()
                     .put("platform", "android")
                     .put("version", BuildConfig.VERSION_NAME)
-                    .put("place", "device"))
+                    .put("place", "device")
+                    .put("folders", true))
                 "read" -> {
                     val f = backupFile()
                     out.put("reply", JSONObject()
@@ -202,6 +215,15 @@ class MainActivity : ComponentActivity() {
                     share(msg.optString("name", "planner-file"), msg.optString("data", ""))
                     out.put("reply", JSONObject().put("ok", true))
                 }
+                "folderPick" -> {
+                    val wait = java.util.concurrent.CompletableFuture<Uri?>()
+                    runOnUiThread { folderWait = wait; pickFolder.launch(null) }
+                    val tree = try { wait.get(15, java.util.concurrent.TimeUnit.MINUTES) } catch (e: Exception) { null }
+                    out.put("reply", if (tree == null) JSONObject().put("cancelled", true) else folders.picked(tree))
+                }
+                "folderOpen" -> out.put("reply", folders.reopen(msg.optString("name")))
+                "folderRead" -> out.put("reply", folders.read(msg.optString("name"), msg.optString("path")))
+                "folderWrite" -> out.put("reply", folders.write(msg.optString("name"), msg.optString("file"), msg.optString("text")))
                 else -> out.put("error", "Unknown op $op")
             }
         } catch (e: Exception) {
