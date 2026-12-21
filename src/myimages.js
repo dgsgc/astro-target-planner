@@ -491,6 +491,95 @@ async function solveWithSteersman(rec, copy) {
   return true;
 }
 
+// ---- SkySolver: the second online solver (being tried out: ?localsolve) ------
+
+const SKYSOLVER = 'https://skysolver.app/api/v1/solve/image';
+
+/** SkySolver's answer as a FITS-style header (1-based pixels), or null. */
+export function skysolverHeader(answer) {
+  const w = answer?.wcs;
+  if (!answer?.solved || !w || !Array.isArray(w.crval) || !Array.isArray(w.crpix) || !Array.isArray(w.cd)) return null;
+  if (!(answer.width > 0) || !(answer.height > 0)) return null;
+  const header = {
+    CTYPE1: 'RA---TAN', CTYPE2: 'DEC--TAN', CRVAL1: w.crval[0], CRVAL2: w.crval[1],
+    // SkySolver counts pixels from 0 (the first pixel's centre is 0); FITS from 1.
+    CRPIX1: w.crpix[0] + 1, CRPIX2: w.crpix[1] + 1,
+    CD1_1: w.cd[0][0], CD1_2: w.cd[0][1], CD2_1: w.cd[1][0], CD2_2: w.cd[1][1],
+    IMAGEW: answer.width, IMAGEH: answer.height,
+  };
+  const wcs = wcsFromHeader(header);
+  if (!wcs) return null;
+  const corner = (answer.corners || []).find((c) => c.name === 'top-left');
+  if (corner) {
+    const p = pixelToSky(wcs, 0.5, 0.5);
+    const scale = Math.hypot(w.cd[0][0], w.cd[1][0]);
+    const off = Math.hypot((((p.ra - corner.ra + 540) % 360) - 180) * Math.cos((corner.dec * Math.PI) / 180), p.dec - corner.dec);
+    if (!(off < 0.02 * scale * Math.hypot(answer.width, answer.height))) return null;
+  }
+  return header;
+}
+
+/** Solve a copy with SkySolver (straight from the page, no key): its header, or null if not found. */
+async function skysolverSolve(blob) {
+  const bytes = new Uint8Array(await blob.arrayBuffer());
+  let bin = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  const body = JSON.stringify({ image: btoa(bin) });
+  for (let attempt = 0; ; attempt++) {
+    let res;
+    try {
+      res = await fetch(SKYSOLVER, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body });
+    } catch {
+      throw new Error('SkySolver, the second plate solver, can’t be reached just now.');
+    }
+    // Its limit: a burst of 10, then one a minute.
+    if (res.status === 429 && attempt < 4) { await wait(1000 * Math.min(65, Number(res.headers.get('Retry-After')) || 30)); continue; }
+    if (!res.ok) throw new Error(`SkySolver, the second plate solver, answered with an error (${res.status}).`);
+    const answer = await res.json();
+    if (!answer.solved) return null;
+    const header = skysolverHeader(answer);
+    if (!header) throw new Error('SkySolver’s plate solution couldn’t be read.');
+    return header;
+  }
+}
+
+/** Solve with SkySolver and put the picture on the sky: true when it's placed. */
+async function solveWithSkysolver(rec, copy) {
+  const solution = await skysolverSolve(copy);
+  if (!solution) return false;
+  const wcs = wcsForPicture(solution, rec.w, rec.h);
+  if (!wcs) throw new Error('SkySolver’s plate solution couldn’t be read.');
+  Object.assign(rec, { wcs, solution, solvedBy: 'skysolver', ...placeOf(wcs, rec.w, rec.h) });
+  delete rec.solving;
+  delete rec.solveBlob;
+  if (!images.includes(rec)) images.push(rec);
+  await saveImage(rec);
+  renderList();
+  drawOutlines();
+  return true;
+}
+
+/**
+ * The new way of solving (being tried out: ?localsolve): this device (when the
+ * star catalogue is here), then Steersman, then SkySolver. No key, and only the
+ * online solvers see the picture. Returns who placed it, or null.
+ */
+async function solveNewWay(rec, copy, read, step = () => {}) {
+  const errors = [];
+  if (await canSolveOnDevice()) {
+    step('device');
+    try { if (await solveOnDevice(rec, copy, read)) return 'this device'; } catch (err) { errors.push(err); }
+  }
+  step('steersman');
+  try { if (await solveWithSteersman(rec, copy)) return 'Steersman'; } catch (err) { errors.push(err); }
+  step('skysolver');
+  try { if (await solveWithSkysolver(rec, copy)) return 'SkySolver'; } catch (err) { errors.push(err); }
+  // Every solver answered but none found it: "not found". If any couldn't be reached, say so.
+  const down = errors.find((e) => /can’t be reached|answered with an error/.test(e.message));
+  if (down) throw down;
+  return null;
+}
+
 // ---- solving on this device (being tried out: ?localsolve) --------------------
 
 /** True when this browser has the star catalogue and on-device solving is switched on. */
@@ -501,15 +590,16 @@ async function canSolveOnDevice() {
 
 /**
  * Solve with astrometry.net on this device and put the picture on the sky:
- * true when it's placed. First with the rigs' pixel scale (quick), then
- * without (slower). Nothing is sent anywhere.
+ * true when it's placed. First with the rigs' pixel scale (quick, up to 15 s;
+ * the picture may be from another rig), then without (up to a minute).
+ * Nothing is sent anywhere.
  */
 async function solveOnDevice(rec, copy, read, onProgress) {
   // read.w is the copy's width; read.shrink how much smaller it is than the original.
   const scales = rigScales().filter((v) => Number.isFinite(v) && v > 0);
   const tries = [];
   if (scales.length && read.shrink > 0 && read.w) {
-    tries.push({ hints: { width: read.w, scaleLow: 0.45 * Math.min(...scales) * read.shrink, scaleHigh: 2.2 * Math.max(...scales) * read.shrink }, timeLimit: 20 });
+    tries.push({ hints: { width: read.w, scaleLow: 0.45 * Math.min(...scales) * read.shrink, scaleHigh: 2.2 * Math.max(...scales) * read.shrink }, timeLimit: 10 });
   }
   tries.push({ hints: {}, timeLimit: 60 });
   for (const t of tries) {
@@ -803,13 +893,15 @@ function drawOutlines() {
 // take a minute or two, and the list's status line is easy to miss.
 
 const SOLVE_STEPS = ['Reading the picture', 'Sending it to astrometry.net', 'Finding where it is on the sky', 'Placing it on the sky'];
+// The new way (being tried out): solved on this device, else sent to Steersman or SkySolver.
+const SOLVE_STEPS_NEW = ['Reading the picture', 'Solving it on this device', 'Trying the online solvers', 'Placing it on the sky'];
 const LOCAL_STEPS = ['Reading the picture', 'Placing it on the sky'];
 const pop = { steps: LOCAL_STEPS, step: 0, name: '', count: '', thumb: null, since: 0, clock: 0, showTimer: 0, hideTimer: 0, dismissed: false, error: '', later: false };
 
 function popRender() {
   const box = $('#solve-pop');
   if (!box) return;
-  const solving = pop.steps === SOLVE_STEPS;
+  const solving = pop.steps === SOLVE_STEPS || pop.steps === SOLVE_STEPS_NEW;
   const secs = pop.since ? Math.round((Date.now() - pop.since) / 1000) : 0;
   const done = pop.step >= pop.steps.length;
   const title = pop.later ? `Still solving ${pop.name}` : pop.error ? `Couldn’t add ${pop.name}` : done ? `${pop.name} is on the sky` : solving ? `Solving ${pop.name}` : `Adding ${pop.name}`;
@@ -860,7 +952,8 @@ function popStart(name, count) {
 }
 
 function popStep(step, { solving = false, thumb } = {}) {
-  if (solving && pop.steps !== SOLVE_STEPS) { pop.steps = SOLVE_STEPS; popOpen(); }
+  const steps = localSolveEnabled() ? SOLVE_STEPS_NEW : SOLVE_STEPS;
+  if (solving && pop.steps !== steps) { pop.steps = steps; popOpen(); }
   if (thumb) pop.thumb = thumb;
   pop.step = step;
   if (solving && step === 2 && !pop.since) {
@@ -953,7 +1046,9 @@ function renderSummary() {
   $('#image-manage').textContent = n ? `Manage (${n})…` : 'Manage…';
   $('#image-none').hidden = n > 0;
   if (!n) {
-    box.textContent = prefs.key
+    box.textContent = localSolveEnabled()
+      ? 'Any picture: FITS, XISF, JPEG or PNG. Pictures without a plate solution are solved for you, on this device when the star catalogue is downloaded, otherwise online.'
+      : prefs.key
       ? 'Plate-solved FITS or XISF, a JPEG or PNG with AVM coordinates, or any picture: astrometry.net solves it with your key.'
       : 'Plate-solved FITS or XISF, or a JPEG or PNG with AVM coordinates. To have other pictures solved, add your astrometry.net key under Manage.';
     return;
@@ -1104,20 +1199,18 @@ async function addFile(file, count) {
       popDone();
       return;
     }
-    if (!read.pcl && await canSolveOnDevice()) {
+    if (!read.pcl && localSolveEnabled()) {
       popStep(1, { solving: true, thumb });
       const rec = { ...base, wcs: null };
-      let placed = false;
-      try { placed = await solveOnDevice(rec, await read.solveCopy(), read); } catch { /* online next */ }
-      if (placed) {
-        popStep(3, { solving: true });
-        goTo(rec.ra, rec.dec, (rec.fov || 1) * 1.3);
-        refreshVisible();
-        skyMoved();
-        message(`${rec.name} was solved on this device.`);
-        popDone();
-        return;
-      }
+      const by = await solveNewWay(rec, await read.solveCopy(), read, (who) => { popStep(who === 'device' ? 1 : 2, { solving: true }); });
+      if (!by) throw new Error(`${file.name} couldn’t be found on the sky by any of the plate solvers (this device, Steersman and SkySolver). Very small, very faint or heavily processed pictures can be hard to solve; a single sub often works.`);
+      popStep(3, { solving: true });
+      goTo(rec.ra, rec.dec, (rec.fov || 1) * 1.3);
+      refreshVisible();
+      skyMoved();
+      message(`${rec.name} was solved ${by === 'this device' ? 'on this device' : `by ${by}`}.`);
+      popDone();
+      return;
     }
     if (read.pcl) throw new Error(`${file.name} keeps its plate solution only in PixInsight’s own form. Save it as FITS from PixInsight, which writes the solution as FITS keywords${prefs.key ? '' : ', or add your astrometry.net key under Your images → Manage to have it solved there'}.`);
     if (!prefs.key) throw new Error(`${file.name} ${NO_SOLUTION_NO_KEY}`);
@@ -1319,13 +1412,18 @@ export async function addPictureFolder(files, progress = () => {}, { solutions =
     }
     const copy = await read.solveCopy();
     const rec0 = { ...base, wcs: null };
-    // On this device first, when the star catalogue is here: nothing is sent anywhere.
-    if (await canSolveOnDevice()) {
-      try { if (await solveOnDevice(rec0, copy, read)) { out.onDevice = (out.onDevice || 0) + 1; return; } } catch { /* online next */ }
-    }
-    // Steersman next: no key needed, and it keeps nothing.
     let steersErr = null;
-    try { if (await solveWithSteersman(rec0, copy)) return; } catch (err) { steersErr = err; }
+    if (localSolveEnabled()) {
+      // The new way: this device, then Steersman, then SkySolver.
+      try {
+        const by = await solveNewWay(rec0, copy, read);
+        if (by) { out.by = out.by || {}; out.by[by] = (out.by[by] || 0) + 1; return; }
+        steersErr = new Error('None of the plate solvers (this device, Steersman and SkySolver) could find where this picture is on the sky');
+      } catch (err) { steersErr = err; }
+    } else {
+      // Steersman first: no key needed, and it keeps nothing.
+      try { if (await solveWithSteersman(rec0, copy)) return; } catch (err) { steersErr = err; }
+    }
     // Not found (or Steersman down): astrometry.net, if there's a key for it.
     if (!prefs.key) throw steersErr || new Error('Steersman couldn’t find where this picture is on the sky');
     const [hint, ...next] = await searchesFor(read, file.name);
@@ -1449,7 +1547,7 @@ function setupKey() {
   const box = $('#anet');
   input.value = prefs.key;
   if (prefs.key) box.open = false;
-  status(prefs.key ? '' : 'No key: only pictures with a plate solution of their own can be added.');
+  status(prefs.key || localSolveEnabled() ? '' : 'No key: only pictures with a plate solution of their own can be added.');
   input.addEventListener('change', () => {
     prefs.key = input.value.trim();
     session = null;

@@ -35,8 +35,8 @@ export function rigsNeedingSmallFields(fields) {
 }
 
 /** Where the catalogue is downloaded from (to be settled: astrometry.net's server doesn't allow browser downloads). */
-/** The R2 bucket's public address (tools/star-catalogue/upload.sh); empty until it's set up. */
-const CATALOGUE_URL = '';
+/** The R2 bucket the star catalogue is kept in (tools/star-catalogue/upload.sh). */
+const CATALOGUE_URL = 'https://pub-ae85c4bf9ace40c4b86257b9137a8ad3.r2.dev/';
 
 export function catalogueBase() {
   return localStorage.getItem(BASE_KEY) || CATALOGUE_URL || new URL('star-catalogue/', document.baseURI).href;
@@ -63,6 +63,41 @@ export async function catalogueStatus(pack = 'standard') {
  * onProgress({ done, total }) in bytes. Asks the browser to keep it (persistent storage).
  * pack: 'standard' (everyone) or 'small' (the small-field add-on).
  */
+/** Download one catalogue file into storage, streamed; stops if nothing arrives for 30 s. */
+async function fetchInto(cache, f, signal, onBytes) {
+  const stop = new AbortController();
+  const onAbort = () => stop.abort();
+  signal?.addEventListener('abort', onAbort);
+  let idle;
+  const kick = () => { clearTimeout(idle); idle = setTimeout(() => stop.abort(), 30000); };
+  try {
+    kick();
+    let res;
+    try { res = await fetch(urlFor(f.name), { signal: stop.signal, cache: 'no-store' }); } catch {
+      throw new Error('The star catalogue couldn’t be downloaded (no answer). Try again later.');
+    }
+    if (!res.ok || !res.body) throw new Error(`The star catalogue couldn’t be downloaded (${res.status}).`);
+    // Streamed straight into storage, so even the 165 MB file never sits in memory.
+    let got = 0;
+    const counted = res.body.pipeThrough(new TransformStream({
+      transform(chunk, ctl) { got += chunk.length; kick(); onBytes(got); ctl.enqueue(chunk); },
+    }));
+    try {
+      await cache.put(keyFor(f.name), new Response(counted, { headers: { 'Content-Length': String(f.bytes) } }));
+    } catch {
+      await cache.delete(keyFor(f.name));
+      throw new Error('The star catalogue download was cut short. Try again.');
+    }
+    if (got !== f.bytes) {
+      await cache.delete(keyFor(f.name));
+      throw new Error('The star catalogue download was cut short. Try again.');
+    }
+  } finally {
+    clearTimeout(idle);
+    signal?.removeEventListener('abort', onAbort);
+  }
+}
+
 export async function downloadCatalogue(onProgress = () => {}, signal, pack = 'standard') {
   try { await navigator.storage?.persist?.(); } catch { /* the browser decides */ }
   const list = PACKS[pack];
@@ -72,17 +107,15 @@ export async function downloadCatalogue(onProgress = () => {}, signal, pack = 's
   let done = 0;
   for (const f of order) {
     if (await cache.match(keyFor(f.name))) { done += f.bytes; onProgress({ done, total }); continue; }
-    const res = await fetch(urlFor(f.name), { signal, cache: 'no-store' });
-    if (!res.ok || !res.body) throw new Error(`The star catalogue couldn’t be downloaded (${res.status || 'no answer'}).`);
-    // Streamed straight into storage, so even the 165 MB file never sits in memory.
-    let got = 0;
-    const counted = res.body.pipeThrough(new TransformStream({
-      transform(chunk, ctl) { got += chunk.length; onProgress({ done: done + got, total }); ctl.enqueue(chunk); },
-    }));
-    await cache.put(keyFor(f.name), new Response(counted, { headers: { 'Content-Length': String(f.bytes) } }));
-    if (got !== f.bytes) {
-      await cache.delete(keyFor(f.name));
-      throw new Error('The star catalogue download was cut short. Try again.');
+    // A file that stalls or is cut short is tried again (up to 4 times) before giving up.
+    for (let attempt = 1; ; attempt++) {
+      try {
+        await fetchInto(cache, f, signal, (got) => onProgress({ done: done + got, total }));
+        break;
+      } catch (err) {
+        if (signal?.aborted || attempt >= 4) throw err;
+        await new Promise((r) => setTimeout(r, 2000 * attempt));
+      }
     }
     done += f.bytes;
   }
@@ -156,8 +189,9 @@ export async function solveLocally(blob, { hints = {}, timeLimit = 60, onProgres
   const w = startWorker();
   const id = nextId++;
   return new Promise((resolve, reject) => {
-    // Backstop in case the solver ignores its own limit: stop the worker.
-    const timer = setTimeout(() => { stopWorker(); resolve(null); }, (timeLimit + 30) * 1000);
+    // The solver only checks its own limit now and then (a wrong scale hint
+    // can run on well past it), so stop the worker a few seconds after: "not found".
+    const timer = setTimeout(() => { waiting.delete(id); resolve(null); stopWorker(); }, (timeLimit + 5) * 1000);
     waiting.set(id, {
       onProgress,
       resolve: (v) => { clearTimeout(timer); resolve(v); },

@@ -455,6 +455,7 @@ async function sendPictures(pics, solutions = {}) {
     if (r.fromFolder) head.push(`${plural(r.fromFolder, 'picture')} put on the sky from the folder’s saved solutions.`);
     if (r.attached) head.push(`${plural(r.attached, 'picture')} matched to solutions in your astrometry.net account.`);
     if (r.added) head.push(`${plural(r.added, 'picture')} solved: ${r.placed} on the sky${r.solving ? `, ${r.solving} still with astrometry.net (they go on the sky by themselves)` : ''}.`);
+    if (r.by) head.push(`Solved by ${Object.entries(r.by).map(([who, n]) => `${who} ${n}`).join(', ')}.`);
     if (r.skipped) head.push(`${plural(r.skipped, 'picture')} already in Your images.`);
     if (!head.length) head.push('No pictures added.');
     parts.push(el('p', { class: 'cov-line' }, head.join(' ')));
@@ -466,7 +467,7 @@ async function sendPictures(pics, solutions = {}) {
     const unreadable = r.failed.filter((f) => f.kind === 'unreadable');
     const other = r.failed.filter((f) => f.kind === 'other');
     if (key.length) parts.push(el('p', { class: 'cov-warn' }, 'Add your astrometry.net key under Your images → Manage, then pick the folder again.'));
-    if (notFound.length) parts.push(group(`${plural(notFound.length, 'picture')} not found on the sky`, 'Steersman couldn’t place these. With an astrometry.net key (Your images → Manage) they’re tried there too; or plate-solve them in ASTAP or Siril and add that copy.', notFound.map((f) => f.name)));
+    if (notFound.length) parts.push(group(`${plural(notFound.length, 'picture')} not found on the sky`, (r.by !== undefined || localStorage.getItem('atp-localsolve') ? 'None of the plate solvers (this device, Steersman, SkySolver) could place these. ' : 'Steersman couldn’t place these. ') + 'With an astrometry.net key (Your images → Manage) they’re tried there too; or plate-solve them in ASTAP or Siril and add that copy.', notFound.map((f) => f.name)));
     if (busy.length) parts.push(group(`${plural(busy.length, 'picture')} not solved: the plate solver was busy`, 'Read the folder again later. Pictures already added are skipped, so only these are tried.', busy.map((f) => f.name)));
     if (r.stopped && !key.length) parts.push(el('p', { class: 'cov-warn' }, `Stopped: the plate solver can’t be reached just now${r.notTried ? `, so ${plural(r.notTried, 'picture')} weren’t tried` : ''}. Read the folder again later.`));
     if (r.tooBig.length) parts.push(group(`${plural(r.tooBig.length, 'picture')} too big for a browser`, 'Over 150 MB. Export a JPEG about 4000–6000 px across and add that.', r.tooBig));
