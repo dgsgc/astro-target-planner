@@ -1,5 +1,5 @@
 # The plate-solve relay: a Cloudflare Worker that passes the planner's
-# astrometry.net requests on (astrometry.net doesn't let web pages call it).
+# Steersman solve requests on (Steersman doesn't let web pages call it).
 # Deploy: npx wrangler deploy (from this folder).
 name = "astro-plate-solve-relay"
 main = "worker.js"
