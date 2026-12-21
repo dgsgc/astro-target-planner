@@ -4,6 +4,8 @@
 <dict>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Your location fills in a rig’s site, so the planner knows which sky and horizon you see. It’s kept with your rigs and isn’t sent anywhere.</string>
 	<key>PlannerURL</key>
 	<string>$(PLANNER_URL)</string>
 	<key>NSUbiquitousContainers</key>

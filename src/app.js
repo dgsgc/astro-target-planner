@@ -1331,13 +1331,12 @@ function setupRigForm() {
     hint.textContent = 'Asking this computer where it is…';
     hint.classList.remove('warn');
     locate.disabled = true;
-    navigator.geolocation.getCurrentPosition((p) => {
-      // Rounded to about 1 km: plenty for the sky, and less precise to keep.
-      form.elements.lat.value = p.coords.latitude.toFixed(2);
-      form.elements.lon.value = p.coords.longitude.toFixed(2);
-      hint.textContent = SITE_HINT;
-      locate.disabled = false;
-    }, (err) => {
+    // Some places (an app's web view without location permission) never answer: give up after 20 s.
+    let answered = false;
+    const backstop = setTimeout(() => { if (!answered) failed({ code: 3 }); }, 20000);
+    const failed = (err) => {
+      answered = true;
+      clearTimeout(backstop);
       const why = err?.code === 1
         ? 'Location is blocked for this page. Allow it in the browser’s settings for this site, and for the browser itself in System Settings → Privacy & Security → Location Services (Mac), then try again.'
         : err?.code === 3
@@ -1346,7 +1345,17 @@ function setupRigForm() {
       hint.textContent = `${why} Or paste the coordinates from a map into Latitude: in Google Maps, right-click your site and click the numbers at the top to copy them.`;
       hint.classList.add('warn');
       locate.disabled = false;
-    }, { timeout: 15000, maximumAge: 600000 });
+    };
+    navigator.geolocation.getCurrentPosition((p) => {
+      if (answered) return;
+      answered = true;
+      clearTimeout(backstop);
+      // Rounded to about 1 km: plenty for the sky, and less precise to keep.
+      form.elements.lat.value = p.coords.latitude.toFixed(2);
+      form.elements.lon.value = p.coords.longitude.toFixed(2);
+      hint.textContent = SITE_HINT;
+      locate.disabled = false;
+    }, (err) => { if (!answered) failed(err); }, { timeout: 15000, maximumAge: 600000 });
   });
   // Coordinates copied from a map come as a pair ("51.4795, 0.3225" or
   // "51.4795° N, 0.3225° E"): pasting one into either box fills both.
