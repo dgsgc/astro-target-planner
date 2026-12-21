@@ -487,7 +487,14 @@
     <div class="images-body">
       <ul id="image-list" class="image-list" hidden></ul>
       <p id="image-none" class="hint">No pictures yet.</p>
-      <p class="hint">FITS or XISF with a plate solution, or a JPEG or PNG with AVM sky coordinates, are read on this computer and kept in this browser only. Other pictures are plate-solved for you.</p>
+      <div class="images-intro hint">
+        <p>Put your own pictures on the sky, to see what you’ve imaged and frame what’s next. Any FITS, XISF, JPEG or PNG works:</p>
+        <ul>
+          <li><b>Already plate-solved</b> (a FITS or XISF with a solution, or a JPEG or PNG with AVM sky coordinates): placed straight away.</li>
+          <li><b>Not solved</b>: plate-solved for you, in the ways below.</li>
+        </ul>
+        <p>Your pictures stay on this device. Only if one is solved online is a small copy sent, and it isn’t kept.</p>
+      </div>
       <details class="anet" id="local-solve" open>
         <summary>Solving on this device</summary>
         <p class="hint">Download the star catalogue once and pictures without a plate solution are solved here, with nothing sent anywhere. It works without an internet connection afterwards.</p>

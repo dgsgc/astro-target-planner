@@ -868,3 +868,9 @@ main.sky input, main.sky textarea, main.sky select { -webkit-user-select: auto; 
 
 /* The app's Help menu has these (Mac, iPad). */
 .app-file-menu .foot-links { display: none; }
+
+/* Your images window: what it's for and how pictures get on the sky. */
+.images-intro p { margin: 0 0 6px; }
+.images-intro ul { margin: 0 0 6px; padding-left: 18px; }
+.images-intro li { margin: 0 0 3px; }
+.images-intro b { color: var(--text); font-weight: 600; }
