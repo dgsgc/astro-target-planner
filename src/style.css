@@ -850,3 +850,6 @@ main.sky input, main.sky textarea, main.sky select { -webkit-user-select: auto; 
 
 /* The app's File menu has Back Up and Restore (Mac, iPad), so the page doesn't repeat them. */
 .app-file-menu .plan-files { display: none; }
+
+/* About, beside the title. */
+.brand-about { text-decoration: none; flex: none; }
