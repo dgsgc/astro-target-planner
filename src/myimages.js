@@ -896,6 +896,16 @@ async function addFile(file, count, wcsText = '') {
   // Let the card show before the (sometimes long) read.
   await wait(30);
   const read = await readImageFile(file);
+  // The same picture again (same name and size, already placed): no second copy, no new solve.
+  const twin = images.find((r) => r.blob && sameFile(r.fileName, file.name) && r.w === read.w && r.h === read.h && Number.isFinite(r.ra));
+  if (twin) {
+    popClose();
+    if (!twin.shown) { twin.shown = true; saveImage(twin); renderList(); refreshVisible(); }
+    goTo(twin.ra, twin.dec, (twin.fov || 1) * 1.3);
+    skyMoved();
+    message(`${twin.name} is already here, so it wasn’t added again. To replace it (a new edit, say), remove it in Manage first.`);
+    return;
+  }
   const thumb = URL.createObjectURL(read.blob);
   try {
     const base = { id: newId(), shown: true, opacity: 1, added: Date.now(), ...read };
