@@ -5060,7 +5060,9 @@ async function setupPlannerApp() {
   } catch { /* still works */ }
   // The app's File menu: Back Up hands the app the text to save; Restore hands the page a file's text.
   window.plannerMenu = (op, name, text) => {
-    if (op === 'backup') { noteBackup('savedAt'); return planText(); }
+    // The explanation first; its button then saves through the page's own download, which the app hands
+    // to a Save panel (Mac) or the share sheet. Nothing comes back to the menu.
+    if (op === 'backup') { backupWithInfo(); return ''; }
     if (op === 'restore') restorePlanFile(name, text);
     return '';
   };
@@ -5119,13 +5121,43 @@ async function restorePlanFile(name, text) {
     tell(`Couldn’t open ${file.name}`, `${err.message}.`);
   }
 }
+// Before the first backup (and until they tick Don't show this again): how the plans are kept here,
+// what a backup file is for, and how to restore it.
+const BACKUP_INFO_KEY = 'atp-backup-info-seen';
+function backupHere() {
+  const device = APP_DEVICE[appPlatform] || 'device';
+  if (inPlannerApp && appPlatform === 'android') return ['In this app', 'Your rigs and targets are saved in the app on this phone or tablet after every change. They aren’t shared with your other devices: a backup file is the way to move them, and to keep them safe if the app is removed.'];
+  if (inPlannerApp && appPlace === 'icloud') return ['Saved by itself in iCloud', `This app saves your rigs and targets to iCloud Drive (the Astro Target Planner folder) after every change, and your other iPhone, iPad and Mac with the app load them by themselves. You don’t need a backup file for that.`];
+  if (inPlannerApp) return ['In this app', `Your rigs and targets are saved on this ${device} after every change. Turn on iCloud Drive for the app (Settings → your name → iCloud) and it keeps a copy there for your other Apple devices too.`];
+  if (autoInfo.status === 'ok') return ['In this browser, backed up automatically', `Your rigs and targets live in this browser, and the planner keeps ${autoInfo.name} up to date after every change.`];
+  if (autoBackupSupported()) return ['In this browser', 'Your rigs and targets live in this browser only. Back up automatically (below the buttons) picks a file once, in OneDrive, iCloud Drive or Dropbox say, and keeps it up to date after every change. Otherwise save a backup file now and then.'];
+  return ['In this browser', 'Your rigs and targets live in this browser only, and a browser can clear a site’s data (Safari does after a few weeks unused). Save a backup file now and then, most of all after big changes.'];
+}
+async function backupWithInfo() {
+  let seen = false;
+  try { seen = localStorage.getItem(BACKUP_INFO_KEY) === '1'; } catch { /* ask */ }
+  if (!seen) {
+    const dlg = $('#backup-dialog');
+    const [title, text] = backupHere();
+    $('#backup-here-title').textContent = title;
+    $('#backup-here').textContent = text;
+    $('#backup-skip').checked = false;
+    dlg.returnValue = 'cancel';
+    dlg.showModal();
+    $('#backup-ok').focus();
+    const ok = await new Promise((resolve) => dlg.addEventListener('close', () => resolve(dlg.returnValue === 'ok'), { once: true }));
+    if ($('#backup-skip').checked) { try { localStorage.setItem(BACKUP_INFO_KEY, '1'); } catch { /* fine */ } }
+    if (!ok) return;
+  }
+  exportPlan();
+}
 function exportPlan() {
-  download(`mosaic-plan-${new Date().toISOString().slice(0, 10)}.json`, planText(), 'application/json');
+  download(`astro-target-planner-backup-${new Date().toISOString().slice(0, 10)}.json`, planText(), 'application/json');
   noteBackup('savedAt');
   renderBackup();
 }
 function setupPlanFiles() {
-  $('#export-plan').addEventListener('click', exportPlan);
+  $('#export-plan').addEventListener('click', backupWithInfo);
   $('#auto-backup').addEventListener('click', () => {
     if (autoInfo.status === 'ok') stopAutoBackup();
     else if (autoInfo.status === 'off') chooseAutoBackup('astro-target-planner-backup.json');
@@ -5422,7 +5454,10 @@ function tourSteps() {
       text: '<p>Sky surveys, object outlines, the Moon and planets, your horizon, and <b>Your images</b>: add your own pictures and they sit on the sky in place, solved for you if needed.</p>' },
     { target: () => ($('#open-send')?.hidden === false ? $('#open-send') : $('#target-list')?.closest('.card')), title: 'When, how long, and send',
       text: '<p>Each target has a When chart for the night, exposure lines with filters, nights to finish and the best months.</p><p>When it’s ready, <b>Send these targets to your rig</b>, or <b>Send later</b> if the rig is off.</p>' },
-    { target: '#export-plan', title: 'Your plans stay with you',
+    document.documentElement.classList.contains('app-file-menu')
+      ? { target: '.brand', title: 'Your plans stay with you',
+        text: `<p>Rigs and targets are saved by the app, ${appPlace === 'icloud' ? 'in iCloud Drive for your other Apple devices too' : 'on this device'}, with no account. <b>File → Back Up to a File</b> keeps a copy of your own.</p><p><b>Night</b> turns the page red at the scope, and <b>Tour</b> shows this again.</p>` }
+      : { target: '#export-plan', title: 'Your plans stay with you',
       text: '<p>Rigs and targets are kept in this browser, with no account. Press <b>Back up to a file</b> now and then to keep them safe, or to move them to another device.</p><p><b>Night</b> turns the page red at the scope, and <b>Tour</b> shows this again.</p>' },
   ];
 }

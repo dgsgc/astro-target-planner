@@ -360,6 +360,22 @@
       </div>
     </form>
   </dialog>
+  <dialog id="backup-dialog" class="dialog confirm backup-info" aria-labelledby="backup-title">
+    <form method="dialog">
+      <div class="dialog-head"><h2 id="backup-title">How your plans are kept</h2></div>
+      <div class="backup-ways">
+        <section><h3 id="backup-here-title"></h3><p id="backup-here"></p></section>
+        <section><h3>A backup file</h3><p>One file with all your rigs (with their sites and horizons), targets, mosaics, angles and exposures. Keep it wherever you like: iCloud Drive, Dropbox, a USB stick or an email to yourself. It’s a copy from today: later changes aren’t in it.</p></section>
+        <section><h3>Restoring</h3><p>Restore from a file works in every version of the planner: the browser, the iPhone, iPad and Mac app, Android and Windows. It shows what’s in the file and asks before replacing what’s there. Use it to move your plans to another computer or browser, or to go back to an earlier copy.</p></section>
+        <section><h3>Not in the file</h3><p>Your images (the pictures themselves) and the star catalogue for plate solving: they stay on each device. Add the pictures again, or download the catalogue, on the new one.</p></section>
+      </div>
+      <label class="backup-skip"><input type="checkbox" id="backup-skip"> Don’t show this again</label>
+      <div class="confirm-foot">
+        <button type="submit" value="cancel" class="ghost">Cancel</button>
+        <button type="submit" value="ok" id="backup-ok">Save a backup file</button>
+      </div>
+    </form>
+  </dialog>
   <dialog id="send-dialog" class="dialog send-dialog" aria-labelledby="send-title">
     <div class="dialog-head">
       <h2 id="send-title">Send</h2>
