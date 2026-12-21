@@ -15,7 +15,7 @@ import { namesFromFile, headerPlace } from './solvehints.js';
 import { wcsFileHeader } from './wcsfile.js';
 import { SOLUTIONS_FILE, picturesIn, folderNameOf, noteFolderPictures, removeFolder, folderNamed } from './folders.js';
 import { bearing } from './mosaic.js';
-import { catalogueStatus, solveLocally, downloadCatalogue, removeCatalogue, removeSmallFields, rigsNeedingSmallFields, CATALOGUE_BYTES, SMALL_FIELDS_BYTES } from './localsolver.js';
+import { catalogueStatus, solveLocally, downloadCatalogue, removeCatalogue, removeSmallFields, rigsNeedingSmallFields, CATALOGUE_BYTES, SMALL_FIELDS_BYTES, warmUpSolver } from './localsolver.js';
 
 const DB_NAME = 'astro-mosaic-planner-images';
 const STORE = 'images';
@@ -389,13 +389,30 @@ async function canSolveOnDevice() {
 async function solveOnDevice(rec, copy, read, onProgress) {
   // read.w is the copy's width; read.shrink how much smaller it is than the original.
   const scales = rigScales().filter((v) => Number.isFinite(v) && v > 0);
-  const tries = [];
-  if (scales.length && read.shrink > 0 && read.w) {
-    tries.push({ hints: { width: read.w, scaleLow: 0.45 * Math.min(...scales) * read.shrink, scaleHigh: 2.2 * Math.max(...scales) * read.shrink }, timeLimit: 10 });
+  // Where it probably is: the mount's position in a FITS header, else the object in
+  // the file name ("NGC 7000 20 panel.jpg"), from the planner's own lists (offline).
+  let place = read.place && Number.isFinite(read.place.ra) ? read.place : null;
+  if (!place && findPlace) {
+    // Each name, then with words dropped from the end ("M13 RGB final" → "M13").
+    const asks = [];
+    for (const name of namesFromFile(rec.fileName || '')) {
+      const words = name.split(/\s+/);
+      for (let n = words.length; n >= 1; n--) asks.push(words.slice(0, n).join(' '));
+    }
+    for (const ask of [...new Set(asks)].slice(0, 12)) {
+      try { place = await findPlace(ask); } catch { place = null; }
+      if (place && Number.isFinite(place.ra)) break;
+      place = null;
+    }
   }
+  const near = place ? { ra: place.ra, dec: place.dec, radius: 15 } : {};
+  const scaled = scales.length && read.shrink > 0 && read.w
+    ? { width: read.w, scaleLow: 0.3 * Math.min(...scales) * read.shrink, scaleHigh: 3 * Math.max(...scales) * read.shrink } : null;
+  const tries = [];
+  if (scaled) tries.push({ hints: { ...scaled, ...near }, timeLimit: 10 });
+  if (place) tries.push({ hints: { ...near }, timeLimit: 20 });
   tries.push({ hints: {}, timeLimit: 60 });
   for (const t of tries) {
-    if (read.place && Number.isFinite(read.place.ra)) Object.assign(t.hints, { ra: read.place.ra, dec: read.place.dec, radius: 10 });
     const solution = await solveLocally(copy, { ...t, onProgress });
     if (!solution) continue;
     const wcs = wcsForPicture(solution, rec.w, rec.h);
@@ -891,7 +908,7 @@ async function addRecord(rec) {
   skyMoved();
 }
 
-async function addFile(file, count, wcsText = '') {
+async function addFile(file, count, wcsText = '', bulk = false) {
   popStart(file.name, count);
   // Let the card show before the (sometimes long) read.
   await wait(30);
@@ -903,8 +920,8 @@ async function addFile(file, count, wcsText = '') {
     if (!twin.shown) { twin.shown = true; saveImage(twin); renderList(); refreshVisible(); }
     goTo(twin.ra, twin.dec, (twin.fov || 1) * 1.3);
     skyMoved();
-    message(`${twin.name} is already here, so it wasn’t added again. To replace it (a new edit, say), remove it in Manage first.`);
-    return;
+    if (!bulk) message(`${twin.name} is already here, so it wasn’t added again. To replace it (a new edit, say), remove it in Manage first.`);
+    return 'twin';
   }
   const thumb = URL.createObjectURL(read.blob);
   try {
@@ -975,18 +992,24 @@ async function addFiles(all) {
   if (!files.length && wcsFiles.size) { message('Pick the picture together with its .wcs file.'); return; }
   // One picture that can't be added doesn't stop the rest (people pick hundreds at once).
   const failed = [];
+  const twins = [];
+  const bulk = files.length > 1;
   for (const [i, file] of files.entries()) {
     try {
-      await addFile(file, files.length > 1 ? `${i + 1} of ${files.length}` : '', wcsFiles.get(baseName(file.name).toLowerCase()) || '');
+      const got = await addFile(file, bulk ? `${i + 1} of ${files.length}` : '', wcsFiles.get(baseName(file.name).toLowerCase()) || '', bulk);
+      if (got === 'twin') twins.push(file.name);
     } catch (err) {
       failed.push(err instanceof RangeError || /memory|allocation/i.test(String(err)) ? `${file.name} is too big for this browser to read.` : (err.message || String(err)));
     }
   }
+  const already = !twins.length ? ''
+    : twins.length === files.length ? `All ${files.length} pictures are already here, so none were added again.`
+      : `${twins.length} of ${files.length} pictures were already here, so they weren’t added again${twins.length <= 3 ? ` (${twins.map(baseName).join(', ')})` : ''}.`;
   if (failed.length) {
     const text = failed.length === 1 ? failed[0] : `${failed.length} of ${files.length} pictures couldn’t be added. The first: ${failed[0]}`;
-    message(text);
+    message(already ? `${already} ${text}` : text);
     popFail(text);
-  }
+  } else if (already) message(already);
 }
 
 // ---- a whole folder of finished pictures (What I've imaged) ---------------------
@@ -1154,6 +1177,7 @@ async function attachPicture(known, read) {
 // of it between visits; the Apple and Android apps open folders themselves.
 
 let folderHooks = null; // { get, set, device, app?, ask }
+let findPlace = null; // name → { ra, dec } from the planner's own lists, or null
 const folderState = new Map(); // folder name (lower case) → 'reading' | 'unreachable'
 const fkey = (name) => String(name || '').trim().toLowerCase();
 const liveFolders = () => (folderHooks?.get() || []).filter((f) => !f.removed);
@@ -1514,7 +1538,8 @@ export async function placePictures(files) {
 export const namesFromPicture = (fileName) => namesFromFile(fileName);
 
 /** Set up the Your images list. goTo(ra, dec, fov) moves the view without moving a target. */
-export async function setupMyImages({ aladinLib, goTo: go, rigFields: fields, rigScales: scales, rigNames: names, picturesOn: on = true, folders = null }) {
+export async function setupMyImages({ aladinLib, goTo: go, rigFields: fields, rigScales: scales, rigNames: names, picturesOn: on = true, folders = null, findPlace: finder = null }) {
+  findPlace = finder;
   picturesOn = on;
   folderHooks = folders;
   A = aladinLib;
@@ -1545,6 +1570,8 @@ export async function setupMyImages({ aladinLib, goTo: go, rigFields: fields, ri
     }
   } catch { images = []; }
   $('#image-folder')?.addEventListener('click', pickFolder);
+  // Read the star catalogue in while the pictures are being picked (not at start-up: it's big).
+  for (const id of ['#image-add', '#images-add', '#image-folder', '#images-add-folder']) $(id)?.addEventListener('click', warmUpSolver);
   const namesBox = $('#image-names');
   if (namesBox) {
     namesBox.checked = !prefs.hideNames;

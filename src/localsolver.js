@@ -118,11 +118,13 @@ export async function downloadCatalogue(onProgress = () => {}, signal, pack = 's
     done += f.bytes;
   }
   onProgress({ done, total });
+  forgetBlobs();
 }
 
 /** Remove only the small-field add-on. */
 export async function removeSmallFields() {
   stopWorker();
+  forgetBlobs();
   if (!('caches' in self)) return;
   const cache = await caches.open(CACHE);
   for (const f of SMALL_FIELDS) await cache.delete(keyFor(f.name));
@@ -130,10 +132,26 @@ export async function removeSmallFields() {
 
 export async function removeCatalogue() {
   stopWorker();
+  forgetBlobs();
   if ('caches' in self) await caches.delete(CACHE);
 }
 
-async function catalogueBlobs() {
+// Read once and kept: reading the 356 MB catalogue out of the browser's storage
+// can take a minute after the app starts, and it used to happen before every try
+// (unbounded by the time limit), so pictures ran out of time and went online.
+let blobsHeld = null;
+const forgetBlobs = () => { blobsHeld = null; };
+function catalogueBlobs() {
+  blobsHeld ??= readCatalogueBlobs().then((b) => { if (!b) blobsHeld = null; return b; }, (err) => { blobsHeld = null; throw err; });
+  return blobsHeld;
+}
+
+/** Start reading the catalogue now, so the first picture doesn't wait for it. */
+export function warmUpSolver() {
+  catalogueStatus().then((s) => { if (s.complete) catalogueBlobs().catch(() => {}); }).catch(() => {});
+}
+
+async function readCatalogueBlobs() {
   const cache = await caches.open(CACHE);
   const out = [];
   for (const f of CATALOGUE) {

@@ -5327,6 +5327,8 @@ setupFootInfo();
 setupNightChart();
 // Going to one of your images looks there without moving a target.
 setupMyImages({
+    // A picture's object, from its file name, for the on-device solver (offline lists only).
+    findPlace: async (q) => { const l = await loadNames(); return findLocal(q, l.index, l.own) || await sizeListHit(q); },
   aladinLib: A,
   goTo: (ra, dec, fov) => {
     if (!aladin) return;
@@ -5349,8 +5351,6 @@ setupMyImages({
     // The Apple and Android apps open folders themselves (and remember them): set once the app says it can.
     get app() { return appFolders; },
   },
-  // Where a picture's name says it is (the planner's own lists, then Sesame).
-  findPlace: async (name) => { const f = await findTarget(name); return f && { ra: f.ra, dec: f.dec }; },
 });
 // ---- point the phone at the sky ------------------------------------------------
 // Being tried out with tracing (?trace, phones and tablets): the view follows
