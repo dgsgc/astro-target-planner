@@ -560,6 +560,9 @@ a:hover { text-decoration-thickness: 2px; }
 .anet summary { cursor: pointer; color: var(--text); font-weight: 500; }
 .anet[open] summary { margin-bottom: 6px; }
 .anet p { margin: 0 0 6px; }
+.anet { padding-bottom: 8px; }
+.anet .catalogue-buttons { margin: 8px 0 10px; display: flex; flex-wrap: wrap; gap: 8px; }
+.anet p.hint:empty { display: none; }
 .anet a { color: var(--accent); }
 .anet-key { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; }
 .anet-key input { flex: 1 1 auto; min-width: 0; }
