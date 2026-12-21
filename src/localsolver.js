@@ -36,7 +36,7 @@ export function rigsNeedingSmallFields(fields) {
 
 /** Where the catalogue is downloaded from (to be settled: astrometry.net's server doesn't allow browser downloads). */
 /** The R2 bucket the star catalogue is kept in (tools/star-catalogue/upload.sh). */
-const CATALOGUE_URL = 'https://pub-ae85c4bf9ace40c4b86257b9137a8ad3.r2.dev/';
+const CATALOGUE_URL = 'https://catalogue.astroimagingtools.com/';
 
 export function catalogueBase() {
   return localStorage.getItem(BASE_KEY) || CATALOGUE_URL || new URL('star-catalogue/', document.baseURI).href;

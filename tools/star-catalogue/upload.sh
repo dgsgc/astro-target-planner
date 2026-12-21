@@ -22,4 +22,4 @@ for nb in $FILES; do
   echo "uploading $n"
   $W r2 object put "$BUCKET/$n" --file "$DIR/$n" --content-type application/fits --cache-control "public, max-age=31536000, immutable" --remote
 done
-echo "Done. Turn on public access (r2.dev) for $BUCKET and set CATALOGUE_URL in src/localsolver.js."
+echo "Done. Give $BUCKET a custom domain (R2 → Settings → Custom domains) and set CATALOGUE_URL in src/localsolver.js."
