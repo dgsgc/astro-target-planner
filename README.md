@@ -208,41 +208,34 @@ there. It stores the panels and the first Light line; nothing moves until you st
   computer and never leaves it. Linear data is stretched automatically and big files are shrunk to 2048 pixels across.
   Where pictures overlap, smaller ones sit on top, so a close-up isn't hidden under a big mosaic of the same sky.
   **Manage** opens the list, where each picture can be shown or hidden, made fainter, gone to or removed, and the
-  astrometry.net key; the panel itself keeps one line however many pictures you add. **Your images** under Sky
-  view → Show shows or hides them all at once, with their names (each keeps its own setting in Manage). A picture
-  solved in your account but not added in this browser shows as a faint outline, so you can see what you've shot.
-  Pictures are kept in this browser, not in the backup file.
+  plate-solving settings; the panel itself keeps one line however many pictures you add. **Your images** under Sky
+  view → Show shows or hides them all at once, with their names (each keeps its own setting in Manage). Pictures are
+  kept in this browser, not in the backup file.
 - **Import an ASIAIR's plans:** **Import → From the ASIAIR** has Astro Plan Sender (1.1 or later, with
   direct send set up) read the plans on the ASIAIR and hand them back to the planner, where you tick the ones to
   import. A mosaic comes back as one target with its exposure lines and the frames already taken as progress.
   Reading changes nothing on the ASIAIR.
 - **Rebuild a mosaic from its pictures:** **Import → From pictures** takes one picture per panel of a
-  mosaic (a sub from each panel, or each finished panel). They're added to Your images (solved by astrometry.net if
-  they have no plate solution), and the planner works out the grid (centre, angle, columns, rows, overlap) and adds
+  mosaic (a sub from each panel, or each finished panel). They're added to Your images (plate-solved if
+  they have no plate solution of their own), and the planner works out the grid (centre, angle, columns, rows, overlap) and adds
   it as a new target, ready to extend with more columns or rows. Pictures that don't make an even grid can be added
   as a target each instead.
-- **Solving pictures with astrometry.net:** a picture without a plate solution (a finished JPEG, or an unsolved
-  stack) can be solved by [astrometry.net](https://nova.astrometry.net) with your own free API key (from your profile
-  page there, entered under Your images → Manage), usually in under a minute. astrometry.net gives up after ten
-  minutes of searching, so the planner narrows the search: **where** the picture is, from the first object named in
-  its file name (“NGC 7000 - North America - SQA55.jpg”; words after the name such as “20 panel”, “mosaic”, “Ha” or
-  “100h” are also tried without) or the mount position in a FITS header, and **its scale**,
-  from your rigs' arcsec per pixel (a stack or a stitched mosaic keeps the camera's pixels; drizzled or binned
-  pictures are allowed for). A rig named in the file name is tried first. A picture not found that way is sent
-  again with looser hints, and last of all over the whole sky. One that takes more than ten minutes stays in the
-  list as “solving” and goes on the sky by itself when it's found, even after a reload. **The picture is sent to astrometry.net** (a copy at most 2048 pixels
-  across) and kept in your account there, marked not public; that means unlisted, not private. With the same key in
-  another browser, every picture solved in your account shows as an outline; add the file again to see the picture,
-  without solving it again. astrometry.net doesn't let web pages call it, so requests go through a small relay
-  (`relay/`, a Cloudflare Worker) that passes on only the planner's requests and keeps nothing.
-  astrometry.net has no way to delete a picture; you can only **Hide** it on its page there, signed in.
-- **Backup solver:** when astrometry.net is down (it can't be reached, won't take the picture or hasn't started
-  on it after a minute and a half) or can't find the field, the same copy goes to
-  [Steersman](https://solve.steersman.com)'s free solver instead, through the same relay. Steersman solves it in
-  memory and doesn't keep it. The picture's tooltip in Manage says which solver placed it.
+- **Plate solving:** a picture without a plate solution (a finished JPEG, or an unsolved stack) is solved for you,
+  with no account or key:
+  - **On this device**, once you've downloaded the star catalogue under Your images → Manage (356 MB, kept in the
+    browser). It's [astrometry.net](https://astrometry.net)'s solver running in the page, so nothing is sent
+    anywhere and it works offline afterwards; most pictures take a few seconds. Fields under about 0.6° across
+    need the small-field part as well (987 MB); Manage offers it only if one of your rigs needs it.
+  - **Online** when this device can't place it (or without the catalogue): a copy at most 2048 pixels across goes to
+    [Steersman](https://solve.steersman.com), then [SkySolver](https://skysolver.app), free solvers that both say
+    they keep nothing. Steersman doesn't let web pages call it, so it's reached through a small relay (`relay/`, a
+    Cloudflare Worker) that passes on only the planner's requests and keeps nothing.
+  - **ASTAP:** if you solve pictures yourself in [ASTAP](https://www.hnsky.org/astap.htm), pick each picture
+    together with the .wcs file ASTAP wrote beside it, and it goes on the sky without being solved again.
+
+  The picture's tooltip in Manage says which solver placed it.
 - **Hard pictures:** dense Milky Way mosaics of 20 panels or so, deep narrowband with the stars reduced, and
   batches of many pictures at once all solve this way. What helps:
-  - **The object's name in the file name**, so the search starts in the right place.
   - **A smaller copy of a huge file:** the browser can't open a picture of hundreds of MB, and only a 2048-pixel copy
     is kept anyway. Save a JPEG about 4000–6000 pixels across (quality about 90) from the full file.
   - **Stars left in:** star-reduced pictures solve, starless ones can't (the solver goes by the stars).

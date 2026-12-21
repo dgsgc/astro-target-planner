@@ -86,8 +86,8 @@
         <h3 class="settings-head">Your images</h3>
         <div class="my-images">
           <div class="image-add-row"><button type="button" id="image-add" class="ghost small">Add your images…</button>
-            <button type="button" id="image-manage" class="ghost small" title="Your pictures (show, fade, go to, remove) and your astrometry.net key">Manage…</button>
-            <input type="file" id="image-file" accept=".fit,.fits,.fts,.xisf,.jpg,.jpeg,.png,.webp" multiple hidden></div>
+            <button type="button" id="image-manage" class="ghost small" title="Your pictures (show, fade, go to, remove) and how they’re plate-solved">Manage…</button>
+            <input type="file" id="image-file" accept=".fit,.fits,.fts,.xisf,.jpg,.jpeg,.png,.webp,.wcs" multiple hidden></div>
           <p id="image-summary" class="hint"></p>
           <p id="image-msg" class="hint image-msg" role="status" hidden></p>
         </div>
@@ -464,8 +464,8 @@
     <div class="images-body">
       <ul id="image-list" class="image-list" hidden></ul>
       <p id="image-none" class="hint">No pictures yet.</p>
-      <p class="hint">FITS or XISF with a plate solution, or a JPEG or PNG with AVM sky coordinates, are read on this computer and kept in this browser only.</p>
-      <details class="anet" id="local-solve" open hidden>
+      <p class="hint">FITS or XISF with a plate solution, or a JPEG or PNG with AVM sky coordinates, are read on this computer and kept in this browser only. Other pictures are plate-solved for you.</p>
+      <details class="anet" id="local-solve" open>
         <summary>Solving on this device</summary>
         <p class="hint">Download the star catalogue once and pictures without a plate solution are solved here, with nothing sent anywhere. It works without an internet connection afterwards.</p>
         <p class="catalogue-buttons"><button type="button" id="catalogue-get" class="ghost">Download the star catalogue (356 MB)</button> <button type="button" id="catalogue-remove" class="ghost small" hidden>Remove it</button></p>
@@ -476,17 +476,13 @@
           <p id="small-status" class="hint" role="status"></p>
         </div>
       </details>
-      <details class="anet" id="online-solve" open hidden>
+      <details class="anet" id="online-solve" open>
         <summary>Solving online</summary>
         <p class="hint">Pictures this device can’t solve (or all of them, without the star catalogue) are sent to <a href="https://solve.steersman.com" target="_blank" rel="noopener">Steersman</a>, then <a href="https://skysolver.app" target="_blank" rel="noopener">SkySolver</a>: free plate solvers that need no key. Only a copy at most 2048 pixels across is sent, and both say they don’t keep it.</p>
       </details>
-      <details class="anet" id="anet" open>
-        <summary>Solving pictures with astrometry.net</summary>
-        <p class="hint">Pictures without a plate solution (a finished JPEG, say) can be solved by <a href="https://nova.astrometry.net" target="_blank" rel="noopener">astrometry.net</a> with your own free key: sign in there and copy the API key from your profile page.</p>
-        <label class="anet-key">Your key <input id="anet-key" type="password" autocomplete="off" spellcheck="false" placeholder="from your astrometry.net profile"></label>
-        <p class="hint anet-warn"><strong>Your picture will be sent to astrometry.net</strong> to be solved, and kept in your account there. It isn’t listed publicly, but it isn’t private either. With the same key in another browser, your solved pictures show there as outlines; add the file again to see the picture.</p>
-        <p class="hint">If astrometry.net is down or can’t find a picture, it’s sent to <a href="https://solve.steersman.com" target="_blank" rel="noopener">Steersman</a>’s free solver instead, which solves it in memory and doesn’t keep it.</p>
-        <p id="anet-status" class="hint" role="status"></p>
+      <details class="anet" id="astap-solve">
+        <summary>Solved with ASTAP</summary>
+        <p class="hint">If you plate-solve your pictures yourself in <a href="https://www.hnsky.org/astap.htm" target="_blank" rel="noopener">ASTAP</a>, it writes a .wcs file beside each one. Pick the picture and its .wcs file together and the picture goes straight on the sky, with nothing sent anywhere.</p>
       </details>
     </div>
     <div class="confirm-foot"><button type="button" id="images-add" class="ghost">Add your images…</button><button type="button" id="images-done">Done</button></div>
@@ -512,7 +508,7 @@
         <h3 id="import-pics-title">From pictures</h3>
         <p class="hint">One picture for each panel of a mosaic: a sub from each panel, or each finished panel. They’re plate solved and added to Your images, and the mosaic is rebuilt as a new target you can extend. Pictures without a plate solution in them need your astrometry.net key (Your images → Manage).</p>
         <button type="button" id="import-pictures" class="ghost">Choose pictures…</button>
-        <input type="file" id="import-files" multiple accept=".fit,.fits,.fts,.xisf,.jpg,.jpeg,.png,.webp" hidden>
+        <input type="file" id="import-files" multiple accept=".fit,.fits,.fts,.xisf,.jpg,.jpeg,.png,.webp,.wcs" hidden>
       </section>
     </div>
     <p id="import-status" class="hint import-status" role="status"></p>

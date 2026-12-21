@@ -4,6 +4,7 @@
 // The data stays in this browser, like everything else in the planner.
 
 import { readFitsHeader } from './fits.js';
+import { wcsFileHeader } from './wcsfile.js';
 import { frameCorners, normRa, separation } from './mosaic.js';
 import { subFromHeader, fieldsFromSubs, parseCoverage, fieldTotals, shortPanels, panelOf, hours, hoursFromName } from './coverage.js';
 
@@ -215,7 +216,7 @@ export function setupCoverage(h) {
     el('div', { class: 'card-head' },
       el('h2', {}, 'What I’ve imaged'),
       el('span', { class: 'cov-test', title: 'Only you see this: it’s being tried out' }, 'Test')),
-    el('p', { class: 'hint' }, 'Every field you’ve shot, with its hours, read from your light frames’ headers (nothing is uploaded), and your finished pictures from Your images. Finished pictures are plate-solved by Steersman: a small copy is sent and nothing is kept. Pictures already solved by ASTAP (a .wcs file beside each) aren’t sent anywhere. The solutions are saved in the folder, so your other devices that can open it don’t solve them again.'),
+    el('p', { class: 'hint' }, 'Every field you’ve shot, with its hours, read from your light frames’ headers (nothing is uploaded), and your finished pictures from Your images. Finished pictures are plate-solved on this device when the star catalogue is downloaded (Your images → Manage), otherwise by Steersman or SkySolver: a small copy is sent and they keep nothing. Pictures already solved by ASTAP (a .wcs file beside each) aren’t sent anywhere. The solutions are saved in the folder, so your other devices that can open it don’t solve them again.'),
     el('div', { class: 'row' },
       el('button', { type: 'button', class: 'small', onclick: () => (canKeepFolder() ? pickFolder() : folder.click()), title: 'Pick a folder (sub-folders too); a shared folder works from all your devices. Light frames: only the start of each file is read. Finished pictures (JPEG, PNG) go to Your images and are plate-solved once.' }, 'Read an image folder…'),
       bits.again = el('button', { type: 'button', class: 'ghost small', hidden: true, onclick: () => readAgain() }),
@@ -254,7 +255,7 @@ export function setupCoverage(h) {
       readAgain(true);
     });
   }
-  // Pictures still with astrometry.net land later: their solutions go in the file too.
+  // Pictures solved later (from Your images) go in the solutions file too.
   hooks.onPicturesChanged?.(() => { if (folderDir && !sending) writeSoon(); });
   file.addEventListener('change', async () => {
     const f = file.files[0];
@@ -311,23 +312,6 @@ async function filesIn(dir, out = [], depth = 0) {
     else if (depth < 8) await filesIn(entry, out, depth + 1);
   }
   return out;
-}
-
-/**
- * A .wcs file's header (as ASTAP writes beside a picture it solved: FITS header
- * cards, with or without line ends), or null.
- */
-export function wcsFileHeader(text) {
-  const body = /[\r\n]/.test(text)
-    ? text.split(/\r?\n/).map((l) => l.slice(0, 80).padEnd(80)).join('')
-    : text;
-  let cards;
-  try { ({ cards } = readFitsHeader(new TextEncoder().encode(body.includes('END     ') || /END\s*$/.test(body) ? body : `${body}${'END'.padEnd(80)}`))); } catch { return null; }
-  if (!Number.isFinite(Number(cards.CRVAL1)) || !Number.isFinite(Number(cards.CRPIX1))) return null;
-  // The size of the picture it was solved on, so a different-sized copy still lands right.
-  if (!cards.IMAGEW && cards.NAXIS1) cards.IMAGEW = Number(cards.NAXIS1);
-  if (!cards.IMAGEH && cards.NAXIS2) cards.IMAGEH = Number(cards.NAXIS2);
-  return cards;
 }
 
 const stem = (name) => name.replace(/\.[^.]+$/, '').toLowerCase();
@@ -444,8 +428,8 @@ async function sendPictures(pics, solutions = {}) {
   bits.report.replaceChildren();
   const note = (p) => {
     const line = p.retrying
-      ? `astrometry.net was busy for some pictures: trying those again in a minute.`
-      : `Sending pictures to be solved: ${p.done} of ${p.total}${p.waiting ? ', waiting for astrometry.net to finish some' : ''}.`;
+      ? `The online plate solvers were busy for some pictures: trying those again in a minute.`
+      : `Solving pictures: ${p.done} of ${p.total}.`;
     bits.report.replaceChildren(el('p', { class: 'cov-line' }, line), el('p', { class: 'hint' }, 'Keep the planner open. Pictures go on the sky as they’re solved.'));
   };
   try {
@@ -453,8 +437,8 @@ async function sendPictures(pics, solutions = {}) {
     const parts = [];
     const head = [];
     if (r.fromFolder) head.push(`${plural(r.fromFolder, 'picture')} put on the sky from the folder’s saved solutions.`);
-    if (r.attached) head.push(`${plural(r.attached, 'picture')} matched to solutions in your astrometry.net account.`);
-    if (r.added) head.push(`${plural(r.added, 'picture')} solved: ${r.placed} on the sky${r.solving ? `, ${r.solving} still with astrometry.net (they go on the sky by themselves)` : ''}.`);
+    if (r.attached) head.push(`${plural(r.attached, 'picture')} matched to outlines already in Your images.`);
+    if (r.added) head.push(`${plural(r.added, 'picture')} solved: ${r.placed} on the sky.`);
     if (r.by) head.push(`Solved by ${Object.entries(r.by).map(([who, n]) => `${who} ${n}`).join(', ')}.`);
     if (r.skipped) head.push(`${plural(r.skipped, 'picture')} already in Your images.`);
     if (!head.length) head.push('No pictures added.');
@@ -462,14 +446,12 @@ async function sendPictures(pics, solutions = {}) {
     const group = (title, advice, names) => el('details', { class: 'cov-group' },
       el('summary', {}, title), advice ? el('p', { class: 'hint' }, advice) : null, nameList(names));
     const busy = r.failed.filter((f) => f.kind === 'busy');
-    const key = r.failed.filter((f) => f.kind === 'key');
     const notFound = r.failed.filter((f) => f.kind === 'notfound');
     const unreadable = r.failed.filter((f) => f.kind === 'unreadable');
     const other = r.failed.filter((f) => f.kind === 'other');
-    if (key.length) parts.push(el('p', { class: 'cov-warn' }, 'Add your astrometry.net key under Your images → Manage, then pick the folder again.'));
-    if (notFound.length) parts.push(group(`${plural(notFound.length, 'picture')} not found on the sky`, (r.by !== undefined || localStorage.getItem('atp-localsolve') ? 'None of the plate solvers (this device, Steersman, SkySolver) could place these. ' : 'Steersman couldn’t place these. ') + 'With an astrometry.net key (Your images → Manage) they’re tried there too; or plate-solve them in ASTAP or Siril and add that copy.', notFound.map((f) => f.name)));
+    if (notFound.length) parts.push(group(`${plural(notFound.length, 'picture')} not found on the sky`, 'None of the plate solvers (this device, Steersman, SkySolver) could place these. Plate-solve them in ASTAP (it writes a .wcs file beside each; read the folder again) or Siril and add that copy.', notFound.map((f) => f.name)));
     if (busy.length) parts.push(group(`${plural(busy.length, 'picture')} not solved: the plate solver was busy`, 'Read the folder again later. Pictures already added are skipped, so only these are tried.', busy.map((f) => f.name)));
-    if (r.stopped && !key.length) parts.push(el('p', { class: 'cov-warn' }, `Stopped: the plate solver can’t be reached just now${r.notTried ? `, so ${plural(r.notTried, 'picture')} weren’t tried` : ''}. Read the folder again later.`));
+    if (r.stopped) parts.push(el('p', { class: 'cov-warn' }, `Stopped: the plate solver can’t be reached just now${r.notTried ? `, so ${plural(r.notTried, 'picture')} weren’t tried` : ''}. Read the folder again later.`));
     if (r.tooBig.length) parts.push(group(`${plural(r.tooBig.length, 'picture')} too big for a browser`, 'Over 150 MB. Export a JPEG about 4000–6000 px across and add that.', r.tooBig));
     if (unreadable.length) parts.push(group(`${plural(unreadable.length, 'picture')} couldn’t be opened`, 'Save a JPEG about 4000 px across and add that.', unreadable.map((f) => f.name)));
     if (tiffs.length) parts.push(group(`${plural(tiffs.length, 'TIFF file')} left out`, 'A browser can’t read TIFF. Save them as JPEG.', tiffs));

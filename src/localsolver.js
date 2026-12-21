@@ -2,8 +2,6 @@
 // Web Worker (src/solver/), with a star catalogue downloaded once and kept in
 // the browser. Nothing is uploaded and no key is needed; after the download it
 // works offline.
-//
-// Being tried out (owner only, ?localsolve): not offered on public pages yet.
 
 const CACHE = 'atp-star-catalogue-1';
 const BASE_KEY = 'atp-catalogue-base';
@@ -201,10 +199,10 @@ export async function solveLocally(blob, { hints = {}, timeLimit = 60, onProgres
   });
 }
 
-/** On for this browser when the page was opened with ?localsolve once. */
-export function localSolveEnabled() {
-  try {
-    if (new URLSearchParams(location.search).has('localsolve')) localStorage.setItem('atp-localsolve', '1');
-    return localStorage.getItem('atp-localsolve') === '1';
-  } catch { return false; }
-}
+
+/**
+ * Kept for a while after solving on the device became the default (Dec 2026): a
+ * browser can still hold the old myimages.js for a few minutes after an update,
+ * and it imports this.
+ */
+export function localSolveEnabled() { return true; }

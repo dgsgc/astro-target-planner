@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { wcsFileHeader } from '../src/coverageview.js';
+import { wcsFileHeader } from '../src/wcsfile.js';
 
 const card = (k, v) => `${k.padEnd(8)}= ${String(v).padStart(20)}`.padEnd(80);
 const cards = [card('SIMPLE', 'T'), card('NAXIS', 2), card('NAXIS1', 4000), card('NAXIS2', 3000),
