@@ -30,6 +30,17 @@ struct TargetPlannerApp: App {
                 Button("Restore from a File…") { planner.restoreFromFile() }
                     .keyboardShortcut("o")
             }
+            // Help: the planner's pages, the tour, problems (GitHub issues) and support.
+            CommandGroup(replacing: .help) {
+                Button("Astro Target Planner Help") { planner.openPage("https://astroimagingtools.com/astro-target-planner/") }
+                Button("How to Send Plans") { planner.openPage("https://astroimagingtools.com/astro-target-planner/send/") }
+                Button("Take the Tour") { planner.startTour() }
+                Divider()
+                Button("More Astro Imaging Tools") { planner.openPage("https://astroimagingtools.com/") }
+                Divider()
+                Button("Report a Problem…") { planner.openPage("https://github.com/dgsgc/astro-target-planner/issues") }
+                Button("Buy Me a Coffee") { planner.openPage("https://buymeacoffee.com/ggkl5sddcp") }
+            }
             CommandGroup(after: .toolbar) {
                 Button("Reload Planner") { planner.load() }
                     .keyboardShortcut("r")

@@ -5064,6 +5064,7 @@ async function setupPlannerApp() {
     // to a Save panel (Mac) or the share sheet. Nothing comes back to the menu.
     if (op === 'backup') { backupWithInfo(); return ''; }
     if (op === 'restore') restorePlanFile(name, text);
+    if (op === 'tour') runTour();
     return '';
   };
   document.documentElement.classList.add('in-planner-app');

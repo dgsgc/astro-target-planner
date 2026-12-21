@@ -106,6 +106,17 @@ final class PlannerModel: NSObject, ObservableObject {
         }
     }
 
+    /// Help menu: a page in the browser.
+    func openPage(_ address: String) {
+        if let url = URL(string: address) { openOutside(url) }
+    }
+
+    /// Help → Take the Tour.
+    func startTour() {
+        guard state == .ready else { return }
+        webView.evaluateJavaScript("window.plannerMenu && window.plannerMenu('tour')", completionHandler: nil)
+    }
+
     /// File → Restore from a File: pick a backup; the page asks before replacing anything.
     func restoreFromFile() {
         guard state == .ready else { return }

@@ -861,3 +861,6 @@ main.sky input, main.sky textarea, main.sky select { -webkit-user-select: auto; 
 /* The title opens the planner's web page. */
 .brand-link { color: inherit; text-decoration: none; display: flex; align-items: center; gap: 8px; }
 .brand-link:hover { color: var(--accent); }
+
+/* The app's Help menu has these (Mac, iPad). */
+.app-file-menu .foot-links { display: none; }
