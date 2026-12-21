@@ -561,6 +561,7 @@ a:hover { text-decoration-thickness: 2px; }
 .anet[open] summary { margin-bottom: 6px; }
 .anet p { margin: 0 0 6px; }
 .anet { padding-bottom: 8px; }
+.anet:last-child { padding-bottom: 16px; }
 .anet .catalogue-buttons { margin: 8px 0 10px; display: flex; flex-wrap: wrap; gap: 8px; }
 .anet p.hint:empty { display: none; }
 .anet a { color: var(--accent); }

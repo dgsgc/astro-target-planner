@@ -953,15 +953,19 @@ async function addFiles(all) {
   const wcsFiles = await wcsFilesIn(all);
   const files = all.filter((f) => !/\.wcs$/i.test(f.name));
   if (!files.length && wcsFiles.size) { message('Pick the picture together with its .wcs file.'); return; }
+  // One picture that can't be added doesn't stop the rest (people pick hundreds at once).
+  const failed = [];
   for (const [i, file] of files.entries()) {
     try {
       await addFile(file, files.length > 1 ? `${i + 1} of ${files.length}` : '', wcsFiles.get(baseName(file.name).toLowerCase()) || '');
     } catch (err) {
-      const text = err instanceof RangeError || /memory|allocation/i.test(String(err)) ? `${file.name} is too big for this browser to read.` : (err.message || String(err));
-      message(text);
-      popFail(text);
-      return;
+      failed.push(err instanceof RangeError || /memory|allocation/i.test(String(err)) ? `${file.name} is too big for this browser to read.` : (err.message || String(err)));
     }
+  }
+  if (failed.length) {
+    const text = failed.length === 1 ? failed[0] : `${failed.length} of ${files.length} pictures couldn’t be added. The first: ${failed[0]}`;
+    message(text);
+    popFail(text);
   }
 }
 
