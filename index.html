@@ -83,7 +83,15 @@
           <span class="moon-keep-row"><span>Keep <input id="moon-keep-dist" type="number" min="0" max="180" step="5" inputmode="numeric" aria-label="Keep-away distance at full Moon, degrees">° away at full Moon,</span>
             <span>half that <input id="moon-keep-width" type="number" min="1" max="14" step="1" inputmode="numeric" aria-label="Days from full Moon when the distance has halved"> days either side</span></span>
         </div>
-        <h3 class="settings-head">Your images</h3>
+        <p id="layer-error" class="hint" hidden></p>
+        </div>
+      </section>
+
+      <section class="card" id="images-card">
+        <div class="card-head">
+          <h2><button type="button" class="fold" data-fold="images" aria-expanded="true" aria-controls="images-body" title="Show or hide your images"><span class="caret" aria-hidden="true"></span>Your images<span class="current" data-fold-current="images"></span></button></h2>
+        </div>
+        <div id="images-body" class="fold-body">
         <div class="my-images">
           <div class="image-add-row"><button type="button" id="image-add" class="ghost small">Add your images…</button>
             <button type="button" id="image-manage" class="ghost small" title="Your pictures (show, fade, go to, remove) and how they’re plate-solved">Manage…</button>
@@ -91,7 +99,6 @@
           <p id="image-summary" class="hint"></p>
           <p id="image-msg" class="hint image-msg" role="status" hidden></p>
         </div>
-        <p id="layer-error" class="hint" hidden></p>
         </div>
       </section>
 
@@ -108,14 +115,15 @@
         </div>
       </section>
 
-      <section class="card">
+      <section class="card" id="targets-card">
         <div class="card-head">
-          <h2>Targets</h2>
-          <div class="tools">
+          <h2><button type="button" class="fold" data-fold="targets" aria-expanded="true" aria-controls="targets-body" title="Show or hide the targets"><span class="caret" aria-hidden="true"></span>Targets<span class="current" data-fold-current="targets"></span></button></h2>
+          <div class="tools" id="target-head-tools">
             <button id="add-here" class="small ghost" title="Add the frame in the middle of the sky view as a new target">Add this target</button>
             <button id="open-import" type="button" class="ghost small import-open" title="Import targets from N.I.N.A.’s Target Scheduler or an ASIAIR’s plans, or rebuild a mosaic from one picture per panel"><svg class="btn-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v8M4.5 6.5 8 10l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M2.5 10.5v2a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1v-2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Import</button>
           </div>
         </div>
+        <div id="targets-body" class="fold-body">
         <form id="search-form" class="search" autocomplete="off">
           <input id="search" type="search" list="name-suggestions" placeholder="Find an object: M31, Soul Nebula, Sh2-155 or RA, Dec" aria-label="Find an object" enterkeyhint="search" autocapitalize="off" spellcheck="false">
           <datalist id="name-suggestions"></datalist>
@@ -166,6 +174,7 @@
           <p class="hint">Press Send now when the rig is powered up and online.</p>
           <div id="later-list" class="later-list"></div>
         </section>
+        </div>
       </section>
 
       <details class="foot-info" id="foot-info" open>

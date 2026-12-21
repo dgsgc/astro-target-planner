@@ -847,3 +847,6 @@ a:hover { text-decoration-thickness: 2px; }
 /* Dragging the sky mustn't select the page around it (shows as a blue tint, most of all in the Mac app). */
 main.sky { -webkit-user-select: none; user-select: none; }
 main.sky input, main.sky textarea, main.sky select { -webkit-user-select: auto; user-select: auto; }
+
+/* The app's File menu has Back Up and Restore (Mac, iPad), so the page doesn't repeat them. */
+.app-file-menu .plan-files { display: none; }

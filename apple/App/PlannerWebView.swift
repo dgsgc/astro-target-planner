@@ -11,6 +11,7 @@
 import SwiftUI
 import UIKit
 import WebKit
+import UniformTypeIdentifiers
 
 @MainActor
 final class PlannerModel: NSObject, ObservableObject {
@@ -90,6 +91,29 @@ final class PlannerModel: NSObject, ObservableObject {
         #endif
     }
 
+    // MARK: File menu
+
+    /// File → Back Up to a File: the page gives its plans as text, saved like any other download.
+    func backUpToFile() {
+        guard state == .ready else { return }
+        webView.evaluateJavaScript("window.plannerMenu ? window.plannerMenu('backup') : ''") { [weak self] result, _ in
+            guard let self, let text = result as? String, !text.isEmpty else { return }
+            let day = ISO8601DateFormatter.string(from: Date(), timeZone: .current, formatOptions: [.withFullDate])
+            let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+            try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+            let url = folder.appendingPathComponent("astro-target-planner-backup-\(day).json")
+            do { try text.write(to: url, atomically: true, encoding: .utf8); share(url) } catch {}
+        }
+    }
+
+    /// File → Restore from a File: pick a backup; the page asks before replacing anything.
+    func restoreFromFile() {
+        guard state == .ready else { return }
+        let picker = UIDocumentPickerViewController(forOpeningContentTypes: [.json, .text, .data], asCopy: true)
+        picker.delegate = self
+        topController()?.present(picker, animated: true)
+    }
+
     fileprivate func topController() -> UIViewController? {
         let scene = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first
         var top = scene?.keyWindow?.rootViewController
@@ -118,7 +142,9 @@ private final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
             switch op {
             case "info":
                 let place = await CloudBackup.shared.prepare()
-                replyHandler(["platform": PlannerModel.platform, "version": PlannerModel.version, "place": place.rawValue], nil)
+                // menu: Back Up and Restore are in the File menu (no menu bar on iPhone, so it keeps the page's buttons).
+                replyHandler(["platform": PlannerModel.platform, "version": PlannerModel.version, "place": place.rawValue,
+                              "menu": PlannerModel.platform != "iphone"], nil)
             case "read":
                 let text = await CloudBackup.shared.read()
                 let place = await CloudBackup.shared.prepare()
@@ -232,4 +258,13 @@ struct PlannerWebView: UIViewRepresentable {
     let model: PlannerModel
     func makeUIView(context: Context) -> WKWebView { model.webView }
     func updateUIView(_ view: WKWebView, context: Context) {}
+}
+
+extension PlannerModel: UIDocumentPickerDelegate {
+    func documentPicker(_ controller: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]) {
+        guard let url = urls.first, let text = try? String(contentsOf: url, encoding: .utf8) else { return }
+        webView.callAsyncJavaScript("window.plannerMenu && window.plannerMenu('restore', name, text)",
+                                    arguments: ["name": url.lastPathComponent, "text": text],
+                                    in: nil, in: .page, completionHandler: nil)
+    }
 }

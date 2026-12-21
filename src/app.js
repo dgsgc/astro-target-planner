@@ -877,6 +877,14 @@ const FOLDS = {
     card: '#rigs-card', key: 'rigsFolded', also: ['#add-rig'],
     current: () => { const r = activeRig(); return r ? [el('span', { class: 'dot', style: `background:${r.color}` }), r.name] : []; },
   },
+  images: {
+    card: '#images-card', key: 'imagesFolded', also: [],
+    current: () => [$('#image-summary')?.dataset.count || ''],
+  },
+  targets: {
+    card: '#targets-card', key: 'targetsFolded', also: ['#target-head-tools'],
+    current: () => [state.targets.length ? `${state.targets.length} target${state.targets.length === 1 ? '' : 's'}` : ''],
+  },
   view: {
     card: '#view-card', key: 'viewFolded', also: [],
     current: () => {
@@ -1988,6 +1996,7 @@ function addTarget(name, ra, dec, { keepZoom = false } = {}) {
 }
 
 function renderTargets() {
+  if ($('#targets-card')) showFold('targets');
   const list = $('#target-list');
   list.replaceChildren();
   $('#open-send').hidden = !state.targets.length;
@@ -5046,7 +5055,15 @@ async function setupPlannerApp() {
     const info = await plannerApp.postMessage({ op: 'info' });
     appPlatform = info?.platform || '';
     appPlace = info?.place || '';
+    // Newer apps have Back Up and Restore in their File menu (Mac, iPad): the buttons go.
+    if (info?.menu) document.documentElement.classList.add('app-file-menu');
   } catch { /* still works */ }
+  // The app's File menu: Back Up hands the app the text to save; Restore hands the page a file's text.
+  window.plannerMenu = (op, name, text) => {
+    if (op === 'backup') { noteBackup('savedAt'); return planText(); }
+    if (op === 'restore') restorePlanFile(name, text);
+    return '';
+  };
   document.documentElement.classList.add('in-planner-app');
   for (const n of document.querySelectorAll('[data-planner-app]')) n.textContent = n.dataset.plannerApp;
   renderBackup();
@@ -5077,6 +5094,31 @@ function renderSafariTip() {
 }
 
 // ---- plan files ----------------------------------------------------------
+/** Reads a backup (or a monitor progress file): from the page's Restore button, or the app's File menu. */
+async function restorePlanFile(name, text) {
+  const file = { name };
+  try {
+    const s = JSON.parse(text);
+    if (s?.kind === 'progress' && s.targets) {
+      const n = takeProgress(s.targets);
+      takeSolves(Object.fromEntries(Object.entries(s.solves || {}).map(([k, v]) => [k, [v?.angle, ...(v?.fov || [null, null]), v?.t]])));
+      changed();
+      reportFromMonitor([`Read ${n} plan target${n === 1 ? '' : 's'} from ${file.name}.`]);
+      return;
+    }
+    if (!Array.isArray(s.rigs) || !Array.isArray(s.targets)) throw new Error('not a plan file');
+    const n = (k, w) => `${k} ${w}${k === 1 ? '' : 's'}`;
+    const yes = await askUser({
+      title: `Restore from ${file.name}?`,
+      text: `Your ${n(state.targets.length, 'target')} and ${n(state.rigs.length, 'rig')} will be replaced by the ${n(s.targets.length, 'target')} and ${n(s.rigs.length, 'rig')} in the file. Back up first if you want to keep them.`,
+      ok: 'Replace',
+    });
+    if (!yes) return;
+    takePlans(s);
+  } catch (err) {
+    tell(`Couldn’t open ${file.name}`, `${err.message}.`);
+  }
+}
 function exportPlan() {
   download(`mosaic-plan-${new Date().toISOString().slice(0, 10)}.json`, planText(), 'application/json');
   noteBackup('savedAt');
@@ -5108,28 +5150,7 @@ function setupPlanFiles() {
   $('#import-plan').addEventListener('change', async (e) => {
     const file = e.target.files[0];
     e.target.value = '';
-    if (!file) return;
-    try {
-      const s = JSON.parse(await file.text());
-      if (s?.kind === 'progress' && s.targets) {
-        const n = takeProgress(s.targets);
-        takeSolves(Object.fromEntries(Object.entries(s.solves || {}).map(([k, v]) => [k, [v?.angle, ...(v?.fov || [null, null]), v?.t]])));
-        changed();
-        reportFromMonitor([`Read ${n} plan target${n === 1 ? '' : 's'} from ${file.name}.`]);
-        return;
-      }
-      if (!Array.isArray(s.rigs) || !Array.isArray(s.targets)) throw new Error('not a plan file');
-      const n = (k, w) => `${k} ${w}${k === 1 ? '' : 's'}`;
-      const yes = await askUser({
-        title: `Restore from ${file.name}?`,
-        text: `Your ${n(state.targets.length, 'target')} and ${n(state.rigs.length, 'rig')} will be replaced by the ${n(s.targets.length, 'target')} and ${n(s.rigs.length, 'rig')} in the file. Back up first if you want to keep them.`,
-        ok: 'Replace',
-      });
-      if (!yes) return;
-      takePlans(s);
-    } catch (err) {
-      tell(`Couldn’t open ${file.name}`, `${err.message}.`);
-    }
+    if (file) restorePlanFile(file.name, await file.text());
   });
   renderLayerChips();
   setupMoonKeep();
@@ -5169,7 +5190,7 @@ function setupPlanFiles() {
 function changed() {
   save();
   keepSafe();
-  if ($('#view-card')) showFold('view');
+  if ($('#view-card')) { showFold('view'); showFold('images'); }
   renderRigs();
   renderTargets();
   renderWaiting();

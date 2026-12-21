@@ -761,6 +761,10 @@ function renderSummary() {
   const pictures = images.filter((r) => r.blob).length;
   const shown = images.filter((r) => r.blob && r.shown && !r.solving).length;
   const outlinesOnly = n - pictures;
+  // The folded card's heading shows how many.
+  box.dataset.count = n ? `${n} picture${n === 1 ? '' : 's'}` : '';
+  const current = document.querySelector('[data-fold-current="images"]');
+  if (current && $('#images-card')?.classList.contains('folded')) current.textContent = box.dataset.count;
   $('#image-manage').textContent = n ? `Manage (${n})…` : 'Manage…';
   $('#image-none').hidden = n > 0;
   if (!n) {

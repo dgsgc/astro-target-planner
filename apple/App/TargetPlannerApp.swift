@@ -5,9 +5,11 @@
 // other devices, and it hands files, links to other apps and downloads to the system.
 
 import SwiftUI
+import UIKit
 
 @main
 struct TargetPlannerApp: App {
+    @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @StateObject private var planner = PlannerModel()
     @Environment(\.scenePhase) private var phase
 
@@ -21,6 +23,13 @@ struct TargetPlannerApp: App {
         .commands {
             // One planner window: it holds the one web view, and a second window would show nothing.
             CommandGroup(replacing: .newItem) {}
+            // Back up and restore the plans (iCloud keeps a copy by itself; these are for files of your own).
+            CommandGroup(replacing: .importExport) {
+                Button("Back Up to a File…") { planner.backUpToFile() }
+                    .keyboardShortcut("s", modifiers: [.command, .shift])
+                Button("Restore from a File…") { planner.restoreFromFile() }
+                    .keyboardShortcut("o")
+            }
             CommandGroup(after: .toolbar) {
                 Button("Reload Planner") { planner.load() }
                     .keyboardShortcut("r")
@@ -92,5 +101,13 @@ struct OfflineView: View {
         }
         .frame(maxWidth: 360)
         .padding(24)
+    }
+}
+
+/// The Mac's File menu: no document Duplicate, Move, Rename or Export As (the planner isn't a document).
+final class AppDelegate: UIResponder, UIApplicationDelegate {
+    override func buildMenu(with builder: UIMenuBuilder) {
+        super.buildMenu(with: builder)
+        builder.remove(menu: .document)
     }
 }
