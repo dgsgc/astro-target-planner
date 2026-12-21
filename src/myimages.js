@@ -627,6 +627,9 @@ function setupLocalSolve() {
   const get = $('#catalogue-get'), remove = $('#catalogue-remove'), status = $('#catalogue-status');
   const mb = (b) => `${Math.round(b / 1e6)} MB`;
   box.hidden = false;
+  // The new way needs no astrometry.net key: its section makes way for the online solvers'.
+  $('#online-solve').hidden = false;
+  if (!prefs.key) $('#anet').hidden = true;
   let busy = null;
   const show = async () => {
     const st = await catalogueStatus();
