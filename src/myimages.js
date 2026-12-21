@@ -622,8 +622,9 @@ function drawOutlines() {
       shape.isInStroke = () => false; // no hover highlight
       outlines.add(shape);
     }
-    // The name just inside the picture's top-left corner (unless names are hidden).
-    if (!namesOn) continue;
+    // The name just inside the picture's top-left corner (unless names are hidden,
+    // in Manage or in What I've imaged).
+    if (!namesOn || prefs.hideNames) continue;
     const [c0, , , c3] = rec.corners;
     outlineNames.addSources([A.source(c0[0] + (c3[0] - c0[0]) * 0.04, c0[1] + (c3[1] - c0[1]) * 0.04, { name: rec.name })]);
   }
@@ -833,6 +834,8 @@ const solvedByText = (rec) => (SOLVED_BY[rec.solvedBy] ? ` · solved by ${SOLVED
 
 function renderList() {
   for (const fn of pictureWatchers) { try { fn(); } catch { /* a watcher's own problem */ } }
+  const namesRow = $('#image-names-row');
+  if (namesRow) namesRow.hidden = !images.length;
   renderSummary();
   const list = $('#image-list');
   if (!list) return;
@@ -1522,6 +1525,11 @@ export async function setupMyImages({ aladinLib, goTo: go, rigFields: fields, ri
     }
   } catch { images = []; }
   $('#image-folder')?.addEventListener('click', pickFolder);
+  const namesBox = $('#image-names');
+  if (namesBox) {
+    namesBox.checked = !prefs.hideNames;
+    namesBox.addEventListener('change', () => { prefs.hideNames = !namesBox.checked; savePrefs(); drawOutlines(); });
+  }
   showFolderButtons();
   $('#images-add-folder')?.addEventListener('click', () => { closeWindow(); pickFolder(); });
   foldersChanged();
