@@ -12,6 +12,7 @@ self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET' || !req.url.startsWith(HERE)) return;
+  if (new URL(req.url).pathname === '/__atp-folder') return; // a picture from a folder, handed over by the Android app
   if (req.url.startsWith(HERE + 'star-catalogue/')) return; // kept by the planner itself, not copied again here
   const key = req.url.split('?')[0].split('#')[0];
   e.respondWith((async () => {

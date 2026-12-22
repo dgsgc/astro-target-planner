@@ -5072,9 +5072,19 @@ async function checkAppCloud() {
 // Folders through the app (newer Apple and Android apps): it picks the folder, remembers it,
 // lists its files and reads each one when asked, as base64.
 let appFolders = null;
+// Newer Android builds hand files over as a download the page fetches (no base64 copies). Older
+// Android builds pass each file whole through the message bridge, which a big file can't survive on
+// a phone or tablet with little memory, so their pictures are capped.
+let appFolderStream = false;
+const OLD_ANDROID_FOLDER_MAX = 20e6;
 function appFolderSource(r) {
   if (!r || !r.name || !Array.isArray(r.files)) throw new Error(r?.error || 'the folder couldn’t be read');
   const read = async (f) => {
+    if (appFolderStream) {
+      const res = await fetch(`${location.origin}/__atp-folder?name=${encodeURIComponent(r.name)}&path=${encodeURIComponent(f.path)}`, { cache: 'no-store' });
+      if (!res.ok) throw new Error(`${f.name} couldn’t be read`);
+      return new File([await res.blob()], f.name);
+    }
     const got = await plannerApp.postMessage({ op: 'folderRead', name: r.name, path: f.path });
     if (!got?.data) throw new Error(got?.error || `${f.name} couldn’t be read`);
     const bin = atob(got.data);
@@ -5084,6 +5094,7 @@ function appFolderSource(r) {
   };
   return {
     name: r.name,
+    maxBytes: appPlatform === 'android' && !appFolderStream ? OLD_ANDROID_FOLDER_MAX : undefined,
     files: r.files.map((f) => ({ name: f.name, size: f.size, path: f.path, open: () => read(f), text: async () => (await read(f)).text() })),
     write: (file, text) => plannerApp.postMessage({ op: 'folderWrite', name: r.name, file, text }),
   };
@@ -5093,6 +5104,7 @@ async function setupPlannerApp() {
     const info = await plannerApp.postMessage({ op: 'info' });
     appPlatform = info?.platform || '';
     appPlace = info?.place || '';
+    appFolderStream = !!info?.folderStream;
     if (info?.folders) {
       appFolders = {
         pick: async () => { const r = await plannerApp.postMessage({ op: 'folderPick' }); return r?.cancelled ? null : appFolderSource(r); },

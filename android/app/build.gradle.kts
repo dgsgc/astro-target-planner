@@ -20,7 +20,7 @@ android {
         applicationId = "com.astroimagingtools.targetplanner"
         minSdk = 26
         targetSdk = 36
-        versionCode = 2
+        versionCode = 3
         versionName = "1.0.1"
         // A copy of the planner on the Mac for testing: -PplannerUrl=http://your-mac.local:8770/
         val url = (project.findProperty("plannerUrl") as String?) ?: "https://astroimagingtools.com/astro-target-planner/app/"

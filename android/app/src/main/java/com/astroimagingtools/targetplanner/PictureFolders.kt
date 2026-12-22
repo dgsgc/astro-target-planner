@@ -44,6 +44,13 @@ class PictureFolders(private val context: Context) {
         return JSONObject().put("data", Base64.encodeToString(bytes, Base64.NO_WRAP))
     }
 
+    /** One file from the folder as a stream, for the page to fetch without copies (null: not found). */
+    fun stream(name: String, path: String): java.io.InputStream? {
+        val tree = tree(name) ?: return null
+        val doc = find(tree, path) ?: return null
+        return context.contentResolver.openInputStream(doc)
+    }
+
     /** The solutions file, written into the folder's top level. */
     fun write(name: String, file: String, text: String): JSONObject {
         val tree = tree(name)

@@ -37,6 +37,8 @@ import android.view.View
 import android.view.ViewGroup
 import android.webkit.GeolocationPermissions
 import android.webkit.PermissionRequest
+import android.webkit.RenderProcessGoneDetail
+import android.webkit.WebResourceResponse
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceError
@@ -55,6 +57,8 @@ import androidx.core.content.FileProvider
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.webkit.JavaScriptReplyProxy
+import androidx.webkit.ServiceWorkerClientCompat
+import androidx.webkit.ServiceWorkerControllerCompat
 import androidx.webkit.WebMessageCompat
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
@@ -68,6 +72,7 @@ class MainActivity : ComponentActivity() {
     private lateinit var web: WebView
     private lateinit var offline: View
     private var triedCache = false
+    private var rendererGone = false
     private val work = Executors.newSingleThreadExecutor()
 
     private val plannerUri: Uri = Uri.parse(BuildConfig.PLANNER_URL)
@@ -137,17 +142,38 @@ class MainActivity : ComponentActivity() {
         }
         setContentView(root)
         addBridge()
+        // Folder pictures are fetched by the page from /__atp-folder (see folderResponse); pages run by
+        // the planner's service worker fetch through it, so it gets the same answer.
+        if (WebViewFeature.isFeatureSupported(WebViewFeature.SERVICE_WORKER_BASIC_USAGE) &&
+            WebViewFeature.isFeatureSupported(WebViewFeature.SERVICE_WORKER_SHOULD_INTERCEPT_REQUEST)
+        ) {
+            ServiceWorkerControllerCompat.getInstance().setServiceWorkerClient(object : ServiceWorkerClientCompat() {
+                override fun shouldInterceptRequest(request: WebResourceRequest) = folderResponse(request)
+            })
+        }
         onBackPressedDispatcher.addCallback(this, object : androidx.activity.OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
                 if (web.canGoBack()) web.goBack() else { isEnabled = false; onBackPressedDispatcher.onBackPressed() }
             }
         })
-        if (savedInstanceState != null) web.restoreState(savedInstanceState) else load()
+        if (savedInstanceState == null || web.restoreState(savedInstanceState) == null) load()
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
-        web.saveState(outState)
+        if (!rendererGone) web.saveState(outState)
+    }
+
+    /** A picture from a picked folder, streamed to the page: no copy of it is held here. */
+    private fun folderResponse(request: WebResourceRequest): WebResourceResponse? {
+        val url = request.url
+        if (url.host != plannerUri.host || url.path != "/__atp-folder") return null
+        val stream = try {
+            folders.stream(url.getQueryParameter("name") ?: "", url.getQueryParameter("path") ?: "")
+        } catch (e: Exception) { null }
+        val headers = mapOf("Cache-Control" to "no-store")
+        return if (stream != null) WebResourceResponse("application/octet-stream", null, 200, "OK", headers, stream)
+        else WebResourceResponse("text/plain", "utf-8", 404, "Not found", headers, java.io.ByteArrayInputStream(ByteArray(0)))
     }
 
     override fun onResume() {
@@ -157,7 +183,7 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onPause() {
-        web.onPause()
+        if (!rendererGone) web.onPause()
         super.onPause()
     }
 
@@ -194,7 +220,8 @@ class MainActivity : ComponentActivity() {
                     .put("platform", "android")
                     .put("version", BuildConfig.VERSION_NAME)
                     .put("place", "device")
-                    .put("folders", true))
+                    .put("folders", true)
+                    .put("folderStream", true))
                 "read" -> {
                     val f = backupFile()
                     out.put("reply", JSONObject()
@@ -226,8 +253,9 @@ class MainActivity : ComponentActivity() {
                 "folderWrite" -> out.put("reply", folders.write(msg.optString("name"), msg.optString("file"), msg.optString("text")))
                 else -> out.put("error", "Unknown op $op")
             }
-        } catch (e: Exception) {
-            out.put("error", e.message ?: e.toString())
+        } catch (e: Throwable) {
+            // Out of memory included: an answer the page can show, never the app closing.
+            out.put("error", if (e is OutOfMemoryError) "too big to read on this device" else e.message ?: e.toString())
         }
         runOnUiThread { reply.postMessage(out.toString()) }
     }
@@ -311,7 +339,11 @@ class MainActivity : ComponentActivity() {
         override fun onShowFileChooser(view: WebView, callback: ValueCallback<Array<Uri>>, params: FileChooserParams): Boolean {
             fileCallback?.onReceiveValue(null)
             fileCallback = callback
-            val pick = params.createIntent().apply {
+            // Android's own file picker, not the photo picker: Google Photos offers pictures that are only in
+            // the cloud and then can't hand them over ("1 photo unavailable"), and it hides FITS files.
+            val pick = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+                addCategory(Intent.CATEGORY_OPENABLE)
+                type = "*/*"
                 if (params.mode == FileChooserParams.MODE_OPEN_MULTIPLE) putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
             }
             return try { pickFiles.launch(pick); true } catch (e: ActivityNotFoundException) { fileCallback = null; false }
@@ -328,6 +360,18 @@ class MainActivity : ComponentActivity() {
             // The planner's own pages stay here; everything else (other sites, asiairplan:, mail…) goes outside.
             if ((scheme == "http" || scheme == "https") && ours(url)) return false
             try { startActivity(Intent(Intent.ACTION_VIEW, url)) } catch (_: ActivityNotFoundException) { }
+            return true
+        }
+
+        override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest) = folderResponse(request)
+
+        // The page's renderer stopped (out of memory on a big picture, or Android reclaiming it): start
+        // the page again instead of the whole app closing.
+        override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
+            rendererGone = true
+            (view.parent as? ViewGroup)?.removeView(view)
+            view.destroy()
+            recreate()
             return true
         }
 

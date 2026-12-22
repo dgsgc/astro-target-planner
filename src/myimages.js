@@ -1028,13 +1028,14 @@ export const FOLDER_PICTURE_MAX = 150 * 1024 * 1024;
  * kind: 'busy' (the online solvers down or overloaded; worth trying later), 'notfound', 'unreadable' or 'other'.
  * Pictures that failed because the solvers were busy are tried once more at the end.
  */
-export async function addPictureFolder(files, progress = () => {}, { solutions = {}, folder = '' } = {}) {
+export async function addPictureFolder(files, progress = () => {}, { solutions = {}, folder = '', maxBytes = FOLDER_PICTURE_MAX } = {}) {
   const tag = folder ? { folder } : {};
   const out = { added: 0, attached: 0, fromFolder: 0, skipped: 0, failed: [], tooBig: [], stopped: false };
   // Solved before, on any device, and kept in the folder's solutions file: no solving at all.
   const fromFile = [];
   const rest = [];
   for (const f of files) {
+    if (f.size > maxBytes) { out.tooBig.push(f.name); continue; }
     const known = solutions[f.name.toLowerCase()];
     if (known?.header && !images.some((r) => sameFile(r.fileName, f.name) && r.blob && r.wcs)) fromFile.push([f, known]);
     else rest.push(f);
@@ -1069,7 +1070,7 @@ export async function addPictureFolder(files, progress = () => {}, { solutions =
   for (const f of files) {
     if (outlineFor(f.name)) attach.push(f);
     else if (images.some((r) => sameFile(r.fileName, f.name) && (r.wcs || r.solving || Number.isFinite(r.ra)))) out.skipped++;
-    else if (f.size > FOLDER_PICTURE_MAX) out.tooBig.push(f.name);
+    else if (f.size > maxBytes) out.tooBig.push(f.name);
     else todo.push(f);
   }
   // Outlines already here (solved before): just the picture, no solving.
@@ -1288,7 +1289,7 @@ async function readFolder(source, { quiet = false } = {}) {
     const r = await addPictureFolder(todo, (p) => {
       message(p.retrying ? `“${source.name}”: the online plate solvers were busy, trying those again in a minute.`
         : p.total ? `“${source.name}”: solving ${Math.min(p.done + 1, p.total)} of ${p.total}…` : `Reading “${source.name}”…`);
-    }, { solutions: known, folder: source.name });
+    }, { solutions: known, folder: source.name, maxBytes: source.maxBytes || FOLDER_PICTURE_MAX });
     // Keep the solutions with the plans (and in the folder, where that's allowed).
     const sol = folderSolutions(source.name);
     folderHooks.set(noteFolderPictures(folderHooks.get(), { name: source.name, device: folderHooks.device(), pictures: sol }));
@@ -1304,7 +1305,11 @@ async function readFolder(source, { quiet = false } = {}) {
     if (shown) parts.push(`${shown} put on the sky from saved solutions`);
     if (r.added) parts.push(`${r.added} solved`);
     if (r.failed.length) parts.push(`${r.failed.length} couldn’t be placed (plate-solve those in ASTAP: it writes a .wcs file beside each, then read the folder again)`);
-    if (r.tooBig.length) parts.push(`${r.tooBig.length} too big to read (over 150 MB)`);
+    if (r.tooBig.length) {
+      parts.push(source.maxBytes && source.maxBytes < FOLDER_PICTURE_MAX
+        ? `${r.tooBig.length} too big for this version of the app (over ${Math.round(source.maxBytes / 1e6)} MB; an app update lifts this)`
+        : `${r.tooBig.length} too big to read (over 150 MB)`);
+    }
     if (r.stopped) parts.push('the online solvers can’t be reached just now, so the rest wait for next time');
     if (parts.length && !(quiet && !r.added && !shown)) message(`“${source.name}”: ${parts.join('; ')}.`);
   } catch (err) {
