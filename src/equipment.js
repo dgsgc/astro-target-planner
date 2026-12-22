@@ -270,7 +270,8 @@ export const CAMERAS = [
   [SMART, SMART_TELESCOPES.map(([n, , , px, w, h]) => [smartCameraName(n), px, w, h, C])],
 ].map(([brand, items]) => [brand, items.map(([name, px, w, h, mono]) => ({
   // The model is the name without its make (the by-sensor list keeps the whole name).
-  name, brand, model: name.startsWith(`${brand} `) ? name.slice(brand.length + 1) : name, px, w, h, mono,
+  // A smart telescope's camera shows as the telescope alone ("ZWO Seestar S50").
+  name, brand, model: brand === SMART ? name.replace(/ \(built-in camera\)$/, '') : name.startsWith(`${brand} `) ? name.slice(brand.length + 1) : name, px, w, h, mono,
 }))]);
 
 // Entries that used to cover both versions, for plans saved before they were
