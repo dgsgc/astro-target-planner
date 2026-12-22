@@ -99,6 +99,11 @@ export const CAMERAS = [
     ['QHY5III678M', 2.0, 3856, 2180, M],
     ['QHY5III678C', 2.0, 3856, 2180, C],
     ['QHY5III715C', 1.45, 3840, 2192, C],
+    // miniCAM: QHY's small cooled cameras with a built-in filter wheel option.
+    ['QHY miniCAM5S / 5F', 3.75, 1280, 960, M],
+    ['QHY miniCAM6F', 2.4, 3072, 2048, M],
+    ['QHY miniCAM8M', 2.9, 3856, 2180, M],
+    ['QHY miniCAM8C', 2.9, 3856, 2180, C],
     ['QHY128C', 5.97, 6036, 4028, C],
     ['QHY163M', 3.8, 4656, 3522, M],
     ['QHY163C', 3.8, 4656, 3522, C],
@@ -759,7 +764,7 @@ export const GUIDE_SCOPES = [
 export const GUIDE_CAMERAS = [
   'ZWO ASI120MM (Mini)', 'ZWO ASI120MC (Mini)', 'ZWO ASI174MM (Mini)', 'ZWO ASI174MC (Mini)', 'ZWO ASI178MM', 'ZWO ASI178MC', 'ZWO ASI220MM Mini',
   'ZWO ASI290MM (Mini)', 'ZWO ASI290MC', 'ZWO ASI462MM', 'ZWO ASI462MC', 'ZWO ASI662MC', 'ZWO ASI678MM', 'ZWO ASI678MC', 'ZWO ASI715MC', 'ZWO ASI432MM',
-  'QHY5L-II M', 'QHY5L-II C', 'QHY5III174M', 'QHY5III462C', 'QHY5III678M', 'QHY5III678C', 'QHY5III715C',
+  'QHY5L-II M', 'QHY5L-II C', 'QHY5III174M', 'QHY5III462C', 'QHY5III678M', 'QHY5III678C', 'QHY5III715C', 'QHY miniCAM5S / 5F',
   'Orion StarShoot AutoGuider', 'Starlight Xpress Lodestar / Lodestar X2', 'QHY5 (original)',
   'ToupTek GPM462M', 'ToupTek GPM462C', 'ToupTek GPM662C', 'ToupTek G3M678M', 'ToupTek G3M678C', 'ToupTek G3M2210M / 2210M', 'ToupTek GPCMOS02000KMA (IMX290)', 'ToupTek GPCMOS02000KPA (IMX290)',
   'Player One Ceres-C', 'Player One Mars-M / Mars-M II', 'Player One Mars-C II', 'Player One Neptune-M', 'SVBony SV305', 'SVBony SV905C',
