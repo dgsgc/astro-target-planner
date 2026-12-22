@@ -14,14 +14,14 @@ val keyProps = Properties().apply {
 
 android {
     namespace = "com.astroimagingtools.targetplanner"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.astroimagingtools.targetplanner"
         minSdk = 26
-        targetSdk = 35
-        versionCode = 1
-        versionName = "1.0"
+        targetSdk = 36
+        versionCode = 2
+        versionName = "1.0.1"
         // A copy of the planner on the Mac for testing: -PplannerUrl=http://your-mac.local:8770/
         val url = (project.findProperty("plannerUrl") as String?) ?: "https://astroimagingtools.com/astro-target-planner/app/"
         buildConfigField("String", "PLANNER_URL", "\"$url\"")
