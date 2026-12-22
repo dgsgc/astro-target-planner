@@ -15,6 +15,34 @@
 const M = true;
 const C = false;
 
+// Smart telescopes: camera and telescope in one, so each is in both lists
+// under "Smart telescopes" and picking one fills in the other. [name, focal
+// length mm, aperture mm, pixel µm, width px, height px] for the main
+// (telephoto) camera, from the makers' and retailers' pages (22 Dec 2026).
+// The Dwarf Draco's 50 MP sensor is listed as the 2×2 binned frame it uses
+// for deep sky. Unistellar's Odyssey is left out: sources disagree on its
+// sensor size.
+export const SMART_TELESCOPES = [
+  ['ZWO Seestar S50', 250, 50, 2.9, 1920, 1080],
+  ['ZWO Seestar S30', 150, 30, 2.9, 1920, 1080],
+  ['ZWO Seestar S30 Pro', 160, 30, 2.9, 3840, 2160],
+  ['DwarfLab Dwarf II', 100, 24, 1.45, 3840, 2160],
+  ['DwarfLab Dwarf 3', 150, 35, 2.0, 3840, 2160],
+  ['DwarfLab Dwarf mini', 150, 30, 2.9, 1920, 1080],
+  ['DwarfLab Draco (2×2 binned)', 340, 90, 2.4, 4096, 3072],
+  ['Vaonis Vespera', 200, 50, 2.9, 1920, 1080],
+  ['Vaonis Vespera II', 250, 50, 2.9, 3840, 2160],
+  ['Vaonis Vespera Pro', 250, 50, 2.0, 3536, 3536],
+  ['Vaonis Vespera Pro II', 245, 50, 2.0, 3536, 3536],
+  ['Vaonis Stellina', 400, 80, 2.4, 3072, 2048],
+  ['Unistellar eVscope / eQuinox', 450, 114, 3.75, 1304, 976],
+  ['Unistellar eVscope 2 / eQuinox 2', 450, 114, 2.9, 2560, 1920],
+  ['Celestron Origin', 335, 152, 2.4, 3096, 2080],
+];
+const SMART = 'Smart telescopes';
+/** The camera entry that comes with a smart telescope. */
+export const smartCameraName = (scope) => `${scope} (built-in camera)`;
+
 export const CAMERAS = [
   ['ZWO', [
     ['ZWO ASI071MC Pro', 4.78, 4944, 3284, C],
@@ -237,6 +265,7 @@ export const CAMERAS = [
     ['Sony ICX694 (6 MP, mono)', 4.54, 2750, 2200, M],
     ['Sony ICX694 (6 MP, colour)', 4.54, 2750, 2200, C],
   ]],
+  [SMART, SMART_TELESCOPES.map(([n, , , px, w, h]) => [smartCameraName(n), px, w, h, C])],
 ].map(([brand, items]) => [brand, items.map(([name, px, w, h, mono]) => ({
   // The model is the name without its make (the by-sensor list keeps the whole name).
   name, brand, model: name.startsWith(`${brand} `) ? name.slice(brand.length + 1) : name, px, w, h, mono,
@@ -309,9 +338,9 @@ export function currentCameraName(name, mono) {
 // stored as "<brand> <model>". Sources: the makers' pages (William Optics'
 // product manual list, Sky-Watcher, Takahashi, ZWO), retailers' listings, and
 // AstroBin's equipment database, which also gave the most-used models of
-// each brand (checked 28-29 Nov 2026). Dobsonians, guide scopes, solar and
-// smart telescopes are left out. Where a model's focal length changed between
-// versions, the version is named.
+// each brand (checked 28-29 Nov 2026). Dobsonians, guide scopes and solar
+// telescopes are left out; smart telescopes come from SMART_TELESCOPES above.
+// Where a model's focal length changed between versions, the version is named.
 export const TELESCOPES = [
   ['Askar', [
     ['50P', 190, 50],
@@ -683,10 +712,11 @@ export const TELESCOPES = [
     ['SCT 8" f/10', 2032, 203],
     ['SCT 11" f/10', 2800, 280],
   ]],
+  [SMART, SMART_TELESCOPES.map(([n, fl, ap]) => [n, fl, ap])],
 ].map(([brand, items]) => [brand, items.map(([model, fl, ap]) => ({
   // Lenses and the by-type list keep the model alone as their name.
-  name: brand === 'Camera lenses' || brand.startsWith('Other') ? model : `${brand} ${model}`,
-  brand, model, fl, ap,
+  name: brand === 'Camera lenses' || brand === SMART || brand.startsWith('Other') ? model : `${brand} ${model}`,
+  brand, model, fl, ap, ...(brand === SMART ? { camera: smartCameraName(model) } : {}),
 }))]);
 
 // Reducers, flatteners and Barlows: what they multiply the focal length by.

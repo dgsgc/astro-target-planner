@@ -25,7 +25,7 @@ import { setupMyImages, attachSky, restackImages, skyMoved, isPictureLayer, show
 import { mergeFolders } from './folders.js';
 import {
   CAMERAS, TELESCOPES, REDUCERS, GUIDE_SCOPES, GUIDE_CAMERAS,
-  allCameras, cameraNamed, telescopeNamed, reducerNamed, guideScopeNamed, guideScale, currentCameraName,
+  allCameras, allTelescopes, cameraNamed, telescopeNamed, reducerNamed, guideScopeNamed, guideScale, currentCameraName,
 } from './equipment.js';
 
 const PALETTE = ['#ff5c5c', '#4fc3f7', '#ffd54f', '#81c784', '#ba68c8', '#ff8a65'];
@@ -1204,11 +1204,36 @@ function setupEquipment(form) {
     el('option', { value: OTHER_GUIDE }, 'Other (type the focal length)'),
   );
   const guideCams = GUIDE_CAMERAS.map(cameraNamed).filter(Boolean);
-  fillSelect(E.guideCamera, [['', 'None']], [['Guide cameras', guideCams], ['All cameras', allCameras().filter((c) => !guideCams.includes(c))]]);
+  fillSelect(E.guideCamera, [['', 'None']], [['Guide cameras', guideCams], ['All cameras', allCameras().filter((c) => !guideCams.includes(c) && !c.name.endsWith('(built-in camera)'))]]);
 
+  // A smart telescope is camera and telescope in one: picking it on either
+  // side fills in the other, with no reducer.
+  const pickSmart = (t) => {
+    if (!t?.camera) return;
+    E.reducer.value = REDUCERS[0].name;
+    E.reducer.dataset.was = E.reducer.value;
+    E.focalLength.value = focalFor(t, REDUCERS[0]);
+    if (E.preset.value !== t.camera) {
+      E.cameraBrand.value = t.brand;
+      fillCameraModels(form, t.brand);
+      E.preset.value = t.camera;
+      E.preset.dispatchEvent(new Event('change'));
+      form.dispatchEvent(new Event('rig-form-filled'));
+    }
+  };
   E.scope.addEventListener('change', () => {
     const t = telescopeNamed(E.scope.value);
     if (t) E.focalLength.value = focalFor(t, reducerNamed(E.reducer.value));
+    pickSmart(t);
+  });
+  E.preset.addEventListener('change', () => {
+    const t = allTelescopes().find((s) => s.camera && s.camera === E.preset.value);
+    if (t && E.scope.value !== t.name) {
+      E.scopeBrand.value = t.brand;
+      fillScopeModels(form, t.brand);
+      E.scope.value = t.name;
+      pickSmart(t);
+    }
   });
   E.reducer.addEventListener('focus', () => { E.reducer.dataset.was = E.reducer.value; });
   E.reducer.addEventListener('change', () => {
