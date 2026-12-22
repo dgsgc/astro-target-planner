@@ -20,10 +20,12 @@ const C = false;
 // length mm, aperture mm, pixel µm, width px, height px] for the main
 // (telephoto) camera, from the makers' and retailers' pages (22 Dec 2026).
 // The Dwarf Draco's 50 MP sensor is listed as the 2×2 binned frame it uses
-// for deep sky. Unistellar's Odyssey is left out: sources disagree on its
+// for deep sky; the Seestar S50 Pro's pixel size is worked out from its
+// 2.8° diagonal field, as sources disagree on its sensor. Unistellar's Odyssey is left out: sources disagree on its
 // sensor size.
 export const SMART_TELESCOPES = [
   ['ZWO Seestar S50', 250, 50, 2.9, 1920, 1080],
+  ['ZWO Seestar S50 Pro', 260, 50, 2.9, 3840, 2160],
   ['ZWO Seestar S30', 150, 30, 2.9, 1920, 1080],
   ['ZWO Seestar S30 Pro', 160, 30, 2.9, 3840, 2160],
   ['DwarfLab Dwarf II', 100, 24, 1.45, 3840, 2160],
