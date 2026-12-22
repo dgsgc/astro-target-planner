@@ -5301,6 +5301,35 @@ function measureGutter() {
 measureGutter();
 window.addEventListener('resize', measureGutter);
 
+// When a phone's keyboard opens, the page gets shorter but the field being
+// typed in can be left under the keyboard (seen in the Android app, where the
+// side panel scrolls on its own). Bring it back into view once the page has
+// shrunk.
+{
+  const typing = () => {
+    const el = document.activeElement;
+    return el?.matches?.('input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=button]), textarea, select, [contenteditable="true"]') ? el : null;
+  };
+  let last = window.visualViewport?.height ?? innerHeight;
+  const keepInView = () => {
+    const h = window.visualViewport?.height ?? innerHeight;
+    const shrank = h < last - 50;
+    last = h;
+    const el = typing();
+    if (!el || !shrank) return;
+    const r = el.getBoundingClientRect();
+    if (r.top < 0 || r.bottom > h - 8) el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  };
+  (window.visualViewport ?? window).addEventListener('resize', () => setTimeout(keepInView, 60));
+  // Focusing a field when the keyboard is already open.
+  document.addEventListener('focusin', () => setTimeout(() => {
+    const el = typing(); if (!el) return;
+    const h = window.visualViewport?.height ?? innerHeight;
+    const r = el.getBoundingClientRect();
+    if (r.bottom > h - 8 && h < screen.height * 0.7) el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  }, 350));
+}
+
 // Opening the page shows the target last worked on, without holding it: its
 // panel is closed, so dragging the sky browses.
 const startTarget = selected();
