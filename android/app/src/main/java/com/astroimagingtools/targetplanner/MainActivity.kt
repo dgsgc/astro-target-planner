@@ -94,8 +94,39 @@ class MainActivity : ComponentActivity() {
             data.data != null -> arrayOf(data.data!!)
             else -> null
         }
-        fileCallback?.onReceiveValue(uris)
+        val callback = fileCallback
         fileCallback = null
+        if (uris == null) { callback?.onReceiveValue(null); return@registerForActivityResult }
+        // Copied into the app's own storage first: the page reads a picture a moment later and in pieces,
+        // and some pickers' links (Google Photos) stop working by then ("could not be read").
+        copying.execute {
+            val copies = keepCopies(uris)
+            runOnUiThread { callback?.onReceiveValue(copies) }
+        }
+    }
+    private val copying = Executors.newSingleThreadExecutor()
+
+    /** The picked files as copies the page can always read, under their own names; a file that can't be copied is passed on as it is. */
+    private fun keepCopies(uris: Array<Uri>): Array<Uri> {
+        // Each pick in its own folder, so a batch still being solved keeps its copies; older picks go.
+        val root = File(cacheDir, "picked")
+        root.listFiles()?.filter { System.currentTimeMillis() - it.lastModified() > 6 * 3600_000L }?.forEach { it.deleteRecursively() }
+        val folder = File(root, System.currentTimeMillis().toString()).apply { mkdirs() }
+        return Array(uris.size) { i ->
+            val uri = uris[i]
+            try {
+                val name = (contentResolver.query(uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)?.use {
+                    if (it.moveToFirst()) it.getString(0) else null
+                } ?: uri.lastPathSegment ?: "picture").replace(Regex("[\\\\/:*?\"<>|]"), "_")
+                val dir = File(folder, i.toString()).apply { mkdirs() }   // two files with the same name stay apart
+                val file = File(dir, name.ifBlank { "picture" })
+                val input = contentResolver.openInputStream(uri) ?: return@Array uri
+                input.use { inp -> file.outputStream().use { inp.copyTo(it, 1 shl 16) } }
+                FileProvider.getUriForFile(this, "$packageName.files", file)
+            } catch (e: Throwable) {
+                uri
+            }
+        }
     }
 
     // Your images → Add a folder.
