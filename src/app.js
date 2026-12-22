@@ -4954,6 +4954,8 @@ function renderBackup() {
   if (inPlannerApp) {
     $('#backup-text').textContent = appPlace === 'icloud'
       ? 'Backing up automatically to iCloud Drive (the Astro Target Planner folder), for your other devices too.'
+      : appPlatform === 'android'
+        ? 'Backing up automatically, and to your Google account with the rest of your phone. Use Back up to a file to move your plans to another device.'
       : appPlace === 'device'
         ? 'Backing up automatically on this device. Turn on iCloud Drive for this app to use your plans on your other devices.'
         : 'Your rigs and targets are backed up automatically.';
