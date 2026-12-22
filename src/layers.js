@@ -1,8 +1,8 @@
 // Extra things to show on the sky: a coordinate grid, constellation lines,
 // borders and names, and one layer per object catalogue. Constellations,
-// Messier, NGC, IC, Cederblad, RCW, van den Bergh and supernova remnant data
-// come from d3-celestial (BSD-3-Clause) on jsDelivr. The complete Sharpless,
-// LBN, LDN and Barnard catalogues ship with the planner (data/nebulae.json,
+// Messier, NGC, IC, Cederblad, RCW and supernova remnant data come from
+// d3-celestial (BSD-3-Clause) on jsDelivr. The complete Sharpless, LBN, LDN,
+// Barnard and van den Bergh catalogues ship with the planner (data/nebulae.json,
 // made by tools/build_catalogues.py from VizieR), because d3-celestial's list
 // misses many of them. Each is loaded the first time it's switched on, and
 // none depends on the CDS servers. PGC galaxies (HyperLEDA) are too many to
@@ -51,7 +51,7 @@ export const LAYERS = [
   { id: 'barnard', short: 'Barnard', label: 'Barnard dark nebulae (349)', group: 'objects', colour: '#d9dee6', own: 'b', name: (n) => `B ${n}`, zoomed: true, shape: 'square' },
   { id: 'ced', short: 'Ced', label: 'Cederblad bright nebulae', group: 'objects', colour: '#ffb27a', d3: 'Ced', zoomed: true },
   { id: 'rcw', short: 'RCW', label: 'RCW HII regions (southern sky)', group: 'objects', colour: '#ff8f6b', d3: 'RCW', zoomed: true },
-  { id: 'vdb', short: 'vdB', label: 'van den Bergh reflection nebulae', group: 'objects', colour: '#7fb8ff', d3: 'VdB', zoomed: true },
+  { id: 'vdb', short: 'vdB', label: 'van den Bergh reflection nebulae (158)', group: 'objects', colour: '#7fb8ff', own: 'vdb', name: (n) => `vdB ${n}`, zoomed: true },
   { id: 'snr', short: 'SNR', label: 'Supernova remnants', group: 'objects', colour: '#6fe0c8', d3: 'SNR', zoomed: true },
   { id: 'pn', short: 'PN', label: 'Planetary nebulae without an NGC or IC number (528)', group: 'objects', colour: '#b6f36b', d3: ['PK', 'PN'], zoomed: true },
   { id: 'cr', short: 'Cr', label: 'Collinder open clusters (119)', group: 'objects', colour: '#ffe07a', d3: 'Cr', zoomed: true },

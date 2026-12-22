@@ -1,16 +1,19 @@
 #!/usr/bin/env python3
-"""Builds data/nebulae.json: the Sharpless, LBN, LDN and Barnard catalogues.
+"""Builds data/nebulae.json: the Sharpless, LBN, LDN, Barnard and van den Bergh
+catalogues.
 
 Positions are J2000 as computed by VizieR (CDS). Run it again only to refresh
 the file; the planner itself never asks VizieR. Uses the Harvard copy of
 VizieR, falling back to CDS.
 
-    python3 tools/build_catalogues.py
+    python3 tools/build_catalogues.py          # all of them
+    python3 tools/build_catalogues.py vdb      # just one, keeping the others
 """
 import csv
 import io
 import json
 import pathlib
+import sys
 import urllib.parse
 import urllib.request
 
@@ -22,6 +25,9 @@ CATALOGUES = {
     "lbn": ("VII/9", "Seq", "Diam1"),
     "ldn": ("VII/7A", "LDN", None),
     "b": ("VII/220A", "Barn", "Diam"),
+    # van den Bergh 1966 reflection nebulae: the largest radius seen on the
+    # blue or red plate, doubled to a diameter.
+    "vdb": ("VII/21", "VdB", ("BRadMax", "RRadMax")),
 }
 
 
@@ -53,27 +59,35 @@ def rows(text):
 
 def main():
     out = {
-        "source": "VizieR (CDS): VII/20 Sharpless 1959, VII/9 Lynds 1965 (LBN), VII/7A Lynds 1962 (LDN), VII/220A Barnard 1927",
+        "source": "VizieR (CDS): VII/20 Sharpless 1959, VII/9 Lynds 1965 (LBN), VII/7A Lynds 1962 (LDN), VII/220A Barnard 1927, VII/21 van den Bergh 1966",
         "format": "[name, RA J2000 deg, Dec J2000 deg, size arcmin or null]",
     }
+    path = pathlib.Path(__file__).resolve().parent.parent / "data" / "nebulae.json"
+    only = sys.argv[1:]
+    if only and path.exists():
+        old = json.loads(path.read_text())
+        out.update({k: v for k, v in old.items() if k in CATALOGUES})
     for key, (table, name_col, size_col) in CATALOGUES.items():
-        cols = [name_col] + ([size_col] if size_col else [])
+        if only and key not in only:
+            continue
+        size_cols = list(size_col) if isinstance(size_col, tuple) else ([size_col] if size_col else [])
+        cols = [name_col] + size_cols
         items = []
         for row in rows(fetch(table, cols)):
             try:
                 ra, dec = round(float(row["_RAJ2000"]), 4), round(float(row["_DEJ2000"]), 4)
             except (KeyError, ValueError):
                 continue
-            size = None
-            if size_col and row.get(size_col):
+            sizes = []
+            for c in size_cols:
                 try:
-                    size = float(row[size_col])
-                except ValueError:
+                    sizes.append(float(row[c]))
+                except (KeyError, ValueError):
                     pass
+            size = (2 * max(sizes) if isinstance(size_col, tuple) else sizes[0]) if sizes else None
             items.append([row[name_col], ra, dec, size])
         out[key] = items
         print(f"{key}: {len(items)}")
-    path = pathlib.Path(__file__).resolve().parent.parent / "data" / "nebulae.json"
     path.parent.mkdir(exist_ok=True)
     path.write_text(json.dumps(out, separators=(",", ":")) + "\n")
     print(f"wrote {path} ({path.stat().st_size // 1024} KB)")

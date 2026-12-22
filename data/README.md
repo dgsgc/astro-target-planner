@@ -6,7 +6,7 @@ to refresh the file.
 
 | File | What it is | Source | Licence |
 |---|---|---|---|
-| `nebulae.json` | Sharpless, LBN, LDN and Barnard catalogues, J2000 | VizieR (CDS): Sharpless 1959 (VII/20), Lynds 1965 (VII/9), Lynds 1962 (VII/7A), Barnard 1927 (VII/220A); `tools/build_catalogues.py` | Published astronomical catalogues, used with acknowledgement of VizieR and the CDS |
+| `nebulae.json` | Sharpless, LBN, LDN, Barnard and van den Bergh catalogues, J2000 | VizieR (CDS): Sharpless 1959 (VII/20), Lynds 1965 (VII/9), Lynds 1962 (VII/7A), Barnard 1927 (VII/220A), van den Bergh 1966 (VII/21); `tools/build_catalogues.py` | Published astronomical catalogues, used with acknowledgement of VizieR and the CDS |
 | `sizes.json` | Object sizes and angles for Fit to object and the outlines | [OpenNGC](https://github.com/mattiaverga/OpenNGC) by Mattia Verga; `tools/build_sizes.py` | **CC BY-SA 4.0**, as OpenNGC. If you reuse this file, keep that licence and credit OpenNGC |
 | `names.json` | Common names of popular targets (Soul Nebula, Pacman…) with their positions | The project's own list; positions looked up with the CDS Sesame service; `tools/build_names.py` | MIT, with acknowledgement of the CDS for the positions |
 | `gases.json` | What about 160 popular targets glow in (Hα, OIII, SII), with corrected sizes | The project's own readings, checked by hand against published spectra and pictures; `tools/build_gases.py` | MIT |
