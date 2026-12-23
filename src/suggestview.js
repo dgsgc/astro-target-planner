@@ -4,7 +4,6 @@
 // (data/suggest.json) is only loaded when the pop-up first opens.
 
 import { readTargets, darkSamples, rankTargets, spreadPicks, kindText, glowText, skyGuess } from './suggest.js';
-import { wikiTitles, wikiImage } from './info.js';
 
 const STORE = 'astro-mosaic-planner.suggest';
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -295,7 +294,7 @@ function card(p) {
   const o = lastOpts;
   // Framed on the object itself (a little room round it), not the rig's frame: small galaxies fill the picture.
   const fov = Math.max(0.08, Math.min(8, t.maj / 60 * 1.6));
-  const pic = `https://alasky.cds.unistra.fr/hips-image-services/hips2fits?hips=CDS%2FP%2FDSS2%2Fcolor&width=160&height=110&projection=TAN&format=jpg&fov=${fov.toFixed(3)}&ra=${t.ra.toFixed(4)}&dec=${t.dec.toFixed(4)}`;
+  const pic = `https://alasky.cds.unistra.fr/hips-image-services/hips2fits?hips=CDS%2FP%2FDSS2%2Fcolor&width=320&height=220&projection=TAN&format=jpg&fov=${fov.toFixed(3)}&ra=${t.ra.toFixed(4)}&dec=${t.dec.toFixed(4)}`;
   const fit = frames.panels === 1 ? 'Fits one frame' : `${frames.across} × ${frames.down} mosaic`;
   const when = o.tonight && night.start
     ? `${night.hours.toFixed(1)} h, ${time(night.start)}–${time(night.end)}`
@@ -304,20 +303,11 @@ function card(p) {
   if (o.tonight && p.moonNote === 'close') why.push(`Moon ${Math.round(p.moonSep)}° away`);
   const nights = Math.max(1, Math.ceil(p.need / Math.max(1, night.hours)));
   const name = t.common ? `${t.common}` : t.name;
-  // A photo from the object's Wikipedia page where there is one, else the sky survey.
-  const img = el('img', { alt: '', width: 160, height: 110 });
-  const credit = el('a', { class: 'suggest-credit', target: '_blank', rel: 'noopener', hidden: true, title: 'The picture, its author and licence on Wikipedia' }, 'Wikipedia');
-  const fallback = setTimeout(() => { if (!img.src) img.src = pic; }, 2500);
-  wikiImage(wikiTitles(t.common || t.name, [t.name])).then((w) => {
-    clearTimeout(fallback);
-    if (!w) { if (!img.src) img.src = pic; return; }
-    // A late answer still swaps the photo in over the survey picture.
-    img.addEventListener('error', () => { img.src = pic; credit.hidden = true; }, { once: true });
-    img.src = w.thumb;
-    if (w.page) { credit.href = w.page; credit.hidden = false; }
-  });
+  // The DSS colour survey, framed on the object and brightened a little in the page (style.css):
+  // what's really there, rather than a Hubble photo no backyard rig will match.
+  const img = el('img', { src: pic, alt: '', loading: 'lazy', width: 160, height: 110 });
   const row = el('li', { class: 'suggest-card' },
-    el('div', { class: 'suggest-pic' }, img, credit),
+    el('div', { class: 'suggest-pic' }, img),
     el('div', { class: 'suggest-text' },
       el('b', {}, name, t.common ? el('span', { class: 'hint' }, ` ${t.name}`) : null),
       el('span', { class: 'hint' }, `${kindText(t.kind)} · ${sizeWords(t)}${t.tier === 0 ? ' · less often imaged' : ''}`),
