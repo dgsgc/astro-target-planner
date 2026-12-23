@@ -100,7 +100,7 @@
         <div class="my-images">
           <div class="image-add-row"><button type="button" id="image-add" class="add-row" title="FITS, XISF, JPEG or PNG pictures; each is plate-solved and laid on the sky">+ Add your images</button>
             <input type="file" id="image-file" accept=".fit,.fits,.fts,.xisf,.jpg,.jpeg,.png,.webp,.wcs" multiple hidden></div>
-          <div class="image-tools"><button type="button" id="image-folder" class="ghost small" title="A folder of finished pictures (JPEG, PNG), on this computer or a shared drive. Each is plate-solved once; your other devices use the same solutions.">Add a folder…</button><button type="button" id="image-manage" class="ghost small" title="Your pictures (show, fade, go to, remove) and how they’re plate-solved">Manage…</button></div>
+          <div class="tool-row"><button type="button" id="image-folder" class="ghost small" title="A folder of finished pictures (JPEG, PNG), on this computer or a shared drive. Each is plate-solved once; your other devices use the same solutions.">Add a folder…</button><button type="button" id="image-manage" class="ghost small" title="Your pictures (show, fade, go to, remove) and how they’re plate-solved">Manage…</button></div>
           <p id="image-summary" class="hint"></p>
           <p id="image-msg" class="hint image-msg" role="status" hidden></p>
           <div id="folder-note" class="hint folder-note" role="status" hidden></div>
@@ -126,13 +126,6 @@
           <h2><button type="button" class="fold" data-fold="targets" aria-expanded="true" aria-controls="targets-body" title="Show or hide the targets"><span class="caret" aria-hidden="true"></span>Targets<span class="current" data-fold-current="targets"></span></button></h2>
           <div class="tools" id="target-head-tools">
             <button id="add-here" class="small ghost" title="Add the frame in the middle of the sky view as a new target">Add this target</button>
-            <div class="menu-wrap">
-              <button id="target-menu-btn" type="button" class="ghost small menu-btn" aria-haspopup="menu" aria-expanded="false" aria-controls="target-menu" title="Import, and target lists" aria-label="More: import and target lists">⋯</button>
-              <div id="target-menu" class="menu-pop" role="menu" hidden>
-                <button id="open-import" type="button" class="menu-item import-open" role="menuitem" title="Import targets from N.I.N.A.’s Target Scheduler or an ASIAIR’s plans, or rebuild a mosaic from one picture per panel"><svg class="btn-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v8M4.5 6.5 8 10l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M2.5 10.5v2a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1v-2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Import</button>
-                <button id="menu-lists" type="button" class="menu-item" role="menuitem" title="Keep targets in separate lists, such as Moon up and Moon down">New list…</button>
-              </div>
-            </div>
           </div>
         </div>
         <div id="targets-body" class="fold-body">
@@ -143,6 +136,7 @@
         </form>
         <p id="search-status" class="hint" role="status"></p>
         <button type="button" id="open-suggest" class="send-all suggest-open" title="A few quick questions, then targets that suit your rig, filters and sky, up on the night you choose"><svg class="btn-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.8 9.3 6.2 13.7 7.5 9.3 8.8 8 13.2 6.7 8.8 2.3 7.5 6.7 6.2Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M13 1.8v2.6M11.7 3.1h2.6" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>Suggest a target</button>
+        <div class="tool-row"><button id="open-import" type="button" class="ghost small import-open" title="Import targets from N.I.N.A.’s Target Scheduler or an ASIAIR’s plans, or rebuild a mosaic from one picture per panel"><svg class="btn-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v8M4.5 6.5 8 10l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M2.5 10.5v2a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1v-2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Import…</button><button id="menu-lists" type="button" class="ghost small" title="Keep targets in separate lists, such as Moon up and Moon down">New list…</button></div>
         <div id="found" class="found" hidden>
           <button type="button" id="found-back" class="ghost small found-back" hidden title="Back to the list of suggested targets">‹ Back to suggestions</button>
           <div class="found-head">

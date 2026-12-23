@@ -551,9 +551,10 @@ a:hover { text-decoration-thickness: 2px; }
 .image-list button { flex: none; }
 .image-msg { color: var(--text); }
 .image-add-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-.image-tools { display: flex; gap: 8px; margin-top: 8px; }
-.image-tools > button { flex: 1 1 0; }
-.image-tools > button[hidden] { display: none; }
+.tool-row { display: flex; gap: 8px; margin-top: 8px; }
+.tool-row > button { flex: 1 1 0; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.tool-row > button[hidden] { display: none; }
+.tool-row .btn-icon { width: 14px; height: 14px; }
 .image-list li.outline-only .image-name span:last-child { color: var(--muted); }
 .outline-mark { flex: none; width: 12px; height: 9px; border: 1.5px solid #3bb3a1; border-radius: 2px; }
 .outline-note { font-size: 11px; margin: 0 4px 0 0; }
