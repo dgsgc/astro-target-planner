@@ -23,6 +23,7 @@ import { loadGases, findEntry, kindOf, gasProfile, filterAdvice, surveyHa, surve
 import { encodeHand } from './handoff.js';
 import { setupMyImages, attachSky, restackImages, skyMoved, isPictureLayer, showPictures, placePictures, namesFromPicture, solvedPictures, onPicturesChanged, addPictureFolder, showPictureNames, pictureSolutions, foldersChanged, readKeptFolders, appFolderSupport } from './myimages.js';
 import { mergeFolders } from './folders.js';
+import { setupSuggest, openSuggest } from './suggestview.js';
 import {
   CAMERAS, TELESCOPES, REDUCERS, GUIDE_SCOPES, GUIDE_CAMERAS,
   allCameras, allTelescopes, cameraNamed, telescopeNamed, reducerNamed, guideScopeNamed, guideScale, currentCameraName,
@@ -5017,6 +5018,15 @@ function renderBackup() {
 // iCloud, so a new, empty install can never write over plans made elsewhere.
 const plannerApp = window.webkit?.messageHandlers?.plannerApp;
 const inPlannerApp = !!plannerApp?.postMessage;
+// In the Apple app (the Mac one most of all) and on touch screens, a drop-down
+// that keeps focus after a choice won't open again until something else is
+// clicked. Letting go of focus once a choice is made keeps every list working.
+// Desktop browsers keep focus, for the keyboard.
+if (inPlannerApp || window.matchMedia('(pointer: coarse)').matches) {
+  document.addEventListener('change', (e) => {
+    if (e.target instanceof HTMLSelectElement) setTimeout(() => e.target.blur(), 0);
+  }, true);
+}
 const APP_DEVICE = { iphone: 'iPhone', ipad: 'iPad', mac: 'Mac', android: 'Android device' };
 /** This computer or phone in a word, for "added on your Mac" (browsers). */
 function thisDeviceName() {
@@ -5536,6 +5546,41 @@ function stopPointing() {
 setupPointer();
 
 // What I've imaged (being tried out: only after opening the planner with ?coverage).
+setupSuggest({
+  rigs: () => state.rigs,
+  activeRig,
+  rigFilters: (rig) => (rig?.duo ? 'duo' : rigMono(rig) ? 'nb' : 'rgb'),
+  site: (rig) => (hasSite(rig) ? { lat: rig.lat, lon: rig.lon, minAlt: Number.isFinite(rig.minAlt) ? rig.minAlt : DEFAULT_MIN_ALT, horizon: rig.horizon?.points ?? null } : null),
+  skyNow,
+  picked: () => !!simTime,
+  zone: rigZone,
+  nightNoon: (rig) => siteNoon(skyNow(), rigZone(rig)),
+  monthNoon: (rig, month) => {
+    // The next one: this month's 15th if it's still to come, else next year's.
+    const tz = rigZone(rig);
+    const now = zoneParts(skyNow(), tz);
+    const year = month < now.m || (month === now.m && now.d > 15) ? now.y + 1 : now.y;
+    return zonedTime(year, month, 15, 12, 0, tz);
+  },
+  frame: rigFov,
+  scale: rigScale,
+  pictures: solvedPictures,
+  targets: () => state.targets,
+  moonKeep,
+  show: (t, frames, rig) => {
+    if (rig && state.rigs.includes(rig)) state.lastRigId = rig.id;
+    showFound({ name: t.common || t.name, desig: t.name, ra: t.ra, dec: t.dec, local: { size: [t.maj, t.min] } });
+    const size = `${frames.across}x${frames.down}`;
+    const pick = $('#found-size');
+    if ([...pick.options].some((o) => o.value === size)) { pick.value = size; pick.dispatchEvent(new Event('change')); }
+    if (isPhone()) $('#found').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  },
+});
+$('#open-suggest').addEventListener('click', () => {
+  // The rig in use is the one the questions start with.
+  openSuggest();
+});
+
 setupCoverage({
   goTo: (ra, dec, fov) => {
     if (!aladin) return;
