@@ -17,7 +17,7 @@ struct PlanSenderApp: App {
         Window("Astro Plan Sender", id: "main") {
             ContentView().tint(.plannerTeal)
                 .environmentObject(model)
-                .frame(minWidth: 520, minHeight: 420)
+                .frame(minWidth: 460, idealWidth: 480, minHeight: 560, idealHeight: 600)
         }
         .windowResizability(.contentMinSize)
         .commands {
