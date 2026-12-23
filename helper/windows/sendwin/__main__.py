@@ -18,23 +18,23 @@ from . import core, paths, server
 
 
 def load_plans(arg: str | None):
-    """Returns (plans, host): the plans, and the ASIAIR address the planner
-    carried in the file/link (to pre-fill the address), or None."""
+    """Returns (plans, host, rig name): the plans, and the ASIAIR address and rig name the
+    planner carried in the file/link (to pre-fill the address), or None."""
     if not arg:
-        return [], None
+        return [], None, None
     try:
         if arg.startswith("asiairplan://"):
             data = core.decode_link(arg)
             if not data:
-                return [], None
-            return core.parse_plan_file(data, "the planner link"), core.file_host(data)
+                return [], None, None
+            return core.parse_plan_file(data, "the planner link"), core.file_host(data), core.file_rig_name(data)
         with open(arg, "rb") as f:
             data = f.read()
-        return core.parse_plan_file(data, arg), core.file_host(data)
+        return core.parse_plan_file(data, arg), core.file_host(data), core.file_rig_name(data)
     except core.PlanError:
-        return [], None
+        return [], None, None
     except OSError:
-        return [], None
+        return [], None, None
 
 
 def main():
@@ -43,11 +43,11 @@ def main():
     if arg and arg.lower().startswith("asiairplan://read"):
         # From the planner's Import targets: read the plans on the ASIAIR and hand them back.
         read = core.decode_read_link(arg) or {"bad": True}
-        plans, link_host = [], read.get("host")
+        plans, link_host, link_name = [], read.get("host"), None
     else:
-        plans, link_host = load_plans(arg)
+        plans, link_host, link_name = load_plans(arg)
 
-    url, httpd, state = server.serve(plans, link_host=link_host, read=read)
+    url, httpd, state = server.serve(plans, link_host=link_host, read=read, link_name=link_name)
     paths.open_app_window(url)
 
     # Stay up while the window is open: it pings; close on an explicit close

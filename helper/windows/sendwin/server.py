@@ -18,10 +18,12 @@ HERE = Path(__file__).resolve().parent
 
 
 class State:
-    def __init__(self, plans, link_host=None, read=None):
+    def __init__(self, plans, link_host=None, read=None, link_name=None):
         self.plans = plans
+        self.link_name = (link_name or "").strip()  # the rig's name the planner carried ("RC6")
         self.read = read  # the planner's read request (asiairplan://read), or None
         self.link_host = (link_host or "").strip()  # address the planner carried in the link
+        self.source = "From the planner" if plans else ""
         self.token = secrets.token_urlsafe(16)
         self.last_activity = time.time()
         self.shutdown = threading.Event()
@@ -84,6 +86,11 @@ class Handler(BaseHTTPRequestHandler):
                 "relays": cfg.get("relays", {}),
                 "recents": cfg.get("host_recents", []),
                 "keyName": Path(key_path).name if key_path else "",
+                # Rig names by ASIAIR address, from the planner's files.
+                "names": cfg.get("names", {}),
+                # The first-time check is done, or direct send was already set up before it existed.
+                "setupDone": bool(cfg.get("setup_done") or (cfg.get("host") and key_path)),
+                "fromFile": _state.source,
                 "keyPath": key_path,
                 "hasKey": bool(key_path),
                 "read": None if not _state.read else (
@@ -130,6 +137,22 @@ class Handler(BaseHTTPRequestHandler):
                 cfg["relays"] = relays
             paths.save_config(cfg)
             self._json({"ok": True})
+        elif path == "/api/setup-done":
+            cfg = paths.load_config()
+            host = (body.get("host") or "").strip()
+            cfg["setup_done"] = True
+            if host:
+                _remember(cfg, host, (body.get("relay") or "").strip())
+            else:
+                paths.save_config(cfg)
+            self._json({"ok": True})
+        elif path == "/api/forget-host":
+            cfg = paths.load_config()
+            host = (body.get("host") or "").strip().lower()
+            cfg["host_recents"] = [h for h in cfg.get("host_recents", []) if h.lower() != host]
+            relays = dict(cfg.get("relays", {})); relays.pop(host, None); cfg["relays"] = relays
+            paths.save_config(cfg)
+            self._json({"ok": True})
         elif path == "/api/find-relay":
             from . import discover
             relay = discover.find_relay((body.get("host") or "").strip())
@@ -150,12 +173,12 @@ class Handler(BaseHTTPRequestHandler):
         log = []
         if not host:
             return self._json({"error": "Enter the ASIAIR's address.", "log": log})
-        if not key_path or not Path(key_path).exists():
-            return self._json({"error": "Choose your RSA key file.", "log": log})
+        if not key_path:
+            return self._json({"error": "Choose your key file in Settings.", "log": log})
         try:
             key_pem = Path(key_path).read_text(encoding="utf-8")
-        except OSError as e:
-            return self._json({"error": f"Couldn't read the key file: {e}", "log": log})
+        except OSError:
+            return self._json({"error": f"Couldn't read your key file ({key_path}). It may have moved: choose it again in Settings.", "log": log})
         # keep the address for next time
         cfg["host"] = host
         relays = dict(cfg.get("relays", {}))
@@ -200,7 +223,7 @@ class Handler(BaseHTTPRequestHandler):
         if not host:
             return self._json({"error": "Enter the ASIAIR's address."})
         if not key_path or not Path(key_path).exists():
-            return self._json({"error": "Choose your RSA key file."})
+            return self._json({"error": f"Couldn't read your key file ({key_path or 'none chosen'}). Choose it again in Settings."})
         try:
             key_pem = Path(key_path).read_text(encoding="utf-8")
             r = core.read_plans(req, host, key_pem, relay=relay)
@@ -231,10 +254,17 @@ def _remember(cfg, host, relay):
     paths.save_config(cfg)
 
 
-def serve(plans, link_host=None, read=None) -> tuple[str, "ThreadingHTTPServer", State]:
+def serve(plans, link_host=None, read=None, link_name=None) -> tuple[str, "ThreadingHTTPServer", State]:
     """Start the server on a free localhost port. Returns (url, server, state)."""
     global _state
-    _state = State(plans, link_host=link_host, read=read)
+    _state = State(plans, link_host=link_host, read=read, link_name=link_name)
+    if _state.link_host and _state.link_name:
+        # Remember the rig's name for its address, so the window can say "RC6".
+        cfg = paths.load_config()
+        names = dict(cfg.get("names", {}))
+        names[_state.link_host.lower()] = _state.link_name
+        cfg["names"] = names
+        paths.save_config(cfg)
     httpd = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
     port = httpd.server_address[1]
     threading.Thread(target=httpd.serve_forever, daemon=True).start()

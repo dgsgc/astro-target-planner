@@ -5,220 +5,435 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Astro Plan Sender</title>
 <style>
-  :root { --teal:#3bb3a1; --bg:#14181b; --panel:#1b2024; --line:#2c343a; --text:#e7edf0; --dim:#9aa7b0; --warn:#f2a24e; --ok:#4fb06d; }
+  /* Suite design 2: one job per screen, one main button, the setup done once in a
+     first-time check and kept behind Settings. Same screens as the Mac Plan Sender. */
+  :root { color-scheme: dark; --bg:#0f1216; --panel:#171b21; --panel-2:#1d2229; --field:#12161b; --line:#2a3038;
+    --text:#e6e9ee; --text-2:#a9b2bf; --muted:#8a94a3; --teal:#3bb3a1; --on-teal:#04201b; --ok:#4fb06d; --warn:#f0a530; --alert:#e5534b; }
   * { box-sizing: border-box; }
-  body { margin:0; font:14px/1.45 -apple-system, "Segoe UI", system-ui, sans-serif; background:var(--bg); color:var(--text); }
-  .wrap { padding:18px; max-width:620px; margin:0 auto; }
-  h1 { font-size:18px; margin:0 0 4px; }
-  p.lead { color:var(--dim); margin:0 0 14px; }
-  .card { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:12px; margin-bottom:12px; }
-  label.row { display:flex; align-items:center; gap:8px; margin:6px 0; }
-  .row .lbl { width:120px; color:var(--dim); text-align:right; font-size:13px; }
-  input[type=text] { flex:1; background:#0f1316; border:1px solid var(--line); color:var(--text); border-radius:6px; padding:7px 9px; font:inherit; }
-  input[type=text]:focus { outline:none; border-color:var(--teal); }
-  button { background:#232a30; color:var(--text); border:1px solid var(--line); border-radius:6px; padding:7px 12px; font:inherit; cursor:pointer; }
-  button:hover { border-color:var(--teal); }
-  button.primary { background:var(--teal); border-color:var(--teal); color:#07120f; font-weight:600; }
-  button.primary:disabled { opacity:.45; cursor:default; }
-  .plan { border:1px solid var(--line); border-radius:8px; padding:9px 11px; margin:7px 0; display:flex; gap:10px; align-items:flex-start; }
-  .plan input { margin-top:3px; }
-  .plan .name { font-weight:600; }
-  .plan .sub { color:var(--dim); font-size:12px; white-space:pre-line; margin-top:2px; }
-  .warn { background:rgba(242,162,78,.12); border:1px solid rgba(242,162,78,.4); color:var(--text); border-radius:8px; padding:10px; font-size:13px; }
-  .ok-banner { background:rgba(79,176,109,.14); border:1px solid rgba(79,176,109,.5); color:var(--text); border-radius:8px; padding:11px 12px; margin-bottom:12px; font-size:13px; }
-  .ok-banner b { color:var(--ok); }
-  #reason { color:var(--dim); font-size:12px; }
-  .keyname { color:var(--text); font-size:13px; }
-  .relayhint { margin:-4px 0 10px; color:var(--dim); font-size:12px; line-height:1.4; }
-  .keyname.none { color:var(--dim); }
-  #log { background:#0f1316; border:1px solid var(--line); border-radius:6px; padding:9px; min-height:80px; white-space:pre-wrap; font:12px/1.5 ui-monospace, Consolas, monospace; color:var(--text); }
-  .err { color:#ff8c8c; }
-  .foot { color:var(--dim); font-size:12px; margin-top:10px; }
-  a { color:var(--teal); }
+  [hidden] { display: none !important; }
+  html, body { height: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.45 "Segoe UI", -apple-system, system-ui, sans-serif; }
+  button, input { font: inherit; color: inherit; }
+  a { color: var(--teal); font-weight: 600; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  :focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+  .screen { min-height: 100vh; max-width: 560px; margin: 0 auto; padding: 14px 20px 18px; display: flex; flex-direction: column; }
+  header { display: flex; align-items: center; gap: 9px; height: 36px; color: var(--teal); font-weight: 700; }
+  header svg { width: 21px; height: 21px; flex: none; }
+  header span { flex: 1; }
+  .gear { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 9px; background: none; border: 0; color: var(--text-2); cursor: pointer; }
+  .gear:hover { background: var(--panel); }
+  .gear svg { width: 19px; height: 19px; }
+  .steps { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; margin: 4px 0 14px; }
+  .steps i { height: 4px; border-radius: 2px; background: var(--panel-2); }
+  .steps i.on { background: var(--teal); }
+  .status h2 { font-size: 25px; line-height: 1.15; font-weight: 700; margin: 4px 0 0; }
+  .status p { margin: 6px 0 0; color: var(--text-2); font-size: 14px; overflow-wrap: anywhere; }
+  .status.ok h2 { color: var(--ok); } .status.bad h2 { color: var(--alert); }
+  .cap { font-size: 13px; font-weight: 600; color: var(--text-2); margin: 16px 4px 6px; }
+  .rows { background: var(--panel); border-radius: 14px; overflow: hidden; }
+  .row { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 10px 14px; }
+  .row + .row { box-shadow: inset 0 1px 0 var(--line); }
+  .row > .grow { flex: 1; min-width: 0; }
+  .row b { display: block; font-weight: 600; font-size: 14px; }
+  .row small { display: block; font-size: 12.5px; color: var(--muted); line-height: 1.35; margin-top: 1px; overflow-wrap: anywhere; }
+  .row input[type=text] { width: 190px; background: var(--field); border: 1px solid var(--line); border-radius: 8px; min-height: 34px; padding: 0 10px; }
+  .row input[type=text]:focus { outline: none; border-color: var(--teal); }
+  .row label.plan { display: flex; gap: 12px; align-items: flex-start; flex: 1; cursor: pointer; }
+  .plan input { width: 17px; height: 17px; margin-top: 2px; accent-color: var(--teal); flex: none; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--ok); flex: none; }
+  .dot.warn { background: var(--warn); }
+  .found { background: color-mix(in srgb, var(--ok) 12%, var(--panel)); border-radius: 14px; padding: 12px 14px; display: flex; gap: 12px; align-items: flex-start; }
+  .found .dot { margin-top: 6px; }
+  .found b { display: block; font-size: 14px; } .found small { color: var(--text-2); font-size: 12.5px; overflow-wrap: anywhere; }
+  .mini { min-height: 32px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel-2); font-size: 13.5px; font-weight: 600; cursor: pointer; flex: none; }
+  .mini:hover { border-color: var(--text-2); }
+  .mini.link { background: none; border-color: transparent; color: var(--teal); padding: 0 4px; }
+  .note { font-size: 12.5px; color: var(--muted); margin: 8px 4px 0; overflow-wrap: anywhere; }
+  .actions { margin-top: auto; padding-top: 18px; display: grid; gap: 8px; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .btn { min-height: 44px; border-radius: 12px; font-size: 15px; font-weight: 600; border: 1px solid var(--line); background: var(--panel); cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; }
+  .btn:hover { border-color: var(--text-2); }
+  .btn.main { background: var(--teal); border-color: var(--teal); color: var(--on-teal); }
+  .btn.main:hover { filter: brightness(1.08); }
+  .btn.quiet { background: none; border-color: transparent; color: var(--text-2); min-height: 32px; font-weight: 500; font-size: 14px; }
+  .btn:disabled { opacity: .42; cursor: default; filter: none; }
+  .track { height: 4px; border-radius: 2px; background: var(--panel-2); overflow: hidden; margin-top: 8px; }
+  .track i { display: block; height: 100%; background: var(--teal); border-radius: 2px; width: 0; transition: width .4s; }
+  .track.busy i { width: 35%; animation: slide 1.2s ease-in-out infinite; }
+  .track.bad i { background: var(--alert); }
+  @keyframes slide { from { transform: translateX(-100%); } to { transform: translateX(300%); } }
+  .drop { border: 1.5px dashed var(--line); border-radius: 14px; padding: 22px; text-align: center; color: var(--text-2); font-size: 13px; }
+  .drop b { display: block; color: var(--text); font-size: 14px; margin-bottom: 2px; }
+  #log { background: var(--panel); border-radius: 12px; padding: 10px; margin-top: 8px; max-height: 150px; overflow: auto; white-space: pre-wrap; font: 12px/1.5 ui-monospace, Consolas, monospace; color: var(--text-2); }
+  .menu { position: relative; }
+  .menu-list { position: absolute; right: 0; top: 36px; z-index: 5; min-width: 220px; background: var(--panel-2); border: 1px solid var(--line); border-radius: 10px; padding: 4px; box-shadow: 0 12px 30px #0008; }
+  .menu-list button { display: block; width: 100%; text-align: left; background: none; border: 0; padding: 8px 10px; border-radius: 7px; cursor: pointer; font-size: 14px; }
+  .menu-list button:hover { background: var(--panel); }
+  .menu-list hr { border: 0; border-top: 1px solid var(--line); margin: 4px 0; }
+  .sheet { position: fixed; inset: 0; background: var(--bg); overflow: auto; z-index: 10; }
+  .sheet-head { display: flex; align-items: center; height: 36px; }
+  .sheet-head h1 { flex: 1; font-size: 18px; margin: 0; }
+  .icon-btn { background: none; border: 0; color: var(--muted); cursor: pointer; padding: 6px; border-radius: 7px; }
+  .icon-btn:hover { color: var(--text); background: var(--panel-2); }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <h1 id="title">Send direct to ASIAIR</h1>
-  <p class="lead" id="lead">Writes the plans straight to your ASIAIR over its own connection, with exposures, per-line gain and filters. Each plan becomes its own ASIAIR plan. <b>Nothing is ever started</b>: you start it on the ASIAIR when ready.</p>
+<svg width="0" height="0" style="position:absolute"><symbol id="logo" viewBox="0 0 32 32"><rect x="4" y="6" width="14" height="11" rx="1.5" fill="none" stroke="currentColor" stroke-width="2.6"/><rect x="14" y="15" width="14" height="11" rx="1.5" fill="none" stroke="currentColor" stroke-width="2.6"/></symbol>
+<symbol id="cog" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path fill="none" stroke="currentColor" stroke-width="1.8" d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol></svg>
 
-  <div class="card" id="plansCard">
-    <div id="plans"><p class="lead" style="margin:0">No plans loaded. In the planner, press <b>Send to ASIAIR</b>.</p></div>
+<!-- first-time check -->
+<section class="screen" id="setup" hidden>
+  <header><svg><use href="#logo"/></svg><span>Set up</span></header>
+  <div class="steps"><i class="on"></i><i id="st2"></i><i id="st3"></i></div>
+
+  <div id="s1">
+    <div class="status"><h2>Which ASIAIR?</h2><p>Its address on your home network, shown in the ASIAIR app under Settings. The planner fills this in when a rig has one.</p></div>
+    <div class="rows" style="margin-top:14px"><div class="row"><div class="grow"><b>ASIAIR address</b></div><input type="text" id="s-host" placeholder="192.168.1.10 or air.local" autocomplete="off"></div></div>
+    <p class="note">More than one rig? Add the others later in Settings.</p>
   </div>
 
-  <div class="card">
-    <label class="row"><span class="lbl">ASIAIR address</span>
-      <input type="text" id="host" list="recents" placeholder="e.g. 192.168.1.10 or air.local" autocomplete="off">
-      <datalist id="recents"></datalist></label>
-    <label class="row"><span class="lbl">Through monitor</span>
-      <input type="text" id="relay" placeholder="optional: computer:14700" autocomplete="off">
-      <button id="find" type="button" title="Look for Astro Rig Monitor’s relay for this ASIAIR on the home network">Find</button></label>
-    <p class="relayhint"><span id="found"></span>Optional. An ASIAIR takes only two devices at once, so with the ASIAIR app and Astro Rig Monitor connected, send through the monitor. This fills in when the monitor is found on your home network (or press Find, or type the computer and this rig’s relay port). If it doesn’t answer, Astro Plan Sender goes straight to the ASIAIR.</p>
-    <label class="row"><span class="lbl">RSA key file</span>
-      <span class="keyname none" id="keyname">No file chosen</span>
-      <span style="flex:1"></span>
-      <button id="pick" type="button">Choose…</button></label>
+  <div id="s2" hidden>
+    <div class="status"><h2>Your ASIAIR key</h2><p>The Sender writes plans straight to the ASIAIR with a key you take once from your own copy of the ASIAIR app. About five minutes, <a href="https://astroimagingtools.com/astro-target-planner/send/#direct" target="_blank" rel="noopener">step by step</a>.</p></div>
+    <div class="rows" style="margin-top:14px"><div class="row"><div class="grow"><b>Key file</b><small class="keyname">Often saved as asiair-key.pem</small></div><button class="mini pick" type="button">Choose…</button></div></div>
+    <p class="note">Unofficial: this uses an interface ZWO doesn’t publish, and a firmware update can break it. Plans are written but never started; the mount and camera are never touched.</p>
   </div>
 
-  <div class="card warn">
-    Direct send uses an interface ZWO doesn’t publish, with a key from your own copy of their app. It can break with a firmware update, and it’s unofficial. Nothing is ever started: the plans are created but not run, and the mount and camera are never touched. See the <a id="howto" href="https://astroimagingtools.com/astro-target-planner/send/#direct" target="_blank" rel="noopener">step-by-step guide</a> for getting your key and setting it up.
+  <div id="s3" hidden>
+    <div class="status"><h2>Use Astro Rig Monitor?</h2><p>An ASIAIR lets in only two devices, so with the ASIAIR app and the monitor connected, another computer is turned away. Sending through the monitor gets round that.</p></div>
+    <div id="m-look" class="rows" style="margin-top:14px"><div class="row"><div class="track busy" style="width:60px;margin:0"><i></i></div><div class="grow">Looking for Astro Rig Monitor on your home network…</div></div></div>
+    <div id="m-found" class="found" style="margin-top:14px" hidden><span class="dot"></span><div><b>Found the monitor’s relay for this ASIAIR</b><small><span id="m-relay"></span>. Plans go through it first, and straight to the ASIAIR if it doesn’t answer.</small></div></div>
+    <div id="m-none" class="rows" style="margin-top:14px" hidden>
+      <div class="row"><span class="dot warn"></span><div class="grow"><b>No relay found for this ASIAIR</b><small>Turn it on in the monitor’s setup page: the rig’s More → Let other tools reach this ASIAIR through this computer.</small></div></div>
+      <div class="row"><div class="grow"><b>Or type it</b><small>The monitor’s computer and the rig’s relay port (14700 for the first rig)</small></div><input type="text" id="m-type" placeholder="computer:14700" autocomplete="off" style="width:150px"></div>
+    </div>
   </div>
 
-  <div id="done" class="ok-banner" style="display:none"></div>
-
-  <div style="display:flex; gap:10px; align-items:center; margin-bottom:12px;">
-    <span id="reason"></span>
-    <span id="spin" style="display:none; color:var(--dim)">Sending…</span>
-    <span style="flex:1"></span>
-    <button class="primary" id="send" disabled>Send direct to ASIAIR</button>
+  <div class="actions">
+    <div id="s-btns1"><button class="btn main" id="s-next1" style="width:100%">Next</button></div>
+    <div id="s-btns2" class="two" hidden><button class="btn" id="s-back2">Back</button><button class="btn main" id="s-next2">Next</button></div>
+    <div id="s-btns3" class="two" hidden><button class="btn" id="s-left3">Back</button><button class="btn main" id="s-done">Done</button></div>
+    <button class="btn quiet" id="s-skip" hidden></button>
   </div>
+</section>
 
-  <div id="log"></div>
-  <p class="foot" id="foot">Nothing is started: pick them from the plan list in the ASIAIR app, check them, then start when ready.</p>
-</div>
+<!-- ready to send -->
+<section class="screen" id="send" hidden>
+  <header><svg><use href="#logo"/></svg><span>Astro Plan Sender</span><button class="gear" title="Settings" data-settings><svg><use href="#cog"/></svg></button></header>
+  <div class="status"><h2 id="r-title">Ready to send</h2><p id="r-text"></p></div>
+  <div class="cap" id="r-cap">Send to</div>
+  <div class="rows"><div class="row"><span class="dot" id="to-dot"></span><div class="grow"><b id="to-name"></b><small id="to-sub"></small></div>
+    <div class="menu"><button class="mini link" id="to-change" type="button">Change ▾</button><div class="menu-list" id="to-list" hidden></div></div></div></div>
+  <div id="r-plans-wrap"><div class="cap">Plans</div><div class="rows" id="r-plans"></div><p class="note" id="r-filters"></p></div>
+  <p class="note" id="r-error" style="color:var(--alert)" hidden></p>
+  <div class="actions">
+    <button class="btn main" id="r-send">Send</button>
+    <button class="btn quiet" id="r-quiet" hidden>Cancel</button>
+  </div>
+</section>
+
+<!-- sending, sent or couldn't send -->
+<section class="screen" id="progress" hidden>
+  <header><svg><use href="#logo"/></svg><span>Astro Plan Sender</span></header>
+  <div class="status" id="p-status"><h2 id="p-title"></h2><p id="p-text"></p></div>
+  <div class="cap" id="p-cap">Progress</div>
+  <div class="rows"><div class="row"><div class="grow"><b id="p-line"></b><div class="track" id="p-track"><i></i></div></div></div></div>
+  <p class="note"><a href="#" id="p-details">Show details</a></p>
+  <div id="log" hidden></div>
+  <div class="actions">
+    <button class="btn main" id="p-main" hidden></button>
+    <button class="btn quiet" id="p-quiet" hidden></button>
+  </div>
+</section>
+
+<!-- nothing to send -->
+<section class="screen" id="empty" hidden>
+  <header><svg><use href="#logo"/></svg><span>Astro Plan Sender</span><button class="gear" title="Settings" data-settings><svg><use href="#cog"/></svg></button></header>
+  <div class="status"><h2>Nothing to send yet</h2><p>In the Astro Target Planner, tick your targets and press Send to your rig. They open here.</p></div>
+  <div class="cap">Or</div>
+  <div class="drop"><b>Open a plan file</b>A .asiairplan saved from the planner (Save as a file): double-click it, or open it with Astro Plan Sender.</div>
+</section>
+
+<!-- settings -->
+<section class="sheet" id="settings" hidden><div class="screen">
+  <div class="sheet-head"><h1>Settings</h1><button class="mini" id="set-done">Done</button></div>
+  <div class="cap">This ASIAIR</div>
+  <div class="rows">
+    <div class="row"><div class="grow"><b>Address</b></div><input type="text" id="set-host" placeholder="192.168.1.10 or air.local" autocomplete="off"></div>
+    <div class="row"><div class="grow"><b>Through Astro Rig Monitor</b><small id="set-relay-note">Optional: tried first, then the ASIAIR directly</small></div>
+      <input type="text" id="set-relay" placeholder="computer:14700" autocomplete="off" style="width:140px"><button class="mini" id="set-find" type="button">Find</button></div>
+  </div>
+  <div id="set-others-wrap" hidden><div class="cap">Other ASIAIRs</div><div class="rows" id="set-others"></div></div>
+  <div class="cap">Key</div>
+  <div class="rows"><div class="row"><div class="grow"><b>Key file</b><small class="keyname">None chosen</small></div><button class="mini pick" type="button">Change…</button></div></div>
+  <p class="note">How to get the key: <a href="https://astroimagingtools.com/astro-target-planner/send/#direct" target="_blank" rel="noopener">step by step</a>. Unofficial; plans are written, never started.</p>
+  <div class="actions"><button class="btn quiet" id="set-again">Run the first-time check again</button></div>
+</div></section>
 
 <script>
 const T = new URLSearchParams(location.search).get("t") || "";
-const qs = s => document.querySelector(s);
-const api = (p, body) => fetch(`${p}?t=${T}`, body ? {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body)} : {})
+const $ = s => document.querySelector(s);
+const api = (p, body) => fetch(`${p}?t=${T}`, body ? {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)} : {})
   .then(r => r.json());
 
-let plans = [];
-let hasKey = false;
-let relays = {};
-// The relay remembered for the address in the box (each rig has its own relay port).
-function fillRelay() { qs("#relay").value = relays[qs("#host").value.trim().toLowerCase()] || ""; }
-// Look for Astro Rig Monitor's relay for this ASIAIR (Bonjour + its /api/relay); fills an empty box.
-async function findRelay(manual) {
-  const host = qs("#host").value.trim(), f = qs("#found");
-  if (!host || (!manual && qs("#relay").value.trim())) return;
-  qs("#find").disabled = true; f.textContent = "Looking for Astro Rig Monitor… ";
-  const r = await api("/api/find-relay", {host});
-  qs("#find").disabled = false;
-  if (host !== qs("#host").value.trim()) { f.textContent = ""; return; }
-  if (r.relay) { qs("#relay").value = r.relay; saveHost(); f.textContent = `Found Astro Rig Monitor’s relay for this ASIAIR. `; }
-  else f.textContent = manual ? "No Astro Rig Monitor relay found for this ASIAIR. " : "";
+let st = {};            // state from the server
+let host = "", relay = "", keyName = "", relays = {}, names = {}, recents = [];
+let plans = [], reading = null, setupAgain = false;
+let result = null;      // {kind: "sending"|"sent"|"failed"|"read", ...}
+
+const show = id => { for (const s of document.querySelectorAll("section.screen")) s.hidden = s.id !== id; };
+const rigName = h => names[(h || "").trim().toLowerCase()] || (h || "").trim() || "your ASIAIR";
+const relayFor = h => relays[(h || "").trim().toLowerCase()] || "";
+function setKeyName(n) {
+  keyName = n || "";
+  for (const el of document.querySelectorAll(".keyname")) el.textContent = keyName || (el.closest("#settings") ? "None chosen" : "Often saved as asiair-key.pem");
+  for (const b of document.querySelectorAll(".pick")) b.textContent = keyName ? "Change…" : "Choose…";
 }
-function saveHost() {
-  const host = qs("#host").value.trim(), relay = qs("#relay").value.trim();
-  if (host) { if (relay) relays[host.toLowerCase()] = relay; else delete relays[host.toLowerCase()]; }
-  api("/api/save-host", {host, relay});
+function saveHost() { api("/api/save-host", {host, relay}); if (host) { if (relay) relays[host.toLowerCase()] = relay; else delete relays[host.toLowerCase()]; } }
+
+// ---- which screen
+function route() {
+  if (!st.setupDone || setupAgain) return startSetup();
+  if (result) return showProgress();
+  if (reading) return showSend();
+  if (!plans.length) return show("empty");
+  showSend();
 }
 
-// Read mode: the planner's Import targets asked for the plans on the ASIAIR (read-only).
-let reading = null;
-function setReadMode(r) {
-  reading = r;
-  qs("#title").textContent = "Read plans for the planner";
-  qs("#lead").textContent = r.bad
-    ? "The planner’s link to read plans was damaged. Press Read plans in the planner’s Import targets again."
-    : `The Astro Target Planner asked for the plans on ${r.rigName || "your ASIAIR"}. Astro Plan Sender only reads them: their targets, exposure lines and the frames already taken go back to the planner, where you tick the ones to import. Nothing on the ASIAIR is changed.`;
-  qs("#plansCard").style.display = "none";
-  qs("#send").textContent = "Read plans";
-  qs("#spin").textContent = "Reading…";
-  qs("#foot").textContent = "Reading never changes the ASIAIR: no plan is created, changed or started.";
+// ---- first-time check
+let step = 1;
+function startSetup() { show("setup"); $("#s-host").value = host; setStep(step); }
+function setStep(n) {
+  step = n;
+  for (const i of [1, 2, 3]) { $("#s" + i).hidden = i !== n; $("#s-btns" + i).hidden = i !== n; }
+  $("#st2").className = n >= 2 ? "on" : ""; $("#st3").className = n >= 3 ? "on" : "";
+  $("#s-next1").disabled = !$("#s-host").value.trim();
+  $("#s-next2").disabled = !keyName;
+  const skip = $("#s-skip");
+  skip.hidden = n !== 3;
+  if (n === 3) { lookForMonitor(); }
 }
-
-function render(st) {
-  if (st.read) setReadMode(st.read);
-  qs("#host").value = st.host || "";
-  relays = st.relays || {};
-  fillRelay();
-  findRelay(false);
-  const kn = qs("#keyname");
-  kn.textContent = st.keyName || "No file chosen";
-  kn.className = "keyname" + (st.keyName ? "" : " none");
-  hasKey = !!st.hasKey;
-  const dl = qs("#recents");
-  dl.innerHTML = "";
-  for (const h of (st.recents || [])) { const o = document.createElement("option"); o.value = h; dl.appendChild(o); }
-  plans = st.plans || [];
-  const box = qs("#plans");
-  if (!plans.length) { box.innerHTML = '<p class="lead" style="margin:0">No plans loaded. In the planner, press <b>Send to ASIAIR</b>.</p>'; }
-  else {
-    box.innerHTML = "";
-    for (const p of plans) {
-      const d = document.createElement("label");
-      d.className = "plan";
-      d.innerHTML = `<input type="checkbox" checked data-name="">
-        <div><div class="name"></div><div class="sub"></div></div>`;
-      d.querySelector("input").dataset.name = p.name;
-      d.querySelector(".name").textContent = p.name;
-      d.querySelector(".sub").textContent = p.summary + (p.filters.length ? `\nFilters: ${p.filters.join(", ")} (matched to wheel slots by name)` : "");
-      d.querySelector("input").addEventListener("change", updateSendState);
-      box.appendChild(d);
-    }
-  }
-  updateSendState();
+async function lookForMonitor(manual) {
+  $("#m-look").hidden = false; $("#m-found").hidden = true; $("#m-none").hidden = true; $("#s-done").disabled = true;
+  updateStep3();
+  if (relay && !manual) return monitorShown(true);
+  const h = host;
+  const r = await api("/api/find-relay", {host: h});
+  if (h !== host) return;
+  if (r.relay) { relay = r.relay; saveHost(); }
+  monitorShown(!!r.relay);
 }
+function monitorShown(found) {
+  $("#m-look").hidden = true; $("#m-found").hidden = !found; $("#m-none").hidden = found;
+  $("#m-relay").textContent = relay; $("#s-done").disabled = false;
+  updateStep3();
+}
+function updateStep3() {
+  const none = !$("#m-none").hidden;
+  $("#s-left3").textContent = none ? "Look again" : "Back";
+  $("#s-skip").textContent = relay ? "Skip: send straight to the ASIAIR" : "I don’t use the monitor";
+}
+$("#s-host").addEventListener("input", () => { $("#s-next1").disabled = !$("#s-host").value.trim(); });
+$("#s-host").addEventListener("keydown", e => { if (e.key === "Enter" && $("#s-host").value.trim()) $("#s-next1").click(); });
+$("#s-next1").onclick = () => { const h = $("#s-host").value.trim(); if (h !== host) { host = h; relay = relayFor(h); } saveHost(); setStep(2); };
+$("#s-back2").onclick = () => setStep(1);
+$("#s-next2").onclick = () => setStep(3);
+$("#s-left3").onclick = () => { if (!$("#m-none").hidden) lookForMonitor(true); else setStep(2); };
+$("#m-type").addEventListener("input", () => { relay = $("#m-type").value.trim(); updateStep3(); });
+async function finishSetup() {
+  saveHost();
+  await api("/api/setup-done", {host, relay});
+  if (host && !recents.some(h => h.toLowerCase() === host.toLowerCase())) recents.unshift(host);
+  st.setupDone = true; setupAgain = false; step = 1; route();
+}
+$("#s-done").onclick = finishSetup;
+$("#s-skip").onclick = () => { relay = ""; finishSetup(); };
 
-function ticked() { return [...document.querySelectorAll(".plan input:checked")].map(i => i.dataset.name); }
-function updateSendState() {
-  const n = ticked().length, host = qs("#host").value.trim();
+// ---- send (and read) screen
+function showSend() {
+  show("send");
+  $("#r-error").hidden = true;
+  const ready = !!host && !!keyName;
+  $("#to-dot").className = "dot" + (ready ? "" : " warn");
+  $("#to-name").textContent = host ? rigName(host) : "No ASIAIR yet";
+  $("#to-sub").textContent = !host ? "Choose one in Settings" : !keyName ? "No key file: choose it in Settings"
+    : [rigName(host) === host ? null : host, relay ? "through Astro Rig Monitor" : "straight to the ASIAIR"].filter(Boolean).join(" · ");
   if (reading) {
-    const reason = reading.bad ? "" : !host ? "Enter your ASIAIR’s address." : !hasKey ? "Choose your RSA key file." : "";
-    qs("#reason").textContent = reason;
-    qs("#send").disabled = !!(reading.bad || reading.done || !host || !hasKey);
+    $("#r-title").textContent = reading.bad ? "Couldn’t read the link" : "Read plans for the planner";
+    $("#r-text").textContent = reading.bad ? "The planner’s link to read plans was damaged. Press Read plans in the planner’s Import targets again."
+      : `The Astro Target Planner asked for the plans on ${reading.rigName || "your ASIAIR"}. They go back to the planner, where you tick the ones to import. Nothing on the ASIAIR is changed.`;
+    $("#r-cap").textContent = "Read from";
+    $("#r-plans-wrap").hidden = true;
+    $("#r-send").textContent = "Read plans";
+    $("#r-send").disabled = !!(reading.bad || !ready);
+    $("#r-quiet").hidden = true;
     return;
   }
-  let reason = "";
-  if (!plans.length) reason = "";
-  else if (!n) reason = "Tick at least one plan to send.";
-  else if (!host) reason = "Enter your ASIAIR’s address.";
-  else if (!hasKey) reason = "Choose your RSA key file.";
-  qs("#reason").textContent = reason;
-  qs("#send").disabled = !(plans.length && n && host && hasKey);
+  $("#r-cap").textContent = "Send to";
+  $("#r-plans-wrap").hidden = false;
+  const box = $("#r-plans");
+  if (!box.dataset.built) {
+    box.dataset.built = "1"; box.innerHTML = "";
+    for (const p of plans) {
+      const row = document.createElement("div"); row.className = "row";
+      row.innerHTML = `<label class="plan"><input type="checkbox" checked><div class="grow"><b></b><small></small></div></label>`;
+      row.querySelector("input").dataset.name = p.name;
+      row.querySelector("b").textContent = p.name;
+      row.querySelector("small").textContent = p.summary.replace(/\n/g, " · ");
+      row.querySelector("input").addEventListener("change", updateSend);
+      box.appendChild(row);
+    }
+  }
+  $("#r-quiet").hidden = true;
+  updateSend();
+}
+const ticked = () => [...document.querySelectorAll("#r-plans input:checked")].map(i => i.dataset.name);
+function updateSend() {
+  const names_ = ticked(), n = names_.length;
+  const reason = !n ? "Tick at least one plan to send." : !host ? "Choose your ASIAIR in Settings." : !keyName ? "Choose your key file in Settings." : "";
+  $("#r-title").textContent = reason ? "Not ready yet" : "Ready to send";
+  $("#r-text").textContent = reason || `${st.fromFile || "From the planner"}. Each plan becomes its own ASIAIR plan; nothing is started.`;
+  const filters = [...new Set(plans.filter(p => names_.includes(p.name)).flatMap(p => p.filters))];
+  $("#r-filters").textContent = filters.length ? `Filters (${filters.join(", ")}) are matched to your wheel by name (Ha to H, OIII to O). If one doesn’t match, the send stops and says which.` : "";
+  $("#r-send").textContent = n ? `Send ${n} plan${n === 1 ? "" : "s"} to ${rigName(host)}` : "Send";
+  $("#r-send").disabled = !!reason;
 }
 
-qs("#host").addEventListener("input", () => { qs("#done").style.display = "none"; fillRelay(); updateSendState(); clearTimeout(window._ht);
-  qs("#found").textContent = "";
-  window._ht = setTimeout(() => { api("/api/save-host", {host: qs("#host").value}); findRelay(false); }, 900); });
-qs("#find").addEventListener("click", () => findRelay(true));
-qs("#relay").addEventListener("input", () => { qs("#found").textContent = ""; qs("#done").style.display = "none"; clearTimeout(window._ht);
-  window._ht = setTimeout(saveHost, 600); });
+// Change ▾: pick another ASIAIR, or open Settings
+$("#to-change").onclick = e => {
+  e.stopPropagation();
+  const list = $("#to-list");
+  if (!list.hidden) { list.hidden = true; return; }
+  list.innerHTML = "";
+  const hosts = [...recents]; if (host && !hosts.some(h => h.toLowerCase() === host.toLowerCase())) hosts.unshift(host);
+  for (const h of hosts) {
+    const b = document.createElement("button");
+    b.textContent = rigName(h) === h ? h : `${rigName(h)} · ${h}`;
+    b.onclick = () => { host = h; relay = relayFor(h); saveHost(); list.hidden = true; showSend(); };
+    list.appendChild(b);
+  }
+  if (hosts.length) list.appendChild(document.createElement("hr"));
+  const s = document.createElement("button"); s.textContent = "Add or change in Settings…"; s.onclick = () => { list.hidden = true; openSettings(); };
+  list.appendChild(s);
+  list.hidden = false;
+};
+document.addEventListener("click", () => { $("#to-list").hidden = true; });
 
-qs("#pick").addEventListener("click", async () => {
+$("#r-send").onclick = async () => {
+  if (reading) return doRead();
+  const names_ = ticked();
+  result = {kind: "sending", total: names_.length, to: rigName(host)};
+  showProgress();
+  const r = await api("/api/send", {host, relay, names: names_});
+  result = r.ok ? {kind: "sent", total: names_.length, done: r.count, to: rigName(host), log: r.log || []}
+               : {kind: "failed", total: names_.length, done: (r.log || []).filter(l => l.startsWith("✓")).length, to: rigName(host), error: r.error, log: r.log || []};
+  if (r.ok && host && !recents.some(h => h.toLowerCase() === host.toLowerCase())) recents.unshift(host);
+  showProgress();
+};
+
+async function doRead() {
+  result = {kind: "reading", to: rigName(host)};
+  showProgress();
+  const r = await api("/api/read", {host, relay});
+  result = r.ok ? {kind: "read", plans: r.plans, host: r.host, log: r.log || []}
+               : {kind: "readfail", error: r.error, log: r.log || []};
+  showProgress();
+}
+
+// ---- progress / result
+function showProgress() {
+  show("progress");
+  const r = result, s = $("#p-status"), track = $("#p-track"), main = $("#p-main"), quiet = $("#p-quiet");
+  s.className = "status"; track.className = "track"; main.hidden = quiet.hidden = true;
+  $("#log").textContent = (r.log || []).join("\n") + (r.error ? (r.log && r.log.length ? "\n" : "") + "Stopped: " + r.error : "");
+  $("#p-details").parentElement.hidden = !(r.log && r.log.length) && !r.error;
+  const pct = r.total ? Math.round(100 * (r.done || 0) / r.total) : 100;
+  if (r.kind === "sending" || r.kind === "reading") {
+    $("#p-title").textContent = r.kind === "sending" ? `Sending to ${r.to}…` : `Reading the plans on ${r.to}…`;
+    $("#p-text").textContent = "A few seconds a plan.";
+    $("#p-cap").textContent = "Progress";
+    $("#p-line").textContent = r.kind === "sending" ? `Writing ${r.total} plan${r.total === 1 ? "" : "s"}` : "Reading";
+    track.className = "track busy"; $("#p-details").parentElement.hidden = true;
+  } else if (r.kind === "sent") {
+    s.className = "status ok";
+    $("#p-title").textContent = `Sent to ${r.to}`;
+    $("#p-text").textContent = `${r.done === 1 ? "The plan is" : `${r.done} plans are`} in the ASIAIR’s plan list. Nothing is started: pick ${r.done === 1 ? "it" : "them"} in the ASIAIR app, check, then start when you’re ready.`;
+    $("#p-cap").textContent = "What happened";
+    $("#p-line").textContent = `${r.done} of ${r.total} plan${r.total === 1 ? "" : "s"} written`;
+    track.querySelector("i").style.width = "100%";
+    main.textContent = "Done"; main.hidden = false; main.onclick = () => window.close();
+    quiet.textContent = "Send more"; quiet.hidden = false; quiet.onclick = () => { result = null; route(); };
+  } else if (r.kind === "failed" || r.kind === "readfail") {
+    s.className = "status bad";
+    $("#p-title").textContent = r.kind === "failed" ? "Couldn’t send" : "Couldn’t read the plans";
+    $("#p-text").textContent = r.error || "";
+    $("#p-cap").textContent = "What happened";
+    $("#p-line").textContent = r.kind === "failed" ? `${r.done || 0} of ${r.total} plan${r.total === 1 ? "" : "s"} written` : "Nothing read";
+    track.className = "track bad"; track.querySelector("i").style.width = Math.max(pct, 3) + "%";
+    main.textContent = "Try again"; main.hidden = false; main.onclick = () => { result = null; r.kind === "failed" ? $("#r-send").click() : doRead(); };
+    quiet.textContent = "Back"; quiet.hidden = false; quiet.onclick = () => { result = null; route(); };
+  } else if (r.kind === "read") {
+    s.className = "status ok";
+    $("#p-title").textContent = "Read";
+    $("#p-text").textContent = r.plans ? `${r.plans === 1 ? "The plan is" : `${r.plans} plans are`} back in the Astro Target Planner: tick the ones to import there. Nothing on the ASIAIR was changed.`
+      : `The ASIAIR at ${r.host} has no plans with targets. The planner has been told.`;
+    $("#p-cap").textContent = "What happened";
+    $("#p-line").textContent = `${r.plans} plan${r.plans === 1 ? "" : "s"} read`;
+    track.querySelector("i").style.width = "100%";
+    reading = null;
+    main.textContent = "Done"; main.hidden = false; main.onclick = () => window.close();
+  }
+}
+$("#p-details").onclick = e => { e.preventDefault(); const l = $("#log"); l.hidden = !l.hidden; e.target.textContent = l.hidden ? "Show details" : "Hide details"; };
+
+// ---- settings
+function openSettings() {
+  $("#settings").hidden = false;
+  $("#set-host").value = host; $("#set-relay").value = relay; $("#set-relay-note").textContent = "Optional: tried first, then the ASIAIR directly";
+  const others = recents.filter(h => h.toLowerCase() !== host.toLowerCase());
+  $("#set-others-wrap").hidden = !others.length;
+  const box = $("#set-others"); box.innerHTML = "";
+  for (const h of others) {
+    const row = document.createElement("div"); row.className = "row";
+    row.innerHTML = `<div class="grow"><b></b><small></small></div><button class="mini">Use</button><button class="icon-btn" title="Forget this ASIAIR">✕</button>`;
+    row.querySelector("b").textContent = rigName(h);
+    row.querySelector("small").textContent = [rigName(h) === h ? null : h, relayFor(h) ? "relay " + relayFor(h) : null].filter(Boolean).join(" · ");
+    row.querySelector(".mini").onclick = () => { host = h; relay = relayFor(h); saveHost(); openSettings(); };
+    row.querySelector(".icon-btn").onclick = async () => { await api("/api/forget-host", {host: h}); recents = recents.filter(x => x.toLowerCase() !== h.toLowerCase()); delete relays[h.toLowerCase()]; openSettings(); };
+    box.appendChild(row);
+  }
+}
+for (const b of document.querySelectorAll("[data-settings]")) b.onclick = openSettings;
+$("#set-done").onclick = () => { $("#settings").hidden = true; route(); };
+let saveT;
+$("#set-host").addEventListener("input", () => { host = $("#set-host").value.trim(); relay = relayFor(host); $("#set-relay").value = relay; clearTimeout(saveT); saveT = setTimeout(saveHost, 600); });
+$("#set-relay").addEventListener("input", () => { relay = $("#set-relay").value.trim(); clearTimeout(saveT); saveT = setTimeout(saveHost, 600); });
+$("#set-find").onclick = async () => {
+  if (!host) return;
+  $("#set-find").disabled = true; $("#set-relay-note").textContent = "Looking for Astro Rig Monitor…";
+  const r = await api("/api/find-relay", {host});
+  $("#set-find").disabled = false;
+  if (r.relay) { relay = r.relay; $("#set-relay").value = relay; saveHost(); $("#set-relay-note").textContent = "Found Astro Rig Monitor’s relay for this ASIAIR."; }
+  else $("#set-relay-note").textContent = "No Astro Rig Monitor relay found for this ASIAIR.";
+};
+$("#set-again").onclick = () => { $("#settings").hidden = true; setupAgain = true; step = 1; route(); };
+
+for (const b of document.querySelectorAll(".pick")) b.onclick = async () => {
   const r = await api("/api/pick-key", {});
-  if (r.name) { const kn = qs("#keyname"); kn.textContent = r.name; kn.className = "keyname"; hasKey = true; updateSendState(); }
+  if (r.name) { setKeyName(r.name); if (!$("#setup").hidden) setStep(step); }
+};
+
+// ---- start
+api("/api/state").then(s => {
+  st = s;
+  host = s.host || ""; relays = s.relays || {}; names = s.names || {}; recents = s.recents || [];
+  relay = relayFor(host);
+  setKeyName(s.keyName);
+  plans = s.plans || [];
+  reading = s.read || null;
+  route();
+  if (st.setupDone && host && !relay) api("/api/find-relay", {host}).then(r => { if (r.relay && !relay) { relay = r.relay; saveHost(); if (!$("#send").hidden) showSend(); } });
 });
-
-async function readPlans() {
-  qs("#send").disabled = true; qs("#spin").style.display = "inline"; qs("#log").textContent = ""; qs("#done").style.display = "none";
-  const r = await api("/api/read", {host: qs("#host").value.trim(), relay: qs("#relay").value.trim()});
-  qs("#spin").style.display = "none";
-  const log = qs("#log");
-  log.textContent = (r.log || []).join("\n");
-  if (r.error) { const e = document.createElement("div"); e.className = "err"; e.textContent = r.error; log.appendChild(e); }
-  if (r.ok) {
-    reading.done = true;
-    const d = qs("#done");
-    d.innerHTML = r.plans
-      ? `<b>Read.</b> ${r.plans === 1 ? "The plan is" : `${r.plans} plans are`} back in the Astro Target Planner: tick the ones to import there. Nothing on the ASIAIR was changed. You can close this window now.`
-      : `<b>Read.</b> The ASIAIR at ${r.host} has no plans with targets. The planner has been told.`;
-    d.style.display = "block";
-  }
-  updateSendState();
-}
-
-qs("#send").addEventListener("click", async () => {
-  if (reading) return readPlans();
-  qs("#send").disabled = true; qs("#spin").style.display = "inline"; qs("#log").textContent = ""; qs("#done").style.display = "none";
-  const r = await api("/api/send", {host: qs("#host").value.trim(), relay: qs("#relay").value.trim(), names: ticked()});
-  qs("#spin").style.display = "none";
-  const log = qs("#log");
-  log.textContent = (r.log || []).join("\n");
-  if (r.error) { const e = document.createElement("div"); e.className = "err"; e.textContent = r.error; log.appendChild(e); }
-  if (r.ok) {
-    const d = qs("#done");
-    d.innerHTML = `<b>Sent.</b> ${r.count} plan${r.count === 1 ? "" : "s"} written to the ASIAIR at ${r.host}. Nothing is started: pick ${r.count === 1 ? "it" : "them"} from the plan list in the ASIAIR app, check, then start when ready. You can close this window now.`;
-    d.style.display = "block";
-    // refresh the recent-address list
-    api("/api/state").then(st => { const dl = qs("#recents"); dl.innerHTML = ""; for (const h of (st.recents || [])) { const o = document.createElement("option"); o.value = h; dl.appendChild(o); } });
-  }
-  updateSendState();
-});
-
-api("/api/state").then(render);
 setInterval(() => api("/api/ping", {}), 4000);
 window.addEventListener("beforeunload", () => { navigator.sendBeacon(`/api/close?t=${T}`, "{}"); });
 </script>

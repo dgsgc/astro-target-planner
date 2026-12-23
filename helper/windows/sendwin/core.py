@@ -95,6 +95,16 @@ def parse_plan_file(data: bytes, source: str = "the send file") -> list[Plan]:
     return plans
 
 
+def file_rig_name(data: bytes) -> str | None:
+    """The rig's name the planner carried in the send file (rig.name), or None."""
+    try:
+        f = json.loads(data)
+    except ValueError:
+        return None
+    name = ((f.get("rig") or {}).get("name") or "").strip()
+    return name or None
+
+
 def file_host(data: bytes) -> str | None:
     """The ASIAIR address the planner carried in the send file (rig.host), or None."""
     try:

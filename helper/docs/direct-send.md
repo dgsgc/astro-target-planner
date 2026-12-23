@@ -89,7 +89,7 @@ for sending through the ASIAIR app.
 keeps it up to date.
 
 Or download `Astro-Plan-Sender-Setup.exe` from
-[the latest Windows release](https://github.com/dgsgc/astro-target-planner/releases/tag/sender-win-v1.1.0) and run it.
+[the latest Windows release](https://github.com/dgsgc/astro-target-planner/releases/tag/sender-win-v1.2.0) and run it.
 It installs for your user only (no administrator needed). If Windows SmartScreen says it protected your PC, press
 **More info** and **Run anyway**.
 
@@ -136,15 +136,19 @@ and then, give the ASIAIR a fixed one in your router (a “DHCP reservation”).
 
    ![Chrome asking to open the Astro Plan Sender](../../docs/screenshots/send/win-open-sender-prompt.jpg)
 
-4. **Check the address and choose your key.** The Plan Sender opens in its own window with the plans ticked. Check
-   the **ASIAIR address**, and the first time press **Choose…** and pick your `asiair-key.pem` (it's remembered).
-   If Windows Firewall asks, allow it on private networks.
+4. **The first time, answer three questions, one screen each:** the **ASIAIR address** (filled in from the planner
+   when the rig has one), your **key file** (press **Choose…** and pick your `asiair-key.pem`), and
+   **Use Astro Rig Monitor?** (it looks for the monitor by itself; see
+   [Sending through Astro Rig Monitor](#sending-through-astro-rig-monitor)). It remembers them all; change them later
+   under the gear (Settings). From then on it opens straight on the plans, showing where they'll go. If Windows
+   Firewall asks, allow it on private networks.
 
-   <img src="../../docs/screenshots/send/win-sender.jpg" width="420" alt="The Windows Plan Sender with the plan, the ASIAIR address and the key file">
+   <img src="../../docs/screenshots/send/win-sender.jpg" width="420" alt="The Windows Plan Sender ready to send: where the plans go, the plans ticked, and one Send button">
 
-5. **Press Send direct to ASIAIR.** It says **Sent** in a few seconds. Close the window when you're done.
+5. **Press Send** (it says how many plans and to which rig). In a few seconds it says **Sent to** the rig. Press
+   **Done** to close the window.
 
-   <img src="../../docs/screenshots/send/win-sender-sent.jpg" width="420" alt="The Windows Plan Sender after sending: Sent, nothing started">
+   <img src="../../docs/screenshots/send/win-sender-sent.jpg" width="420" alt="The Windows Plan Sender after sending: Sent to the rig, nothing started">
 
 ## Step 5: check the plan on the ASIAIR and start it
 
@@ -169,11 +173,10 @@ away. Astro Rig Monitor (0.3.25 or later) can pass other computers' connections 
    this computer**. The Plan Sender needs the port that passes on the ASIAIR's port 4700: 14700 for the first rig,
    then 14701 and so on (`relay_app_port`; see
    [Other tools through the monitor](https://github.com/dgsgc/astro-rig-monitor/blob/main/docs/configuration.md#other-tools-through-the-monitor-optional-relay_port)).
-2. On a Mac, the Plan Sender's first-time check looks for the monitor on your home network and fills in the
+2. The Plan Sender's first-time check looks for the monitor on your home network and fills in the
    monitor's computer and this rig's port. If it isn't found, it says how to turn the relay on, with **Look again**
    and a box to type it, for example `studio.local:14700`. Later, change it under the gear (Settings) →
-   **Through Astro Rig Monitor** (with **Find**). On Windows, the Plan Sender fills in **Through monitor** (or press
-   **Find**). Each rig has its own port, and the Plan Sender remembers it for each ASIAIR address.
+   **Through Astro Rig Monitor** (with **Find**). Windows works the same way. Each rig has its own port, and the Plan Sender remembers it for each ASIAIR address.
 
 The Plan Sender tries the monitor first. If it doesn't answer, it sends straight to the ASIAIR instead, and **Show details** after
 sending says which way each plan went. Leave the relay empty on the computer that runs the monitor itself: it already counts as the connected device.

@@ -56,7 +56,7 @@ def edge() -> str:
     return ""
 
 
-def window_size(width: int = 580, height: int = 1000) -> str:
+def window_size(width: int = 500, height: int = 760) -> str:
     """The window's size, no taller than the screen's work area (small laptops are 768 high)."""
     try:
         import ctypes
