@@ -300,3 +300,17 @@ a.more-btn { display: inline-block; text-decoration: none; }
 .faq summary::after { content: "+"; color: var(--accent, var(--ok)); font-size: 22px; font-weight: 400; line-height: 1; flex: none; }
 .faq details[open] summary::after { content: "\2212"; }
 .faq details p { margin: 0 0 16px; color: var(--text2); }
+/* footer v2 (23 Dec 2026): plain link columns, small print in a bottom bar */
+footer { padding: 44px 0 40px; }
+footer .fgrid { grid-template-columns: minmax(0, 1fr) auto; gap: 28px 64px; }
+footer .fside { display: grid; grid-auto-flow: column; grid-template-rows: auto 1fr; gap: 10px 48px; align-content: start; }
+footer .fside .flabel, footer .fside > .flabel:first-child { margin: 6px 0 0; }
+footer .fside .flabel + .fbtns { margin-top: 0; }
+footer .fstack { gap: 2px; margin: 0; }
+footer a.fbtn, footer a.fbtn.gh { padding: 5px 0; border: 0; background: none; color: var(--text2); font-weight: 500; font-size: 14.5px; }
+footer a.fbtn:hover, footer a.fbtn.gh:hover { background: none; border: 0; color: var(--text); }
+footer a.fbtn.gh { color: var(--text); }
+footer .fbottom { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 18px; margin-top: 8px; }
+footer .fbottom p { margin: 0 0 6px; max-width: none; font-size: 13.5px; color: var(--muted, #8a94a3); }
+footer .fbottom p:last-child { margin-bottom: 0; }
+@media (max-width: 760px) { footer .fgrid { grid-template-columns: 1fr; } footer .fside { display: block; } footer .fside .flabel + .fbtns { margin-top: 8px; } footer .fside .fbtns + .flabel { margin-top: 20px; } footer .fstack { align-items: flex-start; } }
