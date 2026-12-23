@@ -862,8 +862,17 @@ a:hover { text-decoration-thickness: 2px; }
 main.sky { -webkit-user-select: none; user-select: none; }
 main.sky input, main.sky textarea, main.sky select { -webkit-user-select: auto; user-select: auto; }
 
-/* The app's File menu has Back Up and Restore (Mac, iPad), so the page doesn't repeat them. */
-.app-file-menu .plan-files { display: none; }
+/* The apps back up by themselves: Back up and Restore move to Settings (the gear) and, on Mac and iPad, the File menu. */
+.in-planner-app .plan-files, .in-planner-app #backup-line { display: none; }
+.app-gear { padding: 6px; min-width: 0; }
+.app-gear .btn-icon { width: 17px; height: 17px; margin: 0; }
+.dialog.confirm.settings-dialog { width: min(440px, calc(100vw - 32px)); }
+.settings-body { padding: 12px 18px 4px; }
+.settings-body h3 { margin: 0 0 6px; font-size: 13px; font-weight: 650; color: var(--muted); }
+.settings-status { display: flex; gap: 8px; align-items: flex-start; margin: 0 0 8px; font-size: 13.5px; line-height: 1.45; }
+.settings-status .backup-dot { margin-top: 6px; background: var(--ok, #4fb06d); }
+.settings-help { margin: 0 0 12px; font-size: 12.5px; color: var(--muted); line-height: 1.5; }
+.settings-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 
 /* Backup: how the plans are kept. */
 .dialog.confirm.backup-info { width: min(500px, calc(100vw - 32px)); }
@@ -926,7 +935,11 @@ html.night .suggest-open .btn-icon { color: inherit; }
 .suggest-next { font-size: 15px; min-width: 84px; }
 .suggest-skip { display: flex; align-items: center; gap: 8px; font-size: 13px; flex-wrap: wrap; }
 .suggest-skip .hint { font-size: 11.5px; }
-.suggest-results { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; overflow-y: auto; overscroll-behavior: contain; position: relative; }
+.suggest-results { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; position: relative; }
+/* After Show more, a wide pop-up keeps the size of the first four and the list scrolls. Phones just scroll the
+   pop-up: a list that can't scroll yet but stops scrolling passing on left Android swipes doing nothing. */
+.suggest-results.capped { overflow-y: auto; }
+@media (max-width: 560px) { .suggest-results.capped { max-height: none !important; overflow: visible; } }
 .suggest-results:empty { display: none; }
 .suggest-card { display: flex; gap: 12px; padding: 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--field); }
 .suggest-pic { position: relative; flex: none; width: 160px; height: 110px; }
@@ -1020,7 +1033,8 @@ html.night .suggest-open .btn-icon { color: inherit; }
 .suggest-pic-label { position: absolute; left: 4px; bottom: 4px; max-width: calc(100% - 8px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 10px; line-height: 1; padding: 3px 5px; border-radius: 4px; background: rgb(0 0 0 / 0.6); color: #ddd; text-decoration: none; display: none; }
 a.suggest-pic-label:hover { color: #fff; text-decoration: underline; }
 .suggest-pic.flippable .suggest-pic-label:not([hidden]) { display: block; }
-.suggest-flip { position: absolute; top: 50%; transform: translateY(-50%); width: 22px; height: 30px; padding: 0; border: 0; border-radius: 5px; background: rgb(0 0 0 / 0.55); color: #fff; font-size: 16px; line-height: 1; opacity: 0.75; }
-.suggest-flip:hover, .suggest-flip:focus-visible { opacity: 1; background: rgb(0 0 0 / 0.75); color: #fff; }
-.suggest-flip.prev { left: 4px; }
-.suggest-flip.next { right: 4px; }
+.suggest-flip { position: absolute; top: 50%; transform: translateY(-50%); width: 34px; height: 34px; padding: 0; border: 1px solid rgb(255 255 255 / 0.55); border-radius: 50%; background: rgb(0 0 0 / 0.65); color: #fff; font-size: 22px; font-weight: 700; line-height: 1; display: grid; place-items: center; box-shadow: 0 1px 4px rgb(0 0 0 / 0.5); }
+.suggest-flip:hover, .suggest-flip:focus-visible { background: rgb(0 0 0 / 0.85); border-color: #fff; color: #fff; }
+.suggest-flip.prev { left: 6px; }
+.suggest-flip.next { right: 6px; }
+@media (max-width: 560px) { .suggest-flip { width: 40px; height: 40px; font-size: 26px; } }

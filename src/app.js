@@ -5039,6 +5039,20 @@ function ago(ms) {
   const d = Math.floor(ms / 86400000);
   return d < 1 ? 'today' : d === 1 ? 'yesterday' : `${d} days ago`;
 }
+/** How an app keeps the plans, in a sentence (Settings). */
+function appBackupText() {
+  return appPlace === 'icloud'
+    ? 'Backing up automatically to iCloud Drive (the Astro Target Planner folder), for your other devices too.'
+    : appPlatform === 'android'
+      ? 'Backing up automatically, and to your Google account with the rest of your phone.'
+    : appPlace === 'device'
+      ? 'Backing up automatically on this device. Turn on iCloud Drive for this app to use your plans on your other devices.'
+      : 'Your rigs and targets are backed up automatically.';
+}
+function openAppSettings() {
+  $('#settings-backup-text').textContent = appBackupText();
+  $('#settings-dialog').showModal();
+}
 function renderBackup() {
   const line = $('#backup-line');
   if (!line || inApp) return;
@@ -5049,13 +5063,7 @@ function renderBackup() {
   const btn = $('#auto-backup');
   btn.hidden = !autoBackupSupported() || inPlannerApp;
   if (inPlannerApp) {
-    $('#backup-text').textContent = appPlace === 'icloud'
-      ? 'Backing up automatically to iCloud Drive (the Astro Target Planner folder), for your other devices too.'
-      : appPlatform === 'android'
-        ? 'Backing up automatically, and to your Google account with the rest of your phone. Use Back up to a file to move your plans to another device.'
-      : appPlace === 'device'
-        ? 'Backing up automatically on this device. Turn on iCloud Drive for this app to use your plans on your other devices.'
-        : 'Your rigs and targets are backed up automatically.';
+    $('#backup-text').textContent = appBackupText();
   } else if (auto === 'ok') {
     $('#backup-text').textContent = `Backing up automatically to ${autoInfo.name}.`;
     btn.textContent = 'Stop';
@@ -5232,6 +5240,10 @@ async function setupPlannerApp() {
     return '';
   };
   document.documentElement.classList.add('in-planner-app');
+  $('#app-settings').hidden = false;
+  $('#app-settings').addEventListener('click', openAppSettings);
+  $('#settings-backup').addEventListener('click', () => { $('#settings-dialog').close(); backupWithInfo(); });
+  $('#settings-restore').addEventListener('click', () => { $('#settings-dialog').close(); $('#import-plan').click(); });
   for (const n of document.querySelectorAll('[data-planner-app]')) n.textContent = n.dataset.plannerApp;
   renderBackup();
   await checkAppCloud();
@@ -5745,9 +5757,9 @@ function tourSteps() {
       text: '<p>Sky surveys, object outlines, the Moon and planets, your horizon, and <b>Your images</b>: add your own pictures and they sit on the sky in place, solved for you if needed.</p>' },
     { target: () => ($('#open-send')?.hidden === false ? $('#open-send') : $('#target-list')?.closest('.card')), title: 'When, how long, and send',
       text: '<p>Each target has a When chart for the night, exposure lines with filters, nights to finish and the best months.</p><p>When it’s ready, <b>Send these targets to your rig</b>, or <b>Send later</b> if the rig is off.</p>' },
-    document.documentElement.classList.contains('app-file-menu')
-      ? { target: '.brand', title: 'Your plans stay with you',
-        text: `<p>Rigs and targets are saved by the app, ${appPlace === 'icloud' ? 'in iCloud Drive for your other Apple devices too' : 'on this device'}, with no account. <b>File → Back Up to a File</b> keeps a copy of your own.</p><p><b>Night</b> turns the page red at the scope, and <b>Tour</b> shows this again.</p>` }
+    inPlannerApp
+      ? { target: '#app-settings', title: 'Your plans stay with you',
+        text: `<p>Rigs and targets are saved by the app, ${appPlace === 'icloud' ? 'in iCloud Drive for your other Apple devices too' : appPlatform === 'android' ? 'with your Google account backup too' : 'on this device'}, with no account. To keep a copy of your own, use <b>Back up to a file</b> in Settings (the gear)${document.documentElement.classList.contains('app-file-menu') ? ' or the File menu' : ''}.</p><p><b>Night</b> turns the page red at the scope, and <b>Tour</b> shows this again.</p>` }
       : { target: '#export-plan', title: 'Your plans stay with you',
       text: '<p>Rigs and targets are kept in this browser, with no account. Press <b>Back up to a file</b> now and then to keep them safe, or to move them to another device.</p><p><b>Night</b> turns the page red at the scope, and <b>Tour</b> shows this again.</p>' },
   ];
