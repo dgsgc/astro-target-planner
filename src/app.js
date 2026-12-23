@@ -892,7 +892,7 @@ const FOLDS = {
     current: () => { const r = activeRig(); return r ? [el('span', { class: 'dot', style: `background:${r.color}` }), r.name] : []; },
   },
   images: {
-    card: '#images-card', key: 'imagesFolded', also: ['#images-head-tools'],
+    card: '#images-card', key: 'imagesFolded', also: [],
     current: () => [$('#image-summary')?.dataset.count || ''],
   },
   targets: {

@@ -95,20 +95,12 @@
       <section class="card" id="images-card">
         <div class="card-head">
           <h2><button type="button" class="fold" data-fold="images" aria-expanded="true" aria-controls="images-body" title="Show or hide your images"><span class="caret" aria-hidden="true"></span>Your images<span class="current" data-fold-current="images"></span></button></h2>
-          <div class="tools" id="images-head-tools">
-            <div class="menu-wrap">
-              <button type="button" class="ghost small menu-btn" aria-haspopup="menu" aria-expanded="false" title="Add a folder, and manage your pictures" aria-label="More: add a folder and manage pictures">⋯</button>
-              <div class="menu-pop" role="menu" hidden>
-                <button type="button" id="image-folder" class="menu-item" role="menuitem" title="A folder of finished pictures (JPEG, PNG), on this computer or a shared drive. Each is plate-solved once; your other devices use the same solutions.">Add a folder…</button>
-                <button type="button" id="image-manage" class="menu-item" role="menuitem" title="Your pictures (show, fade, go to, remove) and how they’re plate-solved">Manage…</button>
-              </div>
-            </div>
-          </div>
         </div>
         <div id="images-body" class="fold-body">
         <div class="my-images">
           <div class="image-add-row"><button type="button" id="image-add" class="add-row" title="FITS, XISF, JPEG or PNG pictures; each is plate-solved and laid on the sky">+ Add your images</button>
             <input type="file" id="image-file" accept=".fit,.fits,.fts,.xisf,.jpg,.jpeg,.png,.webp,.wcs" multiple hidden></div>
+          <div class="image-tools"><button type="button" id="image-folder" class="ghost small" title="A folder of finished pictures (JPEG, PNG), on this computer or a shared drive. Each is plate-solved once; your other devices use the same solutions.">Add a folder…</button><button type="button" id="image-manage" class="ghost small" title="Your pictures (show, fade, go to, remove) and how they’re plate-solved">Manage…</button></div>
           <p id="image-summary" class="hint"></p>
           <p id="image-msg" class="hint image-msg" role="status" hidden></p>
           <div id="folder-note" class="hint folder-note" role="status" hidden></div>
