@@ -9,7 +9,7 @@ import { LAYERS, skyLayers, upgradeLayers, catalogueFacts } from './layers.js';
 import { moonOnSky, planetPosition, magText, keepAway } from './planets.js';
 import { nearestZone, validZone, siteNoon, zoneLabel, zoneParts, zonedTime, utcText } from './zone.js';
 import { typeText, sizeText, distanceText, otherNames, wikiTitles, infoLinks, simbadLookup, sdssLookup, wikiPage } from './info.js';
-import { nightSamples, nightSummary, darkness, moonIllumination, moonWaxing, moonPosition, crossings, altAz, hourAngle, floorAt, raDecAt, toJ2000, fromJ2000 } from './sky.js';
+import { nightSamples, nightSummary, darkness, sunPosition, moonIllumination, moonWaxing, moonPosition, crossings, altAz, hourAngle, floorAt, raDecAt, toJ2000, fromJ2000 } from './sky.js';
 import { parseHorizon, stellariumOptions, horizonRange } from './horizon.js';
 import { canTrace, openTrace } from './traceview.js';
 import { canPoint, askSensors, followPhone, lineUpCorrection, corrected } from './pointview.js';
@@ -24,6 +24,8 @@ import { encodeHand } from './handoff.js';
 import { setupMyImages, attachSky, restackImages, skyMoved, isPictureLayer, showPictures, placePictures, namesFromPicture, solvedPictures, onPicturesChanged, addPictureFolder, showPictureNames, pictureSolutions, foldersChanged, readKeptFolders, appFolderSupport } from './myimages.js';
 import { mergeFolders } from './folders.js';
 import { setupSuggest, openSuggest } from './suggestview.js';
+import { isMulti, inUse, listIdOf, targetsIn, listById, tidyLists } from './lists.js';
+import { setupLists, openLists } from './listsview.js';
 import {
   CAMERAS, TELESCOPES, REDUCERS, GUIDE_SCOPES, GUIDE_CAMERAS,
   allCameras, allTelescopes, cameraNamed, telescopeNamed, reducerNamed, guideScopeNamed, guideScale, currentCameraName,
@@ -92,6 +94,7 @@ function upgrade(s) {
   // Targets saved before saving locked them: lock them once, as saved ones.
   if (!s.lockOnSave) { for (const t of s.targets) t.locked = true; s.lockOnSave = true; }
   s.layers = upgradeLayers(s.layers || {});
+  tidyLists(s);
   s.version = 2;
   return s;
 }
@@ -134,6 +137,7 @@ function loadState() {
 const firstVisit = (() => { try { return !localStorage.getItem(STORE_KEY); } catch { return false; } })();
 let state = loadState();
 function save() {
+  tidyLists(state);
   try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch { /* fine: nothing kept */ }
   autoBackupSoon();
   appBackupSoon();
@@ -141,6 +145,9 @@ function save() {
 
 const rigById = (id) => state.rigs.find((r) => r.id === id);
 const selected = () => state.targets.find((t) => t.id === state.selectedId) || null;
+// The targets of the list in use (all of them while there's only one list).
+const listTargets = () => state.targets.filter((t) => inUse(state, t));
+const listInUse = () => listById(state, state.listId);
 
 // ---- dom helpers ---------------------------------------------------------
 const $ = (sel) => document.querySelector(sel);
@@ -664,6 +671,7 @@ function draw() {
   dimPanels = null;
   const panes = [];
   for (const t of state.targets) {
+    if (!inUse(state, t) && t.id !== sel?.id) continue;
     const rig = rigById(t.rigId);
     if (!rig) continue;
     const isSel = sel && t.id === sel.id;
@@ -2030,8 +2038,15 @@ function renderTargets() {
   if ($('#targets-card')) showFold('targets');
   const list = $('#target-list');
   list.replaceChildren();
-  $('#open-send').hidden = !state.targets.length;
-  if ($('#send-dialog').open) { if (state.targets.length) renderSend(); else $('#send-dialog').close(); }
+  const multi = isMulti(state);
+  const inList = listTargets();
+  $('#open-send').hidden = !inList.length;
+  $('#open-send-label').textContent = multi ? `Send ${listInUse().name} to your rig` : 'Send these targets to your rig';
+  $('#menu-lists').textContent = multi ? 'Manage lists…' : 'New list…';
+  if ($('#send-dialog').open) { if (inList.length) renderSend(); else $('#send-dialog').close(); }
+  list.hidden = multi;
+  renderListRows(multi);
+  if (multi) { $('#target-tools').hidden = true; return; }
   if (!state.targets.length) list.append(el('li', { class: 'empty' }, isPhone()
     ? 'No targets yet. Find an object above to see your rig\u2019s frame on it.'
     : 'No targets yet. Find an object above, or move the sky and press Add this target.'));
@@ -2068,7 +2083,7 @@ function renderTargets() {
 const TARGET_SORTS = ['added', 'name', 'fav', 'transit', 'alt'];
 const timeSorted = () => ['transit', 'alt'].includes(state.targetSort);
 function sortedTargets(how) {
-  const items = state.targets.map((t, i) => ({ t, i, info: '' }));
+  const items = listTargets().map((t, i) => ({ t, i, info: '' }));
   const byAdded = (a, b) => a.i - b.i;
   if (how === 'name') return { list: items.sort((a, b) => a.t.name.localeCompare(b.t.name, undefined, { numeric: true, sensitivity: 'base' }) || byAdded(a, b)), when: '' };
   if (how === 'fav') return { list: items.sort((a, b) => (b.t.fav ? 1 : 0) - (a.t.fav ? 1 : 0) || byAdded(a, b)), when: '' };
@@ -2102,6 +2117,55 @@ function setupTargetSort() {
     save();
     renderTargets();
   });
+}
+
+// ---- target lists in the sidebar ----------------------------------------
+// Two or more lists: the sidebar shows just the lists. The circle picks the
+// list in use (on the sky, sent, added to); Open manages it in the pop-up.
+function useList(id) {
+  if (!listById(state, id)) return;
+  state.listId = id;
+  const t = selected();
+  if (t && !inUse(state, t)) { state.selectedId = null; editorOpen = false; }
+  changed();
+}
+function upTonight(list) {
+  const now = skyNow();
+  let up = 0, known = 0;
+  for (const t of list) {
+    const rig = rigById(t.rigId);
+    if (!hasSite(rig)) continue;
+    known++;
+    // Up in the dark tonight: above the rig's lowest altitude at some point between dusk and dawn.
+    const minAlt = Number.isFinite(rig.minAlt) ? rig.minAlt : DEFAULT_MIN_ALT;
+    const noon = siteNoon(now, rigZone(rig)).getTime();
+    for (let h = 4; h <= 20; h += 0.5) {
+      const at = new Date(noon + h * 3600000);
+      const sun = sunPosition(at);
+      if (altAz(sun.ra, sun.dec, rig.lat, rig.lon, at).alt > -12) continue;
+      if (altAz(t.ra, t.dec, rig.lat, rig.lon, at).alt >= minAlt) { up++; break; }
+    }
+  }
+  return known ? up : null;
+}
+function renderListRows(multi) {
+  const box = $('#list-rows');
+  box.hidden = !multi;
+  if (!multi) { box.replaceChildren(); return; }
+  box.replaceChildren(...state.lists.map((l) => {
+    const mine = targetsIn(state, l.id);
+    const up = upTonight(mine);
+    const on = l.id === state.listId;
+    const pickIt = el('button', {
+      type: 'button', class: 'list-pick', role: 'radio', 'aria-checked': String(on),
+      title: on ? 'The list in use: shown on the sky and sent to your rigs' : `Use ${l.name}: show it on the sky and send it`,
+      onclick: () => useList(l.id),
+    }, el('span', { class: 'radio', 'aria-hidden': 'true' }),
+    el('span', { class: 'name' }, el('b', {}, l.name),
+      el('span', { class: 'meta' }, `${mine.length} target${mine.length === 1 ? '' : 's'}${up != null && mine.length ? ` · ${up} up tonight` : ''}`)));
+    return el('div', { class: `list-row${on ? ' on' : ''}` }, pickIt,
+      el('button', { type: 'button', class: 'ghost small list-open', title: `Open ${l.name}: its targets, move, copy, rename`, onclick: () => openLists(l.id) }, 'Open ›'));
+  }));
 }
 
 let editorFor = null; // id the editor's fields were last filled from
@@ -2650,8 +2714,8 @@ async function resolveName(name) {
 // rig's controller takes.
 let sendRigId = null;
 const sendChecked = new Set();
-const rigsWithTargets = () => state.rigs.filter((r) => state.targets.some((t) => t.rigId === r.id));
-const sendTargets = () => state.targets.filter((t) => t.rigId === sendRigId && sendChecked.has(t.id));
+const rigsWithTargets = () => state.rigs.filter((r) => listTargets().some((t) => t.rigId === r.id));
+const sendTargets = () => listTargets().filter((t) => t.rigId === sendRigId && sendChecked.has(t.id));
 
 // Platform-aware wording for the one-click ASIAIR route (web only; the Mac app
 // uses the data-app text set in setupAppWording). Mac drives the ASIAIR app;
@@ -2687,16 +2751,16 @@ function renderSend() {
   if (!rigs.some((r) => r.id === sendRigId)) {
     sendRigId = rigs[0]?.id ?? null;
     sendChecked.clear();
-    for (const t of state.targets) if (t.rigId === sendRigId) sendChecked.add(t.id);
+    for (const t of listTargets()) if (t.rigId === sendRigId) sendChecked.add(t.id);
   }
   const rig = rigById(sendRigId);
   if (!rig) return;
   const n = (k, w) => `${k} ${w}${k === 1 ? '' : 's'}`;
   const pick = $('#send-rig-pick');
-  pick.replaceChildren(...rigs.map((r) => el('option', { value: r.id }, `${r.name} (${n(state.targets.filter((t) => t.rigId === r.id).length, 'target')})`)));
+  pick.replaceChildren(...rigs.map((r) => el('option', { value: r.id }, `${r.name} (${n(listTargets().filter((t) => t.rigId === r.id).length, 'target')})`)));
   pick.value = sendRigId;
   pick.disabled = rigs.length === 1;
-  const mine = state.targets.filter((t) => t.rigId === sendRigId);
+  const mine = listTargets().filter((t) => t.rigId === sendRigId);
   for (const id of [...sendChecked]) if (!mine.some((t) => t.id === id)) sendChecked.delete(id);
   $('#send-targets').replaceChildren(...mine.map((t) => {
     const box = el('input', { type: 'checkbox', value: t.id });
@@ -3510,12 +3574,13 @@ function clearSendStatus() {
 
 /** Opens the Send window: for one target, or (no id) all targets of the rig in use. */
 function openSend(id) {
-  if (!state.targets.length) return;
+  if (!listTargets().length) return;
   const t = id && state.targets.find((x) => x.id === id);
+  if (t && !inUse(state, t)) state.listId = listIdOf(state, t);
   const rigs = rigsWithTargets();
   sendRigId = t ? t.rigId : (rigs.find((r) => r.id === activeRig()?.id) ?? rigs[0]).id;
   sendChecked.clear();
-  for (const x of state.targets) if (t ? x.id === t.id : x.rigId === sendRigId) sendChecked.add(x.id);
+  for (const x of listTargets()) if (t ? x.id === t.id : x.rigId === sendRigId) sendChecked.add(x.id);
   clearSendStatus();
   bridgeState = { rigId: null, ok: false, status: null };
   renderSend();
@@ -3591,13 +3656,13 @@ function setupSend() {
   $('#send-rig-pick').addEventListener('change', (e) => {
     sendRigId = e.target.value;
     sendChecked.clear();
-    for (const t of state.targets) if (t.rigId === sendRigId) sendChecked.add(t.id);
+    for (const t of listTargets()) if (t.rigId === sendRigId) sendChecked.add(t.id);
     clearSendStatus();
     renderSend();
   });
   $('#send-all').addEventListener('change', (e) => {
     sendChecked.clear();
-    if (e.target.checked) for (const t of state.targets) if (t.rigId === sendRigId) sendChecked.add(t.id);
+    if (e.target.checked) for (const t of listTargets()) if (t.rigId === sendRigId) sendChecked.add(t.id);
     renderSend();
   });
 }
@@ -5576,6 +5641,45 @@ setupSuggest({
     if (isPhone()) $('#found').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   },
 });
+setupLists({
+  state: () => state,
+  uid,
+  save,
+  changed,
+  useList,
+  confirm: askUser,
+  colour: (t) => rigById(t.rigId)?.color ?? '#888',
+  meta: (t) => { const rig = rigById(t.rigId); return `${t.cols * t.rows > 1 ? `${t.cols}×${t.rows}` : 'single'} · ${rig?.name ?? 'no rig'}${progressMeta(t, rig)}`; },
+  showTarget: (t) => {
+    if (!inUse(state, t)) state.listId = listIdOf(state, t);
+    found = null;
+    state.selectedId = t.id;
+    editorOpen = true;
+    changed();
+    frameTarget(t);
+  },
+  removeTargets: (ids) => {
+    state.targets = state.targets.filter((t) => !ids.includes(t.id));
+    if (ids.includes(state.selectedId)) { state.selectedId = null; editorOpen = false; }
+    save();
+  },
+  openImport: () => $('#open-import').click(),
+});
+// The ⋯ menu by the Targets heading: Import, and New list / Manage lists.
+{
+  const btn = $('#target-menu-btn');
+  const menu = $('#target-menu');
+  const shut = () => { menu.hidden = true; btn.setAttribute('aria-expanded', 'false'); };
+  btn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    menu.hidden = !menu.hidden;
+    btn.setAttribute('aria-expanded', String(!menu.hidden));
+  });
+  menu.addEventListener('click', shut);
+  document.addEventListener('click', (e) => { if (!menu.hidden && !menu.contains(e.target)) shut(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !menu.hidden) shut(); });
+  $('#menu-lists').addEventListener('click', () => openLists());
+}
 $('#open-suggest').addEventListener('click', () => {
   // The rig in use is the one the questions start with.
   openSuggest();

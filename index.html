@@ -127,7 +127,13 @@
           <h2><button type="button" class="fold" data-fold="targets" aria-expanded="true" aria-controls="targets-body" title="Show or hide the targets"><span class="caret" aria-hidden="true"></span>Targets<span class="current" data-fold-current="targets"></span></button></h2>
           <div class="tools" id="target-head-tools">
             <button id="add-here" class="small ghost" title="Add the frame in the middle of the sky view as a new target">Add this target</button>
-            <button id="open-import" type="button" class="ghost small import-open" title="Import targets from N.I.N.A.’s Target Scheduler or an ASIAIR’s plans, or rebuild a mosaic from one picture per panel"><svg class="btn-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v8M4.5 6.5 8 10l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M2.5 10.5v2a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1v-2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Import</button>
+            <div class="menu-wrap">
+              <button id="target-menu-btn" type="button" class="ghost small" aria-haspopup="menu" aria-expanded="false" aria-controls="target-menu" title="Import, and target lists" aria-label="More: import and target lists">⋯</button>
+              <div id="target-menu" class="menu-pop" role="menu" hidden>
+                <button id="open-import" type="button" class="menu-item import-open" role="menuitem" title="Import targets from N.I.N.A.’s Target Scheduler or an ASIAIR’s plans, or rebuild a mosaic from one picture per panel"><svg class="btn-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v8M4.5 6.5 8 10l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M2.5 10.5v2a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1v-2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Import</button>
+                <button id="menu-lists" type="button" class="menu-item" role="menuitem" title="Keep targets in separate lists, such as Moon up and Moon down">New list…</button>
+              </div>
+            </div>
           </div>
         </div>
         <div id="targets-body" class="fold-body">
@@ -176,7 +182,8 @@
           <span class="hint" id="target-sort-note"></span>
         </div>
         <ul id="target-list" class="list"></ul>
-        <button id="open-send" class="send-all" type="button" title="Pick a target, then send it or all targets for its rig" hidden><svg class="btn-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8h9M8 4.5 11.5 8 8 11.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M13.5 3v10" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>Send these targets to your rig</button>
+        <div id="list-rows" class="list-rows" role="radiogroup" aria-label="Target lists" hidden></div>
+        <button id="open-send" class="send-all" type="button" title="Pick a target, then send it or all targets for its rig" hidden><svg class="btn-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8h9M8 4.5 11.5 8 8 11.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M13.5 3v10" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span id="open-send-label">Send these targets to your rig</span></button>
         <section id="later-card" class="later" hidden aria-labelledby="later-title">
           <h3 id="later-title">Waiting to send</h3>
           <p class="hint">Press Send now when the rig is powered up and online.</p>
