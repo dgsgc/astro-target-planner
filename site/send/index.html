@@ -89,7 +89,7 @@ if ($t -match '(?s)-----BEGIN [A-Z ]*PRIVATE KEY-----.*?-----END [A-Z ]*PRIVATE 
         <div data-for="asiair:win"><h4 class="oslabel">On Windows</h4>
             <p>Get the Plan Sender from the Microsoft Store. It's signed by Microsoft, so Windows doesn't warn about it, and it updates itself.</p>
             <p><a class="store" data-store="microsoft-sender" href="https://apps.microsoft.com/detail/9N6F9ZGMDSDR"><img src="../img/microsoft-store-badge.svg" width="176" height="48" alt="Get the Astro Plan Sender from Microsoft"></a></p>
-            <p class="small">Or <a data-asset="sender-win" href="https://github.com/dgsgc/astro-target-planner/releases/download/sender-win-v1.1.0/Astro-Plan-Sender-Setup.exe">download the installer</a> from GitHub and run it. It installs for your user only, so no administrator is needed. If SmartScreen says it protected your PC, press <b>More info</b> and <b>Run anyway</b>. Had the older ASIAIR Plan Sender? Just run the new installer over it.</p>
+            <p class="small">Or <a data-asset="sender-win" href="https://github.com/dgsgc/astro-target-planner/releases/download/sender-win-v1.2.0/Astro-Plan-Sender-Setup.exe">download the installer</a> from GitHub and run it. It installs for your user only, so no administrator is needed. If SmartScreen says it protected your PC, press <b>More info</b> and <b>Run anyway</b>. Had the older ASIAIR Plan Sender? Just run the new installer over it.</p>
             <p class="small">The window runs in Microsoft Edge's app mode, which every Windows 10 and 11 PC has. It talks only to your ASIAIR, never to the internet.</p>
           </div>
       </li>
@@ -117,16 +117,17 @@ if ($t -match '(?s)-----BEGIN [A-Z ]*PRIVATE KEY-----.*?-----END [A-Z ]*PRIVATE 
             <div class="pair"><div>
               <p><b>Let the browser open the Plan Sender.</b> The first time it asks; tick “Always allow” if you'd rather not be asked again.</p>
             </div><a class="shot zoom" href="../img/send/win-open-sender-prompt.jpg"><img src="../img/send/win-open-sender-prompt.jpg" width="600" height="270" loading="lazy" alt="Chrome asking to open Astro Plan Sender"></a></div>
+            <p><b>The first time, the Plan Sender asks three things,</b> one screen each: the ASIAIR's address (filled in from the planner), your key file (<b>Choose…</b>, and it's remembered), and <b>Use Astro Rig Monitor?</b> If Windows Firewall asks, allow it on private networks.</p>
             <div class="pair narrow"><div>
-              <p><b>Check the address and choose your key.</b> The Plan Sender opens with the plans ticked. Check the <b>ASIAIR address</b>, and the first time press <b>Choose…</b> and pick your <code>asiair-key.pem</code> (it's remembered). If Windows Firewall asks, allow it on private networks. Press <b>Send direct to ASIAIR</b>.</p>
-            </div><a class="shot zoom" href="../img/send/win-sender.jpg"><img src="../img/send/win-sender.jpg" width="566" height="853" loading="lazy" alt="Astro Plan Sender for Windows with the plan, the ASIAIR address, Through monitor and the key file"></a></div>
+              <p><b>After that it's one screen:</b> <b>Send to</b> (the rig and how it sends, with <b>Change</b>), the plans, and one button, <b>Send 2 plans to My ASIAIR</b> for example.</p>
+            </div><a class="shot zoom" href="../img/send/win-sender.jpg"><img src="../img/send/win-sender.jpg" width="600" height="767" loading="lazy" alt="Astro Plan Sender for Windows, ready to send: Send to My ASIAIR, two plans ticked and one Send button"></a></div>
             <div class="pair narrow"><div>
-              <p><b>It says Sent in a few seconds.</b> Close the window when you're done.</p>
-            </div><a class="shot zoom" href="../img/send/win-sender-sent.jpg"><img src="../img/send/win-sender-sent.jpg" width="566" height="853" loading="lazy" alt="Astro Plan Sender for Windows after sending: Sent, the plan created and not started"></a></div>
+              <p><b>In a few seconds it says Sent to My ASIAIR;</b> <b>Show details</b> has the log. The plans are in the ASIAIR's plan list, not started. Press <b>Done</b>.</p>
+            </div><a class="shot zoom" href="../img/send/win-sender-sent.jpg"><img src="../img/send/win-sender-sent.jpg" width="600" height="767" loading="lazy" alt="Astro Plan Sender for Windows after sending: Sent to My ASIAIR, 2 of 2 plans written, nothing started"></a></div>
           </div>
         <details class="fold" id="through-monitor"><summary>Use Astro Rig Monitor?</summary>
           <p>An ASIAIR lets in only two devices, so with the ASIAIR app and the monitor connected, another computer is turned away. Turn on the monitor's relay (its setup page, the rig's <b>More → Let other tools reach this ASIAIR through this computer</b>). The Plan Sender then goes through the monitor first, and to the ASIAIR directly if the monitor doesn't answer.</p>
-          <p><span data-for="asiair:mac">On a Mac it's the last question of the first-time check, and later under the gear button: it finds the relay by itself on your home network, with <b>Look again</b> and a box to type it in.</span> <span data-for="asiair:win">On Windows the Plan Sender finds it by itself and fills in <b>Through monitor</b> (or press <b>Find</b>, or type the monitor's computer and the rig's relay port, 14700 for the first rig).</span></p>
+          <p>It's the last question of the first-time check, and later under the gear button: the Plan Sender finds the relay by itself on your home network, or you type the monitor's computer and the rig's relay port (14700 for the first rig).</p>
         </details>
       </li>
 
