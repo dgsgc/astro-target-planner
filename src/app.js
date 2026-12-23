@@ -888,7 +888,7 @@ function renderRigs() {
 // rig in use or the sky survey. Remembered with the plan.
 const FOLDS = {
   rigs: {
-    card: '#rigs-card', key: 'rigsFolded', also: ['#add-rig'],
+    card: '#rigs-card', key: 'rigsFolded', also: [],
     current: () => { const r = activeRig(); return r ? [el('span', { class: 'dot', style: `background:${r.color}` }), r.name] : []; },
   },
   images: {

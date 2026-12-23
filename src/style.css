@@ -991,3 +991,7 @@ html.night .suggest-open { background: #7a1a10; animation: none; text-shadow: no
   .lists-new { margin-top: 0; flex: none; }
   .lists-main-head { flex-wrap: wrap; }
 }
+
+/* "+ Add a rig": a dashed row at the end of the rig list, where the new rig appears. */
+.add-row { display: block; width: 100%; margin-top: 6px; padding: 8px 10px; border: 1px dashed var(--line); border-radius: 8px; background: transparent; color: var(--accent); font-size: 13px; text-align: center; }
+.add-row:hover, .add-row:focus-visible { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 8%, transparent); color: var(--accent); }
