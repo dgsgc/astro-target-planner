@@ -3,7 +3,7 @@
 // button to show it on the sky. The picking itself is in suggest.js; the list
 // (data/suggest.json) is only loaded when the pop-up first opens.
 
-import { readTargets, darkSamples, rankTargets, spreadPicks, kindText, glowText } from './suggest.js';
+import { readTargets, darkSamples, rankTargets, spreadPicks, kindText, glowText, skyGuess } from './suggest.js';
 
 const STORE = 'astro-mosaic-planner.suggest';
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -61,9 +61,25 @@ function keep() { localStorage.setItem(STORE, JSON.stringify(answers)); }
 const loadData = () => (data ??= fetch(new URL('../data/suggest.json', import.meta.url)).then((r) => (r.ok ? r.json() : null))
   .then((d) => readTargets(d)).catch(() => null));
 
+// The Your sky answer, guessed from a night-lights map for a rig with a site
+// and no answer of its own yet. The small map file loads only then.
+let glow = null;
+const guessed = {};
+const loadGlow = () => (glow ??= fetch(new URL('../data/skyglow.json', import.meta.url)).then((r) => (r.ok ? r.json() : null)).catch(() => null));
+const hasOwnSky = (rig) => answers.sky?.[rig?.id] != null;
+function primeGuess(rig) {
+  const site = rig && hooks.site(rig);
+  if (!site || hasOwnSky(rig) || rig.id in guessed) return;
+  guessed[rig.id] = null;
+  loadGlow().then((g) => {
+    guessed[rig.id] = skyGuess(g, site.lat, site.lon);
+    if (guessed[rig.id] && currentRig() === rig && QUESTIONS[step - 1]?.perRig) renderStep();
+  });
+}
+
 /** The answer to a question, for this rig where it's per rig, with defaults from the rig. */
 function answer(q, rig) {
-  if (q.perRig) return answers.sky?.[rig?.id] ?? '3';
+  if (q.perRig) return answers.sky?.[rig?.id] ?? guessed[rig?.id] ?? '3';
   if (q.key === 'filters') return answers.filters ?? (hooks.rigFilters(rig) || 'rgb');
   if (q.key === 'kinds') return answers.kinds ?? [];
   return answers[q.key] ?? { time: 'few', size: 'small', familiar: 'mix' }[q.key];
@@ -150,6 +166,7 @@ function go(to) {
 function renderStep() {
   const rig = currentRig();
   const site = rig && hooks.site(rig);
+  primeGuess(rig);
   bits.progress.replaceChildren(...Array.from({ length: LAST }, (_, i) => el('span', { class: i <= step ? 'on' : '' })));
   bits.back.disabled = step === 0;
   bits.back.style.visibility = step === 0 ? 'hidden' : '';
@@ -202,7 +219,9 @@ function renderStep() {
   bits.page.replaceChildren(...[
     el('h3', {}, q.label),
     q.hint ? el('p', { class: 'hint' }, `${q.hint}, then ›`) : null,
-    q.perRig ? el('p', { class: 'hint' }, `Kept for ${rig?.name || 'this rig'}’s site.`) : null,
+    q.perRig ? el('p', { class: 'hint' }, !hasOwnSky(rig) && guessed[rig?.id]
+      ? `A guess for ${rig?.name || 'this rig'}’s site from NASA’s night-lights map. Pick another if your sky is different; it’s kept for this rig.`
+      : `Kept for ${rig?.name || 'this rig'}’s site.`) : null,
     list,
   ].filter(Boolean));
   list.querySelector('.on')?.focus({ preventScroll: true });

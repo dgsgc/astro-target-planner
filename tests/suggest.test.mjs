@@ -108,3 +108,17 @@ test('ranking the whole list is quick', () => {
   const ms = performance.now() - t0;
   assert.ok(ms < 800, `${ms.toFixed(0)} ms`);
 });
+
+test('the guessed sky: cities, countryside and dark sites', async () => {
+  const { skyGuess } = await import('../src/suggest.js');
+  const glow = JSON.parse(readFileSync(new URL('../data/skyglow.json', import.meta.url)));
+  assert.equal(skyGuess(glow, 51.51, -0.13), '1');     // central London: city
+  assert.equal(skyGuess(glow, 40.75, -73.99), '1');    // New York: city
+  assert.equal(skyGuess(glow, 51.45, -0.97), '2');     // Reading: suburban
+  assert.equal(skyGuess(glow, 51.85, -1.75), '3');     // Cotswolds: rural
+  assert.equal(skyGuess(glow, 55.2, -2.5), '4');       // Kielder: dark
+  assert.equal(skyGuess(glow, -32.74, 19.56), '4');    // Kagga Kamma: dark
+  assert.equal(skyGuess(glow, -24.6, -70.4), '4');     // Atacama: dark
+  assert.equal(skyGuess(glow, 0, 179.99), '4');        // the date line, open sea
+  assert.equal(skyGuess(null, 51, 0), null);
+});

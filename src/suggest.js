@@ -261,3 +261,24 @@ export function glowText(t, filters) {
   return cap(parts.join(', '));
 }
 const cap = (s) => (s ? s[0].toUpperCase() + s.slice(1) : s);
+
+/**
+ * The guessed sky (the Your sky answer: '1' city … '4' dark site) at a place,
+ * from data/skyglow.json (rough, from NASA's night-lights map), or null.
+ */
+export function skyGuess(glow, lat, lon) {
+  if (!glow?.rows || !Number.isFinite(lat) || !Number.isFinite(lon)) return null;
+  const step = glow.step || 0.1;
+  const r = Math.min(glow.rows.length - 1, Math.max(0, Math.floor((90 - lat) / step)));
+  const col = Math.floor((((lon + 180) % 360 + 360) % 360) / step);
+  const row = glow.rows[r];
+  let cls = 0;
+  if (row) {
+    let at = 0;
+    for (const [, v, n] of row.matchAll(/([A-D])([0-9a-z]+)/g)) {
+      at += parseInt(n, 36);
+      if (col < at) { cls = 'ABCD'.indexOf(v); break; }
+    }
+  }
+  return String(4 - cls);
+}
