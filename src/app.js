@@ -466,6 +466,7 @@ async function initSky() {
     showFrame: false,
     showCooLocation: false,
   });
+  applySkyLook();
   // Aladin changes the survey's brightness and contrast while the right mouse
   // button is dragged, with no way back in the planner, so the right button is
   // kept from reaching it (the planner uses it for nothing).
@@ -545,6 +546,9 @@ function viewMoved(ra, dec) {
 // framing. Mouse drags are taken over here and move the sky DRAG_SPEEDS
 // times as far. Touch (pinch and drag on a tablet) is left to Aladin.
 const DRAG_SPEEDS = [1, 1.5, 2];
+function applySkyLook() {
+  aladin?.setProjection?.(state.skyLook === 'dome' ? 'STG' : 'SIN');
+}
 const dragSpeed = () => (DRAG_SPEEDS.includes(state.dragSpeed) ? state.dragSpeed : 1.5);
 function setupFastDrag(box) {
   let last = null;
@@ -5274,6 +5278,15 @@ function setupPlanFiles() {
   setupTargetSort();
   // Rigs' time zones are guessed from their sites once the zone list is in.
   loadZones().then(() => { solarKey = ''; renderEditor(); updateSolar(); });
+  // Globe (orthographic, Aladin's own) or dome (stereographic, as Stellarium
+  // draws the sky). Both are the right way round; only wide views differ.
+  const look = $('#sky-look');
+  look.value = state.skyLook === 'dome' ? 'dome' : 'globe';
+  look.addEventListener('change', () => {
+    state.skyLook = look.value;
+    applySkyLook();
+    save();
+  });
   const speed = $('#drag-speed');
   speed.value = String(dragSpeed());
   speed.addEventListener('change', () => {
