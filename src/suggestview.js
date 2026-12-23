@@ -16,7 +16,7 @@ const QUESTIONS = [
     ['nb', 'Narrowband', 'Hα, OIII and SII on a mono camera'],
     ['ha', 'Hα only', 'Just Hα, on its own or to add to colour'],
   ] },
-  { key: 'kinds', label: 'What do you fancy?', hint: 'Pick any, or none for anything', options: [
+  { key: 'kinds', label: 'What do you fancy?', hint: 'Tick one or more. Tap a ticked one again to untick it.', options: [
     ['emission', 'Emission nebulae'], ['galaxy', 'Galaxies'], ['dark', 'Dark nebulae and dust'],
     ['reflection', 'Reflection nebulae'], ['planetary', 'Planetary nebulae'], ['snr', 'Supernova remnants'],
     ['cluster', 'Star clusters'],
@@ -202,7 +202,7 @@ function renderStep() {
   }
   const q = QUESTIONS[step - 1];
   const value = answer(q, rig);
-  const list = el('div', { class: 'suggest-options', role: 'group', 'aria-label': q.label });
+  const list = el('div', { class: `suggest-options${q.one ? '' : ' multi'}`, role: 'group', 'aria-label': q.label });
   const option = (v, text, sub, on, onclick) => el('button', { type: 'button', class: `suggest-option${on ? ' on' : ''}`, 'aria-pressed': String(on), onclick },
     el('span', {}, text), sub ? el('span', { class: 'hint' }, sub) : null);
   for (const [v, text, sub] of q.options) {
@@ -266,7 +266,12 @@ async function suggest() {
   const when = tonight ? (hooks.picked() ? 'that night' : 'tonight') : `in ${MONTHS[Number(bits.when.value) - 1]}`;
   if (!samples.length) bits.status.textContent = `The sky doesn’t get dark enough ${when} at ${rig.name || 'this rig'}’s site.`;
   else if (!ranked.length) bits.status.textContent = 'Nothing fits all of that. Go back and try more kinds, a bigger size or another month.';
-  else bits.status.textContent = `${ranked.length} target${ranked.length === 1 ? '' : 's'} fit ${when} with ${rig.name || 'this rig'}. The best of them:`;
+  else {
+    const kq = QUESTIONS.find((q) => q.key === 'kinds');
+    const picked = lastOpts.kinds.map((k) => kq.options.find(([v]) => v === k)?.[1].toLowerCase()).filter(Boolean);
+    const what = picked.length ? picked.join(picked.length === 2 ? ' and ' : ', ') : 'targets of any kind';
+    bits.status.textContent = `${ranked.length} ${ranked.length === 1 && !picked.length ? 'target' : 'targets'} fit ${when} with ${rig.name || 'this rig'} (${what}). The best of them:`;
+  }
   showPicks();
 }
 

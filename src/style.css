@@ -1000,3 +1000,8 @@ html.night .suggest-open { background: #7a1a10; animation: none; text-shadow: no
 .add-row:hover, .add-row:focus-visible { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 8%, transparent); color: var(--accent); }
 .found-back { align-self: flex-start; margin-bottom: 6px; }
 .suggest-results > * { flex-shrink: 0; }
+/* Pick-several questions get tick boxes, so it's clear more than one can be on. */
+.suggest-options.multi .suggest-option { position: relative; padding-left: 44px; }
+.suggest-options.multi .suggest-option::before { content: ""; position: absolute; left: 14px; top: 50%; width: 16px; height: 16px; margin-top: -9px; border: 2px solid var(--muted); border-radius: 4px; }
+.suggest-options.multi .suggest-option.on::before { border-color: var(--accent); background: var(--accent); }
+.suggest-options.multi .suggest-option.on::after { content: ""; position: absolute; left: 20px; top: 50%; width: 5px; height: 9px; margin-top: -7px; border: solid var(--accent-text); border-width: 0 2px 2px 0; transform: rotate(45deg); }
