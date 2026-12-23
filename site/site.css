@@ -314,3 +314,15 @@ footer .fbottom { grid-column: 1 / -1; border-top: 1px solid var(--line); paddin
 footer .fbottom p { margin: 0 0 6px; max-width: none; font-size: 13.5px; color: var(--muted, #8a94a3); }
 footer .fbottom p:last-child { margin-bottom: 0; }
 @media (max-width: 760px) { footer .fgrid { grid-template-columns: 1fr; } footer .fside { display: block; } footer .fside .flabel + .fbtns { margin-top: 8px; } footer .fside .fbtns + .flabel { margin-top: 20px; } footer .fstack { align-items: flex-start; } }
+/* adding and solving pictures box (23 Dec 2026) */
+.steps.one { grid-template-columns: 1fr; gap: 16px; margin: 0; }
+dialog.info .igrid { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 24px; align-items: start; margin-top: 18px; }
+dialog.info .igrid .steps p { color: var(--text2); }
+dialog.info .ishot { margin: 0; }
+dialog.info .ishot img { display: block; width: 100%; height: auto; border-radius: var(--r); }
+dialog.info .ishot figcaption { font-size: 13.5px; color: var(--text2); margin-top: 8px; }
+dialog.info .itiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 4px; }
+dialog.info .itile { background: var(--panel); border-radius: var(--r); padding: 14px 16px; }
+dialog.info .itile h5 { margin: 0 0 6px; font-size: 15px; color: var(--text); }
+dialog.info .itile p { margin: 0; font-size: 14.5px; }
+@media (max-width: 760px) { dialog.info .igrid, dialog.info .itiles { grid-template-columns: 1fr; } dialog.info .ishot { max-width: 360px; } }
