@@ -996,8 +996,8 @@ html.night .suggest-open { background: #7a1a10; animation: none; text-shadow: no
 }
 
 /* "+ Add a rig": a dashed row at the end of the rig list, where the new rig appears. */
-.add-row { display: block; width: 100%; margin-top: 6px; padding: 8px 10px; border: 1px dashed var(--line); border-radius: 8px; background: transparent; color: var(--accent); font-size: 13px; text-align: center; }
-.add-row:hover, .add-row:focus-visible { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 8%, transparent); color: var(--accent); }
+.add-row { display: block; width: 100%; margin-top: 6px; padding: 8px 10px; border: 1px dashed var(--line); border-radius: 8px; background: color-mix(in srgb, var(--accent) 7%, transparent); color: var(--accent); font-size: 13px; text-align: center; }
+.add-row:hover, .add-row:focus-visible { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--accent); }
 .found-back { align-self: flex-start; margin-bottom: 6px; }
 .suggest-results > * { flex-shrink: 0; }
 /* Pick-several questions get tick boxes, so it's clear more than one can be on. */
