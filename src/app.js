@@ -892,7 +892,7 @@ const FOLDS = {
     current: () => { const r = activeRig(); return r ? [el('span', { class: 'dot', style: `background:${r.color}` }), r.name] : []; },
   },
   images: {
-    card: '#images-card', key: 'imagesFolded', also: [],
+    card: '#images-card', key: 'imagesFolded', also: ['#images-head-tools'],
     current: () => [$('#image-summary')?.dataset.count || ''],
   },
   targets: {
@@ -5666,20 +5666,23 @@ setupLists({
   openImport: () => $('#open-import').click(),
 });
 // The ⋯ menu by the Targets heading: Import, and New list / Manage lists.
-{
-  const btn = $('#target-menu-btn');
-  const menu = $('#target-menu');
+// The same ⋯ menu by the Your images heading: Add a folder, Manage.
+for (const wrap of document.querySelectorAll('.menu-wrap')) {
+  const btn = wrap.querySelector('.menu-btn');
+  const menu = wrap.querySelector('.menu-pop');
   const shut = () => { menu.hidden = true; btn.setAttribute('aria-expanded', 'false'); };
   btn.addEventListener('click', (e) => {
     e.stopPropagation();
-    menu.hidden = !menu.hidden;
-    btn.setAttribute('aria-expanded', String(!menu.hidden));
+    const open = menu.hidden;
+    for (const m of document.querySelectorAll('.menu-pop')) m.hidden = true;
+    menu.hidden = !open;
+    btn.setAttribute('aria-expanded', String(open));
   });
   menu.addEventListener('click', shut);
   document.addEventListener('click', (e) => { if (!menu.hidden && !menu.contains(e.target)) shut(); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !menu.hidden) shut(); });
-  $('#menu-lists').addEventListener('click', () => openLists());
 }
+$('#menu-lists').addEventListener('click', () => openLists());
 $('#open-suggest').addEventListener('click', () => {
   // The rig in use is the one the questions start with.
   openSuggest();

@@ -95,12 +95,19 @@
       <section class="card" id="images-card">
         <div class="card-head">
           <h2><button type="button" class="fold" data-fold="images" aria-expanded="true" aria-controls="images-body" title="Show or hide your images"><span class="caret" aria-hidden="true"></span>Your images<span class="current" data-fold-current="images"></span></button></h2>
+          <div class="tools" id="images-head-tools">
+            <div class="menu-wrap">
+              <button type="button" class="ghost small menu-btn" aria-haspopup="menu" aria-expanded="false" title="Add a folder, and manage your pictures" aria-label="More: add a folder and manage pictures">⋯</button>
+              <div class="menu-pop" role="menu" hidden>
+                <button type="button" id="image-folder" class="menu-item" role="menuitem" title="A folder of finished pictures (JPEG, PNG), on this computer or a shared drive. Each is plate-solved once; your other devices use the same solutions.">Add a folder…</button>
+                <button type="button" id="image-manage" class="menu-item" role="menuitem" title="Your pictures (show, fade, go to, remove) and how they’re plate-solved">Manage…</button>
+              </div>
+            </div>
+          </div>
         </div>
         <div id="images-body" class="fold-body">
         <div class="my-images">
-          <div class="image-add-row"><button type="button" id="image-add" class="small">Add your images…</button>
-            <button type="button" id="image-folder" class="ghost small" title="A folder of finished pictures (JPEG, PNG), on this computer or a shared drive. Each is plate-solved once; your other devices use the same solutions.">Add a folder…</button>
-            <button type="button" id="image-manage" class="ghost small" title="Your pictures (show, fade, go to, remove) and how they’re plate-solved">Manage…</button>
+          <div class="image-add-row"><button type="button" id="image-add" class="add-row" title="FITS, XISF, JPEG or PNG pictures; each is plate-solved and laid on the sky">+ Add your images</button>
             <input type="file" id="image-file" accept=".fit,.fits,.fts,.xisf,.jpg,.jpeg,.png,.webp,.wcs" multiple hidden></div>
           <p id="image-summary" class="hint"></p>
           <p id="image-msg" class="hint image-msg" role="status" hidden></p>
@@ -128,7 +135,7 @@
           <div class="tools" id="target-head-tools">
             <button id="add-here" class="small ghost" title="Add the frame in the middle of the sky view as a new target">Add this target</button>
             <div class="menu-wrap">
-              <button id="target-menu-btn" type="button" class="ghost small" aria-haspopup="menu" aria-expanded="false" aria-controls="target-menu" title="Import, and target lists" aria-label="More: import and target lists">⋯</button>
+              <button id="target-menu-btn" type="button" class="ghost small menu-btn" aria-haspopup="menu" aria-expanded="false" aria-controls="target-menu" title="Import, and target lists" aria-label="More: import and target lists">⋯</button>
               <div id="target-menu" class="menu-pop" role="menu" hidden>
                 <button id="open-import" type="button" class="menu-item import-open" role="menuitem" title="Import targets from N.I.N.A.’s Target Scheduler or an ASIAIR’s plans, or rebuild a mosaic from one picture per panel"><svg class="btn-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v8M4.5 6.5 8 10l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M2.5 10.5v2a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1v-2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Import</button>
                 <button id="menu-lists" type="button" class="menu-item" role="menuitem" title="Keep targets in separate lists, such as Moon up and Moon down">New list…</button>
