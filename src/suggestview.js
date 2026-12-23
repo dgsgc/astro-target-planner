@@ -261,7 +261,7 @@ async function suggest() {
 
 function showPicks() {
   const o = lastOpts;
-  const picks = spreadPicks(ranked, { n: 6, frame: o.frame, oneKind: o.kinds.length === 1, shown });
+  const picks = spreadPicks(ranked, { n: 4, frame: o.frame, oneKind: o.kinds.length === 1, shown });
   for (const p of picks) { shown.add(p.t.name); bits.results.append(card(p)); }
   bits.more.hidden = shown.size >= ranked.length;
 }
