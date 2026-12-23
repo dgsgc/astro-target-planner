@@ -98,7 +98,7 @@ IC 405 | Flaming Star Nebula|Sh2-229|Caldwell 31 | mix | 4k 1k 2k 3k | 50x30 | b
 IC 410 | Tadpoles|Sh2-236|Tadpoles Nebula | hii | 4k 3k 3k 1k | 40x30 | o3: Strong round the Tadpoles.
 IC 417 | Spider Nebula|Sh2-234 | hii | 4k 1k 2k 1e | 13x10
 NGC 1931 | Fly Nebula|Sh2-237 | mix | 3k 0k 2k 2e | 4x4 | o3: Almost none: its B stars are too cool for much OIII. | s2: Clear: much of its red light is SII and NII as well as Hα.
-Sh2-235 | | hii | 3k 0k 2e 1e | 40x30 | tip: Almost no OIII: Hα with SII works best.
+Sh2-235 | | hii | 3k 0k 2k 1e | 40x30 | tip: Almost no OIII: Hα with SII works best.
 IC 443 | Jellyfish Nebula|Sh2-248 | snr | 4k 2k 3k 1e | 50x40 | o3: Some along the bright rim. | s2: Strong, as in every supernova remnant.
 Sh2-240 | Simeis 147|Spaghetti Nebula | snr | 3k 1k 3k 1e | 200x180 | o3: Very faint.
 NGC 2237 | Rosette Nebula|Sh2-275|Caldwell 49 | hii | 4k 3k 3k 2e | 80x60 | o3: Strong in the middle, from the cluster's O stars.
@@ -111,8 +111,8 @@ Sh2-261 | Lower's Nebula | hii | 3k 1k 2k 1e | 40x30
 Sh2-274 | Medusa Nebula|Abell 21|PN A66 21 | pn | 3k 3k 2k 0e | 12x10
 NGC 2392 | Eskimo Nebula|Caldwell 39 | pn | 3k 4k 0k 2k | 1x1 | s2: Very weak: only a few small knots show, after many hours.
 Sh2-284 | | hii | 3k 2k 2k 1e | 50x50 | o3: Some in the middle, round the young cluster Dolidze 25.
-Sh2-301 | RCW 6 | hii | 3k 2t 2t 1e | 10x10
-Sh2-302 | | hii | 3t 1t 1t 1e | 15x15
+Sh2-301 | RCW 6 | hii | 3k 2e 2e 1e | 10x10
+Sh2-302 | | hii | 3k 1t 1t 1k | 15x15
 NGC 2467 | Skull and Crossbones Nebula|Sh2-311|RCW 16 | hii | 4k 3k 2k 1e | 16x16
 NGC 2440 | | pn | 3k 4e 2e 1k | 1x1 | ha: Much of its red light is NII, which a wide Hα filter also passes.
 
@@ -139,7 +139,7 @@ IC 5146 | Cocoon Nebula|Sh2-125|Caldwell 19 | mix | 3k 0k 2k 3k | 12x12 | tip: T
 NGC 7129 | | rn | 1k 0k 0k 3k | 8x8
 Sh2-173 | | hii | 3k 0k 1k 1e | 30x30 | tip: Almost no OIII: shoot Hα and SII.
 Sh2-170 | | hii | 3k 1k 2k 1e | 15x15 | s2: Clear, about a sixth of its Hα: worth an SII filter.
-Sh2-202 | | hii | 3k 1t 1t 1e | 120x30
+Sh2-202 | | hii | 3k 0m 1k 1e | 120x30 | o3: Almost none: Hα with SII works best.
 Sh2-216 | | pn | 2k 1k 1k 0e | 100x100 | o3: Very faint; one of the largest planetaries in the sky. | s2: Faint, strongest on the west side where the shell meets interstellar gas.
 NGC 1491 | Fossil Footprint Nebula|Sh2-206 | hii | 4k 2k 2k 1e | 25x25
 NGC 1333 | | rn | 1k 0k 0k 3k | 10x10 | ha: Tiny red jets (Herbig-Haro objects).
@@ -148,7 +148,7 @@ M76 | NGC 650|Little Dumbbell|Little Dumbbell Nebula|Cork Nebula|Barbell Nebula 
 NGC 1514 | Crystal Ball Nebula | pn | 3k 3k 0k 1k | 2x2 | tip: No SII to speak of: shoot HOO.
 NGC 40 | Bow-Tie Nebula|Caldwell 2 | pn | 3k 1k 1k 2k | 1x1 | o3: Weak: its central star is cool for a planetary.
 NGC 6543 | Cat's Eye Nebula|Caldwell 6 | pn | 2k 4k 1k 2k | 1x1 | o3: The bright core; a very faint outer halo needs long hours.
-NGC 7139 | | pn | 2t 3t 0t 0e | 1x1
+NGC 7139 | | pn | 2k 2k 0t 0e | 1x1 | o3: About as bright as its Hα.
 NGC 1501 | Oyster Nebula | pn | 3k 4k 0k 1k | 1x1
 Sh2-224 | | snr | 1k 1k 1k 0e | 50x50
 CTB 1 | Medulla Nebula|Abell 85|PN A66 85 | snr | 2k 2k 2k 0e | 40x35 | o3: The shell stands out, but it's faint.
@@ -165,22 +165,22 @@ NGC 6914 | | mix | 3k 0k 1k 3k | 10x10 | bb: Blue reflection among red Hα.
 Sh2-112 | | hii | 3k 2k 2k 1e | 15x15 | o3: A fairly bright patch in the middle, round its O star.
 Sh2-115 | | hii | 3k 1k 2k 1k | 40x30
 Sh2-119 | | hii | 3k 1k 2k 1k | 60x60 | o3: Weaker than Hα but shows in a few hours.
-Sh2-106 | Celestial Snow Angel | hii | 3k 1t 1t 1e | 3x1
+Sh2-106 | Celestial Snow Angel | hii | 3k 1m 2m 1e | 3x1
 Sh2-86 | NGC 6820 | hii | 3k 1k 2k 1k | 40x30 | o3: Very weak in pictures; SII is the stronger second filter.
-Sh2-88 | | hii | 3t 1e 1e 1e | 18x6
+Sh2-88 | | hii | 3k 1k 1k 1e | 18x6
 NGC 7026 | | pn | 2e 3e 1e 0k | 1x1
 NGC 6826 | Blinking Planetary|Caldwell 15 | pn | 3e 4k 0k 2k | 1x1
 M57 | NGC 6720|Ring Nebula | pn | 3k 4k 1k 2k | 4x3 | ha: The red outer ring, and very faint loops beyond. | o3: The blue-green inside. | s2: Faint, only in the outer edge of the ring.
 M27 | NGC 6853|Dumbbell Nebula | pn | 3k 4k 2k 2k | 8x6 | ha: The bright wings, and a faint outer halo. | o3: The apple-core shape.
 NGC 6781 | Snowglobe Nebula | pn | 3k 3k 1k 1k | 2x2 | s2: Weak; the rim is much brighter in NII.
 NGC 7008 | Fetus Nebula | pn | 3k 3k 1k 1k | 2x1
-NGC 7048 | | pn | 2e 3t 1t 1k | 1x1
-NGC 7662 | Blue Snowball|Caldwell 22 | pn | 1e 4e 0e 2k | 1x1
+NGC 7048 | | pn | 3k 4k 1k 1k | 1x1 | o3: The strongest line, about two and a half times its Hα.
+NGC 7662 | Blue Snowball|Caldwell 22 | pn | 3m 4k 0k 2k | 1x1
 M1 | NGC 1952|Crab Nebula|Sh2-244 | snr | 4k 3k 3k 2k | 7x5 | bb: A blue glow of its own (synchrotron light) under the filaments. | tip: SHO for the filaments, RGB for the blue glow.
-NGC 6857 | Sh2-100 | hii | 3t 2e 1e 1e | 5x5
-Sh2-104 | | hii | 3k 1t 2t 1e | 7x7
-NGC 6842 | Sh2-95 | pn | 2t 3t 0t 0k | 1x1
-G65.3+5.7 | SNR G065.3+05.7 | snr | 1k 2k 1e 0e | 270x200 | s2: As bright as Hα in the shocked filaments; OIII is still the best filter.
+NGC 6857 | Sh2-100 | hii | 3m 2k 1e 1e | 5x5
+Sh2-104 | | hii | 3k 1k 2k 1k | 7x7
+NGC 6842 | Sh2-95 | pn | 3k 3k 0k 0k | 1x1
+G65.3+5.7 | SNR G065.3+05.7 | snr | 1k 2k 1k 0e | 270x200 | s2: As bright as Hα in the shocked filaments; OIII is still the best filter.
 
 # ---- Sagittarius, Scorpius, Serpens, Ophiuchus, Scutum, Aquila ----
 M8 | NGC 6523|Lagoon Nebula|Sh2-25|RCW 146 | hii | 4k 3k 2k 3k | 90x40 | o3: Bright in the middle, round the Hourglass. | s2: Weak, about a tenth of the Hα; least round the Hourglass.
@@ -199,7 +199,7 @@ IC 4628 | Prawn Nebula | hii | 4k 2k 3k 1e | 90x60
 NGC 6302 | Bug Nebula|Butterfly Nebula|Caldwell 69|Sh2-6|RCW 124 | pn | 4k 3k 2k 1k | 2x1 | s2: Weaker than Hα and OIII; mostly in shocked knots out in the lobes.
 NGC 6188 | Rim Nebula|Fighting Dragons of Ara|Dragons of Ara | hii | 4k 3k 3k 1e | 60x40 | o3: Brightest along the rim, facing the cluster NGC 6193.
 NGC 6164 | Dragon's Egg|RCW 107 | wr | 3k 3e 2e 1e | 6x4 | s2: Mostly in the two bright lobes, like NII.
-Sh2-68 | | pn | 2e 3k 0t 0e | 7x7
+Sh2-68 | | pn | 2k 3k 1k 0e | 7x7 | s2: Faint but real, about a third of its Hα.
 NGC 6751 | Glowing Eye Nebula | pn | 3k 3k 1t 1k | 1x1
 NGC 7009 | Saturn Nebula|Caldwell 55 | pn | 3k 4k 0k 2k | 1x1 | s2: Only in the small knots at the tips (the ansae).
 NGC 7293 | Helix Nebula|Caldwell 63 | pn | 4k 4k 1k 1e | 25x25 | ha: The red outer ring, much of it NII, which a wide Hα filter also passes. | o3: The blue-green middle. | s2: Very faint even after many hours.
@@ -210,7 +210,7 @@ NGC 3372 | Carina Nebula|Eta Carinae Nebula|Caldwell 92|RCW 53|Great Carina Nebu
 NGC 3324 | Gabriela Mistral Nebula | hii | 4k 2e 2e 2e | 16x14
 IC 2944 | Running Chicken Nebula|Lambda Centauri Nebula|RCW 62|Thackeray's Globules | hii | 4k 2k 2k 1e | 75x45 | tip: OIII and SII are weak here: give them more time than Hα.
 NGC 3576 | Statue of Liberty Nebula|NGC 3579|NGC 3581 | hii | 4k 3k 2k 2e | 20x15
-NGC 3603 | RCW 57 | hii | 4k 3e 1e 2e | 12x12 | s2: Very weak: its hot stars leave little SII.
+NGC 3603 | RCW 57 | hii | 4k 3k 1k 2e | 12x12 | s2: Very weak: its hot stars leave little SII.
 NGC 2070 | Tarantula Nebula|30 Doradus|Caldwell 103 | hii | 4k 4k 2k 3k | 40x25 | o3: Strong across the whole nebula, from its huge cluster of hot stars.
 NGC 2736 | Pencil Nebula|RCW 37 | snr | 3k 3e 3e 1e | 30x7 | tip: Part of the Vela remnant.
 Vela SNR | Vela Supernova Remnant | snr | 3k 3k 2k 1e | 480x480
@@ -218,7 +218,7 @@ Gum Nebula | Gum 12 | hii | 3e 1e 1e 1e | 2400x2400
 RCW 86 | | snr | 2e 1e 2e 0e | 40x40 | o3: Only in the brighter filaments; much of the rim shows Hα alone.
 RCW 58 | | wr | 3e 1e 1t 1e | 9x6 | o3: A faint skin just outside the Hα shell: it needs many hours.
 NGC 5189 | Spiral Planetary|RCW 76 | pn | 3k 4k 2k 1k | 2x1 | s2: In the knotty outer filaments.
-NGC 3132 | Eight-Burst Nebula|Southern Ring | pn | 3k 4k 2e 2k | 1x1 | s2: Strong in the outer ring, with NII; the inner shell is mostly OIII.
+NGC 3132 | Eight-Burst Nebula|Southern Ring | pn | 3k 4k 2k 2k | 1x1 | s2: Strong in the outer ring, with NII; the inner shell is mostly OIII.
 NGC 2818 | | pn | 3k 4e 2e 1e | 2x1 | s2: Strongest in the tails and knots round the ring, where the gas is shocked.
 NGC 3242 | Ghost of Jupiter|Caldwell 59 | pn | 3k 4k 0k 2k | 1x1
 NGC 246 | Skull Nebula|Caldwell 56 | pn | 3k 4k 0k 2k | 4x4
@@ -228,9 +228,9 @@ NGC 3918 | Blue Planetary | pn | 3k 4k 0k 2k | 1x1
 Abell 39 | PN A66 39|PK 047+42.1 | pn | 1k 2k 0k 0e | 3x3 | o3: A thin round shell, almost only OIII.
 Abell 7 | PN A66 7 | pn | 1k 2k 1t 0e | 13x13
 Jones-Emberson 1 | PN JnEr 1|PK 164+31.1 | pn | 2k 3k 0k 0e | 7x7
-NGC 2346 | | pn | 2k 2k 1e 1e | 1x1
-IC 1295 | | pn | 2e 3e 0t 0k | 2x2 | o3: The faint outer halo is mostly OIII, with a little Hα.
-NGC 6210 | Turtle Nebula | pn | 3k 4e 0t 2k | 1x1 | tip: Small and bright: short subs and a long focal length.
+NGC 2346 | | pn | 2k 2k 0k 1e | 1x1 | s2: Almost none: about a fifteenth of its Hα.
+IC 1295 | | pn | 2k 3k 0k 0k | 2x2 | o3: The faint outer halo is mostly OIII, with a little Hα.
+NGC 6210 | Turtle Nebula | pn | 3k 4k 0k 2k | 1x1 | tip: Small and bright: short subs and a long focal length.
 
 # ---- Galaxies with notable Hα (all galaxies are broadband first) ----
 M31 | NGC 224|Andromeda Galaxy | gal | 1k 0k 0k 4k | 190x60 | ha: Pink knots of star birth along the arms. | o3: None in the galaxy; a very faint arc beside it needs dozens of hours.
@@ -296,7 +296,7 @@ NGC 1365 | Great Barred Spiral Galaxy | gal | 1e 0t 0t 3k | 12x6
 NGC 300 | Caldwell 70 | gal | 2k 1k 1k 2k | 22x15 | o3: Some in its bigger HII regions: worth adding for HOO.
 NGC 55 | Caldwell 72 | gal | 2k 1k 0k 3k | 32x6 | o3: Clear in the bright star-forming knots, nearly as strong as Hα there.
 NGC 2997 | | gal | 2e 0t 0t 2k | 10x7
-NGC 1316 | Fornax A | gal | 0k 0t 0t 3k | 12x9 | bb: Faint shells and loops round it in deep frames. | ha: Only weak gas round the dusty centre, mostly NII; no star-forming knots.
+NGC 1316 | Fornax A | gal | 0k 0k 0k 3k | 12x9 | bb: Faint shells and loops round it in deep frames. | ha: Only weak gas round the dusty centre, mostly NII; no star-forming knots.
 Stephan's Quintet | Hickson 92|HCG 92 | gal | 1e 0t 0t 1k | 4x3 | ha: Mostly in NGC 7318B's arms and the shocked gas between the galaxies.
 NGC 4038 | Antennae Galaxies|NGC 4039|Caldwell 60 | gal | 2k 0k 0k 2k | 5x3 | bb: The long, faint tails need dark skies and many hours. | ha: Pink star-forming knots where the two galaxies meet.
 NGC 5907 | Splinter Galaxy | gal | 0k 0k 0k 2k | 13x1 | bb: A very faint tidal stream loops round it: tens of hours.
@@ -307,13 +307,13 @@ NGC 2903 | | gal | 2k 0k 0k 3k | 13x6
 NGC 3521 | | gal | 1k 0k 0k 3k | 11x5
 NGC 4725 | | gal | 1k 0k 0k 2k | 11x8
 NGC 7479 | Caldwell 44 | gal | 2e 0t 0t 2k | 4x3
-NGC 1300 | | gal | 1t 0t 0t 2k | 6x4
+NGC 1300 | | gal | 1k 0t 0t 2k | 6x4
 NGC 5033 | | gal | 1k 0e 0e 2k | 11x5
 NGC 4236 | Caldwell 3 | gal | 1k 0t 0t 1k | 22x7
 NGC 6822 | Barnard's Galaxy|Caldwell 57 | gal | 3k 1k 1k 1k | 16x14 | ha: Dozens of red star-forming regions; the brightest (Hubble V and X) are bright. | o3: Its brightest nebulae show OIII too.
 IC 1613 | Caldwell 51 | gal | 1k 1e 0t 1k | 16x15 | ha: Faint: its nebulae lie mostly in the north-east. | o3: Only in S3, the nebula round a very hot Wolf-Rayet (WO) star.
-NGC 185 | Caldwell 18 | gal | 0e 0t 0t 2k | 12x10
-NGC 147 | Caldwell 17 | gal | 0e 0t 0t 1k | 13x8
+NGC 185 | Caldwell 18 | gal | 0k 0t 0t 2k | 12x10
+NGC 147 | Caldwell 17 | gal | 0k 0k 0k 1k | 13x8 | ha: No gas left at all: no HI or CO detected.
 NGC 4656 | Hockey Stick Galaxy | gal | 1e 1e 0e 2k | 15x3 | o3: Metal-poor: its HII knots are as bright in OIII as in Hα.
 NGC 3115 | Caldwell 53|Spindle Galaxy | gal | 0k 0k 0k 3k | 7x3
 NGC 5866 | M102 | gal | 0e 0e 0e 3k | 6x3
@@ -321,7 +321,7 @@ NGC 3718 | | gal | 0k 0k 0k 2k | 8x4
 NGC 2683 | UFO Galaxy | gal | 1e 0k 0k 3k | 9x2 | ha: Faint HII regions along the disc: only in deep Hα.
 NGC 247 | Caldwell 62 | gal | 2k 0t 0t 2k | 21x7 | tip: Many add Hα to RGB to bring out the red star-forming knots.
 NGC 1097 | Caldwell 67 | gal | 2k 0k 0k 3k | 9x6 | ha: A bright ring of star-forming knots round the core.
-NGC 1566 | Spanish Dancer Galaxy | gal | 2e 0t 0t 3k | 8x7
+NGC 1566 | Spanish Dancer Galaxy | gal | 2e 0k 0k 3k | 8x7
 LMC | Large Magellanic Cloud | gal | 4k 3e 2e 4k | 650x550 | ha: Hundreds of nebulae; the Tarantula (30 Doradus) is the brightest. | s2: Strongest in its supernova remnants (N49, N63A, N132D) and nebula edges.
 SMC | Small Magellanic Cloud|NGC 292 | gal | 3k 2e 1e 4k | 320x185 | ha: Its nebulae, brightest round NGC 346. | o3: NGC 346 is bright in OIII: hot young stars in thin, metal-poor gas.
 
@@ -331,12 +331,12 @@ Sh2-290 | Abell 31|PN A66 31 | pn | 2k 2k 1k 0e | 16x15 | tip: Very faint: Hα a
 Abell 33 | PN A66 33 | pn | 2k 3k 0k 0e | 4.5x4.5 | bb: A round shell with a bright star on its edge, like a diamond ring.
 Abell 35 | Sh2-313|PN A66 35 | pn | 2k 2e 0t 0e | 12x12 | o3: A smaller round glow round the star; the bow shock is mostly Hα. | ha: A bow shock inside a larger, fainter round glow.
 Abell 70 | PN A66 70 | pn | 2k 2e 0t 0e | 0.7x0.7 | bb: A galaxy shows through its ring, like a diamond.
-Abell 78 | PN A66 78 | pn | 1k 2k 0e 0e | 1.8x1.8 | o3: The hydrogen-poor knots in the middle shine almost only in OIII.
+Abell 78 | PN A66 78 | pn | 1k 2k 0k 0e | 1.8x1.8 | o3: The hydrogen-poor knots in the middle shine almost only in OIII.
 Sh2-200 | HDW 2|Bear Claw Nebula | pn | 2k 2k 1k 0e | 6x6 | o3: The centre is mostly OIII, with fainter Hα round it. | tip: Very faint: Hα and OIII for 20 hours or more.
 Sh2-116 | Abell 71|PN A66 71 | pn | 3k 2k 2k 0e | 2x2 | o3: Clear OIII inside the shell, though it may be an HII region rather than a planetary.
-Sh2-176 | | pn | 1k 1t 0t 0e | 10x10 | tip: Faint and mostly Hα; it barely shows in RGB.
+Sh2-176 | | pn | 1k 0m 0m 0e | 10x10 | tip: Faint and mostly Hα; it barely shows in RGB.
 NGC 6309 | Box Nebula | pn | 3e 4k 0k 1k | 1.1x0.5 | o3: About twice Hα: shoot OIII first.
-NGC 2371 | NGC 2372 | pn | 2e 3e 1e 1k | 1.2x0.9 | s2: Only in the two dense knots at the ends.
+NGC 2371 | NGC 2372 | pn | 3k 4k 1k 1k | 1.2x0.9 | s2: Only in the two dense knots at the ends. | o3: Brighter than Hα in both lobes. | s2: Only in the two dense knots at the ends.
 IC 418 | Spirograph Nebula | pn | 3k 2k 0k 2k | 0.2x0.2 | o3: Inner shell; slowly brightening as its central star heats up.
 IC 4406 | Retina Nebula | pn | 3k 4k 1k 1k | 1.7x0.7 | o3: Fills the inside; Hα and NII mark the edges and dark lanes. | tip: NII is stronger than Hα here: a wide Hα filter takes both.
 NGC 6369 | Little Ghost Nebula | pn | 3k 4k 0k 1k | 0.5x0.5 | o3: Several times brighter than Hα across the whole ring.
@@ -345,44 +345,44 @@ NGC 6537 | Red Spider Nebula | pn | 3k 2e 2e 0k | 0.2x0.2
 NGC 2438 | | pn | 3k 3k 1k 1k | 1.3x1.3 | bb: In front of the open cluster M46.
 NGC 2022 | | pn | 3k 3e 0t 1k | 0.3x0.3
 IC 289 | | pn | 3e 3t 0t 0k | 0.6x0.5
-NGC 4361 | | pn | 3k 3e 0k 1k | 1.9x1.9
-NGC 6905 | Blue Flash Nebula | pn | 3k 4k 1e 1k | 0.7x0.5 | s2: Only in the small knots at the two ends.
+NGC 4361 | | pn | 3k 3k 0k 1k | 1.9x1.9
+NGC 6905 | Blue Flash Nebula | pn | 3k 4k 1k 1k | 0.7x0.5 | s2: Only in the small knots at the two ends.
 NGC 6563 | | pn | 3e 4e 1e 0k | 0.8x0.6
 NGC 5882 | | pn | 3e 4k 0k 1k | 0.2x0.2
-IC 5148 | Spare Tyre Nebula | pn | 2e 3k 0e 1e | 2x2 | tip: Faint: plan on many hours of OIII.
+IC 5148 | Spare Tyre Nebula | pn | 2k 3k 0e 1e | 2x2 | tip: Faint: plan on many hours of OIII.
 
 # ---- More supernova remnants and emission ----
 Puppis A | SNR G260.4-03.4 | snr | 2k 2e 1e 0e | 60x50 | tip: Faint: tens of hours in Hα and OIII. | ha: Faint filaments of its own, against the brighter Hα of the Vela remnant and Gum Nebula round it.
 W50 | Manatee Nebula|SNR G039.7-02.0 | snr | 2k 1t 1t 0e | 120x60
 CTA 1 | SNR G119.5+10.2 | snr | 1k 1k 1e 0e | 100x100 | tip: Very faint Hα and OIII filaments: tens of hours.
-G156.2+5.7 | SNR G156.2+05.7 | snr | 1k 1t 1e 0e | 110x110 | tip: One of the faintest remnants: very long Hα. | s2: Only in brighter patches; the long outer filaments are Hα only.
+G156.2+5.7 | SNR G156.2+05.7 | snr | 1k 1k 1k 0e | 110x110 | tip: One of the faintest remnants: very long Hα. | s2: Only in brighter patches; the long outer filaments are Hα only.
 Sh2-114 | Flying Dragon Nebula | hii | 2k 0k 1k 0e | 60x30 | o3: Almost none, so SHO pictures come out yellow. | tip: Hα and SII (an HSO palette) rather than OIII.
 Simeis 57 | Propeller Nebula|DWB 111 | hii | 3k 1k 2k 1e | 60x30 | o3: Weak, mostly in one patch east of the main body.
 NGC 1579 | Northern Trifid Nebula|Northern Trifid | mix | 3k 0k 1t 3e | 10x8
 RCW 49 | Gum 29 | hii | 4k 3e 2t 1e | 90x60
 NGC 2035 | Dragon's Head Nebula | hii | 3k 2e 1k 1e | 10x8 | bb: In the Large Magellanic Cloud. | tip: Little SII here: HOO suits it.
-NGC 2014 | | hii | 3e 2e 2e 1e | 5x5 | bb: In the Large Magellanic Cloud. | s2: Strong: parts of the bubble are shock-heated.
-NGC 1763 | N11|Bean Nebula | hii | 3e 2e 2e 1e | 5x5 | bb: In the Large Magellanic Cloud.
+NGC 2014 | | hii | 3k 2e 2k 1k | 5x5 | bb: In the Large Magellanic Cloud. | s2: Strong: parts of the bubble are shock-heated.
+NGC 1763 | N11|Bean Nebula | hii | 4k 3k 2k 1k | 5x5 | bb: In the Large Magellanic Cloud. | o3: As bright as Hα in the core, round the O3 stars of LH 10.
 
 # ---- More reflection ----
 NGC 2023 | vdB 52 | rn | 2k 0k 1k 3k | 10x10 | ha: The Hα is from IC 434 beside it.
 NGC 1788 | | rn | 2k 0k 0k 3k | 8x8 | ha: Faint red glow round the blue in deep pictures.
 IC 447 | | rn | 1k 0k 0k 3k | 25x20
-IC 446 | | rn | 1t 0k 0k 3e | 5x4
+IC 446 | | rn | 1k 0k 0k 3e | 5x4
 vdB 1 | | rn | 1t 0k 0k 2k | 5x5
 vdB 14 | | rn | 1k 0k 0k 2k | 10x10 | ha: No gas of its own: the sky round it glows faintly in Hα.
 vdB 15 | | rn | 0k 0k 0k 2k | 10x10 | ha: No gas of its own: a faint Hα glow in the field round it.
 vdB 123 | | rn | 0k 0k 0k 2k | 10x10
 vdB 126 | | rn | 0k 0k 0k 2k | 3x3
 vdB 31 | | rn | 0k 0k 0k 2k | 5x5
-IC 4603 | | rn | 0k 0e 0e 3k | 20x15
+IC 4603 | | rn | 0k 0k 0k 3k | 20x15
 IC 4601 | | rn | 0k 0e 0e 3k | 20x10
 IC 5076 | | rn | 1k 0k 0k 3k | 7x7
 IC 1287 | | rn | 1t 0k 0k 2k | 20x20
-IC 2087 | | rn | 0k 0k 0k 2e | 4x4
-IC 2631 | | rn | 0k 0e 0e 3e | 7x7
+IC 2087 | | rn | 0k 0k 0k 2k | 4x4
+IC 2631 | | rn | 0k 0k 0k 3e | 7x7
 NGC 1555 | Hind's Variable Nebula|Sh2-238 | rn | 1e 0k 0e 2k | 1x1 | bb: Changes brightness over months, with T Tauri. | ha: Faint knots from T Tauri's outflow (HH 155) in the reflection glow.
-NGC 2261 | Hubble's Variable Nebula|Caldwell 46 | rn | 2k 0e 0e 3e | 2x1 | bb: Changes shape over weeks, with R Monocerotis. | ha: The nebula is starlight on dust; the sky round it glows clearly in Hα.
+NGC 2261 | Hubble's Variable Nebula|Caldwell 46 | rn | 2k 0k 0k 3e | 2x1 | bb: Changes shape over weeks, with R Monocerotis. | ha: The nebula is starlight on dust; the sky round it glows clearly in Hα.
 NGC 2245 | | rn | 0t 0e 0e 2e | 2x2
 NGC 2170 | | rn | 1k 0k 0k 3k | 3x3
 NGC 5367 | | rn | 0t 0e 0e 2e | 4x4 | bb: With the cometary globule CG 12.
@@ -441,12 +441,12 @@ M75 | NGC 6864 | gc | 0k 0k 0k 2k | 7x7
 M79 | NGC 1904 | gc | 0k 0k 0k 3k | 10x10
 M80 | NGC 6093 | gc | 1k 0t 0t 3k | 10x10 | ha: No gas of its own: the Milky Way behind it glows faintly in Hα.
 M92 | NGC 6341 | gc | 0k 0k 0k 3k | 14x14
-M107 | NGC 6171 | gc | 2k 0t 0t 3k | 13x13 | ha: No gas of its own: the Milky Way behind it glows clearly in Hα.
+M107 | NGC 6171 | gc | 2k 0k 0k 3k | 13x13 | ha: No gas of its own: the Milky Way behind it glows clearly in Hα.
 M6 | NGC 6405|Butterfly Cluster | oc | 1k 0t 0t 4k | 25x25 | ha: No gas of its own: the Milky Way round it glows faintly in Hα.
 M7 | NGC 6475|Ptolemy Cluster | oc | 1k 0t 0t 4k | 80x80 | bb: Against a rich Milky Way field with dark lanes. | ha: No gas of its own: the Milky Way round it glows faintly in Hα.
 M11 | NGC 6705|Wild Duck Cluster | oc | 1k 0k 0k 3k | 14x14 | ha: No gas of its own: the Milky Way round it glows faintly in Hα.
 M18 | NGC 6613 | oc | 0t 0t 0t 3k | 9x9 | ha: The Omega Nebula (M17) glows just north of it.
-M21 | NGC 6531 | oc | 0t 0t 0t 3k | 13x13 | ha: The Trifid Nebula (M20) is beside it, so a wide frame catches both.
+M21 | NGC 6531 | oc | 2e 0t 0t 3k | 13x13 | ha: The faint red glow round it belongs to the Trifid (M20) region beside it.
 M23 | NGC 6494 | oc | 1k 0t 0t 3k | 27x27 | ha: No gas of its own: the Milky Way round it glows faintly in Hα.
 M24 | IC 4715|Sagittarius Star Cloud|Small Sagittarius Star Cloud | oc | 3k 0t 0t 4k | 90x60 | ha: Faint Hα patches across it. | bb: Dark clouds B92 and B93 and the cluster NGC 6603 in front.
 M25 | IC 4725 | oc | 1k 0t 0t 4k | 32x32 | ha: No gas of its own: the Milky Way round it glows faintly in Hα.
@@ -458,7 +458,7 @@ M36 | NGC 1960|Pinwheel Cluster | oc | 1k 0k 0k 3k | 12x12 | ha: No gas of its o
 M37 | NGC 2099|Salt and Pepper Cluster | oc | 0k 0k 0k 3k | 24x24
 M38 | NGC 1912|Starfish Cluster | oc | 1k 0k 0k 3k | 21x21 | bb: The small cluster NGC 1907 is beside it. | ha: No gas of its own: the Milky Way round it glows faintly in Hα.
 M39 | NGC 7092 | oc | 1k 0k 0k 4k | 32x32 | ha: No gas of its own: the Milky Way round it glows faintly in Hα.
-M40 | Winnecke 4 | oc | 0t 0t 0t 2e | 1x1 | bb: A double star, not a cluster; the galaxy NGC 4290 is nearby.
+M40 | Winnecke 4 | oc | 0k 0k 0k 2k | 1x1 | bb: A double star, not a cluster; the galaxy NGC 4290 is nearby.
 M41 | NGC 2287 | oc | 0k 0k 0k 4k | 38x38
 M44 | NGC 2632|Beehive Cluster|Praesepe | oc | 0k 0k 0k 4k | 95x95
 M46 | NGC 2437 | oc | 0k 0k 0k 3k | 27x27 | bb: The planetary nebula NGC 2438 sits in front of it.
@@ -467,11 +467,11 @@ M48 | NGC 2548 | oc | 0k 0k 0k 3k | 54x54
 M50 | NGC 2323 | oc | 0k 0k 0k 3k | 16x16
 M52 | NGC 7654 | oc | 1k 0k 0k 3k | 13x13 | bb: The Bubble Nebula is about half a degree away: a wide frame catches both.
 M67 | NGC 2682 | oc | 0k 0k 0k 3k | 30x30
-M73 | NGC 6994 | oc | 0t 0t 0t 2k | 3x3 | bb: Four stars, not a real cluster.
+M73 | NGC 6994 | oc | 0k 0k 0k 2k | 3x3 | bb: Four stars, not a real cluster.
 M93 | NGC 2447 | oc | 0k 0k 0k 3k | 22x22
 M103 | NGC 581 | oc | 0k 0k 0k 3k | 6x6
 M59 | NGC 4621 | gal | 0k 0k 0k 3k | 5x3
-M85 | NGC 4382 | gal | 0e 0e 0e 3k | 7x5
+M85 | NGC 4382 | gal | 0k 0k 0k 3k | 7x5
 M89 | NGC 4552 | gal | 0k 0k 0k 3k | 5x5 | bb: Faint shells round it in very deep frames.
 # ---- Sharpless regions the survey can't read live (11 Dec 2026): compact
 # ones of 1-2'. The survey's box dilutes them and its peak picks up star
@@ -491,7 +491,7 @@ Sh2-147 |  | hii | 3t 0e 2t 1t | 2x2
 Sh2-148 |  | hii | 4t 1t 2t 1t | 2x2
 Sh2-149 |  | hii | 4t 1t 2t 1t | 1x1
 Sh2-152 |  | hii | 4t 1e 2e 1t | 2x2
-Sh2-156 |  | hii | 4t 1e 2t 1t | 2x2
+Sh2-156 |  | hii | 4k 1k 2k 1k | 2x2
 Sh2-167 |  | hii | 3t 0t 1t 1t | 2x2
 Sh2-172 |  | hii | 2t 1t 2t 0t | 1x1
 Sh2-175 |  | hii | 3t 0e 2e 1t | 2x2
@@ -518,16 +518,16 @@ Sh2-272 |  | hii | 4t 1t 2t 1t | 1x1
 Sh2-285 |  | hii | 3t 0e 2e 1t | 1x1
 Sh2-288 |  | hii | 3t 2e 1e 1t | 1x1 | o3: Unusually strong for a region this far out in the Galaxy.
 Sh2-299 |  | hii | 3t 1t 1t 1t | 1x1
-Sh2-71 | PN G035.9-01.1 | pn | 3k 3e 1t 1e | 2x1.5 | tip: Small and complex: a long focal length and HOO.
+Sh2-71 | PN G035.9-01.1 | pn | 3k 3k 1k 1e | 2x1.5 | tip: Small and complex: a long focal length and HOO.
 Sh2-78 | CTSS 3 | pn | 2k 2k 0t 0e | 12x12 | tip: Very faint: about 20 hours of Hα and OIII.
 Sh2-52 | Abell 65|PN A66 65 | pn | 1t 2t 0t 0e | 2x2
 # ---- Caldwell objects not listed above (11 Dec 2026). Clusters: RGB from the
 # NGC 2000.0 magnitude. Galaxies: Hα from the 11HUGS or Herschel Reference
 # Survey Hα equivalent width where measured ("known"), else from type. ----
 NGC 869 | Double Cluster|NGC 884|h Persei|Chi Persei|Caldwell 14 | oc | 0k 0k 0k 4k | 60x30 | bb: Two clusters side by side, with many red giants among the blue stars.
-Melotte 25 | Hyades|Caldwell 41 | oc | 0k 0k 0k 4e | 330x330 | tip: Too big for most rigs: a wide lens or a mosaic.
+Melotte 25 | Hyades|Caldwell 41 | oc | 0k 0k 0k 4k | 330x330 | tip: Too big for most rigs: a wide lens or a mosaic.
 NGC 2244 | NGC 2239|Caldwell 50 | oc | 4k 3k 3k 3k | 24x24 | ha: The cluster in the middle of the Rosette Nebula: frame the whole nebula.
-NGC 1275 | Perseus A|Caldwell 24 | gal | 2t 0t 0t 1t | 2.2x1.7 | ha: Famous red filaments round it, only at long focal lengths and with many hours. | bb: In the Perseus galaxy cluster: many small galaxies in the field.
+NGC 1275 | Perseus A|Caldwell 24 | gal | 2e 0t 0t 1k | 2.2x1.7 | ha: Famous red filaments round it, only at long focal lengths and with many hours. | bb: In the Perseus galaxy cluster: many small galaxies in the field. | tip: Its lines are redshifted to 668 nm (Hα) and 510 nm (OIII): normal NB filters miss them.
 NGC 4889 | Caldwell 35 | gal | 0e 0t 0t 1t | 3x2 | bb: The brightest galaxy of the Coma Cluster: a field full of small galaxies.
 NGC 2867 | Caldwell 90 | pn | 3t 4t 1t 1t | 0.2x0.2 | tip: Tiny: long focal lengths only.
 NGC 3195 | Caldwell 109|Southern Owl Nebula | pn | 2t 3t 1t 1t | 0.6x0.6 | tip: Small: long focal lengths only.
@@ -539,15 +539,15 @@ NGC 457 | Owl Cluster|ET Cluster|Caldwell 13 | oc | 0k 0k 0k 3k | 13x13
 NGC 7243 | Caldwell 16 | oc | 0k 0k 0k 3k | 21x21
 NGC 2419 | Intergalactic Wanderer|Caldwell 25 | gc | 0k 0k 0k 2k | 4.1x4.1
 NGC 752 | Caldwell 28 | oc | 0k 0k 0k 3k | 50x50
-NGC 5005 | Caldwell 29 | gal | 1t 0t 0t 2k | 5.8x2.8
+NGC 5005 | Caldwell 29 | gal | 1k 0t 0t 2k | 5.8x2.8
 NGC 4559 | Caldwell 36 | gal | 2k 0k 0k 2k | 10.7x4.4
 NGC 6885 | Caldwell 37 | oc | 0t 0t 0t 3k | 7x7
 NGC 3626 | Caldwell 40 | gal | 1t 0t 0t 2k | 2.7x1.9
 NGC 7006 | Caldwell 42 | gc | 0k 0k 0k 2k | 2.8x2.8
 NGC 7814 | Little Sombrero|Caldwell 43 | gal | 0k 0k 0k 2k | 5.5x2.3
-NGC 5248 | Caldwell 45 | gal | 2k 0t 0t 2k | 6.2x4.5
+NGC 5248 | Caldwell 45 | gal | 2k 0k 1e 2k | 6.2x4.5 | ha: A bright ring of star formation round the core.
 NGC 6934 | Caldwell 47 | gc | 0k 0k 0k 2k | 5.9x5.9
-NGC 2775 | Caldwell 48 | gal | 1t 0t 0t 2k | 4.3x3.3
+NGC 2775 | Caldwell 48 | gal | 1k 0k 0k 2k | 4.3x3.3 | ha: Only a faint ring of small HII regions round the smooth core.
 NGC 4697 | Caldwell 52 | gal | 0t 0t 0t 2k | 7.2x4.7
 NGC 2506 | Caldwell 54 | oc | 0k 0k 0k 3k | 7x7
 NGC 2360 | Caroline's Cluster|Caldwell 58 | oc | 0k 0k 0k 3k | 13x13
@@ -559,7 +559,7 @@ NGC 6541 | Caldwell 78 | gc | 1k 0t 0t 3k | 13.1x13.1 | ha: No gas of its own: t
 NGC 3201 | Caldwell 79 | gc | 1k 0t 0t 3k | 18.2x18.2 | ha: No gas of its own: the Milky Way behind it glows faintly in Hα.
 NGC 5139 | Omega Centauri|Caldwell 80 | gc | 0k 0k 0k 4k | 36.3x36.3 | bb: The biggest and brightest globular in the sky.
 NGC 6352 | Caldwell 81 | gc | 1k 0t 0t 2k | 7.1x7.1 | ha: No gas of its own: the Milky Way behind it glows faintly in Hα.
-NGC 6193 | Caldwell 82 | oc | 3t 0t 0t 3k | 15x15 | ha: Lights the NGC 6188 nebula right next to it: frame both.
+NGC 6193 | Caldwell 82 | oc | 3k 2e 2e 3k | 15x15 | ha: Lights NGC 6188 next to it: the glow round it is that nebula's. Frame both.
 NGC 5286 | Caldwell 84 | gc | 0k 0k 0k 3k | 9.1x9.1
 IC 2391 | Omicron Velorum Cluster|Caldwell 85 | oc | 2k 0t 0t 4k | 50x50 | ha: No gas of its own: the Milky Way round it glows clearly in Hα.
 NGC 6397 | Caldwell 86 | gc | 0k 0k 0k 3k | 25.7x25.7
@@ -631,14 +631,14 @@ Abell 57 | PN A66 57 | pn | 2m 3m 0m 0t | 0.62x0.62 | tip: Small: long focal len
 Abell 58 | PN A66 58 | pn | 2m 1m 1m 0t | 0.67x0.67 | tip: Small: long focal lengths only.
 Abell 59 | PN A66 59 | pn | 3m 2m 2m 1t | 1.45x1.45
 Abell 60 | PN A66 60 | pn | 2m 3m 1m 0t | 1.23x1.23
-Abell 61 | PN A66 61 | pn | 2m 3m 1m 0t | 3.33x3.33
+Abell 61 | PN A66 61 | pn | 2k 2k 0k 0t | 3.33x3.33 | tip: Faint: shot in HOO, with no SII to speak of.
 Abell 62 | PN A66 62 | pn | 3m 3m 2m 1t | 2.68x2.68
 Abell 63 | PN A66 63 | pn | 3m 2m 1m 1t | 0.67x0.67 | tip: Small: long focal lengths only.
 Abell 66 | PN A66 66 | pn | 2m 2e 0t 0t | 4.45x4.45 | tip: OIII fills the middle and Hα the outer ring: give both many hours.
 Abell 67 | PN A66 67 | pn | 2m 3m 1m 0t | 1.12x1.12
 Abell 68 | PN A66 68 | pn | 3m 2m 1m 1t | 0.63x0.63 | tip: Small: long focal lengths only.
 Abell 69 | PN A66 69 | pn | 3m 1m 1m 1t | 0.37x0.37 | tip: Small: long focal lengths only.
-Abell 72 | PN A66 72 | pn | 2m 3m 1m 0t | 2.12x2.12
+Abell 72 | PN A66 72 | pn | 2k 3k 1k 0t | 2.12x2.12
 Abell 73 | PN A66 73 | pn | 3m 2m 0m 1t | 1.22x1.22
 Abell 74 | PN A66 74 | pn | 1m 1m 0m 0t | 13.83x13.83 | tip: Faint: many hours, dark skies.
 Abell 75 | PN A66 75|NGC 7076 | pn | 3m 4m 1m 1t | 0.93x0.93 | tip: Small: long focal lengths only.
@@ -659,12 +659,12 @@ vdB 5 | | rn | 3m 0m 2m 2m | 120x120 | bb: Lit by HD 5394 (B0IV:e, magnitude 2.5
 vdB 6 | | rn | 0t 0t 0t 1m | 1.8x1.8 | bb: Lit by BD+61 315 (B8Ib, magnitude 9.20).
 vdB 7 | | rn | 1m 0m 0m 1m | 6.2x6.2 | bb: Lit by HD 17138 (A2V, magnitude 6.50).
 vdB 8 | | rn | 0m 0m 0m 4m | 4.6x4.6 | bb: Lit by HD 17443 (A0, magnitude 8.50).
-vdB 9 | | rn | 1m 0m 0m 1m | 7.4x7.4 | bb: Lit by HD 17463 (F6Ib-IIv, magnitude 5.96).
+vdB 9 | | rn | 0k 0k 0k 1k | 7.4x7.4 | bb: Lit by HD 17463 (F6Ib-IIv, magnitude 5.96).
 vdB 10 | | rn | 1m 0m 0m 1m | 16x16 | bb: Lit by HD 20041 (A0Ia, magnitude 6.00).
 vdB 11 | | rn | 2m 0m 1m 2m | 6.2x6.2 | bb: Lit by HD 20798 (B5, magnitude 8.37).
 vdB 12 | | rn | 0m 0m 0m 2m | 4.6x4.6 | bb: Lit by HD 21110 (gK4, magnitude 7.00).
 vdB 13 | | rn | 0m 0m 0m 1m | 4.6x4.6 | bb: Lit by BD+30 540.
-vdB 16 | | rn | 0m 0m 0m 2m | 9x9 | bb: Lit by BD+29 565 (A5, magnitude 9.10).
+vdB 16 | | rn | 0k 0k 0k 2k | 9x9 | bb: Lit by BD+29 565 (A5, magnitude 9.10).
 vdB 17 | | rn | 0m 0m 0m 3m | 8x8 | bb: Lit by BD+30 549 (B8p, magnitude 9.50).
 vdB 18 | | rn | 1m 0m 0m 1m | 14.2x14.2 | bb: Lit by HD 22114 (A0, magnitude 7.58).
 vdB 19 | | rn | 2m 1m 1m 3m | 5.6x5.6 | bb: Lit by HD 281159 (B5V, magnitude 8.53).
@@ -685,7 +685,7 @@ vdB 34 | | rn | 4m 1m 3m 3m | 20x20 | bb: Lit by HD 34078 (O9.5V, magnitude 5.80
 vdB 35 | | rn | 1m 0m 0m 2m | 4x4 | bb: Lit by HD 34033 (G5, magnitude 8.70).
 vdB 36 | | rn | 3m 0m 1m 2m | 820x820 | bb: Lit by HD 34085 (B8Ia, magnitude 0.15).
 vdB 37 | | rn | 1m 0m 0m 3m | 15.4x15.4 | bb: Lit by HD 34454 (gM5, magnitude 8.20).
-vdB 38 | | rn | 3m 0m 2m 2m | 28x28 | bb: Lit by HD 34989 (B1V, magnitude 5.77).
+vdB 38 | | rn | 3k 0k 2m 2k | 28x28 | bb: Lit by HD 34989 (B1V, magnitude 5.77). | ha: Its B1 star lights a small HII region too: red glow round the blue.
 vdB 39 | | rn | 2m 0t 0t 1m | 0.6x0.6 | ha: The nebula is starlight on dust; the sky round it glows clearly in Hα. | bb: Lit by HD 243202 (A5, magnitude 9.50).
 vdB 40 | | rn | 1m 0t 0t 2m | 0.6x0.6 | ha: The nebula is starlight on dust; the sky round it glows faintly in Hα. | bb: Lit by HD 243588 (K0, magnitude 9.00).
 vdB 41 | | rn | 0t 0t 0t 1m | 1.2x1.2 | bb: Lit by HD 244068 (F2, magnitude 9.30).
@@ -734,7 +734,7 @@ vdB 84 | | rn | 0t 0t 0t 2m | 2.8x2.8 | bb: Lit by CP-27 1408.
 vdB 85 | Ced 87|DG 112|IC 2172|NGC 2282 | rn | 1m 0t 0t 2m | - | ha: The nebula is starlight on dust; the sky round it glows faintly in Hα. | bb: Lit by HD 289120 (B3, magnitude 9.30).
 vdB 86 | | rn | 1m 0m 0m 2m | 4x4 | bb: Lit by HD 51479 (B8, magnitude 8.20).
 vdB 87 | | rn | 0t 0t 0t 3m | 2.8x2.8 | bb: Lit by HD 52329 (B8, magnitude 8.80).
-vdB 88 | LBN 1030|Sh2-293 | rn | 3m 0m 1m 1m | 14.2x14.2 | bb: Lit by HD 52721 (B3e, magnitude 7.20).
+vdB 88 | LBN 1030|Sh2-293 | rn | 3k 0k 1m 1m | 14.2x14.2 | bb: Lit by HD 52721 (B3e, magnitude 7.20).
 vdB 89 | | rn | 1m 0t 0t 1m | 2.2x2.2 | ha: The nebula is starlight on dust; the sky round it glows faintly in Hα. | bb: Lit by BD-12 1748.
 vdB 90 | | rn | 3m 0m 1m 1m | 8x8 | bb: Lit by HD 52942 (B3n, magnitude 8.70).
 vdB 91 | | rn | 1m 0t 0t 1m | 1.8x1.8 | ha: The nebula is starlight on dust; the sky round it glows faintly in Hα. | bb: Lit by BD-10 1839.
@@ -763,7 +763,7 @@ vdB 115 | | rn | 2m 0t 0t 3m | 1.8x1.8 | ha: The nebula is starlight on dust; th
 vdB 116 | | rn | 1m 0t 0t 1m | 0.6x0.6 | ha: The nebula is starlight on dust; the sky round it glows faintly in Hα. | bb: Lit by HD 166288 (B8, magnitude 9.50).
 vdB 117 | | rn | 2m 0t 0t 2m | 2.2x2.2 | ha: The nebula is starlight on dust; the sky round it glows clearly in Hα. | bb: Lit by HD 167143 (B8, magnitude 9.10).
 vdB 118 | | rn | 2m 0t 0t 3m | 5.2x5.2 | ha: The nebula is starlight on dust; the sky round it glows clearly in Hα. | bb: Lit by HD 167638 (B5, magnitude 9.40).
-vdB 119 | Ced 157b|DG 150|LBN 46|NGC 6590|Sh2-37 | rn | 2m 0t 0t 4m | - | ha: The nebula is starlight on dust; the sky round it glows clearly in Hα. | bb: Lit by HD 313095 (B5, magnitude 9.40).
+vdB 119 | Ced 157b|DG 150|LBN 46|NGC 6590|Sh2-37 | rn | 2m 0t 0t 4k | - | ha: The nebula is starlight on dust; the sky round it glows clearly in Hα. | bb: Lit by HD 313095 (B5, magnitude 9.40).
 vdB 120 | | rn | 2m 0t 0t 2m | 1.2x1.2 | ha: The nebula is starlight on dust; the sky round it glows clearly in Hα. | bb: Lit by HD 167746 (G5, magnitude 8.80).
 vdB 121 | | rn | 1m 0t 0t 1m | 0.6x0.6 | ha: The nebula is starlight on dust; the sky round it glows faintly in Hα. | bb: Lit by HD 168418 (B2III, magnitude 9.43).
 vdB 122 | | rn | 1m 0t 0t 2m | 1.2x1.2 | ha: The nebula is starlight on dust; the sky round it glows faintly in Hα. | bb: Lit by BD-13 4965 (B3n+B0, magnitude 9.30).
@@ -773,9 +773,9 @@ vdB 127 | | rn | 2m 1m 1m 1m | 66x66 | bb: Lit by HD 187076 (M2II+B, magnitude 3
 vdB 128 | | rn | 3m 0m 1m 2m | 8x8 | bb: Lit by HD 190603 (B1.5Ia, magnitude 5.63).
 vdB 129 | | rn | 1m 0m 0m 1m | 96x96 | bb: Lit by HD 191692 (B9.5III, magnitude 3.24).
 vdB 130 | | rn | 3m 0t 0t 3m | 1.2x1.2 | ha: The nebula is starlight on dust; the sky round it glows brightly in Hα. | bb: Lit by HD 228789 (B, magnitude 9.50).
-vdB 131 | | rn | 2m 0m 0m 3m | 5.6x5.6 | bb: Lit by BD+41 3731 (B7, magnitude 9.10).
-vdB 132 | | rn | 3m 0m 1m 3m | 5.6x5.6 | bb: Lit by BD+41 3737 (B6, magnitude 8.70).
-vdB 133 | | rn | 2m 0m 1m 3m | 11.4x11.4 | bb: Lit by HD 195593 (F5Iab, magnitude 6.19).
+vdB 131 | | rn | 2k 0k 0k 3k | 5.6x5.6 | bb: Lit by BD+41 3731 (B7, magnitude 9.10). | ha: No gas of its own: the Cygnus glow round it shows clearly in Hα.
+vdB 132 | | rn | 2k 0k 0k 3k | 5.6x5.6 | bb: Lit by BD+41 3737 (B6, magnitude 8.70). | ha: The nebula is starlight on dust; the sky round it glows brightly in Hα.
+vdB 133 | | rn | 1k 0k 0k 3k | 11.4x11.4 | bb: Lit by HD 195593 (F5Iab, magnitude 6.19). | ha: Only the faint Cygnus glow round it: the nebula itself is reflection.
 vdB 134 | | rn | 2m 0m 1m 1m | 22x22 | bb: Lit by HD 195556 (B2V, magnitude 4.95).
 vdB 135 | | rn | 0t 0t 0t 1m | 2.8x2.8 | bb: Lit by BD+31 4152.
 vdB 136 | | rn | 2m 0m 1m 1m | 8.6x8.6 | bb: Lit by HD 196819 (K3II, magnitude 7.80).
@@ -783,15 +783,15 @@ vdB 137 | | rn | 2m 0m 0m 4m | 13.6x13.6 | bb: Lit by HD 199478 (B8Ia, magnitude
 vdB 138 | | rn | 1m 0m 0m 1m | 7.4x7.4 | bb: Lit by HD 199714 (B8Ib, magnitude 8.28).
 vdB 139 | | rn | 2m 0m 0m 4m | 17x17 | bb: Lit by HD 200775 (B5e, magnitude 6.80).
 vdB 140 | | rn | 1m 0m 1m 2m | 20x20 | bb: Lit by HD 203025 (B2IIIe, magnitude 6.41).
-vdB 142 | | rn | 3m 0t 0t 2m | 1.2x1.2 | ha: The nebula is starlight on dust; the sky round it glows brightly in Hα. | bb: Lit by HD 239710 (B3, magnitude 8.80).
+vdB 142 | | rn | 3k 1k 1k 2m | 1.2x1.2 | ha: The nebula is starlight on dust; the sky round it glows brightly in Hα. | bb: Lit by HD 239710 (B3, magnitude 8.80). | o3: The OIII is IC 1396's glow round it, not its own.
 vdB 143 | | rn | 1m 0m 0m 3m | 9.6x9.6 | bb: Lit by HD 206135 (A0, magnitude 8.30).
 vdB 144 | | rn | 1m 0m 0m 1m | 3.4x3.4 | bb: Lit by HD 206509 (K0III, magnitude 6.00).
 vdB 145 | | rn | 1m 0m 1m 2m | 8.6x8.6 | bb: Lit by HD 206887 (F2, magnitude 7.40).
 vdB 146 | | rn | 1m 0m 1m 3m | 9x9 | bb: Lit by BD+65 1637.
 vdB 147 | | rn | 1m 0t 0t 2m | 1.8x1.8 | ha: The nebula is starlight on dust; the sky round it glows faintly in Hα. | bb: Lit by BD+46 3471.
 vdB 148 | | rn | 1m 0m 0m 1m | 3.4x3.4 | bb: Lit by HD 239856 (F2, magnitude 8.70).
-vdB 149 | | rn | 0m 0m 0m 2m | 5.2x5.2 | bb: Lit by BD+72 1018.
-vdB 150 | | rn | 0m 0m 0m 2m | 11.4x11.4 | bb: Lit by HD 210806 (A0, magnitude 8.40).
+vdB 149 | | rn | 0k 0k 0k 2k | 5.2x5.2 | bb: Lit by BD+72 1018.
+vdB 150 | | rn | 0k 0k 0k 2k | 11.4x11.4 | bb: Lit by HD 210806 (A0, magnitude 8.40).
 vdB 151 | | rn | 1m 0m 0m 1m | 10.8x10.8 | bb: Lit by HD 211073 (K3III, magnitude 4.49).
 vdB 153 | | rn | 1m 0t 0t 2m | 2.8x2.8 | ha: The nebula is starlight on dust; the sky round it glows faintly in Hα. | bb: Lit by BD+61 2292.
 vdB 154 | | rn | 2m 0m 1m 1m | 10.2x10.2 | bb: Lit by BD+64 1677.
@@ -920,7 +920,7 @@ B156 | | dark | 1m 0t 0t 2t | - | ha: The Milky Way behind and round it glows fa
 B157 | LDN 1075|LDN 1079 | dark | 0t 0t 0t 2m | -
 B159 | LDN 973|LDN 977 | dark | 0t 0t 0t 2k | -
 B160 | LDN 1088 | dark | 2m 0t 0t 2m | - | ha: The Milky Way behind and round it glows clearly in Hα.
-B161 | LDN 1110 | dark | 3m 0t 0t 2m | - | ha: The Milky Way behind and round it glows brightly in Hα.
+B161 | LDN 1110 | dark | 3k 0t 0k 2m | - | ha: The Milky Way behind and round it glows brightly in Hα. | o3: The IC 1396 glow round it shows a little OIII; the globule has none.
 B162 | | dark | 2m 0t 0t 2t | - | ha: The Milky Way behind and round it glows clearly in Hα.
 B163 | LDN 1106|LDN 1104 | dark | 2m 0t 0t 2m | - | ha: The Milky Way behind and round it glows clearly in Hα.
 B164 | LDN 1070 | dark | 0t 0t 0t 2m | -
@@ -932,9 +932,9 @@ B169 | LDN 1143 | dark | 1m 0t 0t 3m | - | ha: The Milky Way behind and round it
 B170 | LDN 1149|LDN 1143 | dark | 1m 0t 0t 3m | - | ha: The Milky Way behind and round it glows faintly in Hα.
 B171 | LDN 1153 | dark | 1m 0t 0t 2m | - | ha: The Milky Way behind and round it glows faintly in Hα.
 B173 | LDN 1169 | dark | 2m 0t 0t 2m | - | ha: The Milky Way behind and round it glows clearly in Hα.
-B174 | LDN 1164|LDN 1165 | dark | 1m 0t 0t 3m | - | ha: The Milky Way behind and round it glows faintly in Hα.
+B174 | LDN 1164|LDN 1165 | dark | 1k 0k 0k 3k | - | ha: The Milky Way behind and round it glows faintly in Hα.
 B202 | LDN 1451 | dark | 0t 0t 0t 2k | -
-B203 | LDN 1448 | dark | 0t 0t 0t 2m | -
+B203 | LDN 1448 | dark | 0k 0k 0k 2k | -
 B204 | LDN 1455 | dark | 0t 0t 0t 2k | -
 B207 | LDN 1491 | dark | 0t 0t 0t 2k | -
 B210 | LDN 1501 | dark | 0t 0t 0t 1m | -
@@ -1009,7 +1009,7 @@ B308 | | dark | 1m 0t 0t 2t | - | ha: The Milky Way behind and round it glows fa
 B309 | LDN 252 | dark | 1m 0t 0t 2m | - | ha: The Milky Way behind and round it glows faintly in Hα.
 B310 | | dark | 1m 0t 0t 2t | - | ha: The Milky Way behind and round it glows faintly in Hα.
 B311 | LDN 356 | dark | 1m 0t 0t 2m | - | ha: The Milky Way behind and round it glows faintly in Hα.
-B312 | LDN 379 | dark | 2m 0t 0t 2m | - | ha: The Milky Way behind and round it glows clearly in Hα.
+B312 | LDN 379 | dark | 2k 0k 0k 2k | - | ha: The Milky Way behind and round it glows clearly in Hα.
 B313 | | dark | 2m 0t 0t 2t | - | ha: The Milky Way behind and round it glows clearly in Hα.
 B314 | LDN 445 | dark | 0t 0t 0t 2m | -
 B315 | LDN 344 | dark | 0t 0t 0t 2k | -
@@ -1059,8 +1059,8 @@ B370 | | dark | 1m 0t 0t 2t | - | ha: The Milky Way behind and round it glows fa
 # ---- RCW southern Hα regions (first pass, 11 Dec 2026): Hα from the RCW plates'
 # brightness, "known" where the narrowband or all-sky Hα survey agrees. OIII and
 # SII left to the star lighting them. Types from SIMBAD. ----
-RCW 1 | NGC 2327 | hii | 3k 1e 2e 1t | 150x150
-RCW 3 | LBN 1032|Sh2-294 | hii | 3k -u -u 1t | 4x4
+RCW 1 | NGC 2327 | hii | 3k 1k 2k 1k | 150x150
+RCW 3 | LBN 1032|Sh2-294 | hii | 3k 0m 2m 1t | 4x4
 RCW 4 | | hii | 1k -u -u 0t | 60x60
 RCW 7 | DG 121 | hii | 2k -u -u 0t | 17x15
 RCW 8 | LBN 1048|Sh2-305 | hii | 3m 0e 2e 1t | 3x2
@@ -1072,7 +1072,7 @@ RCW 14 | | hii | 2m -u -u 0t | 6x4
 RCW 15 | | hii | 1k -u -u 0t | 300x300
 RCW 17 | NGC 2452 | pn | 3m 4e 1e 1t | 2x2 | o3: Brighter than Hα: a high-excitation nebula with a very hot star.
 RCW 18 | | hii | 3m -u -u 1t | 1x1
-RCW 19 | | hii | 3k 1k 2e 1t | 48x40
+RCW 19 | | hii | 3k 1k 2e 1k | 48x40
 RCW 20 | NGC 2579 | hii | 2k 2e 0e 1t | - | o3: Unusually strong for an HII region: about level with Hα.
 RCW 21 | | pn | 3m 3e 2e 1t | 1x1 | tip: NII is four times Hα here: a wide Hα filter takes both.
 RCW 22 | | hii | 2k -u -u 0t | 45x45
@@ -1080,17 +1080,17 @@ RCW 23 | | hii | 3m -u -u 1t | 2x1
 RCW 24 | | pn | 1m 1t 0t 0t | 3x2
 RCW 25 | | hii | 3m -u -u 1t | 2x1
 RCW 26 | | hii | 2m -u -u 0t | 3x3
-RCW 27 | | hii | 4m -u -u 1t | 100x100
+RCW 27 | | hii | 4k -u -u 1t | 100x100
 RCW 28 | | hii | 3m -u -u 1t | 2x1
 RCW 29 | | hii | 3m -u -u 1t | 2x2
 RCW 30 | | hii | 3m -u -u 1t | 2x2
 RCW 31 | | hii | 3m -u -u 1t | 3x2
-RCW 32 | | hii | 4m 1e 2e 1t | 27x27 | tip: Mostly Hα: OIII is very faint here, so Hα with RGB stars works well.
+RCW 32 | | hii | 4k 1k 2k 1t | 27x27 | tip: Mostly Hα: OIII is very faint here, so Hα with RGB stars works well.
 RCW 33 | | hii | 4m -u -u 1t | 95x80
 RCW 34 | | hii | 3m 1e 1e 1t | 2x2
 RCW 35 | | hii | 4m -u -u 1t | 30x30
 RCW 36 | | hii | 2k -u -u 0t | 12x6
-RCW 38 | | hii | 4m 3k 2k 1t | 40x40
+RCW 38 | | hii | 4k 3k 2k 1t | 40x40
 RCW 39 | | hii | 3m 1e 1e 1t | 2x2
 RCW 40 | | hii | 3m 1k 1k 1t | 8x8
 RCW 41 | | hii | 2m -u -u 0t | 8x4
@@ -1122,7 +1122,7 @@ RCW 71 | | hii | 3m 0k 1k 1t | 4x3
 RCW 72 | | hii | 1m -u -u 0t | 2x2
 RCW 73 | | hii | 2m -u -u 0t | 2x2
 RCW 74 | | hii | 3m -u -u 1t | 15x12
-RCW 75 | | hii | 4m -u -u 1t | 18x13
+RCW 75 | | hii | 4m 1e 2e 1t | 18x13
 RCW 78 | | hii | 4m 2e 2e 1t | 45x30
 RCW 79 | | hii | 2m -u -u 0t | 9x5
 RCW 80 | | hii | 2k 1e 1e 0t | 21x10 | ha: An HII region lit by HR 5171B, often mistaken for the remnant G309.2-0.6.
@@ -1144,11 +1144,11 @@ RCW 96 | | hii | 1m -u -u 0t | 2x2
 RCW 97 | | hii | 2m -u -u 0t | 6x5
 RCW 98 | | hii | 3m -u -u 1t | 6x5
 RCW 99 | | hii | 3m 1k 1e 1t | 4x2
-RCW 100 | Fine Ring Nebula | pn | 2m 2e 0t 0t | 1x1
+RCW 100 | Fine Ring Nebula | pn | 2k 2k 0t 0t | 1x1
 RCW 101 | Ant Nebula | pn | 3m 1k 1e 1t | 2x2 | o3: Weak: the Ant glows mostly in Hα and NII. | tip: NII is as strong as Hα: a wide Hα filter takes both.
 RCW 102 | | hii | 3k -u -u 1t | 12x8
 RCW 103 | | snr | 3m 1e 2e 1t | 5x3 | s2: A young remnant: SII is strong in the shocked filaments.
-RCW 104 | | wr | 2k 0e 1e 0t | 20x20 | o3: Weak; a faint break-out on the south-west side shows in long OIII runs.
+RCW 104 | | wr | 2k 0k 1e 0t | 20x20 | o3: Weak; a faint break-out on the south-west side shows in long OIII runs.
 RCW 105 | | hii | 3k -u -u 1t | 45x35
 RCW 106 | | hii | 2k -u -u 0t | 35x20
 RCW 108 | | hii | 4m 3e 3e 1t | 210x120
@@ -1162,7 +1162,7 @@ RCW 115 | | hii | 2m -u -u 0t | 4x2
 RCW 117 | | hii | 3m 0e 1e 1t | 2x2
 RCW 118 | | hii | 2m -u -u 0t | 2x2
 RCW 119 | | hii | 4m -u -u 1t | 180x145
-RCW 120 | Sh2-3 | hii | 3m 1k 1e 1t | 6x6 | tip: Mostly Hα: OIII and SII are very weak, so Hα with RGB stars works well.
+RCW 120 | Sh2-3 | hii | 3k 1k 1e 1t | 6x6 | tip: Mostly Hα: OIII and SII are very weak, so Hα with RGB stars works well.
 RCW 121 | Sh2-4 | hii | 2m 0e 0e 0t | 3x2
 RCW 122 | | hii | 2m 0e 0e 0t | 2x2
 RCW 123 | | hii | 4m -u -u 1t | 75x75
@@ -1208,8 +1208,8 @@ RCW 169 | | hii | 2k -u -u 0t | 7x7
 RCW 170 | | hii | 1k -u -u 0t | 7x5
 RCW 171 | | hii | 2k -u -u 0t | 5x5
 RCW 172 | | hii | 1k -u -u 0t | 7x7
-RCW 173 | LBN 82|Sh2-60 | hii | 2k -u -u 0t | 17x17
-RCW 174 | LBN 90|Sh2-64 | hii | 1k -u -u 0t | 5x4
+RCW 173 | LBN 82|Sh2-60 | hii | 2k 1k 1k 0t | 17x17
+RCW 174 | LBN 90|Sh2-64 | hii | 1k 0k 0k 0t | 5x4 | ha: W40: almost hidden behind dust in visible light.
 RCW 175 | | hii | 2k -u -u 0t | 7x5
 RCW 176 | | hii | 2k -u -u 0t | 8x8
 RCW 177 | | hii | 2k -u -u 0t | 12x12
@@ -1235,7 +1235,7 @@ Markarian's Chain | Markarian Chain | gal | 1k 0k 0k 3k | 100x50 | ha: Only fain
 Leo Triplet | M65 and M66|Leo Trio | gal | 1k 0k 0k 3k | 60x45 | bb: NGC 3628's long, faint tidal tail needs dark skies and many hours.
 Rho Ophiuchi | Rho Ophiuchi Cloud Complex|Rho Oph Complex | rn | 2k 0t 1e 4k | 300x240 | bb: Blue reflection round Rho Oph, yellow round Antares, and dark dust lanes: broadband first. | ha: Red Hα in Sh2-9 round Sigma Scorpii, and a faint glow elsewhere. | tip: About 5° across: a short refractor or a camera lens.
 Collinder 399 | Coathanger|Brocchi's Cluster|Al Sufi's Cluster|Cr 399 | oc | 0k 0k 0k 4k | 60x20 | bb: A bright pattern of 5th- and 6th-magnitude stars, not a true cluster: easy with a lens.
-Kemble 1 | Kemble's Cascade | oc | 0k 0t 0t 3e | 150x15 | bb: A 2.5° line of stars ending at the small cluster NGC 1502: a lens or a short refractor.
+Kemble 1 | Kemble's Cascade | oc | 0k 0k 0k 3k | 150x15 | bb: A 2.5° line of stars ending at the small cluster NGC 1502: a lens or a short refractor.
 NGC 2169 | Muscleman Cluster|37 Cluster | oc | 1m 0t 0t 3m | 7x7 | bb: Small and bright: its stars spell "37". | ha: No gas of its own: the sky round it glows faintly in Hα.
 ESO 350-40 | Cartwheel Galaxy|MCG-06-02-022 | gal | 1e 0t 0t 1e | 1.2x1 | bb: Small and faint (about magnitude 15): a long focal length and many hours. | ha: Its ring is all star birth: Hα adds pink knots.
 NGC 4151 | Eye of Sauron | gal | 0t 0t 0t 2k | 6x4.5 | bb: A bright core in a faint, wide disc: the "eye" needs long exposures.
@@ -1248,14 +1248,14 @@ WLM | Wolf-Lundmark-Melotte|Wolf-Lundmark-Melotte Galaxy|DDO 221 | gal | 1k 0t 0
 NGC 4535 | Lost Galaxy|Lost Galaxy of Virgo | gal | 1k 0k 0k 2k | 7x5 | bb: A face-on spiral with low surface brightness: fine in long exposures.
 NGC 4194 | Medusa Merger|Medusa Galaxy|Arp 160 | gal | 2e 0t 0t 1k | 1.8x1 | ha: A starburst from the merger: strong in the middle. | bb: Small; its faint tidal "hair" needs long hours.
 NGC 3184 | Little Pinwheel Galaxy | gal | 1k 0k 0k 2k | 7x7 | ha: Many small star-forming knots in the arms.
-UGC 10214 | Tadpole Galaxy|Arp 188 | gal | 0t 0t 0t 1e | 4x1 | bb: Faint (about magnitude 14) with a long tail: a long focal length and many hours.
+UGC 10214 | Tadpole Galaxy|Arp 188 | gal | 2e 0t 0t 1k | 4x1 | bb: Faint (about magnitude 14) with a long tail: a long focal length and many hours. | ha: Redshifted to 677 nm: normal Hα filters miss it; shoot it in RGB.
 NGC 2936 | Penguin and Egg|Arp 142|NGC 2937 | gal | 0t 0t 0t 1k | 2.5x1.5 | bb: Small and faint: a long focal length.
 PGC 54559 | Hoag's Object | gal | 0t 0t 0t 1e | 0.8x0.8 | bb: Tiny and faint (magnitude 15–16): the ring needs a long focal length, good seeing and many hours.
 NGC 3753 | Copeland's Septet|Hickson 57|HCG 57 | gal | 0t 0t 0t 1e | 4x3 | bb: Seven faint galaxies (magnitude 14–16) in a small group: a long focal length.
 NGC 6027 | Seyfert's Sextet|Hickson 79|HCG 79 | gal | 0t 0t 0t 1k | 1.5x1 | bb: A tiny, faint group: a long focal length and good seeing.
 NGC 7742 | Fried Egg Galaxy | gal | 1e 0t 0t 2k | 1.7x1.7 | ha: A ring of star birth round the yellow core.
 NGC 2442 | Meathook Galaxy | gal | 1e 0t 0t 2k | 6x5 | ha: Star-forming knots along the bent arm.
-Leo I | Leo I Dwarf|Regulus Dwarf|UGC 5470 | gal | 0t 0t 0t 1k | 10x8 | bb: A very faint haze of stars just beside Regulus: the star's glare is the problem.
+Leo I | Leo I Dwarf|Regulus Dwarf|UGC 5470 | gal | 0k 0k 0k 1k | 10x8 | bb: A very faint haze of stars just beside Regulus: the star's glare is the problem.
 Fornax Dwarf | Fornax Dwarf Galaxy|Fornax dSph | gal | 0t 0t 0t 1e | 20x14 | bb: A wide, very faint haze of stars: dark skies and long hours.
 Sculptor Dwarf | Sculptor Dwarf Galaxy|Sculptor dSph | gal | 0t 0t 0t 1e | 40x30 | bb: A wide, very faint haze of stars: dark skies and long hours.
 NGC 404 | Mirach's Ghost | gal | 0t 0t 0t 2k | 3.4x3.4 | bb: Next to the bright star Mirach: its glare and reflections are the problem.
@@ -1263,7 +1263,7 @@ NGC 7252 | Atoms for Peace Galaxy|Atoms for Peace|Arp 226 | gal | 0t 0t 0t 1k | 
 UGC 3697 | Integral Sign Galaxy | gal | 0t 0t 0t 1m | 3.5x0.3 | bb: A thin, faint, warped edge-on galaxy: a long focal length.
 NGC 6240 | Starfish Galaxy | gal | 1e 0t 0t 1k | 2x1 | ha: Two merging galaxies with a strong starburst.
 Abell 1656 | Coma Cluster|Coma Galaxy Cluster|ACO 1656 | gal | 0k 0k 0k 1e | 90x90 | bb: Hundreds of faint galaxies round NGC 4874 and NGC 4889: a long focal length shows the most.
-Fornax Cluster | Fornax Galaxy Cluster | gal | 0t 0t 0t 2e | 150x120 | bb: NGC 1399, NGC 1365 and NGC 1316 with many smaller galaxies: a wide frame from the south.
+Fornax Cluster | Fornax Galaxy Cluster | gal | 0t 0t 0t 2k | 150x120 | bb: NGC 1399, NGC 1365 and NGC 1316 with many smaller galaxies: a wide frame from the south.
 Abell 2151 | Hercules Galaxy Cluster|ACO 2151 | gal | 0t 0t 0t 1k | 60x60 | bb: Many small, faint galaxies (magnitude 13–16): a long focal length and many hours.
 Ju 1 | Soap Bubble Nebula|PN G075.5+01.7 | pn | 1e 1e 0e 0e | 4.3x4.3 | o3: Very faint: one of the hardest planetaries, 20 hours or more. | ha: A faint ring on the bright Hα of the Crescent Nebula's field.
 MyCn 18 | Engraved Hourglass Nebula|Etched Hourglass Nebula|Hourglass Nebula|PN MyCn 18|RCW 77 | pn | 3k 3e 1e 1e | 0.3x0.2 | bb: A dot to most rigs: the Hubble hourglass needs far more resolution than ours.
@@ -1279,11 +1279,11 @@ NGC 1535 | Cleopatra's Eye | pn | 3k 4k 0k 2k | 0.8x0.8 | tip: Small: long focal
 NGC 6572 | Blue Racquetball Nebula|Emerald Nebula | pn | 3k 4k 1e 3k | 0.25x0.25 | tip: Small: long focal lengths only. | o3: Very bright: its green colour is the OIII line.
 M2-9 | Twin Jet Nebula|Minkowski's Butterfly|Butterfly Nebula (M2-9)|PN M 2-9 | pn | 3k 1e 1e 1e | 1x0.2 | tip: Small: long focal lengths only. | o3: Only in small knots along the axis near the star.
 Hen 2-104 | Southern Crab Nebula|PN Hen 2-104 | pn | 2e 1e 1e 1e | 1x0.5 | tip: Small: long focal lengths only.
-IC 2220 | Toby Jug Nebula | rn | 1m 0t 0t 2e | 5x3 | bb: Starlight from a red giant on its own dust. | ha: The nebula is starlight on dust; the sky round it glows faintly in Hα.
+IC 2220 | Toby Jug Nebula | rn | 1k 0t 0t 2e | 5x3 | bb: Starlight from a red giant on its own dust. | ha: The nebula is starlight on dust; the sky round it glows faintly in Hα.
 NGC 2080 | Ghost Head Nebula | hii | 3e 3e 1e 1e | 2.5x2 | tip: In the Large Magellanic Cloud: small, so a long focal length. | o3: Strongest in the western bubble, blown by one hot star.
-Dark Doodad Nebula | Sandqvist 149|Dark Doodad | dark | 1m 0t 0t 3e | 180x15 | bb: A long, thin dust lane in Musca. | ha: No gas of its own: the Milky Way round it glows faintly in Hα.
+Dark Doodad Nebula | Sandqvist 149|Dark Doodad | dark | 1m 0t 0t 3k | 180x15 | bb: A long, thin dust lane in Musca. | ha: No gas of its own: the Milky Way round it glows faintly in Hα.
 Dark Horse Nebula | Great Dark Horse|Prancing Horse | dark | 1m 0t 0t 4k | 420x300 | bb: Dust lanes (the Pipe and Barnard 72 among them) against the bright Milky Way. | ha: No gas of its own: the sky round it glows faintly in Hα. | tip: About 7° across: a camera lens.
-Polaris Flare | | dark | 0k 0t 0t 1k | 360x300 | bb: Faint dust (IFN) lit by the whole Milky Way: dark skies and long hours. The Planck sky shows where it lies.
+Polaris Flare | | dark | 0k 0k 0k 1k | 360x300 | bb: Faint dust (IFN) lit by the whole Milky Way: dark skies and long hours. The Planck sky shows where it lies.
 Cepheus Flare | | dark | 0k 0t 0t 2e | 600x400 | bb: Faint dust with darker knots (the Shark, LDN 1251, vdB 141): dark skies and long hours.
 Northern Coal Sack | Northern Coalsack|Cygnus Rift | dark | 2m 0t 0t 3k | 300x300 | bb: Dust lanes against the bright Cygnus Milky Way. | ha: No gas of its own: the Milky Way behind it glows strongly in Hα.
 CG 4 | God's Hand|Hand of God|Cometary Globule 4 | dark | 2k 0t 0t 1e | 30x30 | bb: A faint dusty globule with a long tail. | ha: The Gum Nebula's Hα glows round it, and its rim glows faintly red.
