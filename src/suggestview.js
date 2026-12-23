@@ -241,6 +241,7 @@ async function suggest() {
   if (!site) return;
   bits.results.replaceChildren();
   bits.results.style.maxHeight = '';
+  bits.results.classList.remove('capped');
   bits.more.hidden = true;
   bits.status.textContent = 'Finding targets…';
   const targets = await loadData();
@@ -280,10 +281,13 @@ function showPicks() {
   const picks = spreadPicks(ranked, { n: 4, frame: o.frame, oneKind: o.kinds.length === 1, shown });
   // Show more keeps the pop-up the size of the first four and scrolls the list.
   const more = shown.size > 0;
-  if (more && !bits.results.style.maxHeight) bits.results.style.maxHeight = `${bits.results.offsetHeight}px`;
+  if (more && !bits.results.style.maxHeight) {
+    bits.results.style.maxHeight = `${bits.results.offsetHeight}px`;
+    bits.results.classList.add('capped');
+  }
   const cards = picks.map(card);
   for (const [i, p] of picks.entries()) { shown.add(p.t.name); bits.results.append(cards[i]); }
-  if (more && cards[0]) bits.results.scrollTo({ top: cards[0].offsetTop, behavior: 'smooth' });
+  if (more && cards[0]) cards[0].scrollIntoView({ block: 'start', behavior: 'smooth' });
   bits.more.hidden = shown.size >= ranked.length;
 }
 
