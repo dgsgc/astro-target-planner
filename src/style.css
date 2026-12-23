@@ -334,7 +334,9 @@ button[aria-pressed="true"] { background: var(--accent); color: var(--accent-tex
 .hidden, [hidden] { display: none !important; }
 
 /* The rig form: a dialog over the planner, so the sidebar keeps just the list. */
-.dialog { width: min(640px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); padding: 0; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); color: var(--text); box-shadow: 0 18px 50px rgb(0 0 0 / 0.35); overflow: hidden; }
+/* Every pop-up stops at the same height; its body scrolls inside. */
+:root { --dialog-max: min(760px, calc(100dvh - 32px)); }
+.dialog { width: min(640px, calc(100vw - 32px)); max-height: var(--dialog-max); padding: 0; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); color: var(--text); box-shadow: 0 18px 50px rgb(0 0 0 / 0.35); overflow: hidden; }
 .dialog[open] { display: flex; flex-direction: column; }
 .dialog::backdrop { background: rgb(5 7 12 / 0.55); }
 /* The planner's own confirm and message box (in place of the browser's). */
@@ -576,7 +578,7 @@ a:hover { text-decoration-thickness: 2px; }
 .anet-warn strong { color: var(--text); font-weight: 600; }
 /* The Your images window: the list and the astrometry.net key. */
 .images-dialog { width: min(780px, calc(100vw - 32px)); }
-.images-body { padding: 12px 18px 4px; overflow-y: auto; min-height: 0; display: flex; flex-direction: column; gap: 10px; }
+.images-body { padding: 12px 18px 4px; overflow-y: auto; min-height: 0; flex: 1 1 auto; display: flex; flex-direction: column; gap: 10px; }
 .images-body .hint { margin: 0; line-height: 1.45; }
 .images-body .image-list { gap: 6px; }
 .images-dialog .confirm-foot { border-top: 1px solid var(--line); }
@@ -652,7 +654,7 @@ a:hover { text-decoration-thickness: 2px; }
 
 /* Import targets */
 .import-open { flex: none; }
-.import-body { padding: 4px 18px 16px; display: flex; flex-direction: column; gap: 14px; overflow-y: auto; max-height: calc(100dvh - 140px); }
+.import-body { padding: 4px 18px 16px; display: flex; flex-direction: column; gap: 14px; overflow-y: auto; min-height: 0; flex: 1 1 auto; }
 .import-rig { display: flex; align-items: center; gap: 8px; font-size: 13px; }
 .import-way { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
 .import-way h3 { margin: 0; font-size: 14px; }
@@ -863,7 +865,7 @@ main.sky input, main.sky textarea, main.sky select { -webkit-user-select: auto; 
 
 /* Backup: how the plans are kept. */
 .dialog.confirm.backup-info { width: min(500px, calc(100vw - 32px)); }
-.backup-ways { display: flex; flex-direction: column; gap: 12px; padding: 14px 18px 6px; max-height: min(60vh, 520px); overflow-y: auto; }
+.backup-ways { display: flex; flex-direction: column; gap: 12px; padding: 14px 18px 6px; min-height: 0; flex: 1 1 auto; overflow-y: auto; }
 .backup-ways h3 { margin: 0 0 3px; font-size: 13px; }
 .backup-ways p { margin: 0; font-size: 12.5px; line-height: 1.5; color: var(--muted); }
 .backup-skip { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); padding: 8px 18px 0; }
@@ -960,7 +962,7 @@ html.night .suggest-open .btn-icon { color: inherit; }
 .list-open { flex: none; }
 /* The pop-up. */
 .lists-dialog { width: min(760px, calc(100vw - 32px)); }
-.lists-body { display: grid; grid-template-columns: 200px 1fr; min-height: 420px; max-height: calc(100dvh - 110px); }
+.lists-body { display: grid; grid-template-columns: 200px 1fr; min-height: min(420px, calc(var(--dialog-max) - 70px)); flex: 1 1 auto; }
 .lists-side { border-right: 1px solid var(--line); padding: 12px; display: flex; flex-direction: column; gap: 4px; overflow-y: auto; }
 .lists-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; width: 100%; padding: 7px 10px; border-radius: 8px; border: 1px solid transparent; background: transparent; color: var(--muted); font-size: 13px; text-align: left; }
 .lists-item:hover { background: color-mix(in srgb, var(--accent) 8%, transparent); color: var(--text); }
