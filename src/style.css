@@ -97,7 +97,7 @@ body {
 .lock-btn.unlocked { color: var(--warn, #e0a13a); border-color: currentColor; }
 /* The settings fold away, each showing its main value when closed. */
 .t-fold { border-bottom: 1px solid var(--line); }
-.t-fold > summary { list-style: none; display: flex; align-items: center; gap: 10px; padding: 12px 0; margin: 0; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+.t-fold > summary { list-style: none; display: flex; align-items: center; gap: 10px; padding: 12px 0; margin: 0; font-size: 13px; font-weight: 650; color: var(--muted); }
 .t-fold > summary::-webkit-details-marker { display: none; }
 .t-fold > summary::before { content: '›'; width: 10px; font-size: 17px; line-height: 1; transition: rotate 0.15s; }
 .t-fold[open] > summary::before { rotate: 90deg; }
@@ -109,8 +109,8 @@ body {
 .seq-head { display: flex; justify-content: space-between; align-items: center; }
 .t-form + .t-fold, .t-form { margin: 0; }
 /* Its sticky header and footer are pinned to 14px padding all round. */
-.card.target-panel { padding: 14px; }
-.target-panel .card-head { position: sticky; top: -14px; margin: -14px -14px 0; height: auto; min-height: 58px; padding: 12px 14px; background: var(--panel); border-bottom: 1px solid color-mix(in srgb, var(--accent) 35%, var(--line)); border-radius: 12px 12px 0 0; z-index: 1; }
+.card.target-panel { padding: 14px; border-color: var(--line); }
+.target-panel .card-head { position: sticky; top: -14px; margin: -14px -14px 0; height: auto; min-height: 58px; padding: 12px 14px; background: var(--panel); border-bottom: 1px solid color-mix(in srgb, var(--accent) 35%, var(--line)); border-radius: 13px 13px 0 0; z-index: 1; }
 .target-panel .done-row { position: sticky; bottom: -14px; z-index: 1; display: flex; justify-content: space-between; align-items: center; margin: 2px -14px -14px; padding: 12px 14px; background: var(--panel); border-top: 1px solid color-mix(in srgb, var(--accent) 35%, var(--line)); border-radius: 0 0 12px 12px; }
 
 .brand { position: sticky; top: 0; z-index: 2; background: var(--bg); padding: 12px 0 12px; margin-bottom: 0; }
@@ -153,7 +153,7 @@ html.night .confirm-foot button.danger:not(.ghost) { color: #000; }
 .settings .row-label { align-self: start; padding-top: 4px; }
 .survey { font-size: 12px; color: var(--muted); }
 .survey select { padding: 4px 6px; }
-.settings-head { grid-column: 1 / -1; margin: 6px 0 0; padding-top: 10px; border-top: 1px solid var(--line); font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.settings-head { grid-column: 1 / -1; margin: 6px 0 0; padding-top: 10px; border-top: 1px solid var(--line); font-size: 13px; font-weight: 650; color: var(--muted); }
 .moon-keep-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; font-size: 12px; color: var(--muted); }
 .moon-keep-row input { width: 4.2em; padding: 3px 5px; }
 .moon-keep-row > span { white-space: nowrap; }
@@ -161,16 +161,18 @@ html.night .confirm-foot button.danger:not(.ghost) { color: #000; }
 .chip { font-size: 12px; padding: 3px 8px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--muted); cursor: pointer; }
 .chip:hover { color: var(--text); border-color: var(--muted); }
 .chip.on { background: color-mix(in srgb, var(--chip, var(--accent)) 22%, transparent); border-color: var(--chip, var(--accent)); color: var(--text); }
-h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin: 0; }
+/* Headings in sentence case, as on the other tools' pages (suite design 2). */
+h2 { font-size: 14px; font-weight: 650; color: var(--muted); margin: 0; }
+.card-head h2 { font-size: 15px; }
 
-.card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px 14px 16px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+/* Cards are borderless with rounder corners (suite design 2). */
+.card { background: var(--panel); border: 1px solid transparent; border-radius: 14px; padding: 14px 14px 16px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 /* Folded or open, a card's heading row keeps the same padding and height
    (whether a chip, a button or nothing sits beside it), so headings don't jump. */
 /* Heading rows stay 28px (the tallest button, Add rig, is 27px) so headings
-   don't jump when a card folds. The capitals are only ~9px tall, so the row
-   is pulled up into the card's padding: the letters then have the same space
-   above them as under the card's last row, and the same again before the
-   card's content. */
+   don't jump when a card folds. The heading row is pulled up into the card's
+   padding, so the letters have about the same space above them as under the
+   card's last row, and the same again before the card's content. */
 .card-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; height: 28px; margin: -7px 0 -5px; }
 .card.folded .card-head { margin-bottom: -9px; }
 .card-head h2 { display: flex; align-items: center; align-self: stretch; line-height: 1; }
@@ -218,9 +220,9 @@ button.fold .current:empty { display: none; }
 
 .form { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px 8px; }
 /* A labelled part of a card: a rule above and a small heading. */
-.form-section { grid-column: 1 / -1; margin: 6px 0 0; padding-top: 12px; border-top: 1px solid var(--line); font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+.form-section { grid-column: 1 / -1; margin: 6px 0 0; padding-top: 12px; border-top: 1px solid var(--line); font-size: 13px; font-weight: 650; color: var(--muted); }
 .sub-head.form-section { margin-top: 4px; text-transform: none; letter-spacing: normal; }
-.sub-head.form-section h3 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+.sub-head.form-section h3 { font-size: 13px; font-weight: 650; color: var(--muted); }
 .sub-head.form-section h3 .hint { text-transform: none; letter-spacing: normal; }
 .form > *, .rig-sec > * { min-width: 0; }
 .form label { display: flex; flex-direction: column; gap: 3px; font-size: 12px; color: var(--muted); }
@@ -336,7 +338,7 @@ button[aria-pressed="true"] { background: var(--accent); color: var(--accent-tex
 /* The rig form: a dialog over the planner, so the sidebar keeps just the list. */
 /* Every pop-up stops at the same height; its body scrolls inside. */
 :root { --dialog-max: min(760px, calc(100dvh - 32px)); }
-.dialog { width: min(640px, calc(100vw - 32px)); max-height: var(--dialog-max); padding: 0; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); color: var(--text); box-shadow: 0 18px 50px rgb(0 0 0 / 0.35); overflow: hidden; }
+.dialog { width: min(640px, calc(100vw - 32px)); max-height: var(--dialog-max); padding: 0; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); color: var(--text); box-shadow: 0 18px 50px rgb(0 0 0 / 0.35); overflow: hidden; }
 .dialog[open] { display: flex; flex-direction: column; }
 .dialog::backdrop { background: rgb(5 7 12 / 0.55); }
 /* The planner's own confirm and message box (in place of the browser's). */
@@ -484,7 +486,7 @@ button:disabled { opacity: 0.45; cursor: default; }
 /* Waiting to send: targets kept for when their rig is online. */
 .later { border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--line)); border-radius: 8px; padding: 10px 10px 4px; display: flex; flex-direction: column; gap: 4px; background: color-mix(in srgb, var(--accent) 6%, transparent); }
 .later[hidden], .later-row[hidden] { display: none; }
-.later h3 { margin: 0; font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+.later h3 { margin: 0; font-size: 13px; font-weight: 650; color: var(--muted); }
 .later .hint { margin: 0; }
 .later-list { display: flex; flex-direction: column; }
 .later-rig { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 6px 8px; padding: 8px 0; border-top: 1px solid var(--line); }
