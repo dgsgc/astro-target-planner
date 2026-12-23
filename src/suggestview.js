@@ -99,7 +99,7 @@ export function setupSuggest(h) {
   bits.when = el('select', { 'aria-label': 'Night or month', onchange: () => { answers.when = bits.when.value; keep(); } });
   bits.progress = el('div', { class: 'suggest-progress', 'aria-hidden': 'true' });
   bits.page = el('div', { class: 'suggest-page' });
-  bits.back = el('button', { type: 'button', class: 'ghost suggest-arrow', 'aria-label': 'Back', title: 'Back', onclick: () => go(step - 1) }, '‹');
+  bits.back = el('button', { type: 'button', class: 'ghost suggest-arrow', 'aria-label': 'Previous question', title: 'Previous question', onclick: () => go(step - 1) }, '‹ Prev');
   bits.next = el('button', { type: 'button', class: 'suggest-arrow suggest-next', onclick: () => go(step + 1) });
   bits.count = el('span', { class: 'hint suggest-count' });
   bits.skip = el('input', { type: 'checkbox', onchange: () => { answers.skipImaged = bits.skip.checked; keep(); suggest(); } });

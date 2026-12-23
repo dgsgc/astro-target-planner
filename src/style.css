@@ -912,9 +912,8 @@ html.night .suggest-open { background: #7a1a10; animation: none; text-shadow: no
 .suggest-option.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 18%, var(--field)); color: var(--text); }
 .suggest-option .hint { font-size: 12px; }
 .suggest-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 18px 14px; border-top: 1px solid var(--line); }
-.suggest-arrow { min-width: 44px; height: 36px; font-size: 20px; line-height: 1; padding: 0 12px; }
-.suggest-next { font-size: 15px; min-width: 64px; }
-.suggest-next[aria-label="Next"] { font-size: 20px; }
+.suggest-arrow { min-width: 84px; height: 36px; font-size: 15px; line-height: 1; padding: 0 14px; }
+.suggest-next { font-size: 15px; min-width: 84px; }
 .suggest-skip { display: flex; align-items: center; gap: 8px; font-size: 13px; flex-wrap: wrap; }
 .suggest-skip .hint { font-size: 11.5px; }
 .suggest-results { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
