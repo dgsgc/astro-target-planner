@@ -4,6 +4,7 @@
 // (data/suggest.json) is only loaded when the pop-up first opens.
 
 import { readTargets, darkSamples, rankTargets, spreadPicks, kindText, glowText, skyGuess } from './suggest.js';
+import { commonsPhoto } from './photos.js';
 
 const STORE = 'astro-mosaic-planner.suggest';
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -305,9 +306,27 @@ function card(p) {
   const name = t.common ? `${t.common}` : t.name;
   // The DSS colour survey, framed on the object and brightened a little in the page (style.css):
   // what's really there, rather than a Hubble photo no backyard rig will match.
-  const img = el('img', { src: pic, alt: '', loading: 'lazy', width: 160, height: 110 });
+  const img = el('img', { src: pic, alt: '', loading: 'lazy', width: 160, height: 110, class: 'survey' });
+  // An amateur photo from Wikimedia Commons, where there is one: the arrows flip between the two.
+  const picBox = el('div', { class: 'suggest-pic' }, img);
+  commonsPhoto(t.name, t.common).then((ph) => {
+    if (!ph) return;
+    const photo = el('img', { src: ph.thumb, alt: '', loading: 'lazy', width: 160, height: 110, class: 'photo', hidden: true });
+    const label = el('span', { class: 'suggest-pic-label' }, 'Survey (DSS)');
+    const credit = el('a', { class: 'suggest-pic-label', href: ph.page, target: '_blank', rel: 'noopener', hidden: true, title: `${ph.author}, ${ph.licence}, on Wikimedia Commons` }, `Photo: ${ph.author.length > 22 ? `${ph.author.slice(0, 21)}…` : ph.author}`);
+    let showPhoto = false;
+    const flip = () => {
+      showPhoto = !showPhoto;
+      photo.hidden = !showPhoto; img.hidden = showPhoto;
+      credit.hidden = !showPhoto; label.hidden = showPhoto;
+    };
+    const arrow = (cls, text, aria) => el('button', { type: 'button', class: `suggest-flip ${cls}`, 'aria-label': aria, title: aria, onclick: flip }, text);
+    photo.addEventListener('error', () => { if (showPhoto) flip(); picBox.classList.remove('flippable'); }, { once: true });
+    picBox.classList.add('flippable');
+    picBox.append(photo, label, credit, arrow('prev', '‹', 'Switch between the survey picture and a photo'), arrow('next', '›', 'Switch between the survey picture and a photo'));
+  });
   const row = el('li', { class: 'suggest-card' },
-    el('div', { class: 'suggest-pic' }, img),
+    picBox,
     el('div', { class: 'suggest-text' },
       el('b', {}, name, t.common ? el('span', { class: 'hint' }, ` ${t.name}`) : null),
       el('span', { class: 'hint' }, `${kindText(t.kind)} · ${sizeWords(t)}${t.tier === 0 ? ' · less often imaged' : ''}`),
