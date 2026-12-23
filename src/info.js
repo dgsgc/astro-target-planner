@@ -322,3 +322,24 @@ export async function wikiPage(titles) {
   }
   return null;
 }
+
+/**
+ * The lead picture of the first Wikipedia page that's about something in the
+ * sky: { thumb, page } (about 320 px wide), or null. Maps, charts and drawings
+ * are skipped: the planner wants a photo.
+ */
+export async function wikiImage(titles) {
+  for (const t of titles) {
+    try {
+      const res = await fetch(WIKI + encodeURIComponent(t.replace(/ /g, '_')), { priority: 'low' });
+      if (!res.ok) continue;
+      const d = await res.json();
+      if (d.type !== 'standard' || !SKY_WORDS.test(`${d.description || ''} ${d.extract || ''}`)) continue;
+      const thumb = d.thumbnail?.source;
+      const file = decodeURIComponent(d.originalimage?.source || thumb || '');
+      if (!thumb || /\.svg|\.gif|map|chart|location|finder|constellation|diagram/i.test(file)) return null;
+      return { thumb, page: d.content_urls?.desktop?.page ?? null };
+    } catch { /* the next title */ }
+  }
+  return null;
+}

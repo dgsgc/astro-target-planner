@@ -4,6 +4,7 @@
 // (data/suggest.json) is only loaded when the pop-up first opens.
 
 import { readTargets, darkSamples, rankTargets, spreadPicks, kindText, glowText, skyGuess } from './suggest.js';
+import { wikiTitles, wikiImage } from './info.js';
 
 const STORE = 'astro-mosaic-planner.suggest';
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -297,8 +298,20 @@ function card(p) {
   if (o.tonight && p.moonNote === 'close') why.push(`Moon ${Math.round(p.moonSep)}° away`);
   const nights = Math.max(1, Math.ceil(p.need / Math.max(1, night.hours)));
   const name = t.common ? `${t.common}` : t.name;
+  // A photo from the object's Wikipedia page where there is one, else the sky survey.
+  const img = el('img', { alt: '', width: 160, height: 110 });
+  const credit = el('a', { class: 'suggest-credit', target: '_blank', rel: 'noopener', hidden: true, title: 'The picture, its author and licence on Wikipedia' }, 'Wikipedia');
+  const fallback = setTimeout(() => { if (!img.src) img.src = pic; }, 2500);
+  wikiImage(wikiTitles(t.common || t.name, [t.name])).then((w) => {
+    if (img.src) return;
+    clearTimeout(fallback);
+    if (!w) { img.src = pic; return; }
+    img.addEventListener('error', () => { img.src = pic; credit.hidden = true; }, { once: true });
+    img.src = w.thumb;
+    if (w.page) { credit.href = w.page; credit.hidden = false; }
+  });
   const row = el('li', { class: 'suggest-card' },
-    el('img', { src: pic, alt: '', loading: 'lazy', width: 160, height: 110 }),
+    el('div', { class: 'suggest-pic' }, img, credit),
     el('div', { class: 'suggest-text' },
       el('b', {}, name, t.common ? el('span', { class: 'hint' }, ` ${t.name}`) : null),
       el('span', { class: 'hint' }, `${kindText(t.kind)} · ${sizeWords(t)}${t.tier === 0 ? ' · less often imaged' : ''}`),
