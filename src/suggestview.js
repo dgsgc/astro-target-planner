@@ -1,4 +1,4 @@
-// The Suggest a target pop-up: a few quick questions, then six targets that
+// The Suggest a target pop-up: a few quick questions, then four targets that
 // suit the rig, the filters and the night, each with why it was picked and a
 // button to show it on the sky. The picking itself is in suggest.js; the list
 // (data/suggest.json) is only loaded when the pop-up first opens.
