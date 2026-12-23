@@ -172,7 +172,7 @@ function renderStep() {
   bits.back.style.visibility = step === 0 ? 'hidden' : '';
   bits.count.textContent = step < LAST ? `${step + 1} of ${LAST}` : '';
   bits.next.hidden = step === LAST;
-  bits.next.textContent = step === LAST - 1 ? 'Suggest ›' : '›';
+  bits.next.textContent = step === LAST - 1 ? 'Suggest ›' : 'Next ›';
   bits.next.setAttribute('aria-label', step === LAST - 1 ? 'Suggest' : 'Next');
   bits.next.disabled = !site;
   if (step === 0) {
@@ -201,7 +201,6 @@ function renderStep() {
       if (q.one) {
         setAnswer(q, rig, v);
         renderStep();
-        advanceTimer = setTimeout(() => go(step + 1), 280); // on to the next page, after a moment to see the choice
       } else {
         const cur = answer(q, rig);
         setAnswer(q, rig, cur.includes(v) ? cur.filter((x) => x !== v) : [...cur, v]);
@@ -213,12 +212,11 @@ function renderStep() {
     list.append(option('', 'Anything', 'No preference: any kind', !value.length, () => {
       setAnswer(q, rig, []);
       renderStep();
-      advanceTimer = setTimeout(() => go(step + 1), 280);
     }));
   }
   bits.page.replaceChildren(...[
     el('h3', {}, q.label),
-    q.hint ? el('p', { class: 'hint' }, `${q.hint}, then ›`) : null,
+    q.hint ? el('p', { class: 'hint' }, q.hint) : null,
     q.perRig ? el('p', { class: 'hint' }, !hasOwnSky(rig) && guessed[rig?.id]
       ? `A guess for ${rig?.name || 'this rig'}’s site from NASA’s night-lights map. Pick another if your sky is different; it’s kept for this rig.`
       : `Kept for ${rig?.name || 'this rig'}’s site.`) : null,
