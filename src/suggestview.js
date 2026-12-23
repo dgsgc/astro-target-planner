@@ -293,7 +293,8 @@ const sizeWords = (t) => (Math.round(t.maj) === Math.round(t.min) ? `${Math.roun
 function card(p) {
   const { t, night, frames } = p;
   const o = lastOpts;
-  const fov = Math.max(0.25, Math.min(8, Math.max(t.maj / 60 * 1.5, o.frame.w * 0.9)));
+  // Framed on the object itself (a little room round it), not the rig's frame: small galaxies fill the picture.
+  const fov = Math.max(0.08, Math.min(8, t.maj / 60 * 1.6));
   const pic = `https://alasky.cds.unistra.fr/hips-image-services/hips2fits?hips=CDS%2FP%2FDSS2%2Fcolor&width=160&height=110&projection=TAN&format=jpg&fov=${fov.toFixed(3)}&ra=${t.ra.toFixed(4)}&dec=${t.dec.toFixed(4)}`;
   const fit = frames.panels === 1 ? 'Fits one frame' : `${frames.across} × ${frames.down} mosaic`;
   const when = o.tonight && night.start
