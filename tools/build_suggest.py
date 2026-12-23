@@ -43,7 +43,11 @@ GAL_TYPES = {"G", "GPair", "GTrpl", "GGroup"}
 
 
 def squash(name):
-    return re.sub(r"[^a-z0-9-]", "", str(name).lower().replace("−", "-")).replace("-", "")
+    s = re.sub(r"[^a-z0-9-]", "", str(name).lower().replace("−", "-"))
+    # Minkowski's planetaries keep their hyphen: M2-9 (the Twin Jet) is not M29.
+    if re.match(r"^m\d+-\d+$", s):
+        return s
+    return s.replace("-", "")
 
 
 def keys(name):
@@ -180,7 +184,8 @@ def main():
         tries = [e["n"], *e.get("a", [])][:3]
         m = re.match(r"^Abell (\d+)$", e["n"])
         if m:
-            tries.insert(0, f"PN A66 {m.group(1)}")
+            # Only the planetary nebula: plain "Abell 33" is the galaxy cluster, far away.
+            tries = [f"PN A66 {m.group(1)}", *[t for t in tries if not re.match(r"^Abell \d+$", t)]]
         for n in tries:
             try:
                 p = sesame(n)
