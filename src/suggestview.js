@@ -239,6 +239,7 @@ async function suggest() {
   const site = rig && hooks.site(rig);
   if (!site) return;
   bits.results.replaceChildren();
+  bits.results.style.maxHeight = '';
   bits.more.hidden = true;
   bits.status.textContent = 'Finding targets…';
   const targets = await loadData();
@@ -271,7 +272,12 @@ async function suggest() {
 function showPicks() {
   const o = lastOpts;
   const picks = spreadPicks(ranked, { n: 4, frame: o.frame, oneKind: o.kinds.length === 1, shown });
-  for (const p of picks) { shown.add(p.t.name); bits.results.append(card(p)); }
+  // Show more keeps the pop-up the size of the first four and scrolls the list.
+  const more = shown.size > 0;
+  if (more && !bits.results.style.maxHeight) bits.results.style.maxHeight = `${bits.results.offsetHeight}px`;
+  const cards = picks.map(card);
+  for (const [i, p] of picks.entries()) { shown.add(p.t.name); bits.results.append(cards[i]); }
+  if (more && cards[0]) bits.results.scrollTo({ top: cards[0].offsetTop, behavior: 'smooth' });
   bits.more.hidden = shown.size >= ranked.length;
 }
 
