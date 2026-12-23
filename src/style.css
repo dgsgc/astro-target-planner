@@ -247,8 +247,10 @@ textarea { width: 100%; margin-top: 6px; font: 11px/1.4 ui-monospace, Menlo, Con
 input[type="range"] { padding: 0; accent-color: var(--accent); }
 input[type="color"] { padding: 2px; height: 32px; }
 input:focus, select:focus, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
-.search { display: flex; gap: 8px; }
-.search input { flex: 1; min-width: 0; }
+/* Full-width box with a standard small Find button sitting inside its right end. */
+.search { position: relative; }
+.search input { width: 100%; min-width: 0; padding-right: 60px; }
+.search button[type=submit] { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); }
 .search input[type=search] { -webkit-appearance: none; appearance: none; }
 /* The object a search found, before it becomes a target. */
 .found { border: 1px solid var(--accent); border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; background: color-mix(in srgb, var(--accent) 7%, transparent); }
