@@ -887,14 +887,16 @@ main.sky input, main.sky textarea, main.sky select { -webkit-user-select: auto; 
 
 /* ---- Suggest a target ---- */
 .suggest-open {
-  color: #fff; border: 0; text-shadow: 0 1px 2px rgb(0 0 0 / 0.35);
-  background: linear-gradient(110deg, #ff4f8b, #ff9a3c, #ffd23f, #3bb3a1, #4f8df0, #a45cff, #ff4f8b);
-  background-size: 300% 100%; animation: suggest-shift 9s linear infinite;
+  color: #e9eefc; border: 1px solid #34406a; background:
+    radial-gradient(1px 1px at 12% 30%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 28% 70%, #cfd8ff 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 47% 25%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 66% 65%, #fff 50%, transparent 51%),
+    radial-gradient(1px 1px at 83% 35%, #dfe5ff 50%, transparent 51%), radial-gradient(1px 1px at 92% 75%, #fff 50%, transparent 51%),
+    linear-gradient(110deg, #141a33, #26214a 55%, #142c3a);
 }
-.suggest-open:hover { filter: brightness(1.08) saturate(1.1); }
-@keyframes suggest-shift { to { background-position: 300% 0; } }
-@media (prefers-reduced-motion: reduce) { .suggest-open { animation: none; } }
-html.night .suggest-open { background: #7a1a10; animation: none; text-shadow: none; }
+.suggest-open .btn-icon { color: #ffd98a; }
+.suggest-open:hover, .suggest-open:focus-visible { border-color: #6f7fc0; color: #fff; filter: brightness(1.12); }
+html.night .suggest-open { background: #7a1a10; border-color: #7a1a10; color: #fff; }
+html.night .suggest-open .btn-icon { color: inherit; }
 .suggest-dialog { width: min(620px, calc(100vw - 32px)); }
 .suggest-progress { display: flex; gap: 4px; padding: 10px 18px 0; }
 .suggest-progress span { flex: 1; height: 4px; border-radius: 2px; background: var(--line); }
