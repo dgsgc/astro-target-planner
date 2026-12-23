@@ -303,9 +303,9 @@ function card(p) {
   const credit = el('a', { class: 'suggest-credit', target: '_blank', rel: 'noopener', hidden: true, title: 'The picture, its author and licence on Wikipedia' }, 'Wikipedia');
   const fallback = setTimeout(() => { if (!img.src) img.src = pic; }, 2500);
   wikiImage(wikiTitles(t.common || t.name, [t.name])).then((w) => {
-    if (img.src) return;
     clearTimeout(fallback);
-    if (!w) { img.src = pic; return; }
+    if (!w) { if (!img.src) img.src = pic; return; }
+    // A late answer still swaps the photo in over the survey picture.
     img.addEventListener('error', () => { img.src = pic; credit.hidden = true; }, { once: true });
     img.src = w.thumb;
     if (w.page) { credit.href = w.page; credit.hidden = false; }
