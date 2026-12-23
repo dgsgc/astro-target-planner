@@ -1590,6 +1590,7 @@ function renderFound() {
   if (!found) return;
   const rig = activeRig();
   $('#found-name').textContent = found.name;
+  $('#found-back').hidden = !found.fromSuggest;
   const about = [found.desig && found.desig !== found.name ? found.desig : '', ...(found.info?.aka ?? []), `${formatRa(found.ra)}, ${formatDec(found.dec)}`].filter(Boolean);
   $('#found-about').textContent = about.join(' · ');
   renderFacts();
@@ -2578,6 +2579,7 @@ function setupTargetForm() {
       showFound(hit);
     }).finally(() => { button.disabled = false; });
   });
+  $('#found-back').addEventListener('click', () => openSuggest());
   $('#found-clear').addEventListener('click', () => { clearFound(); $('#search').value = ''; $('#search').focus(); });
   $('#found-size').addEventListener('change', () => { renderFound(); draw(); frameFound(); });
   $('#found-add-btn').addEventListener('click', addFound);
@@ -5634,7 +5636,7 @@ setupSuggest({
   moonKeep,
   show: (t, frames, rig) => {
     if (rig && state.rigs.includes(rig)) state.lastRigId = rig.id;
-    showFound({ name: t.common || t.name, desig: t.name, ra: t.ra, dec: t.dec, local: { size: [t.maj, t.min] } });
+    showFound({ name: t.common || t.name, desig: t.name, ra: t.ra, dec: t.dec, local: { size: [t.maj, t.min] }, fromSuggest: true });
     const size = `${frames.across}x${frames.down}`;
     const pick = $('#found-size');
     if ([...pick.options].some((o) => o.value === size)) { pick.value = size; pick.dispatchEvent(new Event('change')); }

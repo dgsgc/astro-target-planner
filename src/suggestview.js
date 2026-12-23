@@ -127,9 +127,17 @@ export function setupSuggest(h) {
 const LAST = QUESTIONS.length + 1;
 let step = 0;
 let advanceTimer = 0;
+// After Show on the sky, opening again goes back to the same suggestions.
+let resume = false;
 
 export function openSuggest() {
   if (!dialog) return;
+  if (resume && step === LAST && bits.results.childElementCount) {
+    renderStep();
+    dialog.showModal();
+    return;
+  }
+  resume = false;
   const rigs = hooks.rigs();
   const active = hooks.activeRig();
   bits.rig.replaceChildren(...rigs.map((r) => el('option', { value: r.id }, r.name || 'Rig')));
@@ -156,6 +164,7 @@ function currentRig() {
 
 function go(to) {
   clearTimeout(advanceTimer);
+  resume = false;
   const site = currentRig() && hooks.site(currentRig());
   if (to > 0 && !site) return;
   step = Math.max(0, Math.min(LAST, to));
@@ -290,7 +299,7 @@ function card(p) {
       el('span', {}, why.filter(Boolean).join(' · ')),
       el('span', { class: 'hint' }, `About ${Math.round(p.need)} h for a good picture: ${nights === 1 ? 'one night' : `about ${nights} nights`} like this.`),
       el('span', { class: 'suggest-buttons' },
-        el('button', { type: 'button', class: 'small', onclick: () => { dialog.close(); hooks.show(t, frames, o.rig); } }, 'Show on the sky'),
+        el('button', { type: 'button', class: 'small', onclick: () => { resume = true; dialog.close(); hooks.show(t, frames, o.rig); } }, 'Show on the sky'),
         el('button', { type: 'button', class: 'ghost small', title: 'Not this one: show another instead', onclick: () => {
           row.remove();
           const next = spreadPicks(ranked, { n: 1, frame: o.frame, oneKind: o.kinds.length === 1, shown });
