@@ -14,7 +14,7 @@
 <link rel="canonical" href="https://astroimagingtools.com/astro-target-planner/send/">
 <meta property="og:image" content="https://astroimagingtools.com/astro-target-planner/img/og.jpg">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='4' y='6' width='14' height='11' rx='1.5' fill='none' stroke='%233bb3a1' stroke-width='2.6'/%3E%3Crect x='14' y='15' width='14' height='11' rx='1.5' fill='none' stroke='%233bb3a1' stroke-width='2.6'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="../site.css?v=202612141000">
+<link rel="stylesheet" href="../site.css?v=202612232200">
 <link rel="stylesheet" href="send.css">
 </head>
 <body>
@@ -60,7 +60,8 @@
     <ol class="gsteps">
       <li id="key">
         <h3>Get your key (once)</h3>
-        <p>The ASIAIR only accepts a connection signed with a key that ZWO ships inside their own app. The Plan Sender doesn't include it (it isn't ours to hand out), so you copy it from <b>your own</b> copy of the ASIAIR app into a file called <code>asiair-key.pem</code>. Every ASIAIR you own accepts it.</p>
+        <p>The ASIAIR only accepts a connection signed with a key that ZWO ships inside their own app. The Plan Sender doesn't include it (it isn't ours to hand out), so you copy it once from <b>your own</b> copy of the ASIAIR app into a file called <code>asiair-key.pem</code>. Every ASIAIR you own accepts it. It takes about five minutes.</p>
+        <details class="fold"><summary>How to copy the key out</summary>
         <ol class="sub">
           <li><b>Get the ASIAIR Android app package</b> (<code>.apk</code> or <code>.xapk</code>), from an Android device you own or a mirror of the same app. The Mac and iPhone apps hold the key too, but the Android package is the easiest to open.</li>
           <li><b>Open it like a zip</b> (rename it to <code>.zip</code> if your computer won't). In an <code>.xapk</code>, open the inner <code>.apk</code> the same way. Find <code>lib/&lt;any folder&gt;/libopenssllib.so</code>: every folder holds the same key.</li>
@@ -75,15 +76,15 @@ if ($t -match '(?s)-----BEGIN [A-Z ]*PRIVATE KEY-----.*?-----END [A-Z ]*PRIVATE 
           <li><b>Check it:</b> open <code>asiair-key.pem</code> in a text editor. It should start with <code>-----BEGIN PRIVATE KEY-----</code> and end with <code>-----END PRIVATE KEY-----</code>.</li>
           <li><b>Keep it somewhere private</b>, such as your Documents folder, and don't share or publish it: it's ZWO's key.</li>
         </ol>
+        </details>
       </li>
 
       <li id="install">
         <h3>Install the Plan Sender</h3>
         <div data-for="asiair:mac"><h4 class="oslabel">On a Mac</h4>
             <p>Download the Plan Sender, unzip it and move <b>Astro Plan Sender</b> to Applications. The first time, macOS asks whether to open an app downloaded from the internet: press <b>Open</b>. It's signed and notarised by Apple. Had the older ASIAIR Plan Sender? Move it to the Bin: your settings carry over.</p>
-            <p><a class="btn" data-asset="sender" href="https://github.com/dgsgc/astro-target-planner/releases/download/sender-v1.1.0/Astro-Plan-Sender.zip">Download for Mac</a></p>
+            <p><a class="btn" data-asset="sender" href="https://github.com/dgsgc/astro-target-planner/releases/download/sender-v1.2.0/Astro-Plan-Sender.zip">Download for Mac</a></p>
             <p class="small">Intel Mac? The Plan Sender needs Apple Silicon: use the <a href="#by-hand">QR code route</a> instead.</p>
-            <p class="small">Direct send doesn't need the Accessibility permission the Plan Sender may ask about: that's only for <a href="#asiair-app">sending through the ASIAIR app</a>.</p>
           </div>
         <div data-for="asiair:win"><h4 class="oslabel">On Windows</h4>
             <p>Get the Plan Sender from the Microsoft Store. It's signed by Microsoft, so Windows doesn't warn about it, and it updates itself.</p>
@@ -105,13 +106,9 @@ if ($t -match '(?s)-----BEGIN [A-Z ]*PRIVATE KEY-----.*?-----END [A-Z ]*PRIVATE 
             <div class="pair"><div>
               <p><b>In the planner,</b> plan the target and add its exposure lines (with a filter on each line for a mono camera). Press <b>Send…</b>, tick the targets and press <b>Send to ASIAIR</b>. The first time, your browser asks whether to open Astro Plan Sender: allow it.</p>
             </div><a class="shot zoom" href="../img/send/mac-planner-send.jpg"><img src="../img/send/mac-planner-send.jpg" width="900" height="745" loading="lazy" alt="The planner's Send window on a Mac, with Send to ASIAIR"></a></div>
-            <div class="pair"><div>
-              <p><b>In the Plan Sender, tick Direct send</b> (it stays ticked). Check the <b>ASIAIR address</b>, and the first time press <b>Change…</b> to pick your <code>asiair-key.pem</code> (it's remembered). Then press <b>Send direct to ASIAIR</b>.</p>
-              <p class="small">The first time, macOS asks whether the Plan Sender may find devices on your local network: allow it, then send again if the first try couldn't reach the ASIAIR.</p>
-            </div><a class="shot zoom" href="../img/send/mac-direct-sender.jpg"><img src="../img/send/mac-direct-sender.jpg" width="1200" height="843" loading="lazy" alt="Astro Plan Sender with Direct send ticked, the ASIAIR address, Through monitor and the key file"></a></div>
-            <div class="pair"><div>
-              <p><b>In a few seconds it says Sent.</b> The plan is in the ASIAIR's plan list, not started.</p>
-            </div><a class="shot zoom" href="../img/send/mac-direct-sent.jpg"><img src="../img/send/mac-direct-sent.jpg" width="1200" height="843" loading="lazy" alt="Astro Plan Sender after sending: Sent, and the log showing the plan created, not started"></a></div>
+            <p><b>The first time, the Plan Sender asks three things,</b> one screen each: the ASIAIR's address (filled in from the planner), your key file (<b>Choose…</b>, and it's remembered), and <b>Use Astro Rig Monitor?</b> (it finds the monitor's relay by itself, or says how to turn it on).</p>
+            <p><b>After that it's one screen:</b> <b>Send to</b> (the rig and how it sends, with <b>Change</b>), the plans, and one button, <b>Send 2 plans to RC6</b> for example. In a few seconds it says <b>Sent</b>; <b>Show details</b> has the log. The plan is in the ASIAIR's plan list, not started.</p>
+            <p class="small">The first time, macOS asks whether the Plan Sender may find devices on your local network: allow it, then send again if the first try couldn't reach the ASIAIR. The address, relay and key are under the gear button (Settings) if you need to change them.</p>
           </div>
         <div data-for="asiair:win"><h4 class="oslabel">On Windows</h4>
             <div class="pair"><div>
@@ -127,7 +124,10 @@ if ($t -match '(?s)-----BEGIN [A-Z ]*PRIVATE KEY-----.*?-----END [A-Z ]*PRIVATE 
               <p><b>It says Sent in a few seconds.</b> Close the window when you're done.</p>
             </div><a class="shot zoom" href="../img/send/win-sender-sent.jpg"><img src="../img/send/win-sender-sent.jpg" width="566" height="853" loading="lazy" alt="Astro Plan Sender for Windows after sending: Sent, the plan created and not started"></a></div>
           </div>
-        <p id="through-monitor"><b>Use Astro Rig Monitor?</b> An ASIAIR lets in only two devices, so with the ASIAIR app and the monitor connected, another computer is turned away. Turn on the monitor's relay (its setup page, the rig's <b>More → Let other tools reach this ASIAIR through this computer</b>). The Plan Sender finds it by itself on your home network and fills in <b>Through monitor</b> (or press <b>Find</b>, or type the monitor's computer and the rig's relay port, 14700 for the first rig). It tries that first, and the ASIAIR directly if the monitor doesn't answer.</p>
+        <details class="fold" id="through-monitor"><summary>Use Astro Rig Monitor?</summary>
+          <p>An ASIAIR lets in only two devices, so with the ASIAIR app and the monitor connected, another computer is turned away. Turn on the monitor's relay (its setup page, the rig's <b>More → Let other tools reach this ASIAIR through this computer</b>). The Plan Sender then goes through the monitor first, and to the ASIAIR directly if the monitor doesn't answer.</p>
+          <p><span data-for="asiair:mac">On a Mac it's the last question of the first-time check, and later under the gear button: it finds the relay by itself on your home network, with <b>Look again</b> and a box to type it in.</span> <span data-for="asiair:win">On Windows the Plan Sender finds it by itself and fills in <b>Through monitor</b> (or press <b>Find</b>, or type the monitor's computer and the rig's relay port, 14700 for the first rig).</span></p>
+        </details>
       </li>
 
       <li id="check">
@@ -140,8 +140,7 @@ if ($t -match '(?s)-----BEGIN [A-Z ]*PRIVATE KEY-----.*?-----END [A-Z ]*PRIVATE 
     </ol>
 
     <div class="grid2 facts">
-      <div class="card">
-        <h3>What gets sent</h3>
+      <details class="fold"><summary>What gets sent</summary>
         <ul>
           <li><b>One ASIAIR plan per target</b>, named after it. A mosaic's panels are its targets, named <code>_row-col</code> the way the ASIAIR app names its own mosaics.</li>
           <li><b>Every exposure line on every panel:</b> type, exposure, count, binning, gain (or the camera's default) and filter.</li>
@@ -149,19 +148,18 @@ if ($t -match '(?s)-----BEGIN [A-Z ]*PRIVATE KEY-----.*?-----END [A-Z ]*PRIVATE 
           <li><b>Plan options</b> are the ASIAIR app's usual defaults: auto guiding and meridian flip on, mount home at the end, no start or end time.</li>
           <li><b>It only adds.</b> Plans already on the ASIAIR are left alone; sending a target twice makes a second plan. It won't write while a plan is running.</li>
         </ul>
-      </div>
-      <div class="card">
-        <h3>If something goes wrong</h3>
+      </details>
+      <details class="fold"><summary>If something goes wrong</summary>
         <ul>
           <li><b>“Couldn't reach … on port 4700”:</b> the ASIAIR is off, has another address or isn't on your network. On a Mac, allow local network access when asked and send again; on Windows, allow the firewall prompt.</li>
           <li><b>The ASIAIR already has as many devices connected as it allows:</b> it lets in two at once, usually its app and one other, such as the computer running Astro Rig Monitor. Close the ASIAIR app on another phone or tablet, send from the computer running Astro Rig Monitor, or <a href="#through-monitor">send through the monitor</a>.</li>
-          <li><b>“The ASIAIR rejected the key”:</b> check the key file's first and last lines (step 1).</li>
+          <li><b>“The ASIAIR rejected the key”:</b> check the key file's first and last lines (step 1, How to copy the key out).</li>
           <li><b>“A plan is running on the rig”:</b> stop it first, or use Send later.</li>
           <li><b>“The wheel has no slot matching …”:</b> rename the filter in the planner, or the slot on the ASIAIR. “No filter wheel was found”: connect the wheel in the ASIAIR app.</li>
           <li><b>Nothing opens from the planner:</b> check the Plan Sender is installed (on a Mac, opened once), or use <b>Save as a file</b> and open the file in the Plan Sender.</li>
           <li><b>Stopped working after an ASIAIR update?</b> Please <a href="https://github.com/dgsgc/astro-target-planner/issues">report it</a>. Meanwhile a Mac can send <a href="#asiair-app">through the ASIAIR app</a>.</li>
         </ul>
-      </div>
+      </details>
     </div>
     <details id="why-key" class="why">
       <summary>Why there's a key</summary>
@@ -178,7 +176,7 @@ if ($t -match '(?s)-----BEGIN [A-Z ]*PRIVATE KEY-----.*?-----END [A-Z ]*PRIVATE 
     <ol class="gsteps">
       <li><h3>Install and allow it</h3><p>Install the Mac Plan Sender as <a href="#install">above</a>. The first time, it offers to open System Settings → Privacy &amp; Security → <b>Accessibility</b>: turn on <b>Astro Plan Sender</b>.</p></li>
       <li><h3>Open the ASIAIR app</h3><p>Connect it to the ASIAIR and go into the device, so it shows its main screen, not the list of devices.</p></li>
-      <li><div class="pair"><div><h3>Send with Direct send unticked</h3><p>In the planner press <b>Send to ASIAIR</b>; in the Plan Sender leave <b>Direct send</b> unticked and press <b>Send to ASIAIR</b>. Don't use the mouse or keyboard until it says it's done, and keep the Mac unlocked.</p></div><a class="shot zoom" href="../img/send/mac-app-sender.jpg"><img src="../img/send/mac-app-sender.jpg" width="1200" height="620" loading="lazy" alt="Astro Plan Sender with Direct send unticked and a plan, ready to send through the ASIAIR app"></a></div></li>
+      <li><h3>Choose the ASIAIR app route and send</h3><p>In the Plan Sender's first-time check choose <b>Use the ASIAIR app for Mac instead</b> (later: the gear button → <b>How to send</b>). Then in the planner press <b>Send to ASIAIR</b>, and in the Plan Sender press <b>Send</b>. Don't use the mouse or keyboard until it says it's done, and keep the Mac unlocked.</p></li>
       <li><h3>Check the plan and start it</h3><p>As with direct send. Plan options (guiding, flip, cooling, times) are left at the app's defaults, and a filter it can't match is listed at the end for you to set.</p></li>
     </ol>
     <p class="small">More detail and known limits: <a href="https://github.com/dgsgc/astro-target-planner/tree/main/helper#sending-through-the-asiair-app">the Plan Sender guide</a>.</p>
@@ -231,10 +229,12 @@ if ($t -match '(?s)-----BEGIN [A-Z ]*PRIVATE KEY-----.*?-----END [A-Z ]*PRIVATE 
 
 <section id="later">
   <div class="wrap">
+    <div class="card latercard">
     <p class="kicker">Any rig</p>
     <h2>Send later</h2>
-    <p class="lead">Your computer has to be on the same network as the rig (or on Tailscale), with the rig switched on. Planning in the daytime with the rig packed away? In the Send window press <b>Send later</b>: the targets wait under <b>Waiting to send</b>, the planner reminds you the next time you open it, and <b>Send now</b> sends them once the rig is on.</p>
+    <p>Your computer has to be on the same network as the rig (or on Tailscale), with the rig switched on. Planning in the daytime with the rig packed away? In the Send window press <b>Send later</b>: the targets wait under <b>Waiting to send</b>, the planner reminds you the next time you open it, and <b>Send now</b> sends them once the rig is on.</p>
     <p><a class="btn primary" href="../app/">Open the planner</a></p>
+    </div>
   </div>
 </section>
 </main>

@@ -54,3 +54,16 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fo
 ul.plain { margin: 0 0 10px; padding-left: 20px; color: var(--text2); }
 ul.plain li { margin-bottom: 7px; }
 ul.plain b { color: var(--text); }
+/* folds and the Send later card (23 Dec 2026) */
+details.fold { background: var(--panel); border-radius: var(--r); padding: 0 18px; margin: 14px 0 0; max-width: 860px; }
+details.fold > summary { cursor: pointer; padding: 14px 0; font-weight: 600; color: var(--text); list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 14px; }
+details.fold > summary::-webkit-details-marker { display: none; }
+details.fold > summary::after { content: "+"; color: var(--accent); font-size: 22px; font-weight: 400; line-height: 1; flex: none; }
+details.fold[open] > summary::after { content: "\2212"; }
+details.fold > :not(summary) { color: var(--text2); }
+details.fold > ol, details.fold > ul { margin: 0 0 16px; }
+details.fold > p:last-child { margin-bottom: 16px; }
+.facts details.fold { margin: 0; max-width: none; align-self: start; }
+.latercard { max-width: 860px; border: 0; padding: 24px 26px; }
+.latercard h2 { margin-top: 0; }
+.latercard p { color: var(--text2); }
