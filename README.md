@@ -54,7 +54,7 @@ in Dec, or **West first** (the order they set: the most westerly column first, b
 tick the targets and send them: see [Sending to your rig](#sending-to-your-rig). For an ASIAIR, the free Plan Sender
 opens with the plans and writes them straight to the ASIAIR.
 
-![The Astro Plan Sender with Direct send ticked and a 4-panel plan ready to send](docs/screenshots/send/mac-direct-sender.jpg)
+![The Astro Plan Sender ready to send a plan to its ASIAIR](docs/screenshots/send/mac-direct-sender.jpg)
 
 The screenshots use example rigs and targets.
 
@@ -62,7 +62,7 @@ The screenshots use example rigs and targets.
 
 | Your rig | What you need | Press |
 |---|---|---|
-| **ASIAIR** (Apple Silicon Mac or Windows) | The free Astro Plan Sender for [Mac](https://github.com/dgsgc/astro-target-planner/releases/tag/sender-v1.1.0) or [Windows](https://apps.microsoft.com/detail/9N6F9ZGMDSDR) (Microsoft Store), and your ASIAIR key (set up once) | **Send to ASIAIR**: the Plan Sender opens with your plans; press **Send direct to ASIAIR** there. [Step by step](helper/docs/direct-send.md) |
+| **ASIAIR** (Apple Silicon Mac or Windows) | The free Astro Plan Sender for [Mac](https://github.com/dgsgc/astro-target-planner/releases/tag/sender-v1.2.0) or [Windows](https://apps.microsoft.com/detail/9N6F9ZGMDSDR) (Microsoft Store), and your ASIAIR key (set up once) | **Send to ASIAIR**: the Plan Sender opens with your plans; press **Send direct to ASIAIR** there. [Step by step](helper/docs/direct-send.md) |
 | **ASIAIR** (iPad, phone, Intel Mac, Linux or Chromebook) | Nothing extra | **Paste into the ASIAIR app by hand**: scan the QR code with the phone or tablet running the ASIAIR app, tap **Copy** there and paste with **Import** |
 | **N.I.N.A. Target Scheduler** | The free [Mosaic Planner Bridge](nina-plugin/) plugin on the N.I.N.A. PC | **Send to N.I.N.A.**: a new tab opens in your browser to confirm; press **Add** |
 | **Star Tracker Controller** | Nothing extra | **Send**: a new tab opens on the controller's page to confirm; press **Save plan** |
@@ -78,7 +78,8 @@ ASIAIR over its own connection, in a few seconds: each target becomes its own AS
 exposure lines, gain and filters (matched to your wheel's names, so Hα also finds a slot called H or Ha). Nothing is
 started. It needs a one-time setup: a key you copy from your own copy of the ASIAIR app (ZWO doesn't publish this
 connection, so it's unofficial). Give the rig its ASIAIR address in its settings, then **Send to ASIAIR** opens the
-Plan Sender with the plans and the address; press **Send direct to ASIAIR** there.
+Plan Sender with the plans and the address; the first time it asks for your key and looks for Astro Rig Monitor,
+then press **Send** there.
 **[Step-by-step guide with screenshots](helper/docs/direct-send.md)** (key, install, sending from a Mac or Windows,
 troubleshooting).
 

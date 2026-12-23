@@ -3886,7 +3886,7 @@ const onWin = (() => {
 // Where a one-click Plan Sender exists (opened by the asiairplan:// link): the
 // Mac app, a Mac browser, or Windows. Elsewhere (iPad, Linux…) it's paste by hand.
 const hasSender = inApp || onMac || onWin;
-const SENDER_MAC_URL = 'https://github.com/dgsgc/astro-target-planner/releases/tag/sender-v1.1.0';
+const SENDER_MAC_URL = 'https://github.com/dgsgc/astro-target-planner/releases/tag/sender-v1.2.0';
 // Microsoft Store: signed by Microsoft, no SmartScreen warning, updates itself.
 const SENDER_WIN_URL = 'https://apps.microsoft.com/detail/9N6F9ZGMDSDR';
 // How to set up direct send (the key), for both Plan Senders.

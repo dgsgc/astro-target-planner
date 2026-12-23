@@ -20,12 +20,14 @@ Unofficial. Not made or supported by ZWO.
 | Filters and gain | Every line, matched to the wheel's slots by name | Every line, when the wheel is connected in the ASIAIR app |
 | Windows | Yes: the [Windows Plan Sender](windows/README.md) is direct send | No (Mac only) |
 
-**Direct send:** tick **Direct send** in the Plan Sender, enter the ASIAIR's address and choose your key file. Full
-step-by-step instructions, with screenshots: **[Send plans straight to your ASIAIR](docs/direct-send.md)**.
+**Direct send** (the default): the first time, the Plan Sender asks for the ASIAIR's address and your key file, and
+looks for Astro Rig Monitor on your home network. After that it opens straight on the plans. Full step-by-step
+instructions, with screenshots: **[Send plans straight to your ASIAIR](docs/direct-send.md)**.
 
-![The Plan Sender with Direct send ticked, ready to send a 4-panel plan](../docs/screenshots/send/mac-direct-sender.jpg)
+![The Plan Sender ready to send a plan to its ASIAIR](../docs/screenshots/send/mac-direct-sender.jpg)
 
-**Through the ASIAIR app:** leave **Direct send** unticked. The rest of this page is about this way.
+**Through the ASIAIR app:** press **Use the ASIAIR app for Mac instead** in the first-time check, or choose
+**Through the ASIAIR app** later under the gear (Settings) → **How to send**. The rest of this page is about this way.
 
 ## Reading plans back for the planner
 
@@ -47,7 +49,7 @@ started.
 
 ## Install
 
-1. Download `Astro-Plan-Sender.zip` from [its release](https://github.com/dgsgc/astro-target-planner/releases/tag/sender-v1.1.0), unzip it, and move **Astro Plan Sender** to Applications.
+1. Download `Astro-Plan-Sender.zip` from [its release](https://github.com/dgsgc/astro-target-planner/releases/tag/sender-v1.2.0), unzip it, and move **Astro Plan Sender** to Applications.
 2. **First opening:** macOS asks whether to open an app downloaded from the internet: press **Open**. The app is signed with a Developer ID and notarised by Apple. (Coming from 0.1.12 or earlier? See step 3 for Accessibility.)
 3. **For sending through the ASIAIR app only, allow it to operate other apps:** the first time, Plan Sender shows a button to open the right settings page. In System Settings → Privacy & Security → **Accessibility**, turn on **Astro Plan Sender**. Updates keep this permission. If Plan Sender ever asks while it is switched on there, the setting belongs to an older copy: remove it with **−**, add the app again with **+** and switch it on. Direct send doesn't need this.
 
@@ -56,7 +58,7 @@ Prefer to build it yourself? See [Building](#building) below.
 ## Sending through the ASIAIR app
 
 1. Open the ASIAIR app and connect it to the ASIAIR the plans are for. Go into the device, so the app shows its main screen (not the list of devices).
-2. In the planner, open **Send**, tick the targets and press **Send to ASIAIR**. Plan Sender opens with the plans (the first time, your browser asks whether to open it). Untick any you don't want, and leave **Direct send** unticked.
+2. In the planner, open **Send**, tick the targets and press **Send to ASIAIR**. Plan Sender opens with the plans (the first time, your browser asks whether to open it). Untick any you don't want; **How to send** in Settings should be **Through the ASIAIR app**.
 
    ![The Plan Sender with a plan, ready to send through the ASIAIR app](../docs/screenshots/send/mac-app-sender.jpg)
 

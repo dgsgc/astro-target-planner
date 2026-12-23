@@ -79,7 +79,7 @@ accepts it.
 ## Step 2: install the Plan Sender
 
 **Mac:** download `Astro-Plan-Sender.zip` from
-[the latest Mac release](https://github.com/dgsgc/astro-target-planner/releases/tag/sender-v1.1.0), unzip it and
+[the latest Mac release](https://github.com/dgsgc/astro-target-planner/releases/tag/sender-v1.2.0), unzip it and
 move **Astro Plan Sender** to Applications. The first time, macOS asks whether to open an app downloaded
 from the internet: press **Open** (it's signed and notarised by Apple). Direct send doesn't need the Accessibility permission the Sender asks about; that's only
 for sending through the ASIAIR app.
@@ -112,16 +112,17 @@ and then, give the ASIAIR a fixed one in your router (a “DHCP reservation”).
 
    ![The planner's Send window on a Mac, with Send to ASIAIR](../../docs/screenshots/send/mac-planner-send.jpg)
 
-3. **In the Plan Sender, tick Direct send** (it stays ticked from then on). Check the **ASIAIR address**, and press
-   **Choose…** to pick your `asiair-key.pem` (remembered too).
+3. **The first time, the Plan Sender asks three things, one screen each:** the **ASIAIR address** (filled in from the
+   planner when the rig has one), your **key file** (press **Choose…** and pick your `asiair-key.pem`), and
+   **Use Astro Rig Monitor?** (it looks for the monitor by itself; see
+   [Sending through Astro Rig Monitor](#sending-through-astro-rig-monitor)). It remembers them all; change them
+   later under the gear (Settings). From then on it opens straight on the plans, showing where they'll go.
 
-   ![The Plan Sender with Direct send ticked, the ASIAIR address and key file filled in, and the plan ready](../../docs/screenshots/send/mac-direct-sender.jpg)
+   ![The Plan Sender ready to send: where the plans go, the plans ticked, and one Send button](../../docs/screenshots/send/mac-direct-sender.jpg)
 
-4. **Press Send direct to ASIAIR.** In a few seconds it says **Sent**: the plan is in the ASIAIR's plan list, not
-   started. The first time, macOS asks whether the Plan Sender may find devices on your local network: allow it,
+4. **Press Send** (it says how many plans and to which rig). In a few seconds it says **Sent to** the rig: the plan is
+   in the ASIAIR's plan list, not started. The first time, macOS asks whether the Plan Sender may find devices on your local network: allow it,
    then press Send again if the first try said it couldn't reach the ASIAIR.
-
-   ![The Plan Sender after sending: Sent, with the plan created and not started](../../docs/screenshots/send/mac-direct-sent.jpg)
 
 ## Step 4: send from Windows
 
@@ -168,13 +169,14 @@ away. Astro Rig Monitor (0.3.25 or later) can pass other computers' connections 
    this computer**. The Plan Sender needs the port that passes on the ASIAIR's port 4700: 14700 for the first rig,
    then 14701 and so on (`relay_app_port`; see
    [Other tools through the monitor](https://github.com/dgsgc/astro-rig-monitor/blob/main/docs/configuration.md#other-tools-through-the-monitor-optional-relay_port)).
-2. Open the Plan Sender. It looks for the monitor on your home network and fills in **Through monitor** with the
-   monitor's computer and this rig's port (or press **Find**). You can also type it, for example
-   `studio.local:14700`. Each rig has its own port, and the Plan Sender remembers it for each ASIAIR address.
+2. On a Mac, the Plan Sender's first-time check looks for the monitor on your home network and fills in the
+   monitor's computer and this rig's port. If it isn't found, it says how to turn the relay on, with **Look again**
+   and a box to type it, for example `studio.local:14700`. Later, change it under the gear (Settings) →
+   **Through Astro Rig Monitor** (with **Find**). On Windows, the Plan Sender fills in **Through monitor** (or press
+   **Find**). Each rig has its own port, and the Plan Sender remembers it for each ASIAIR address.
 
-The Plan Sender tries the monitor first. If it doesn't answer, it sends straight to the ASIAIR instead, and the list
-under the Send button says which way each plan went. Leave **Through monitor** empty on the computer that runs the
-monitor itself: it already counts as the connected device.
+The Plan Sender tries the monitor first. If it doesn't answer, it sends straight to the ASIAIR instead, and **Show details** after
+sending says which way each plan went. Leave the relay empty on the computer that runs the monitor itself: it already counts as the connected device.
 
 ## What gets sent
 
@@ -214,7 +216,7 @@ monitor itself: it already counts as the connected device.
   refresh it.
 - **It stopped working after an ASIAIR update:** ZWO can change this connection at any time. Please
   [report it](https://github.com/dgsgc/astro-target-planner/issues). Until it's fixed, a Mac can still send through
-  the ASIAIR app (untick Direct send), and anywhere else the planner's copy page works.
+  the ASIAIR app (Settings → How to send → Through the ASIAIR app), and anywhere else the planner's copy page works.
 
 ## Why there's a key
 
