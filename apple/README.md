@@ -11,7 +11,7 @@ what a web page can't do:
 - Files the planner makes (backups, plan files) go to the share sheet (a Save panel on the Mac); links to
   other sites open in the browser; links to other apps (the Plan Sender's `asiairplan:`) open those apps.
 - **Sends plans straight to an ASIAIR** (direct send) from Send, and reads its plans in Import targets, with
-  the user's own key kept in this device's keychain. The ASIAIR code is the Plan Sender's own
+  the user's own key kept in iCloud Keychain, so it reaches their other Apple devices (never in the backup). The ASIAIR code is the Plan Sender's own
   (`helper/Sources/Core`, linked into `App/ASIAIR/`); the Accessibility route (typing plans into ZWO's app on a
   Mac) stays in Astro Plan Sender. Guards as in the Plan Sender: plans are created, never selected or started,
   and a rig with a plan running is refused.

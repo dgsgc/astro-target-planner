@@ -4008,13 +4008,13 @@ function renderDirect(rig, sel) {
 async function pickDirectKey() {
   try {
     const r = await directAsk({ op: 'asiairKey' });
-    if (r?.ok) { direct.key = true; direct.keyName = r.keyName || ''; direct.note = 'Key kept on this device.'; }
+    if (r?.ok) { direct.key = true; direct.keyName = r.keyName || ''; direct.note = appPlatform === 'windows' ? 'Key kept on this PC, for your Windows account only.' : 'Key kept in iCloud Keychain, so your other Apple devices have it too.'; }
     else if (r?.error) direct.note = r.error;
   } catch (e) { direct.note = `${e.message || e}`; }
   renderSend();
 }
 async function forgetDirectKey() {
-  if (!await askUser({ title: 'Forget the key?', text: 'Direct send needs it again before the next send.', ok: 'Forget' })) return;
+  if (!await askUser({ title: 'Forget the key?', text: appPlatform === 'windows' ? 'Direct send needs it again before the next send.' : 'It goes from this app on all your Apple devices (iCloud Keychain). Direct send needs it again before the next send.', ok: 'Forget' })) return;
   try { await directAsk({ op: 'asiairForgetKey' }); } catch { /* gone anyway */ }
   direct.key = false;
   direct.keyName = '';

@@ -4,7 +4,7 @@
 // into ASIAIR/); the Accessibility route (driving ZWO's app) stays in the Plan Sender.
 //
 // Guards are the Plan Sender's: plans are created, never selected or started; a busy rig (a plan running) is
-// refused; Read and Check only read. The key is kept in this device's keychain; it is never sent anywhere
+// refused; Read and Check only read. The key is kept in iCloud Keychain (synced to the person's Apple devices); it is never sent anywhere
 // except as the signature the ASIAIR asks for.
 
 import Foundation
@@ -37,8 +37,9 @@ final class DirectSendBridge: NSObject, UIDocumentPickerDelegate {
     }
 
     func setup(host: String) -> [String: Any] {
-        let name = UserDefaults.standard.string(forKey: keyNameKey) ?? ""
-        return ["key": Keychain.read() != nil, "keyName": name, "relay": relay(for: host) ?? ""]
+        let kept = Keychain.read()
+        let name = (kept?.name).flatMap { $0.isEmpty ? nil : $0 } ?? UserDefaults.standard.string(forKey: keyNameKey) ?? ""
+        return ["key": kept != nil, "keyName": name, "relay": relay(for: host) ?? ""]
     }
 
     func setRelay(host: String, relay: String) -> [String: Any] {
@@ -81,7 +82,7 @@ final class DirectSendBridge: NSObject, UIDocumentPickerDelegate {
         do { _ = try PEMKey.rsaPrivateKey(fromPEM: pem) } catch {
             return ["error": "\(url.lastPathComponent) isn’t an RSA private key (PEM). See the how-to for the key file."]
         }
-        guard Keychain.save(pem) else { return ["error": "The key couldn’t be kept in this device’s keychain."] }
+        guard Keychain.save(pem, name: url.lastPathComponent) else { return ["error": "The key couldn’t be kept in the keychain."] }
         UserDefaults.standard.set(url.lastPathComponent, forKey: keyNameKey)
         return ["ok": true, "keyName": url.lastPathComponent]
     }
@@ -105,7 +106,7 @@ final class DirectSendBridge: NSObject, UIDocumentPickerDelegate {
     // MARK: - Talking to the ASIAIR (off the main thread)
 
     private func needKey() throws -> String {
-        guard let pem = Keychain.read() else { throw RPCError("Choose your ASIAIR key file first (Direct send setup in Send).") }
+        guard let pem = Keychain.read()?.pem else { throw RPCError("Choose your ASIAIR key file first (Direct send setup in Send).") }
         return pem
     }
 
@@ -194,30 +195,42 @@ final class DirectSendBridge: NSObject, UIDocumentPickerDelegate {
     }
 }
 
-/// The user's ASIAIR key, kept in this device's keychain (not synced).
+// The ASIAIR key, in iCloud Keychain: chosen once, then on the person's other Apple devices too (end-to-end
+// encrypted, like their passwords). Never in the planner's files or backup. The file name goes with it as the label.
 private enum Keychain {
-    static let query: [String: Any] = [
+    static let base: [String: Any] = [
         kSecClass as String: kSecClassGenericPassword,
         kSecAttrService as String: "asiair-key",
         kSecAttrAccount as String: "direct-send",
     ]
 
-    static func read() -> String? {
-        var q = query
-        q[kSecReturnData as String] = true
-        q[kSecMatchLimit as String] = kSecMatchLimitOne
-        var out: CFTypeRef?
-        guard SecItemCopyMatching(q as CFDictionary, &out) == errSecSuccess, let data = out as? Data else { return nil }
-        return String(data: data, encoding: .utf8)
+    /// Finds the synced key and the earlier this-device-only one alike.
+    static var any: [String: Any] {
+        var q = base
+        q[kSecAttrSynchronizable as String] = kSecAttrSynchronizableAny
+        return q
     }
 
-    static func save(_ pem: String) -> Bool {
+    static func read() -> (pem: String, name: String)? {
+        var q = any
+        q[kSecReturnData as String] = true
+        q[kSecReturnAttributes as String] = true
+        q[kSecMatchLimit as String] = kSecMatchLimitOne
+        var out: CFTypeRef?
+        guard SecItemCopyMatching(q as CFDictionary, &out) == errSecSuccess, let item = out as? [String: Any],
+              let data = item[kSecValueData as String] as? Data, let pem = String(data: data, encoding: .utf8) else { return nil }
+        return (pem, item[kSecAttrLabel as String] as? String ?? "")
+    }
+
+    static func save(_ pem: String, name: String) -> Bool {
         delete()
-        var q = query
+        var q = base
         q[kSecValueData as String] = Data(pem.utf8)
-        q[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
+        q[kSecAttrLabel as String] = name
+        q[kSecAttrSynchronizable as String] = true
+        q[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlock
         return SecItemAdd(q as CFDictionary, nil) == errSecSuccess
     }
 
-    static func delete() { SecItemDelete(query as CFDictionary) }
+    static func delete() { SecItemDelete(any as CFDictionary) }
 }
