@@ -1,15 +1,14 @@
 #!/usr/bin/env python3
 """Builds data/suggest.json: the targets Suggest a target picks from.
 
-One row per target, from files already here plus a few brightness columns:
-  - data/gases.json: the hand-checked targets with what they glow in (positions
-    from the other files, or CDS Sesame for the rest, cached in
-    tools/suggest-positions.json so a rebuild asks again only for new names);
-  - OpenNGC galaxies and clusters at least 3' across, with brightness
-    (surface brightness or magnitude), CC BY-SA 4.0 like data/sizes.json;
-  - Sharpless HII regions with Sharpless's brightness class, the brighter LBN
-    nebulae, the darker LDN clouds, Barnard's clouds and van den Bergh's
-    reflection nebulae (VizieR).
+One row per target in data/gases.json that has a size: the hand-checked targets
+and the catalogue targets (tools/catalogue-targets.tsv) alike, so Suggest a target
+and the target window use the same levels. Positions come from the catalogue file,
+the other files here, or CDS Sesame for the rest, cached in
+tools/suggest-positions.json so a rebuild asks again only for new names. The
+catalogue targets were first picked from OpenNGC galaxies and clusters at least
+3' across, Sharpless, the brighter LBN, the darker LDN, Barnard and van den Bergh
+(git history has the picking code).
 
 Run it again only to refresh the file; the planner never asks these services.
 Needs a Python with working certificates (/usr/bin/python3 on a Mac).
@@ -34,18 +33,10 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
 OUT = DATA / "suggest.json"
 CACHE = pathlib.Path(__file__).resolve().parent / "suggest-positions.json"
-# Targets checked by hand or by catalogue cross-check (Dec 2026), which replace the
-# catalogue rules below: name, kind, levels (Ha OIII SII BB, "-" not known; a
-# trailing letter k/e/m/t/u is ignored here), and optionally RA Dec where two
-# sources agree on a better position. Kind "drop" removes a row that repeats a
-# target already in the list under another name.
-CHECKED = pathlib.Path(__file__).resolve().parent / "suggest-checked.tsv"
+HERE = pathlib.Path(__file__).resolve().parent
 OPENNGC = "https://raw.githubusercontent.com/mattiaverga/OpenNGC/master/database_files/"
 SESAME = "https://cds.unistra.fr/cgi-bin/nph-sesame/-oI/SNV?"
-MIN_SIZE = 3.0  # arcminutes: smaller is a few pixels across with most rigs
 
-# Kinds as data/gases.json has them.
-GAL_TYPES = {"G", "GPair", "GTrpl", "GGroup"}
 
 
 def squash(name):
@@ -106,26 +97,6 @@ def sesame(name):
     return [round(float(m.group(1)), 4), round(float(m.group(2)), 4)] if m else None
 
 
-def galaxy_level(sb, vmag, size):
-    """Broadband level 1–4 for a galaxy from its mean surface brightness (B mag per square arcsecond).
-
-    Note (Dec 2026): these steps suit magnitudes per square arcminute, so with OpenNGC's per-arcsecond
-    values every galaxy comes out 1. The checked levels in suggest-checked.tsv (the planner's own
-    rgbLevel on two magnitudes) replace them for every galaxy in the list."""
-    if sb is None and vmag is not None and size:
-        # Spread the light over the ellipse: rough, only when OpenNGC has no SurfBr.
-        sb = vmag + 2.5 * math.log10(math.pi / 4 * (size * 60) ** 2)
-    if sb is None:
-        return 1
-    return 4 if sb < 12.5 else 3 if sb < 13.5 else 2 if sb < 14.5 else 1
-
-
-def star_level(vmag):
-    if vmag is None:
-        return 2
-    return 4 if vmag < 5 else 3 if vmag < 7 else 2 if vmag < 9 else 1
-
-
 def main():
     gases = json.loads((DATA / "gases.json").read_text())["objects"]
     names = json.loads((DATA / "names.json").read_text())["names"]
@@ -171,7 +142,10 @@ def main():
 
     def push(name, ra, dec, maj, mnr, kind, g, all_names, extra_classic=False, near_check=False):
         ks = {k for n in all_names for k in keys(n)}
-        if ks & taken:
+        # data/gases.json has each target once, but two can share a looser name (B16 and
+        # B17 are both in LDN 1445; IC 1318 and NGC 6302 are both called the Butterfly):
+        # only the main name decides whether it's already in.
+        if set(keys(name)) & taken:
             return
         # The wide catalogues repeat many objects under other numbers (LBN 771 is
         # the Pleiades' dust): skip one centred on an object already in the list.
@@ -185,9 +159,17 @@ def main():
         tier = 2 if (extra_classic or classic(all_names) or ks & popular) else 1 if re.match(r"^(NGC|IC) ", name) else 0
         rows.append([name, com, round(ra, 4), round(dec, 4), round(maj, 1), round(mnr, 1), kind, *g, tier])
 
-    # 1. The hand-checked targets. Names no file here places are looked up in
+    # Every target in data/gases.json. Names no file here places are looked up in
     # CDS Sesame, a few at a time, and kept in the cache.
+    catpos = {}
+    for line in (HERE / "catalogue-targets.tsv").read_text().splitlines():
+        if line.strip() and not line.startswith("#"):
+            f = line.split("\t")
+            catpos[f[0]] = (float(f[5]), float(f[6]))
+
     def local(e):
+        if e["n"] in catpos:
+            return catpos[e["n"]]
         return next((pos[k] for n in [e["n"], *e.get("a", [])] for k in keys(n) if k in pos), None)
 
     def look(e):
@@ -228,69 +210,7 @@ def main():
         g = [lv[0] for lv in e["g"]]
         push(e["n"], p[0], p[1], maj, mnr, e["k"], g, all_names)
     CACHE.write_text(json.dumps(cache, indent=0, sort_keys=True))
-    hand = len(rows)
 
-    # 2. OpenNGC galaxies and clusters.
-    for row in ngc:
-        maj = num(row["MajAx"])
-        if maj is None or maj < MIN_SIZE or not row["RA"]:
-            continue
-        t = row["Type"]
-        if t in GAL_TYPES:
-            kind = "gal"
-        elif t == "GCl":
-            kind = "gc"
-        elif t in ("OCl", "*Ass"):
-            kind = "oc"
-        else:
-            continue
-        mnr = num(row["MinAx"]) or maj
-        vmag = num(row["V-Mag"]) or num(row["B-Mag"])
-        if kind == "gal":
-            bb = galaxy_level(num(row["SurfBr"]), vmag, (maj * mnr) ** 0.5)
-            g = [1 if bb >= 3 else 0, 0, 0, bb]
-        else:
-            if vmag is None or vmag > 10:
-                continue  # faint clusters don't make good pictures
-            g = [0, 0, 0, star_level(vmag)]
-        nm = ngc_names(row)
-        push(nm[0], viz_deg(row["RA"], True), viz_deg(row["Dec"], False), maj, mnr, kind, g, nm, near_check=True)
-
-    # 3. The wider nebula catalogues, with their own brightness classes.
-    for r in viz.rows(viz.fetch("VII/20", ["Sh2", "Diam", "Bright"])):
-        d = num(r.get("Diam"))
-        if not d or d < MIN_SIZE:
-            continue
-        b = int(num(r.get("Bright")) or 1)  # 1 faint .. 3 bright
-        ha = {1: 1, 2: 2, 3: 3}.get(b, 1)
-        ra, dec = viz.SH2_FIX.get(r["Sh2"].strip(), (float(r["_RAJ2000"]), float(r["_DEJ2000"])))
-        push(f"Sh2-{r['Sh2']}", ra, dec, d, d, "hii", [ha, None, None, 1], [f"Sh2-{r['Sh2']}"], near_check=True)
-    for r in viz.rows(viz.fetch("VII/9", ["Seq", "Diam1", "Bright"])):
-        d = num(r.get("Diam1"))
-        b = int(num(r.get("Bright")) or 6)  # 1 brightest .. 6 faintest
-        if not d or d < MIN_SIZE or b > 3:
-            continue
-        lv = {1: 3, 2: 2, 3: 1}[b]
-        # Lynds judged brightness on photographic plates: glowing gas or dust lit
-        # by stars, so Hα is held a step lower and never above "clear".
-        push(f"LBN {r['Seq']}", float(r["_RAJ2000"]), float(r["_DEJ2000"]), d, d, "neb", [min(2, lv), None, None, lv], [f"LBN {r['Seq']}"], near_check=True)
-    for r in viz.rows(viz.fetch("VII/7A", ["LDN", "Area", "Opacity"])):
-        area = num(r.get("Area"))
-        op = int(num(r.get("Opacity")) or 0)  # 6 darkest
-        if not area or op < 5:
-            continue
-        d = 2 * math.sqrt(area / math.pi) * 60
-        if d < MIN_SIZE * 2:
-            continue
-        push(f"LDN {r['LDN']}", float(r["_RAJ2000"]), float(r["_DEJ2000"]), d, d, "dark", [0, 0, 0, op - 3], [f"LDN {r['LDN']}"], near_check=True)
-    for n, ra, dec, size in nebulae["b"]:
-        if size and size >= MIN_SIZE:
-            push(f"B {n}", ra, dec, size, size, "dark", [0, 0, 0, 2], [f"B {n}", f"Barnard {n}"], near_check=True)
-    for n, ra, dec, size in nebulae["vdb"]:
-        if size and size >= MIN_SIZE:
-            push(f"vdB {n}", ra, dec, size, size, "rn", [0, 0, 0, 2], [f"vdB {n}"], near_check=True)
-
-    rows = apply_checked(rows)
     OUT.write_text(json.dumps({
         "about": "Targets for Suggest a target (tools/build_suggest.py).",
         "source": "data/gases.json (the project's own), OpenNGC by Mattia Verga (CC BY-SA 4.0), VizieR (CDS): "
@@ -299,38 +219,9 @@ def main():
                   "Ha, OIII, SII, broadband (level 0-4 or null if not known), familiarity (2 classic, 1 NGC/IC, 0 less known)]",
         "targets": rows,
     }, separators=(",", ":"), ensure_ascii=False))
-    print(f"{len(rows)} targets ({hand} hand-checked), {OUT.stat().st_size // 1024} KB")
+    print(f"{len(rows)} targets, {OUT.stat().st_size // 1024} KB")
     if missing:
         print(f"no position for {len(missing)}: {', '.join(missing[:30])}")
-
-
-def apply_checked(rows):
-    if not CHECKED.exists():
-        return rows
-    fix = {}
-    for line in CHECKED.read_text().splitlines():
-        if not line.strip() or line.startswith("#"):
-            continue
-        f = line.split("\t")
-        fix[f[0].strip()] = f[1:]
-    out, used = [], set()
-    for row in rows:
-        f = fix.get(row[0])
-        if f is None:
-            out.append(row)
-            continue
-        used.add(row[0])
-        if f[0] == "drop":
-            continue
-        row[6] = f[0]
-        row[7:11] = [None if v[0] == "-" else int(v[0]) for v in f[1].split()]
-        if len(f) > 3 and f[2] and f[3]:
-            row[2], row[3] = round(float(f[2]), 4), round(float(f[3]), 4)
-        out.append(row)
-    unused = sorted(set(fix) - used)
-    if unused:
-        print(f"suggest-checked.tsv: {len(unused)} names not in the list: {', '.join(unused[:20])}")
-    return out
 
 
 def viz_deg(text, hours):

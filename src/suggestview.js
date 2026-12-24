@@ -91,6 +91,9 @@ function setAnswer(q, rig, v) {
   keep();
 }
 
+/** Fetch the list quietly ahead of time (after the sky has loaded), so the pop-up opens at once. */
+export const warmSuggest = () => { loadData(); };
+
 export function setupSuggest(h) {
   hooks = h;
   load();

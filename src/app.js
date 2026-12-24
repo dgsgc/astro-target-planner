@@ -23,7 +23,7 @@ import { loadGases, findEntry, kindOf, gasProfile, filterAdvice, surveyHa, surve
 import { encodeHand } from './handoff.js';
 import { setupMyImages, attachSky, restackImages, skyMoved, isPictureLayer, showPictures, placePictures, namesFromPicture, solvedPictures, onPicturesChanged, addPictureFolder, showPictureNames, pictureSolutions, foldersChanged, readKeptFolders, appFolderSupport } from './myimages.js';
 import { mergeFolders } from './folders.js';
-import { setupSuggest, openSuggest } from './suggestview.js';
+import { setupSuggest, openSuggest, warmSuggest } from './suggestview.js';
 import { isMulti, inUse, listIdOf, targetsIn, listById, tidyLists } from './lists.js';
 import { setupLists, openLists } from './listsview.js';
 import {
@@ -518,13 +518,21 @@ async function initSky() {
   // again once it has had a moment, and after the survey is chosen.
   draw();
   setTimeout(() => { draw(); placeAddHere(); }, 400);
-  showSurvey(state.survey).then(draw);
+  showSurvey(state.survey).then(draw).then(warmTargetData);
   // Your images are redrawn as the view moves (see skyLayers: its handlers are the ones Aladin keeps).
   showLayer = skyLayers(A, aladin, { onMove: () => { skyMoved(); keepView(); dimSoon(); } });
   for (const l of LAYERS) if (state.layers?.[l.id]) applyLayer(l.id, true);
   updateSolar();
   // Now moves on: the sky and the When chart's marker keep up.
   setInterval(() => { if (!simTime) { updateSolar(); moveNightMarker(); if (timeSorted()) renderTargets(); } }, 60000);
+}
+
+// Once the sky is up, fetch the target lists in the background (when the browser is
+// idle) so Suggest a target and a target's gases appear at once, without
+// competing with the sky pictures for the connection.
+function warmTargetData() {
+  const go = () => { loadGases(); warmSuggest(); };
+  setTimeout(() => (window.requestIdleCallback ? requestIdleCallback(go, { timeout: 10000 }) : go()), 3000);
 }
 
 // The view's centre moved (by dragging): the selected target follows it.
