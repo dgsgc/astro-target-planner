@@ -353,7 +353,7 @@ IC 5148 | Spare Tyre Nebula | pn | 2k 3k 0e 1e | 2x2 | tip: Faint: plan on many 
 
 # ---- More supernova remnants and emission ----
 Puppis A | SNR G260.4-03.4 | snr | 2k 2e 1e 0e | 60x50 | tip: Faint: tens of hours in Hα and OIII. | ha: Faint filaments of its own, against the brighter Hα of the Vela remnant and Gum Nebula round it.
-W50 | Manatee Nebula|SNR G039.7-02.0 | snr | 2k 1t 1t 0e | 120x60
+W50 | Manatee Nebula|SNR G039.7-02.0 | snr | 2k 1k 1k 0e | 120x60 | s2: Shocked filaments: SII about twice Hα in spectra, brightest to the east. | tip: NII is about three times Hα in the filaments: a wide Hα filter takes both.
 CTA 1 | SNR G119.5+10.2 | snr | 1k 1k 1e 0e | 100x100 | tip: Very faint Hα and OIII filaments: tens of hours.
 G156.2+5.7 | SNR G156.2+05.7 | snr | 1k 1k 1k 0e | 110x110 | tip: One of the faintest remnants: very long Hα. | s2: Only in brighter patches; the long outer filaments are Hα only.
 Sh2-114 | Flying Dragon Nebula | hii | 2k 0k 1k 0e | 60x30 | o3: Almost none, so SHO pictures come out yellow. | tip: Hα and SII (an HSO palette) rather than OIII.
@@ -410,7 +410,7 @@ LDN 183 | | dark | 0k 0k 0k 2k | 20x20 | bb: A lone cloud high above the Milky W
 LDN 1228 | | dark | 0k 0k 0k 2k | 30x20
 LDN 1155 | LDN 1157|LDN 1148 | dark | 0k 0k 0k 3k | 40x30 | bb: Part of the Cepheus Flare: faint dust needs dark skies and long hours.
 LDN 1780 | | dark | 0k 0k 0k 2k | 40x30 | bb: A dust cloud far from the Milky Way, faintly lit red and blue.
-LDN 1616 | | dark | 2k 0t 1e 2k | 20x10 | ha: Its rim glows in Hα.
+LDN 1616 | | dark | 2k 0k 1m 2k | 20x10 | ha: Its rim glows in Hα.
 # ---- The rest of Messier's list (11 Dec 2026): clusters have no gas of their
 # own; RGB from their brightness. Notes where a cluster sits in a glowing field. ----
 M2 | NGC 7089 | gc | 0k 0k 0k 3k | 16x16
@@ -499,10 +499,10 @@ Sh2-179 | PN BV 2 | pn | 2k 2k 2m 0t | 1x1
 Sh2-182 |  | hii | 1m 0m 0m 0t | 2x2
 Sh2-186 |  | hii | 1m 0k 1t 0t | 1x1
 Sh2-189 | Abell 3|PN A66 3 | pn | 2k 3k 1m 0t | 2x2 | o3: OIII as bright as its Hα, or brighter.
-Sh2-191 |  | hii | 3t 1t 2t 1t | 2x2
+Sh2-191 |  | hii | 0e 0e 0e 2m | 2x2
 Sh2-192 |  | hii | 3t 0e 2t 1t | 1x1
 Sh2-193 |  | hii | 3t 0e 2t 1t | 2x2
-Sh2-194 |  | hii | 3t 1t 2t 1t | 2x2
+Sh2-194 |  | hii | 3m 0m 2m 1t | 2x2 | tip: Almost no OIII: Hα with SII works best.
 Sh2-208 |  | hii | 2m 0k 1k 0t | 1x1
 Sh2-211 |  | hii | 3m 1m 2m 1t | 2x2 | tip: The nebula lies 3.6′ south of the Sharpless position, round its O9 stars.
 Sh2-213 |  | hii | 2m 1m 1m 0t | 1x1
@@ -809,15 +809,15 @@ B6 | LDN 1387 | dark | 0k 0k 0k 2m | -
 B8 | LDN 1394 | dark | 0k 0k 0k 2m | -
 B12 | LDN 1407 | dark | 0k 0k 0k 2m | -
 B14 | LDN 1532 | dark | 0k 0k 0k 2m | -
-B15 | LDN 1445 | dark | 0t 0t 0t 2m | -
-B16 | LDN 1445 | dark | 0t 0t 0t 2m | -
-B17 | LDN 1445 | dark | 0t 0t 0t 2m | -
+B15 | LDN 1445 | dark | 0k 0k 0k 2m | -
+B16 | LDN 1445 | dark | 0k 0k 0k 2m | -
+B17 | LDN 1445 | dark | 0k 0k 0k 2m | -
 B18 | LDN 1529|Kutner's Cloud|LDN 1531 | dark | 0k 0k 0k 2k | -
-B19 | LDN 1521 | dark | 0t 0t 0t 2m | -
-B21 | LDN 1406 | dark | 0t 0t 0t 2m | -
-B23 | LDN 1503 | dark | 0t 0t 0t 2m | -
-B24 | LDN 1507 | dark | 0t 0t 0t 2m | -
-B25 | LDN 1465 | dark | 0t 0t 0t 2m | -
+B19 | LDN 1521 | dark | 0k 0k 0k 2m | -
+B21 | LDN 1406 | dark | 0k 0k 0k 2m | -
+B23 | LDN 1503 | dark | 0k 0k 0k 2m | -
+B24 | LDN 1507 | dark | 0k 0k 0k 2m | -
+B25 | LDN 1465 | dark | 0k 0k 0k 2m | -
 B26 | LDN 1517 | dark | 0k 0k 0k 3k | -
 B27 | LDN 1517 | dark | 0k 0k 0k 3k | -
 B28 | LDN 1519 | dark | 0k 0k 0k 2k | -
@@ -826,40 +826,40 @@ B30 | LDN 1577 | dark | 1k 0k 0t 2k | - | ha: The Milky Way behind and round it 
 B31 | LDN 1582 | dark | 2k 0k 1m 2m | - | ha: The Milky Way behind and round it glows clearly in Hα.
 B32 | LDN 1582 | dark | 3k 0k 0t 2m | - | ha: No gas of its own: the Lambda Orionis ring's rim glows round it in Hα.
 B35 | LDN 1596 | dark | 2k 0k 0k 2k | - | ha: The Milky Way behind and round it glows clearly in Hα.
-B36 | LDN 1599 | dark | 1m 0t 0t 2k | - | ha: The Milky Way behind and round it glows faintly in Hα.
-B37 | LDN 1605 | dark | 1m 0t 0t 2m | - | ha: The Milky Way behind and round it glows faintly in Hα.
+B36 | LDN 1599 | dark | 1k 0k 0m 2k | - | ha: The Milky Way behind and round it glows faintly in Hα.
+B37 | LDN 1605 | dark | 1k 0k 1m 2m | - | ha: The Milky Way behind and round it glows faintly in Hα.
 B38 | | dark | 1k 0k 0k 2m | - | ha: The Milky Way behind and round it glows faintly in Hα.
 B39 | LDN 1610 | dark | 3k 0t 0k 2m | - | ha: The Milky Way behind and round it glows brightly in Hα.
-B42 | | dark | 1m 0t 0t 2t | - | ha: The Milky Way behind and round it glows faintly in Hα.
-B44a | | dark | 2m 0t 0t 2t | - | ha: The Milky Way behind and round it glows clearly in Hα.
-B45 | LDN 1744|LDN 1765 | dark | 0t 0t 0t 2k | -
-B46 | LDN 1775|LDN 1777 | dark | 0t 0t 0t 2k | -
-B47 | LDN 1792|LDN 1791 | dark | 0t 0t 0t 2k | -
+B42 | | dark | 1m 0t 0t 2m | - | ha: The Milky Way behind and round it glows faintly in Hα.
+B44a | | dark | 2m 0t 0t 3m | - | ha: The Milky Way behind and round it glows clearly in Hα.
+B45 | LDN 1744|LDN 1765 | dark | 0m 0t 0t 2k | -
+B46 | LDN 1775|LDN 1777 | dark | 0m 0t 0t 2k | -
+B47 | LDN 1792|LDN 1791 | dark | 0m 0t 0t 2k | -
 B48 | | dark | 2m 0t 0t 2t | - | ha: The Milky Way behind and round it glows clearly in Hα.
-B49 | LDN 1679 | dark | 2m 0t 0t 2t | - | ha: The Milky Way behind and round it glows clearly in Hα.
+B49 | LDN 1679 | dark | 2m 0t 0t 3m | - | ha: The Milky Way behind and round it glows clearly in Hα.
 B50 | | dark | 1m 0t 0t 2t | - | ha: The Milky Way behind and round it glows faintly in Hα.
-B51 | LDN 15 | dark | 0t 0t 0t 3k | -
+B51 | LDN 15 | dark | 0m 0t 0t 3k | -
 B53 | | dark | 1m 0t 0t 2t | - | ha: The Milky Way behind and round it glows faintly in Hα.
 B54 | | dark | 1m 0t 0t 2t | - | ha: The Milky Way behind and round it glows faintly in Hα.
-B55 | LDN 1682 | dark | 1m 0t 0t 2t | - | ha: The Milky Way behind and round it glows faintly in Hα.
+B55 | LDN 1682 | dark | 1m 0t 0t 2m | - | ha: The Milky Way behind and round it glows faintly in Hα.
 B56 | LDN 1685 | dark | 2m 0t 0t 2m | - | ha: The Milky Way behind and round it glows clearly in Hα.
-B57 | LDN 11 | dark | 0t 0t 0t 3k | -
+B57 | LDN 11 | dark | 0m 0t 0t 3k | -
 B58 | | dark | 1m 0t 0t 2t | - | ha: The Milky Way behind and round it glows faintly in Hα.
-B60 | LDN 39 | dark | 0t 0t 0t 2k | -
-B61 | LDN 111 | dark | 0t 0t 0t 3k | -
-B62 | LDN 100 | dark | 0t 0t 0t 3k | -
+B60 | LDN 39 | dark | 0m 0t 0t 2k | -
+B61 | LDN 111 | dark | 0m 0t 0t 3k | -
+B62 | LDN 100 | dark | 0m 0t 0t 3k | -
 B63 | LDN 79 | dark | 0m 0t 0t 2k | -
-B64 | LDN 173 | dark | 0t 0t 0t 3k | -
-B67a | LDN 102 | dark | 0t 0t 0t 3m | -
-B69 | LDN 55|LDN 53 | dark | 0t 0t 0t 3m | -
-B70 | LDN 54 | dark | 0t 0t 0t 2m | -
-B71 | LDN 53 | dark | 0t 0t 0t 3m | -
-B76 | LDN 50 | dark | 0t 0t 0t 2m | -
-B77 | LDN 69 | dark | 0t 0t 0t 2m | -
-B79 | LDN 216 | dark | 0t 0t 0t 3k | -
-B81 | LDN 113 | dark | 0t 0t 0t 1m | -
-B82 | LDN 113 | dark | 0t 0t 0t 1m | -
-B83 | LDN 109 | dark | 0t 0t 0t 2m | -
+B64 | LDN 173 | dark | 0m 0t 0t 3k | -
+B67a | LDN 102 | dark | 0m 0t 0t 3k | -
+B69 | LDN 55|LDN 53 | dark | 0m 0t 0t 3m | -
+B70 | LDN 54 | dark | 0m 0t 0t 2m | -
+B71 | LDN 53 | dark | 0m 0t 0t 3m | -
+B76 | LDN 50 | dark | 0m 0t 0t 2k | -
+B77 | LDN 69 | dark | 0m 0t 0t 2m | -
+B79 | LDN 216 | dark | 0m 0t 0t 3k | -
+B81 | LDN 113 | dark | 0m 0t 0t 1m | -
+B82 | LDN 113 | dark | 0m 0t 0t 1m | -
+B83 | LDN 109 | dark | 0m 0t 0t 2m | -
 B83a | LDN 233 | dark | 1m 0t 0t 3m | - | ha: The Milky Way behind and round it glows faintly in Hα.
 B84 | LDN 235 | dark | 0m 0t 0t 3m | -
 B84a | LDN 302 | dark | 1m 0t 0t 2m | - | ha: The Milky Way behind and round it glows faintly in Hα.
@@ -867,27 +867,27 @@ B85 | | dark | 3m 0t 0t 2t | - | ha: The Milky Way behind and round it glows bri
 B87 | LDN 1771 | dark | 1m 0t 0t 2k | - | ha: The Milky Way behind and round it glows faintly in Hα.
 B88 | | dark | 3m 0t 0t 2t | - | ha: The Milky Way behind and round it glows brightly in Hα.
 B89 | | dark | 3m 0t 0t 2t | - | ha: The Milky Way behind and round it glows brightly in Hα.
-B90 | LDN 108 | dark | 0t 0t 0t 3m | -
+B90 | LDN 108 | dark | 0m 0t 0t 3m | -
 B91 | LDN 227 | dark | 3m 0t 0t 2m | - | ha: The Milky Way behind and round it glows brightly in Hα.
 B93 | LDN 327 | dark | 3m 0t 0t 2m | - | ha: The Milky Way behind and round it glows brightly in Hα.
 B94 | LDN 416 | dark | 1k 0k 0k 3m | - | ha: The Milky Way behind and round it glows faintly in Hα.
-B95 | LDN 406 | dark | 1m 0t 0t 2m | - | ha: The Milky Way behind and round it glows faintly in Hα.
+B95 | LDN 406 | dark | 1k 0k 0k 2m | - | ha: The Milky Way behind and round it glows faintly in Hα.
 B96 | LDN 420 | dark | 1k 0k 0k 2m | - | ha: The Milky Way behind and round it glows faintly in Hα.
 B97 | LDN 423 | dark | 0k 0k 0k 2m | -
-B98 | LDN 239 | dark | 0t 0t 0t 3k | -
+B98 | LDN 239 | dark | 0m 0t 0t 3k | -
 B99 | LDN 313 | dark | 1m 0t 0t 2k | - | ha: The Milky Way behind and round it glows faintly in Hα.
 B100 | LDN 443 | dark | 0k 0k 0k 2m | -
 B102 | LDN 401 | dark | 1k 0k 0k 2m | - | ha: The Milky Way behind and round it glows faintly in Hα.
 B103 | LDN 497 | dark | 0k 0k 0k 3m | -
-B105 | LDN 506 | dark | 1m 0t 0t 2m | - | ha: The Milky Way behind and round it glows faintly in Hα.
+B105 | LDN 506 | dark | 1k 0k 0k 2m | - | ha: The Milky Way behind and round it glows faintly in Hα.
 B108 | | dark | 1m 0t 0t 2t | - | ha: The Milky Way behind and round it glows faintly in Hα.
 B109 | | dark | 1m 0t 0t 2t | - | ha: The Milky Way behind and round it glows faintly in Hα.
 B110 | LDN 530 | dark | 0k 0k 0k 3m | -
 B111 | LDN 530 | dark | 1k 0k 0k 3m | - | ha: The Milky Way behind and round it glows faintly in Hα.
-B112 | LDN 516 | dark | 1m 0t 0t 2m | - | ha: The Milky Way behind and round it glows faintly in Hα.
-B114 | LDN 514 | dark | 0t 0t 0t 2m | -
-B115 | LDN 518 | dark | 1m 0t 0t 2m | - | ha: The Milky Way behind and round it glows faintly in Hα.
-B116 | LDN 512 | dark | 0t 0t 0t 2m | -
+B112 | LDN 516 | dark | 1k 0k 0k 2m | - | ha: The Milky Way behind and round it glows faintly in Hα.
+B114 | LDN 514 | dark | 0k 0k 0k 2m | -
+B115 | LDN 518 | dark | 1k 0k 0k 2m | - | ha: The Milky Way behind and round it glows faintly in Hα.
+B116 | LDN 512 | dark | 0k 0k 0k 2m | -
 B117 | LDN 509 | dark | 0k 0k 0k 3m | -
 B118 | LDN 509 | dark | 0k 0k 0k 3m | -
 B122 | LDN 545 | dark | 0k 0k 0k 2m | -
@@ -907,15 +907,15 @@ B137 | LDN 618 | dark | 0k 0k 0k 2k | -
 B138 | LDN 627 | dark | 0k 0k 0k 1m | -
 B139 | LDN 619 | dark | 0t 0t 0t 2k | -
 B140 | LDN 642 | dark | 0k 0k 0k 2m | -
-B144 | LDN 847 | dark | 2m 0t 0t 2m | - | ha: The Milky Way behind and round it glows clearly in Hα.
-B145 | LDN 865 | dark | 2m 0t 0t 2m | - | ha: The Milky Way behind and round it glows clearly in Hα.
+B144 | LDN 847 | dark | 2k 1m 1m 2m | - | ha: The Milky Way behind and round it glows clearly in Hα. | o3: Faint OIII and SII here are the Cygnus field's glow, not the cloud's.
+B145 | LDN 865 | dark | 2k 1m 2m 2m | - | ha: The Milky Way behind and round it glows clearly in Hα. | o3: The OIII and SII round it are the Cygnus field's glow, not the cloud's.
 B146 | | dark | 2m 0t 0t 2t | - | ha: The Milky Way behind and round it glows clearly in Hα.
-B147 | LDN 853 | dark | 2m 0t 0t 2m | - | ha: The Milky Way behind and round it glows clearly in Hα.
-B151 | LDN 1063 | dark | 0t 0t 0t 2m | -
-B152 | LDN 1125 | dark | 1m 0t 0t 2m | - | ha: The Milky Way behind and round it glows faintly in Hα.
+B147 | LDN 853 | dark | 2k 1m 2m 2m | - | ha: The Milky Way behind and round it glows clearly in Hα. | o3: The OIII and SII round it are the Cygnus field's glow, not the cloud's.
+B151 | LDN 1063 | dark | 0k 0k 0k 2m | -
+B152 | LDN 1125 | dark | 1k 0k 0k 2m | - | ha: The Milky Way behind and round it glows faintly in Hα.
 B153 | LDN 1080 | dark | 0k 0k 0k 2m | -
 B154 | LDN 1080 | dark | 0k 0k 0k 2m | -
-B155 | LDN 983 | dark | 0t 0t 0t 2m | -
+B155 | LDN 983 | dark | 0k 0k 0k 2m | -
 B156 | | dark | 1m 0t 0t 2t | - | ha: The Milky Way behind and round it glows faintly in Hα.
 B157 | LDN 1075|LDN 1079 | dark | 0k 0k 0k 2m | -
 B159 | LDN 973|LDN 977 | dark | 0k 0k 0k 2k | -
@@ -925,61 +925,61 @@ B162 | | dark | 2m 0t 0t 2t | - | ha: The Milky Way behind and round it glows cl
 B163 | LDN 1106|LDN 1104 | dark | 2k 0t 0t 2m | - | ha: The Milky Way behind and round it glows clearly in Hα.
 B164 | LDN 1070 | dark | 0k 0k 0k 2m | -
 B165 | | dark | 1m 0t 0t 2t | - | ha: The Milky Way behind and round it glows faintly in Hα.
-B166 | LDN 1144 | dark | 1m 0t 0t 2m | - | ha: The Milky Way behind and round it glows faintly in Hα.
+B166 | LDN 1144 | dark | 1k 0k 0k 2m | - | ha: The Milky Way behind and round it glows faintly in Hα.
 B167 | | dark | 1m 0t 0t 2t | - | ha: The Milky Way behind and round it glows faintly in Hα.
-B168 | LDN 1055 | dark | 1m 0t 0t 2m | - | ha: The Milky Way behind and round it glows faintly in Hα.
+B168 | LDN 1055 | dark | 1k 0k 0k 2m | - | ha: The Milky Way behind and round it glows faintly in Hα. | tip: The dark lane runs about 1.5° west from the Cocoon Nebula (IC 5146).
 B169 | LDN 1143 | dark | 1k 0k 0k 3m | - | ha: The Milky Way behind and round it glows faintly in Hα.
-B170 | LDN 1149|LDN 1143 | dark | 1m 0t 0t 3m | - | ha: The Milky Way behind and round it glows faintly in Hα.
-B171 | LDN 1153 | dark | 1m 0t 0t 2m | - | ha: The Milky Way behind and round it glows faintly in Hα.
+B170 | LDN 1149|LDN 1143 | dark | 1k 0k 0k 3m | - | ha: The Milky Way behind and round it glows faintly in Hα.
+B171 | LDN 1153 | dark | 1k 0k 0k 2m | - | ha: The Milky Way behind and round it glows faintly in Hα.
 B173 | LDN 1169 | dark | 2k 0k 0k 2m | - | ha: The Milky Way behind and round it glows clearly in Hα.
 B174 | LDN 1164|LDN 1165 | dark | 1k 0k 0k 3k | - | ha: The Milky Way behind and round it glows faintly in Hα.
 B202 | LDN 1451 | dark | 0k 0k 0k 2k | -
 B203 | LDN 1448 | dark | 0k 0k 0k 2k | -
 B204 | LDN 1455 | dark | 0k 0k 0k 2k | -
 B207 | LDN 1491 | dark | 0k 0k 0k 2k | -
-B210 | LDN 1501 | dark | 0t 0t 0t 1m | -
+B210 | LDN 1501 | dark | 0k 0k 0k 1m | -
 B219 | LDN 1500 | dark | 0k 0k 0k 2k | -
 B223 | | dark | 2k 0k 1m 2m | - | ha: Its east edge, facing Lambda Orionis, glows in Hα and SII.
 B224 | | dark | 1m 0t 0t 2t | - | ha: The Milky Way behind and round it glows faintly in Hα.
 B225 | | dark | 2m 0t 0t 2t | - | ha: The Milky Way behind and round it glows clearly in Hα.
-B230 | LDN 1781 | dark | 0t 0t 0t 2k | -
+B230 | LDN 1781 | dark | 0k 0k 0k 2k | -
 B232 | | dark | 2m 0t 0t 2t | - | ha: The Milky Way behind and round it glows clearly in Hα.
 B234 | | dark | 1m 0t 0t 2t | - | ha: The Milky Way behind and round it glows faintly in Hα.
 B235 | | dark | 2m 0t 0t 3m | - | ha: The Milky Way behind and round it glows clearly in Hα.
 B236 | | dark | 1m 0t 0t 2t | - | ha: The Milky Way behind and round it glows faintly in Hα.
 B237 | | dark | 1m 0t 0t 2t | - | ha: The Milky Way behind and round it glows faintly in Hα.
-B238 | LDN 1759 | dark | 0t 0t 0t 3k | -
+B238 | LDN 1759 | dark | 0m 0t 0t 3k | -
 B239 | | dark | 1m 0t 0t 2t | - | ha: The Milky Way behind and round it glows faintly in Hα.
 B240 | | dark | 1m 0t 0t 2t | - | ha: The Milky Way behind and round it glows faintly in Hα.
 B241 | | dark | 1m 0t 0t 2t | - | ha: The Milky Way behind and round it glows faintly in Hα.
 B242 | | dark | 1m 0t 0t 2t | - | ha: The Milky Way behind and round it glows faintly in Hα.
-B243 | LDN 1716 | dark | 0t 0t 0t 2k | -
-B244 | LDN 1736|LDN 1737 | dark | 0t 0t 0t 2k | -
-B245 | LDN 1726 | dark | 1m 0t 0t 2t | - | ha: The Milky Way behind and round it glows faintly in Hα.
+B243 | LDN 1716 | dark | 0m 0t 0t 2k | -
+B244 | LDN 1736|LDN 1737 | dark | 0m 0t 0t 2k | -
+B245 | LDN 1726 | dark | 1m 0t 0t 2m | - | ha: The Milky Way behind and round it glows faintly in Hα.
 B247 | | dark | 1m 0t 0t 2t | - | ha: The Milky Way behind and round it glows faintly in Hα.
 B248 | LDN 1733 | dark | 1m 0t 0t 2k | - | ha: The Milky Way behind and round it glows faintly in Hα.
 B249 | LDN 1727 | dark | 1m 0t 0t 2t | - | ha: The Milky Way behind and round it glows faintly in Hα.
-B250 | LDN 1742 | dark | 1m 0t 0t 2t | - | ha: The Milky Way behind and round it glows faintly in Hα.
+B250 | LDN 1742 | dark | 1m 0t 0t 2k | - | ha: The Milky Way behind and round it glows faintly in Hα.
 B252 | LDN 1698|LDN 1699 | dark | 2m 0t 0t 2m | - | ha: The Milky Way behind and round it glows clearly in Hα.
-B253 | LDN 56 | dark | 0t 0t 0t 2k | -
+B253 | LDN 56 | dark | 0m 0t 0t 2k | -
 B254 | | dark | 1m 0t 0t 2m | - | ha: The Milky Way behind and round it glows faintly in Hα.
-B255 | LDN 59 | dark | 0t 0t 0t 2k | -
-B256 | LDN 1749 | dark | 0t 0t 0t 2m | -
+B255 | LDN 59 | dark | 0m 0t 0t 2k | -
+B256 | LDN 1749 | dark | 0m 0t 0t 2m | -
 B257 | | dark | 1m 0t 0t 2t | - | ha: The Milky Way behind and round it glows faintly in Hα.
 B258 | | dark | 1m 0t 0t 2t | - | ha: The Milky Way behind and round it glows faintly in Hα.
-B259 | LDN 177 | dark | 0t 0t 0t 2k | -
-B260 | LDN 14 | dark | 0t 0t 0t 2m | -
-B261 | LDN 85|LDN 81 | dark | 0t 0t 0t 2m | -
+B259 | LDN 177 | dark | 0m 0t 0t 2k | -
+B260 | LDN 14 | dark | 0m 0t 0t 2m | -
+B261 | LDN 85|LDN 81 | dark | 0m 0t 0t 2m | -
 B263 | | dark | 1m 0t 0t 3m | - | ha: The Milky Way behind and round it glows faintly in Hα.
-B267 | LDN 36 | dark | 0t 0t 0t 2m | -
-B268 | LDN 178 | dark | 0t 0t 0t 2m | -
+B267 | LDN 36 | dark | 0m 0t 0t 2m | -
+B268 | LDN 178 | dark | 0m 0t 0t 2m | -
 B271 | | dark | 1m 0t 0t 2t | - | ha: The Milky Way behind and round it glows faintly in Hα.
 B273 | | dark | 1m 0t 0t 2t | - | ha: The Milky Way behind and round it glows faintly in Hα.
 B275 | | dark | 1m 0t 0t 2t | - | ha: The Milky Way behind and round it glows faintly in Hα.
 B276 | LDN 219 | dark | 0m 0t 0t 3k | -
-B277 | LDN 144 | dark | 0t 0t 0t 2m | -
+B277 | LDN 144 | dark | 0m 0t 0t 2m | -
 B278 | | dark | 1m 0t 0t 2m | - | ha: The Milky Way behind and round it glows faintly in Hα.
-B280 | LDN 207 | dark | 0t 0t 0t 2m | -
+B280 | LDN 207 | dark | 0m 0t 0t 2m | -
 B281 | | dark | 1m 0t 0t 2t | - | ha: The Milky Way behind and round it glows faintly in Hα.
 B282 | | dark | 1m 0t 0t 2t | - | ha: The Milky Way behind and round it glows faintly in Hα.
 B283 | | dark | 1m 0t 0t 2t | - | ha: The Milky Way behind and round it glows faintly in Hα.
@@ -996,11 +996,11 @@ B294 | | dark | 1m 0t 0t 2t | - | ha: The Milky Way behind and round it glows fa
 B295 | LDN 3 | dark | 0m 0t 0t 1m | -
 B296 | | dark | 3m 0t 0t 2t | - | ha: The Milky Way behind and round it glows brightly in Hα.
 B297 | LDN 307 | dark | 1m 0t 0t 3m | - | ha: The Milky Way behind and round it glows faintly in Hα.
-B298 | LDN 41 | dark | 0t 0t 0t 2m | -
+B298 | LDN 41 | dark | 0m 0t 0t 2m | -
 B299 | LDN 120 | dark | 1m 0t 0t 2m | - | ha: The Milky Way behind and round it glows faintly in Hα.
 B300 | | dark | 1m 0t 0t 2t | - | ha: The Milky Way behind and round it glows faintly in Hα.
 B301 | | dark | 1m 0t 0t 2t | - | ha: The Milky Way behind and round it glows faintly in Hα.
-B302 | LDN 213|LDN 214 | dark | 3m 0t 0t 2m | - | ha: The Milky Way behind and round it glows brightly in Hα.
+B302 | LDN 213|LDN 214 | dark | 3m 0t 0t 2m | - | ha: The glow round it is NGC 6559's, just to the south-east.
 B303 | LDN 210|LDN 213 | dark | 3m 0t 0t 2m | - | ha: The Milky Way behind and round it glows brightly in Hα.
 B304 | | dark | 2m 0t 0t 2t | - | ha: The Milky Way behind and round it glows clearly in Hα.
 B306 | LDN 195 | dark | 1m 0t 0t 2m | - | ha: The Milky Way behind and round it glows faintly in Hα.
@@ -1013,9 +1013,9 @@ B312 | LDN 379 | dark | 2k 0k 0k 2k | - | ha: The Milky Way behind and round it 
 B313 | | dark | 2m 0t 0t 2t | - | ha: The Milky Way behind and round it glows clearly in Hα.
 B314 | LDN 445 | dark | 0k 0k 0k 2m | -
 B315 | LDN 344 | dark | 0m 0t 0t 2k | -
-B318 | LDN 516 | dark | 1m 0t 0t 2m | - | ha: The Milky Way behind and round it glows faintly in Hα.
+B318 | LDN 516 | dark | 1k 0k 0k 2m | - | ha: The Milky Way behind and round it glows faintly in Hα.
 B319 | | dark | 1k 0k 0k 2t | - | ha: The Milky Way behind and round it glows faintly in Hα.
-B320 | LDN 521 | dark | 0t 0t 0t 2m | -
+B320 | LDN 521 | dark | 0k 0k 0k 2m | -
 B327 | LDN 552 | dark | 0k 0k 0k 2k | -
 B329 | | dark | 1m 0t 0t 2t | - | ha: The Milky Way behind and round it glows faintly in Hα.
 B330 | LDN 647 | dark | 0t 0t 0t 2m | -
@@ -1028,13 +1028,13 @@ B338 | LDN 668 | dark | 0k 0k 0k 2k | -
 B339 | LDN 678 | dark | 0k 0k 0k 2k | -
 B340 | LDN 707 | dark | 0k 0k 0k 2k | -
 B341 | | dark | 1m 0t 0t 2t | - | ha: The Milky Way behind and round it glows faintly in Hα.
-B342 | LDN 885 | dark | 3m 0t 0t 2m | - | ha: The Milky Way behind and round it glows brightly in Hα.
-B343 | LDN 880 | dark | 3m 0t 0t 2m | - | ha: The Milky Way behind and round it glows brightly in Hα.
+B342 | LDN 885 | dark | 3k 1m 2m 2m | - | ha: The Milky Way behind and round it glows brightly in Hα. | o3: The OIII and SII round it are the Sadr region's glow, not the cloud's.
+B343 | LDN 880 | dark | 3k 1m 2m 2m | - | ha: The Milky Way behind and round it glows brightly in Hα. | o3: The OIII and SII round it are the Sadr region's glow, not the cloud's.
 B344 | | dark | 3m 0t 0t 2t | - | ha: The Milky Way behind and round it glows brightly in Hα.
 B345 | | dark | 3m 0t 0t 2t | - | ha: The Milky Way behind and round it glows brightly in Hα.
 B346 | | dark | 2m 0t 0t 2t | - | ha: The Milky Way behind and round it glows clearly in Hα.
 B347 | | dark | 2m 0t 0t 2t | - | ha: The Milky Way behind and round it glows clearly in Hα.
-B348 | LDN 906 | dark | 1m 0t 0t 2m | - | ha: The Milky Way behind and round it glows faintly in Hα.
+B348 | LDN 906 | dark | 1k 0k 0m 2m | - | ha: The Milky Way behind and round it glows faintly in Hα.
 B349 | LDN 931 | dark | 2k 0t 0t 2m | - | ha: The Milky Way behind and round it glows clearly in Hα.
 B350 | | dark | 2m 0t 0t 2t | - | ha: The Milky Way behind and round it glows clearly in Hα.
 B351 | | dark | 1m 0t 0t 2t | - | ha: The Milky Way behind and round it glows faintly in Hα.
@@ -1042,19 +1042,19 @@ B352 | LDN 941 | dark | 2k 0k 0k 2m | - | ha: The Milky Way behind and round it 
 B353 | | dark | 3m 0t 0t 2t | - | ha: The Milky Way behind and round it glows brightly in Hα.
 B354 | LDN 1071 | dark | 0k 0k 0k 2k | -
 B355 | | dark | 3k 1m 0t 2t | - | ha: The Milky Way behind and round it glows brightly in Hα. | o3: The North America Nebula's OIII glows faintly round it, not the cloud's own.
-B356 | LDN 950 | dark | 1m 0t 0t 2m | - | ha: The Milky Way behind and round it glows faintly in Hα.
+B356 | LDN 950 | dark | 1k 0k 0k 2m | - | ha: The Milky Way behind and round it glows faintly in Hα.
 B357 | LDN 1053 | dark | 0k 0k 0k 2m | -
 B358 | | dark | 2m 0t 0t 2t | - | ha: The Milky Way behind and round it glows clearly in Hα.
-B359 | LDN 1068 | dark | 0t 0t 0t 2m | -
-B360 | LDN 1063|LDN 1065 | dark | 0t 0t 0t 2m | -
+B359 | LDN 1068 | dark | 0k 0k 0k 2m | -
+B360 | LDN 1063|LDN 1065 | dark | 0k 0k 0k 2m | -
 B362 | | dark | 1k 0k 0k 2m | - | ha: The Milky Way behind and round it glows faintly in Hα.
 B363 | LDN 1007 | dark | 1k 0k 0k 2m | - | ha: The Milky Way behind and round it glows faintly in Hα.
 B364 | LDN 1079 | dark | 0k 0k 0k 2m | -
 B365 | LDN 1090 | dark | 2k 0k 0k 2m | - | ha: The Milky Way behind and round it glows clearly in Hα.
-B366 | LDN 1131 | dark | 1m 0t 0t 2m | - | ha: The Milky Way behind and round it glows faintly in Hα.
+B366 | LDN 1131 | dark | 1k 0k 0k 2m | - | ha: The Milky Way behind and round it glows faintly in Hα.
 B367 | LDN 1113 | dark | 3k 0k 0k 2m | - | ha: The Milky Way behind and round it glows brightly in Hα.
-B368 | LDN 1137 | dark | 1m 0t 0t 2m | - | ha: The Milky Way behind and round it glows faintly in Hα.
-B369 | LDN 1150 | dark | 2m 0t 0t 2m | - | ha: The Milky Way behind and round it glows clearly in Hα.
+B368 | LDN 1137 | dark | 1k 0k 1m 2m | - | ha: The Milky Way behind and round it glows faintly in Hα.
+B369 | LDN 1150 | dark | 2k 0k 0k 2m | - | ha: The Milky Way behind and round it glows clearly in Hα.
 B370 | | dark | 1m 0t 0t 2t | - | ha: The Milky Way behind and round it glows faintly in Hα.
 # ---- RCW southern Hα regions (first pass, 11 Dec 2026): Hα from the RCW plates'
 # brightness, "known" where the narrowband or all-sky Hα survey agrees. OIII and
