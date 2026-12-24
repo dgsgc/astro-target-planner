@@ -1,28 +1,48 @@
-# Astro Target Planner for Windows (Microsoft Store)
+# Astro Target Planner for Windows
 
-The Windows app in the [Microsoft Store](https://apps.microsoft.com/detail/9MT1B82XTBS6) is the live planner page
-(<https://astroimagingtools.com/astro-target-planner/app/>) packaged as an installable web app. It has no code of its
-own: every change pushed to the planner reaches it the next time it opens, as it does the browser. It runs on
-Microsoft Edge's app host (Windows 10 or 11).
+The Windows app shows the live planner page (<https://astroimagingtools.com/astro-target-planner/app/>) in its own
+window, so it's always the current version, and adds what a web page can't do, like the
+[Apple app](../apple/README.md):
 
-What makes the page installable lives with the planner: the web app manifest (`src/app.webmanifest`), the icons and
-the network-first service worker (`sw.js`, so the app can open without a connection from its last copy).
+- **Sends plans straight to an ASIAIR** (direct send) from Send, and reads its plans in Import targets. The first
+  time, choose your own ASIAIR key file (the [how-to](https://astroimagingtools.com/astro-target-planner/send/#direct));
+  it's kept in the app's folder, encrypted for your Windows user. It finds Astro Rig Monitor's relay on the home
+  network by itself. Plans are created, never selected or started, and a rig with a plan running is refused.
+- **Keeps a copy of your rigs and targets** in its own folder after every change (`planner-backup.json` in
+  `%LOCALAPPDATA%\Astro Target Planner`), as well as in the page's own storage.
+- Links to other sites open in your browser.
 
-## How the package is made
+It's a small C# program (WinForms and Microsoft Edge WebView2) for .NET Framework 4.7.2, which comes with Windows 10
+and 11, as does the WebView2 runtime: nothing else to install. The page talks to it through
+`window.webkit.messageHandlers.plannerApp`, the same messages as the Apple app (`src/Bridge.cs`); the ASIAIR code
+(`src/Asiair.cs`, `src/RelayFinder.cs`) is the Plan Sender's, ported from `helper/Sources/Core`.
 
-With [PWABuilder](https://www.pwabuilder.com/) (Microsoft's free packaging service): its Windows packaging API
-(`https://pwabuilder-windows-docker.azurewebsites.net/msix/generatezip`), sent the settings in
-[`pwabuilder-request.json`](pwabuilder-request.json). That gives a zip with:
+Astro Plan Sender stays for people who use the planner in a browser.
 
-- an `.msixbundle` for Partner Center (the Store signs it);
-- an unsigned `.sideload.msix` for testing (`Add-AppxPackage -AllowUnsigned`, run in the signed-in session).
+## Building
 
-The settings: package `AstroImagingTools.AstroTargetPlanner`, publisher `CN=12002DEA-96D2-4923-89C1-DE1926B30977`
-("Astro Imaging Tools", the Store's reserved identity), the modern Edge package only, desktop devices, the planner's
-own manifest. Store 1.0 is version 1.0.0 of this package.
+On Windows with the .NET SDK and the Windows SDK, or by GitHub Actions (`.github/workflows/windows-planner.yml`,
+on every change here):
 
-A new package is only needed to change the identity, icons or Windows settings: raise `version` in the request,
-make it again and upload the `.msixbundle` as a new Partner Center submission.
+```powershell
+powershell -ExecutionPolicy Bypass -File windows-app\build.ps1 -TestSign
+```
 
-The package declares `runFullTrust`, as every PWABuilder package does: it's how the Edge host runs the app, and the
-app has no other native code.
+Results in `windows-app\build\`: `Astro-Target-Planner-<version>-win-x64.zip` (unzip and run
+`AstroTargetPlanner.exe`, no install), `Astro-Target-Planner-Store.msix` (unsigned, for Partner Center, which signs
+it) and, with `-TestSign`, `Astro-Target-Planner-test.msix` with its throwaway `.cer`.
+
+To show your own copy of the page, set `ATP_PLANNER_URL=http://localhost:8765/` before starting it (developer tools
+are on then).
+
+## The Store listing
+
+The package has the Store listing's identity (`AstroImagingTools.AstroTargetPlanner`, publisher
+`CN=12002DEA-96D2-4923-89C1-DE1926B30977`), so it replaces the earlier package as an update. The version is in
+`VERSION` (1.1.0; the earlier package was 1.0.0).
+
+The earlier package (1.0.0) was the web app packaged with [PWABuilder](https://www.pwabuilder.com/) from
+[`pwabuilder-request.json`](pwabuilder-request.json): Edge's app host with no code of its own. Its rigs and
+targets live in Edge's storage for the page (shared with the planner opened in Microsoft Edge itself), which this
+app can't read: people moving from it open the planner in Microsoft Edge, use Back up to a file, and open that file
+in this app.

@@ -23,6 +23,7 @@ final class PlannerModel: NSObject, ObservableObject {
     private var downloads: [ObjectIdentifier: URL] = [:]
     /// Your images → Add a folder: picked, remembered and read here.
     let folders = PictureFolders()
+    let direct = DirectSendBridge()
 
     static let plannerURL: URL = {
         let s = (Bundle.main.object(forInfoDictionaryKey: "PlannerURL") as? String) ?? ""
@@ -159,7 +160,9 @@ private final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
                 let place = await CloudBackup.shared.prepare()
                 // menu: Back Up and Restore are in the File menu (no menu bar on iPhone, so it keeps the page's buttons).
                 replyHandler(["platform": PlannerModel.platform, "version": PlannerModel.version, "place": place.rawValue,
-                              "menu": PlannerModel.platform != "iphone", "folders": true], nil)
+                              "menu": PlannerModel.platform != "iphone", "folders": true,
+                              // asiair: direct send to an ASIAIR is built in (version of the ops below).
+                              "asiair": 1], nil)
             case "read":
                 let text = await CloudBackup.shared.read()
                 let place = await CloudBackup.shared.prepare()
@@ -178,6 +181,23 @@ private final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
             case "folderWrite":
                 replyHandler(self.model?.folders.write(body["name"] as? String ?? "", file: body["file"] as? String ?? "",
                                                        text: body["text"] as? String ?? ""), nil)
+            case "asiairSetup":
+                replyHandler(self.model?.direct.setup(host: body["host"] as? String ?? ""), nil)
+            case "asiairKey":
+                guard let model = self.model else { replyHandler(nil, "Gone"); return }
+                replyHandler(await model.direct.pickKey(from: model.presenter()), nil)
+            case "asiairForgetKey":
+                replyHandler(self.model?.direct.forgetKey(), nil)
+            case "asiairSetRelay":
+                replyHandler(self.model?.direct.setRelay(host: body["host"] as? String ?? "", relay: body["relay"] as? String ?? ""), nil)
+            case "asiairFindRelay":
+                replyHandler(await self.model?.direct.findRelay(host: body["host"] as? String), nil)
+            case "asiairCheck":
+                replyHandler(await self.model?.direct.check(host: body["host"] as? String), nil)
+            case "asiairSend":
+                replyHandler(await self.model?.direct.send(file: body["file"] as? String ?? "", host: body["host"] as? String), nil)
+            case "asiairRead":
+                replyHandler(await self.model?.direct.read(host: body["host"] as? String, rig: body["rig"] as? [String: Any] ?? [:]), nil)
             default:
                 replyHandler(nil, "Unknown op \(op)")
             }

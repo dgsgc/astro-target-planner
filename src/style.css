@@ -1038,3 +1038,8 @@ a.suggest-pic-label:hover { color: #fff; text-decoration: underline; }
 .suggest-flip.prev { left: 6px; }
 .suggest-flip.next { right: 6px; }
 @media (max-width: 560px) { .suggest-flip { width: 40px; height: 40px; font-size: 26px; } }
+/* Direct send built into the app: key, the rig's ASIAIR address, the relay. */
+.direct-setup { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
+.direct-setup[hidden] { display: none; }
+.direct-setup p { margin: 0; }
+.direct-setup .row input { flex: 1; min-width: 0; }

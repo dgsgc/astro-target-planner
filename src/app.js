@@ -2731,7 +2731,7 @@ const sendTargets = () => listTargets().filter((t) => t.rigId === sendRigId && s
 // uses the data-app text set in setupAppWording). Mac drives the ASIAIR app;
 // Windows writes straight to the rig with the direct-send Plan Sender.
 function setAsiairSenderHint() {
-  if (inApp) return;
+  if (inApp || appDirect) return;
   const head = $('#asiair-mac-head');
   const hint = $('#asiair-mac-hint');
   if (!head || !hint) return;
@@ -2790,6 +2790,7 @@ function renderSend() {
   $('#send-go').textContent = say('Send to ASIAIR');
   // Sending whole plans needs a Plan Sender: the ASIAIR app for Mac, or on
   // Windows the direct-send Plan Sender. Elsewhere, paste by hand.
+  const hasSender = senderHere();
   $('#asiair-mac').hidden = !hasSender;
   $('#asiair-mac-note').hidden = hasSender;
   if (!$('#asiair-hand').dataset.set) { $('#asiair-hand').open = !hasSender; $('#asiair-hand').dataset.set = '1'; }
@@ -2799,6 +2800,7 @@ function renderSend() {
   $('#sa-file').textContent = say('Save send file');
   $('#ts-file').textContent = say('Save file');
   for (const id of ['send-go', 'sender-file', 'copy-go', 'download-text', 'sa-send', 'sa-file', 'ts-file']) $(`#${id}`).disabled = !sel.length;
+  renderDirect(rig, sel);
   $('#csv-text').value = sel.length ? textForTargets(sel) : '';
   updateHand(sel);
   $('#later-row').hidden = !canSendLater(rig);
@@ -2811,7 +2813,7 @@ function renderSend() {
   const used = rigMono(rig) ? [...new Set(sel.flatMap((t) => t.seqs.filter((q) => q.filter && q.type !== 'Dark' && q.type !== 'Bias').map((q) => filterLabel(q.filter))))] : [];
   const fw = $('#asiair-filters');
   fw.hidden = !used.length || isSa(rig) || isNina(rig) || !hasSender;   // only where the Plan Sender runs
-  fw.textContent = used.length ? `The Plan Sender picks each line’s filter (${used.join(', ')}) on your wheel by name: Hα also matches H, OIII matches O, and so on. If one doesn’t match, it tells you which.` : '';
+  fw.textContent = used.length ? `${appDirect ? 'Send' : 'The Plan Sender'} picks each line’s filter (${used.join(', ')}) on your wheel by name: Hα also matches H, OIII matches O, and so on. If one doesn’t match, it tells you which.` : '';
   $('#ts-send').textContent = sel.length > 1 ? `Send ${sel.length} targets to Target Scheduler` : 'Send to Target Scheduler';
   if (!inApp) {
     // A web page can't call the N.I.N.A. PC itself (https to http), so it opens the plugin's Add page.
@@ -3078,7 +3080,7 @@ async function sendToTs() {
 // send: N.I.N.A. rigs (the Mac app, or the plugin's Add page from a browser),
 // and ASIAIR rigs on a Mac (the app, or the Plan Sender through its link from a
 // browser). A confirmed send clears them; handing plans to the Plan Sender counts.
-const canSendLater = (rig) => !!rig && (isNina(rig) || isSa(rig) || inApp || onMac);
+const canSendLater = (rig) => !!rig && (isNina(rig) || isSa(rig) || inApp || onMac || appDirect);
 const addPageSends = new Map(); // Add page link id → {origin, ids}
 const addPageRigs = new Map(); // Add page link id → {origin, rigId}, for the camera angle it can send back
 const controllerSends = new Map(); // Star Tracker Controller page link id → {origin, ids}
@@ -3402,7 +3404,14 @@ function renderAsiairImport(rig) {
     return;
   }
   const parts = [];
-  if (!onMac && !onWin) {
+  $('#asiair-reader').textContent = appDirect ? 'this app' : 'Astro Plan Sender';
+  if (appDirect) {
+    const out = el('p', { class: 'hint', role: 'status' });
+    parts.push(
+      el('button', { type: 'button', class: 'primary', onclick: () => directRead(rig, out) }, `Read the plans on ${rig.name}’s ASIAIR`),
+      el('p', { class: 'hint' }, 'Reads them straight from the ASIAIR with your key (set up in Send). Nothing on the ASIAIR changes.'),
+      out);
+  } else if (!onMac && !onWin) {
     parts.push(el('p', { class: 'hint' }, 'Reading an ASIAIR’s plans needs Astro Plan Sender, on a Mac or a Windows PC. Open the planner there.'));
   } else {
     const id = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
@@ -3864,7 +3873,8 @@ function setupCsv() {
   $('#send-go').addEventListener('click', () => {
     const sel = sendTargets();
     if (!sel.length) return;
-    if (inApp) { asiairHandoff = { ids: sel.map((t) => t.id) }; sendToAsiair(sel); } else openInSender(sel);
+    if (appDirect) directSend(sel, buildSendFile(sel));
+    else if (inApp) { asiairHandoff = { ids: sel.map((t) => t.id) }; sendToAsiair(sel); } else openInSender(sel);
   });
   $('#sender-file').addEventListener('click', () => {
     const sel = sendTargets();
@@ -3893,12 +3903,165 @@ const onWin = (() => {
 })();
 // Where a one-click Plan Sender exists (opened by the asiairplan:// link): the
 // Mac app, a Mac browser, or Windows. Elsewhere (iPad, Linux…) it's paste by hand.
-const hasSender = inApp || onMac || onWin;
+const senderHere = () => inApp || onMac || onWin || appDirect;
 const SENDER_MAC_URL = 'https://github.com/dgsgc/astro-target-planner/releases/tag/sender-v1.2.0';
 // Microsoft Store: signed by Microsoft, no SmartScreen warning, updates itself.
 const SENDER_WIN_URL = 'https://apps.microsoft.com/detail/9N6F9ZGMDSDR';
 // How to set up direct send (the key), for both Plan Senders.
 const DIRECT_HOWTO_URL = 'https://astroimagingtools.com/astro-target-planner/send/#direct';
+
+// ---- Direct send built into the app (the Apple app, the Windows app) ----
+// The app writes the plans straight to the ASIAIR over its own connection (port 4700) with the user's key,
+// as Astro Plan Sender's Direct send does: each target its own ASIAIR plan, never selected or started, and
+// refused while a plan runs. The page only shows the setup (key, the rig's ASIAIR address, Astro Rig
+// Monitor's relay) and asks the app; the key never reaches the page.
+let appDirect = false;      // the app says it has direct send built in (info.asiair)
+const direct = { key: false, keyName: '', relay: '', host: '', note: '', busy: false, loaded: '' };
+const directAsk = (msg) => plannerApp.postMessage(msg);
+async function loadDirect(rig) {
+  const host = (rig?.address || '').trim();
+  if (direct.loaded === host) return;
+  direct.loaded = host;
+  try {
+    const r = await directAsk({ op: 'asiairSetup', host });
+    Object.assign(direct, { key: !!r?.key, keyName: r?.keyName || '', relay: r?.relay || '', host });
+  } catch { /* shown as no key */ }
+  if (host && !direct.relay) {
+    // Astro Rig Monitor on the home network: its relay lets the ASIAIR app stay connected while sending.
+    directAsk({ op: 'asiairFindRelay', host }).then((f) => {
+      if (f?.relay && direct.host === host) { direct.relay = f.relay; renderSend(); }
+    }).catch(() => {});
+  }
+  renderSend();
+}
+/** Why direct send can't go yet (null when it can). */
+function directBlocker(rig) {
+  if (!rig?.address?.trim()) return `Give ${rig?.name || 'the rig'} its ASIAIR address first: the cog beside the rig → ASIAIR.`;
+  if (!direct.key) return 'Choose your ASIAIR key file first (below).';
+  return null;
+}
+function renderDirect(rig, sel) {
+  const box = $('#direct-setup');
+  if (!appDirect || !rig || isSa(rig) || isNina(rig)) { box.hidden = true; return; }
+  if (direct.loaded !== (rig.address || '').trim()) loadDirect(rig);
+  box.hidden = false;
+  $('#asiair-mac-head').textContent = 'Send straight to the ASIAIR';
+  $('#asiair-mac-hint').replaceChildren(
+    'Writes the plans straight to ', el('b', {}, rig.name), '’s ASIAIR over its own connection, without the ASIAIR app. ',
+    'Each target becomes its own ASIAIR plan, exposures and filters included; nothing is started. Open them in the ASIAIR app to check and start.');
+  const why = directBlocker(rig);
+  $('#send-go').disabled = !sel.length || !!why || direct.busy;
+  if (direct.busy) $('#send-go').textContent = 'Sending…';
+  const keyRow = el('p', { class: 'hint' }, el('b', {}, 'Key: '),
+    direct.key ? `${direct.keyName || 'chosen'} ✓ ` : 'none yet. ',
+    el('button', { type: 'button', class: 'link', onclick: pickDirectKey }, direct.key ? 'Change' : 'Choose your key file…'),
+    direct.key ? ' · ' : ' (once, from your own copy of the ASIAIR app: ',
+    direct.key ? el('button', { type: 'button', class: 'link', onclick: forgetDirectKey }, 'Forget') : el('a', { href: DIRECT_HOWTO_URL, target: '_blank', rel: 'noopener' }, 'how-to'),
+    direct.key ? '' : ').');
+  const addr = (rig.address || '').trim();
+  const addrRow = el('p', { class: addr ? 'hint' : 'hint warn' }, el('b', {}, 'ASIAIR: '),
+    addr ? `${addr} · ` : 'no address yet. ',
+    el('button', { type: 'button', class: 'link', onclick: () => { $('#send-dialog').close(); openRigForm(rig.id); } }, addr ? 'Change' : 'Add it'));
+  const relay = el('input', { type: 'text', value: direct.relay, placeholder: 'computer:14700', 'aria-label': 'Astro Rig Monitor relay', maxlength: '120', spellcheck: 'false' });
+  relay.addEventListener('change', async () => {
+    direct.relay = relay.value.trim();
+    try { await directAsk({ op: 'asiairSetRelay', host: addr, relay: direct.relay }); } catch { /* kept for this visit */ }
+  });
+  const find = el('button', { type: 'button', class: 'ghost small' }, 'Find');
+  find.addEventListener('click', async () => {
+    find.disabled = true;
+    direct.note = 'Looking for Astro Rig Monitor…';
+    renderSend();
+    try {
+      const f = await directAsk({ op: 'asiairFindRelay', host: addr });
+      direct.relay = f?.relay || direct.relay;
+      direct.note = f?.relay ? 'Found Astro Rig Monitor’s relay for this ASIAIR.' : 'No Astro Rig Monitor relay found for this ASIAIR.';
+    } catch { direct.note = ''; }
+    renderSend();
+  });
+  const check = el('button', { type: 'button', class: 'ghost small' }, 'Check the connection');
+  check.disabled = !!why || direct.busy;
+  check.addEventListener('click', async () => {
+    check.disabled = true;
+    direct.note = `Connecting to ${rig.name}’s ASIAIR…`;
+    renderSend();
+    try {
+      const r = await directAsk({ op: 'asiairCheck', host: addr });
+      direct.note = r?.ok
+        ? `Connected ${r.route}, and the ASIAIR accepted your key.${r.wheel?.length ? ` Filter wheel: ${r.wheel.join(', ')}.` : ' No filter wheel.'}${r.busy ? ' A plan is running, so sending waits until it ends.' : ''}`
+        : r?.error || 'No answer.';
+    } catch (e) { direct.note = `${e.message || e}`; }
+    renderSend();
+  });
+  const more = el('details', { class: 'more' },
+      el('summary', {}, 'Astro Rig Monitor (optional)'),
+      el('p', { class: 'hint' }, 'If Astro Rig Monitor watches this ASIAIR, send through its relay so the ASIAIR app and the monitor stay connected (the ASIAIR takes only two devices).'),
+      el('div', { class: 'row' }, relay, find));
+  more.open = !!direct.relay || !!box.querySelector('details[open]');
+  box.replaceChildren(
+    keyRow, addrRow, more,
+    el('div', { class: 'row' }, check),
+    direct.note ? el('p', { class: 'hint', role: 'status' }, direct.note) : '',
+    onMac ? el('p', { class: 'hint' }, 'Prefer to enter plans through the ASIAIR app for Mac? ',
+      el('a', { href: SENDER_MAC_URL, target: '_blank', rel: 'noopener' }, 'Astro Plan Sender'), ' still does that.') : '');
+}
+async function pickDirectKey() {
+  try {
+    const r = await directAsk({ op: 'asiairKey' });
+    if (r?.ok) { direct.key = true; direct.keyName = r.keyName || ''; direct.note = 'Key kept on this device.'; }
+    else if (r?.error) direct.note = r.error;
+  } catch (e) { direct.note = `${e.message || e}`; }
+  renderSend();
+}
+async function forgetDirectKey() {
+  if (!await askUser({ title: 'Forget the key?', text: 'Direct send needs it again before the next send.', ok: 'Forget' })) return;
+  try { await directAsk({ op: 'asiairForgetKey' }); } catch { /* gone anyway */ }
+  direct.key = false;
+  direct.keyName = '';
+  direct.note = '';
+  renderSend();
+}
+async function directSend(targets, file) {
+  const rig = rigById(targets[0].rigId);
+  const status = $('#asiair-status');
+  const why = directBlocker(rig);
+  if (why) { status.textContent = why; return; }
+  const empty = file.plans.filter((p) => !p.exposures.length).map((p) => p.name);
+  const n = file.plans.length;
+  direct.busy = true;
+  status.textContent = `Sending ${n === 1 ? file.plans[0].name : `${n} plans`} to ${rig.name}…`;
+  renderSend();
+  let r;
+  try {
+    r = await directAsk({ op: 'asiairSend', host: rig.address.trim(), file: JSON.stringify(file) });
+  } catch (e) {
+    r = { error: `${e.message || e}` };
+  }
+  direct.busy = false;
+  const sent = r?.sent || [];
+  const done = sent.map((s) => s.name);
+  if (done.length) clearLater(targets.filter((t) => done.includes(t.name)).map((t) => t.id));
+  const list = done.length > 3 ? `${done.length} plans` : done.join(', ');
+  if (r?.ok) {
+    status.textContent = `Sent to ${rig.name} ${sent[0]?.route || ''}: ${list}. Open ${done.length > 1 ? 'them' : 'it'} in the ASIAIR app, check and start when you’re ready.`
+      + (empty.length ? ` No exposures yet for: ${empty.join(', ')}.` : '');
+  } else {
+    status.textContent = `${done.length ? `Sent ${list}, then stopped: ` : 'Not sent: '}${r?.error || 'no answer from the app.'}`;
+  }
+  renderSend();
+}
+/** Import targets → Read plans, in the app. Read-only. */
+async function directRead(rig, out) {
+  const why = directBlocker(rig);
+  if (why) { out.textContent = why; return; }
+  out.textContent = `Reading the plans on ${rig.name}’s ASIAIR…`;
+  try {
+    const r = await directAsk({ op: 'asiairRead', host: rig.address.trim(), rig: { id: rig.id, name: rig.name } });
+    if (!r?.ok) { out.textContent = r?.error || 'No answer.'; return; }
+    out.textContent = '';
+    showAsiairPlans(r.payload);
+  } catch (e) { out.textContent = `${e.message || e}`; }
+}
 
 /** Swap in the app's own wording, and hide what only applies to the web page. */
 function setupAppWording() {
@@ -5227,6 +5390,7 @@ async function setupPlannerApp() {
     appPlatform = info?.platform || '';
     appPlace = info?.place || '';
     appFolderStream = !!info?.folderStream;
+    appDirect = (info?.asiair || 0) >= 1;
     if (info?.folders) {
       appFolders = {
         pick: async () => { const r = await plannerApp.postMessage({ op: 'folderPick' }); return r?.cancelled ? null : appFolderSource(r); },

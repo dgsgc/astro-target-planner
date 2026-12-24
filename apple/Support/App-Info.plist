@@ -4,10 +4,21 @@
 <dict>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
+	<key>LSSupportsOpeningDocumentsInPlace</key>
+	<true/>
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsLocalNetworking</key>
+		<true/>
+	</dict>
+	<key>NSBonjourServices</key>
+	<array>
+		<string>_arm._tcp</string>
+	</array>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Sending plans goes straight to your ASIAIR on your home network, and looks for Astro Rig Monitor there if you use it.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Your location fills in a rig’s site, so the planner knows which sky and horizon you see. It’s kept with your rigs and isn’t sent anywhere.</string>
-	<key>PlannerURL</key>
-	<string>$(PLANNER_URL)</string>
 	<key>NSUbiquitousContainers</key>
 	<dict>
 		<key>iCloud.$(PRODUCT_BUNDLE_IDENTIFIER)</key>
@@ -20,14 +31,9 @@
 			<string>None</string>
 		</dict>
 	</dict>
+	<key>PlannerURL</key>
+	<string>$(PLANNER_URL)</string>
 	<key>UIFileSharingEnabled</key>
 	<true/>
-	<key>LSSupportsOpeningDocumentsInPlace</key>
-	<true/>
-	<key>NSAppTransportSecurity</key>
-	<dict>
-		<key>NSAllowsLocalNetworking</key>
-		<true/>
-	</dict>
 </dict>
 </plist>

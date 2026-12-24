@@ -1,0 +1,223 @@
+// Direct send to an ASIAIR from inside the app: the page's Send window hands over the send file and the rig's
+// ASIAIR address, and the app writes the plans over the ASIAIR's own connection (port 4700) with the user's key,
+// as Astro Plan Sender's Direct send does. The ASIAIR code is the Plan Sender's own (helper/Sources/Core, linked
+// into ASIAIR/); the Accessibility route (driving ZWO's app) stays in the Plan Sender.
+//
+// Guards are the Plan Sender's: plans are created, never selected or started; a busy rig (a plan running) is
+// refused; Read and Check only read. The key is kept in this device's keychain; it is never sent anywhere
+// except as the signature the ASIAIR asks for.
+
+import Foundation
+import Security
+import UIKit
+import UniformTypeIdentifiers
+
+/// Needed by the Plan Sender's PlanFile.swift (its own copy lives with the Accessibility code).
+public struct AXError: Error, CustomStringConvertible {
+    public let description: String
+    public init(_ d: String) { description = d }
+}
+
+@MainActor
+final class DirectSendBridge: NSObject, UIDocumentPickerDelegate {
+    private var picking: CheckedContinuation<URL?, Never>?
+    private let relaysKey = "asiairRelays"
+    private let keyNameKey = "asiairKeyName"
+
+    // MARK: - Settings the page shows
+
+    var relays: [String: String] {
+        get { (UserDefaults.standard.dictionary(forKey: relaysKey) as? [String: String]) ?? [:] }
+        set { UserDefaults.standard.set(newValue, forKey: relaysKey) }
+    }
+
+    func relay(for host: String) -> String? {
+        let r = relays[host.trimmingCharacters(in: .whitespaces).lowercased()] ?? ""
+        return r.isEmpty ? nil : r
+    }
+
+    func setup(host: String) -> [String: Any] {
+        let name = UserDefaults.standard.string(forKey: keyNameKey) ?? ""
+        return ["key": Keychain.read() != nil, "keyName": name, "relay": relay(for: host) ?? ""]
+    }
+
+    func setRelay(host: String, relay: String) -> [String: Any] {
+        let h = host.trimmingCharacters(in: .whitespaces).lowercased()
+        guard !h.isEmpty else { return ["ok": false] }
+        let r = relay.trimmingCharacters(in: .whitespaces)
+        var all = relays
+        if r.isEmpty { all.removeValue(forKey: h) } else { all[h] = r }
+        relays = all
+        return ["ok": true]
+    }
+
+    // MARK: - The key
+
+    /// Shows a file picker for the user's ASIAIR key, checks it's an RSA private key and keeps it in the keychain.
+    func pickKey(from presenter: UIViewController?) async -> [String: Any] {
+        guard let presenter else { return ["error": "No window to show the file picker in."] }
+        #if DEBUG
+        // Tests in the simulator, whose Files picker can hang: SIMCTL_CHILD_ATP_TEST_KEY=/path/to/key.pem.
+        if let test = ProcessInfo.processInfo.environment["ATP_TEST_KEY"] { return keep(URL(fileURLWithPath: test)) }
+        #endif
+        let url: URL? = await withCheckedContinuation { done in
+            picking = done
+            let picker = UIDocumentPickerViewController(forOpeningContentTypes: [.item], asCopy: true)
+            picker.delegate = self
+            picker.allowsMultipleSelection = false
+            presenter.present(picker, animated: true)
+        }
+        guard let url else { return ["cancelled": true] }
+        return keep(url)
+    }
+
+    private func keep(_ url: URL) -> [String: Any] {
+        let access = url.startAccessingSecurityScopedResource()
+        defer { if access { url.stopAccessingSecurityScopedResource() } }
+        guard let data = try? Data(contentsOf: url), data.count < 64_000,
+              let pem = String(data: data, encoding: .utf8) else {
+            return ["error": "That file couldn’t be read as a key."]
+        }
+        do { _ = try PEMKey.rsaPrivateKey(fromPEM: pem) } catch {
+            return ["error": "\(url.lastPathComponent) isn’t an RSA private key (PEM). See the how-to for the key file."]
+        }
+        guard Keychain.save(pem) else { return ["error": "The key couldn’t be kept in this device’s keychain."] }
+        UserDefaults.standard.set(url.lastPathComponent, forKey: keyNameKey)
+        return ["ok": true, "keyName": url.lastPathComponent]
+    }
+
+    func forgetKey() -> [String: Any] {
+        Keychain.delete()
+        UserDefaults.standard.removeObject(forKey: keyNameKey)
+        return ["ok": true]
+    }
+
+    func documentPicker(_ controller: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]) {
+        picking?.resume(returning: urls.first)
+        picking = nil
+    }
+
+    func documentPickerWasCancelled(_ controller: UIDocumentPickerViewController) {
+        picking?.resume(returning: nil)
+        picking = nil
+    }
+
+    // MARK: - Talking to the ASIAIR (off the main thread)
+
+    private func needKey() throws -> String {
+        guard let pem = Keychain.read() else { throw RPCError("Choose your ASIAIR key file first (Direct send setup in Send).") }
+        return pem
+    }
+
+    private static func cleanHost(_ h: String?) throws -> String {
+        let host = (h ?? "").trimmingCharacters(in: .whitespaces)
+        guard !host.isEmpty else { throw RPCError("Give the rig its ASIAIR address first (the cog beside the rig → ASIAIR).") }
+        return host
+    }
+
+    /// Writes every plan in the send file. Stops at the first problem and says which plans were written.
+    func send(file: String, host: String?) async -> [String: Any] {
+        let relay = relay(for: host ?? "")
+        let pem: String
+        let h: String
+        do { pem = try needKey(); h = try Self.cleanHost(host) } catch { return ["error": "\(error)"] }
+        return await Task.detached {
+            var sent: [[String: Any]] = []
+            do {
+                let f = try PlanFile.load(Data(file.utf8), name: "the planner’s plans")
+                for p in f.plans {
+                    let r = try DirectSend.send(p, host: h, keyPEM: pem, allowAnyName: true, relay: relay)
+                    sent.append(["name": r.name, "planId": r.planId, "targets": r.targets, "route": r.route])
+                }
+                return ["ok": true, "sent": sent]
+            } catch {
+                return ["error": "\(error)", "sent": sent]
+            }
+        }.value
+    }
+
+    /// Reads the ASIAIR's plans for Import targets (read-only), in the shape the page's import takes.
+    func read(host: String?, rig: [String: Any]) async -> [String: Any] {
+        let relay = relay(for: host ?? "")
+        let pem: String
+        let h: String
+        do { pem = try needKey(); h = try Self.cleanHost(host) } catch { return ["error": "\(error)"] }
+        return await Task.detached {
+            do {
+                let (air, route) = try DirectSend.open(host: h, relay: relay)
+                defer { air.close() }
+                try air.verify(keyPEM: pem)
+                guard let reply = try air.call("get_plan", [["id": 1]]) else {
+                    throw RPCError("The ASIAIR didn’t answer when asked for its plans.")
+                }
+                let plans = (AirRPC.result(reply) as? [[String: Any]]) ?? []
+                let wheel = (try? air.wheelNames()) ?? []
+                return ["ok": true, "route": route, "payload": [
+                    "v": 1, "app": "astro-plan-sender", "id": "app",
+                    "rig": ["id": rig["id"] ?? "", "name": rig["name"] ?? ""],
+                    "at": Int(Date().timeIntervalSince1970),
+                    "projects": PlanRead.projects(plans, wheel: wheel),
+                ] as [String: Any]]
+            } catch {
+                return ["error": "\(error)"]
+            }
+        }.value
+    }
+
+    /// Connects, checks the key and reads the filter wheel's names: the setup check. Read-only.
+    func check(host: String?) async -> [String: Any] {
+        let relay = relay(for: host ?? "")
+        let pem: String
+        let h: String
+        do { pem = try needKey(); h = try Self.cleanHost(host) } catch { return ["error": "\(error)"] }
+        return await Task.detached {
+            do {
+                let (air, route) = try DirectSend.open(host: h, relay: relay)
+                defer { air.close() }
+                try air.verify(keyPEM: pem)
+                let wheel = (try? air.wheelNames()) ?? []
+                let busy = (try? air.anyPlanRunning()) ?? false
+                return ["ok": true, "route": route, "wheel": wheel, "busy": busy]
+            } catch {
+                return ["error": "\(error)"]
+            }
+        }.value
+    }
+
+    /// Looks for Astro Rig Monitor's relay for this ASIAIR on the home network, and keeps it if found.
+    func findRelay(host: String?) async -> [String: Any] {
+        let h = (host ?? "").trimmingCharacters(in: .whitespaces)
+        guard !h.isEmpty else { return ["relay": ""] }
+        let found = await Task.detached { RelayFinder.find(asiair: h) }.value
+        if let found { _ = setRelay(host: h, relay: found) }
+        return ["relay": found ?? ""]
+    }
+}
+
+/// The user's ASIAIR key, kept in this device's keychain (not synced).
+private enum Keychain {
+    static let query: [String: Any] = [
+        kSecClass as String: kSecClassGenericPassword,
+        kSecAttrService as String: "asiair-key",
+        kSecAttrAccount as String: "direct-send",
+    ]
+
+    static func read() -> String? {
+        var q = query
+        q[kSecReturnData as String] = true
+        q[kSecMatchLimit as String] = kSecMatchLimitOne
+        var out: CFTypeRef?
+        guard SecItemCopyMatching(q as CFDictionary, &out) == errSecSuccess, let data = out as? Data else { return nil }
+        return String(data: data, encoding: .utf8)
+    }
+
+    static func save(_ pem: String) -> Bool {
+        delete()
+        var q = query
+        q[kSecValueData as String] = Data(pem.utf8)
+        q[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
+        return SecItemAdd(q as CFDictionary, nil) == errSecSuccess
+    }
+
+    static func delete() { SecItemDelete(query as CFDictionary) }
+}

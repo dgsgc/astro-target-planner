@@ -1,0 +1,24 @@
+name: windows planner app
+on:
+  push:
+    paths:
+      - "windows-app/**"
+      - ".github/workflows/windows-planner.yml"
+  workflow_dispatch:
+jobs:
+  build:
+    # Astro Target Planner for Windows: a zip to run it without installing, an unsigned MSIX for the Store (which
+    # signs it) and a test MSIX signed with a throwaway certificate (its .cer comes with it).
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        shell: pwsh
+        run: windows-app\build.ps1 -TestSign
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Astro-Target-Planner-Windows
+          path: |
+            windows-app/build/*.zip
+            windows-app/build/*.msix
+            windows-app/build/*.cer
