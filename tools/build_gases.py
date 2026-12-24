@@ -495,10 +495,10 @@ Sh2-156 |  | hii | 4k 1k 2k 1k | 2x2
 Sh2-167 |  | hii | 2m 0m 1m 1t | 2x2
 Sh2-172 |  | hii | 2k 0m 2m 0t | 1x1
 Sh2-175 |  | hii | 3m 0k 2k 1t | 2x2
-Sh2-179 | PN BV 2 | pn | 2k 2k 2m 0t | 1x1
+Sh2-179 | PN BV 2 | pn | 2k 2k 2m 0e | 1x1
 Sh2-182 |  | hii | 1m 0m 0m 0t | 2x2
 Sh2-186 |  | hii | 1m 0k 1t 0t | 1x1
-Sh2-189 | Abell 3|PN A66 3 | pn | 2k 3k 1m 0t | 2x2 | o3: OIII as bright as its Hα, or brighter.
+Sh2-189 | Abell 3|PN A66 3 | pn | 2k 3k 1m 0m | 2x2 | o3: OIII as bright as its Hα, or brighter.
 Sh2-191 | Maffei 1 | gal | 0e 0e 0e 2m | 2x2
 Sh2-192 |  | hii | 3t 0e 2t 1t | 1x1
 Sh2-193 |  | hii | 3t 0e 2t 1t | 2x2
@@ -530,7 +530,7 @@ NGC 2244 | NGC 2239|Caldwell 50 | oc | 4k 3k 3k 3k | 24x24 | ha: The cluster in 
 NGC 1275 | Perseus A|Caldwell 24 | gal | 0k 0t 0t 1k | 2.2x1.7 | ha: Famous filaments, but redshifted to 668 nm: a normal Hα filter misses them. | bb: In the Perseus galaxy cluster: many small galaxies in the field. | tip: Its lines are redshifted to 668 nm (Hα) and 510 nm (OIII): normal NB filters miss them.
 NGC 4889 | Caldwell 35 | gal | 0e 0t 0t 1k | 3x2 | bb: The brightest galaxy of the Coma Cluster: a field full of small galaxies. | tip: Redshifted: its Hα is at 671 nm, outside an Hα filter. Broadband only.
 NGC 2867 | Caldwell 90 | pn | 3k 4m 0m 2k | 0.2x0.2 | tip: Tiny: long focal lengths only.
-NGC 3195 | Caldwell 109|Southern Owl Nebula | pn | 3k 3m 1m 1t | 0.6x0.6 | tip: Small: long focal lengths only.
+NGC 3195 | Caldwell 109|Southern Owl Nebula | pn | 3k 3m 1m 1m | 0.6x0.6 | tip: Small: long focal lengths only.
 Coalsack | Coalsack Nebula|Caldwell 99 | dark | 1m 0k 0k 4e | 420x300 | bb: Dust seen against the bright southern Milky Way: dark to the eye. The Jewel Box is on its edge. | ha: No gas of its own: the Milky Way round it glows in Hα. | tip: About 6° across: a camera lens or a mosaic.
 NGC 188 | Caldwell 1 | oc | 0k 0k 0k 2k | 14x14
 NGC 559 | Caldwell 8 | oc | 1k 0k 0t 2k | 4x4 | ha: No gas of its own: the Milky Way round it glows faintly in Hα.
@@ -583,72 +583,72 @@ NGC 4372 | Caldwell 108 | gc | 1k 0t 0t 3k | 18.6x18.6 | ha: No gas of its own: 
 # ---- Abell's planetaries (first pass, 11 Dec 2026): sizes from the Strasbourg-ESO
 # catalogue; Hα, OIII and SII from the narrowband survey's peak over each ("measured"),
 # or Hα from Frew et al. 2013's flux over its size where the survey can't see it. ----
-Abell 1 | PN A66 1 | pn | 2k 1k 1m 0t | 0.78x0.78 | tip: Small: long focal lengths only.
-Abell 2 | PN A66 2 | pn | 2k 2k 0k 1t | 0.6x0.6 | tip: Small: long focal lengths only.
-Abell 4 | PN A66 4 | pn | 2m 3k 1m 0t | 0.33x0.33 | tip: Small: long focal lengths only.
-Abell 5 | PN A66 5 | pn | 2k 1m 0m 0t | 2.12x2.12
-Abell 6 | PN A66 6 | pn | 1k 1k 0k 0t | 3.1x3.1
-Abell 8 | PN A66 8 | pn | 2k 2k 1k 0t | 1x1
-Abell 10 | PN A66 10 | pn | 2k 3k 2k 1t | 0.57x0.57 | tip: Small: long focal lengths only.
-Abell 12 | PN A66 12 | pn | 3e 3e 1e 0t | 0.62x0.62 | tip: Right beside the bright star Mu Orionis: its glare is the main problem. Small: long focal lengths only.
-Abell 13 | PN A66 13 | pn | 2k 1m 0m 1t | 2.55x2.55 | ha: Mostly [NII] in a wide Hα filter: [NII] is about three times Hα here.
-Abell 14 | PN A66 14 | pn | 2k 1k 1k 0t | 0.55x0.55 | tip: Small: long focal lengths only. | ha: Mostly [NII] in a wide Hα filter: [NII] is about six times Hα here.
-Abell 15 | PN A66 15 | pn | 2k 2m 1t 1t | 0.57x0.57 | tip: Small: long focal lengths only.
-Abell 16 | PN A66 16 | pn | 2k 2k 0m 0t | 1.75x1.75
-Abell 18 | PN A66 18 | pn | 2k 1k 0k 1t | 1.22x1.22
-Abell 19 | PN A66 19 | pn | 2k 2k 1m 0t | 1.12x1.12
-Abell 20 | PN A66 20 | pn | 2k 2k 0m 1t | 1.12x1.12
-Abell 22 | PN A66 22 | pn | 2k 2k 0k 1t | 1.4x1.4
-Abell 23 | PN A66 23 | pn | 2m 2m 1t 1t | 0.9x0.9 | tip: Small: long focal lengths only.
-Abell 24 | PN A66 24 | pn | 2k 1k 0k 1t | 5.92x5.92 | ha: Mostly [NII] in a wide Hα filter: [NII] is about six times Hα here.
-Abell 25 | PN A66 25 | pn | 1k 2m 0m 0t | 2.75x2.75
-Abell 26 | PN A66 26 | pn | 2m 2m 1m 1t | 0.67x0.67 | tip: Small: long focal lengths only.
-Abell 27 | PN A66 27 | pn | 2k 1m 1t 1t | 0.72x0.72 | tip: Small: long focal lengths only. | ha: Mostly [NII] in a wide Hα filter: [NII] is over four times Hα here. | tip: Small: long focal lengths only.
-Abell 28 | PN A66 28 | pn | 1k 1m 0m 0t | 4.5x4.5 | tip: Faint: many hours, dark skies.
-Abell 29 | PN A66 29 | pn | 1k 1t 0t 0t | 6.67x6.67 | tip: Faint: many hours, dark skies. | ha: Mostly [NII] in a wide Hα filter: [NII] is about six times Hα here. | tip: Faint: many hours, dark skies.
-Abell 30 | PN A66 30 | pn | 2k 2k 0k 0t | 2.12x2.12
-Abell 34 | PN A66 34 | pn | 1k 2m 0m 0t | 4.83x4.83
-Abell 36 | PN A66 36 | pn | 2k 2k 0t 0t | 6.17x6.17
+Abell 1 | PN A66 1 | pn | 2k 1k 1m 0m | 0.78x0.78 | tip: Small: long focal lengths only.
+Abell 2 | PN A66 2 | pn | 2k 2k 0k 1m | 0.6x0.6 | tip: Small: long focal lengths only.
+Abell 4 | PN A66 4 | pn | 2m 3k 1m 0m | 0.33x0.33 | tip: Small: long focal lengths only.
+Abell 5 | PN A66 5 | pn | 2k 1m 0m 0m | 2.12x2.12
+Abell 6 | PN A66 6 | pn | 1k 1k 0k 0m | 3.1x3.1
+Abell 8 | PN A66 8 | pn | 2k 2k 1k 0m | 1x1
+Abell 10 | PN A66 10 | pn | 2k 3k 2k 1m | 0.57x0.57 | tip: Small: long focal lengths only.
+Abell 12 | PN A66 12 | pn | 3e 3e 1e 1m | 0.62x0.62 | tip: Right beside the bright star Mu Orionis: its glare is the main problem. Small: long focal lengths only.
+Abell 13 | PN A66 13 | pn | 2k 1m 0m 1m | 2.55x2.55 | ha: Mostly [NII] in a wide Hα filter: [NII] is about three times Hα here.
+Abell 14 | PN A66 14 | pn | 2k 1k 1k 0m | 0.55x0.55 | tip: Small: long focal lengths only. | ha: Mostly [NII] in a wide Hα filter: [NII] is about six times Hα here.
+Abell 15 | PN A66 15 | pn | 2k 2m 1t 1m | 0.57x0.57 | tip: Small: long focal lengths only.
+Abell 16 | PN A66 16 | pn | 2k 2k 0m 0m | 1.75x1.75
+Abell 18 | PN A66 18 | pn | 2k 1k 0k 1m | 1.22x1.22
+Abell 19 | PN A66 19 | pn | 2k 2k 1m 0m | 1.12x1.12
+Abell 20 | PN A66 20 | pn | 2k 2k 0m 1m | 1.12x1.12
+Abell 22 | PN A66 22 | pn | 2k 2k 0k 1m | 1.4x1.4
+Abell 23 | PN A66 23 | pn | 2m 2m 1t 1m | 0.9x0.9 | tip: Small: long focal lengths only.
+Abell 24 | PN A66 24 | pn | 2k 1k 0k 1m | 5.92x5.92 | ha: Mostly [NII] in a wide Hα filter: [NII] is about six times Hα here.
+Abell 25 | PN A66 25 | pn | 1k 2m 0m 0m | 2.75x2.75
+Abell 26 | PN A66 26 | pn | 2m 2m 1m 1m | 0.67x0.67 | tip: Small: long focal lengths only.
+Abell 27 | PN A66 27 | pn | 2k 1m 1t 1m | 0.72x0.72 | tip: Small: long focal lengths only. | ha: Mostly [NII] in a wide Hα filter: [NII] is over four times Hα here. | tip: Small: long focal lengths only.
+Abell 28 | PN A66 28 | pn | 1k 1m 0m 0m | 4.5x4.5 | tip: Faint: many hours, dark skies.
+Abell 29 | PN A66 29 | pn | 1k 1t 0t 0m | 6.67x6.67 | tip: Faint: many hours, dark skies. | ha: Mostly [NII] in a wide Hα filter: [NII] is about six times Hα here. | tip: Faint: many hours, dark skies.
+Abell 30 | PN A66 30 | pn | 2k 2k 0k 0m | 2.12x2.12
+Abell 34 | PN A66 34 | pn | 1k 2m 0m 0m | 4.83x4.83
+Abell 36 | PN A66 36 | pn | 2k 2k 0t 0m | 6.17x6.17
 Abell 37 | PN A66 37|IC 972 | pn | 2k 3m 0m 1k | 0.7x0.7 | tip: Small: long focal lengths only.
-Abell 38 | PN A66 38 | pn | 2k 2t 0t 0t | 1.53x1.53 | ha: Mostly [NII] in a wide Hα filter: [NII] is about eleven times Hα here.
-Abell 40 | PN A66 40 | pn | 2k 2m 1t 1t | 0.57x0.57 | tip: Small: long focal lengths only.
-Abell 41 | PN A66 41 | pn | 3k 2m 0m 1t | 0.31x0.31 | tip: Small: long focal lengths only.
-Abell 42 | PN A66 42 | pn | 2k 2k 0k 0t | 1x1
-Abell 43 | PN A66 43 | pn | 2k 3k 0k 1t | 1.33x1.33
-Abell 44 | PN A66 44 | pn | 2k 2m 1t 1t | 0.88x0.88 | tip: Small: long focal lengths only. | ha: Strong NII next to Hα: a wide Hα filter takes both.
-Abell 45 | PN A66 45 | pn | 2k 0m 0m 0t | 4.75x4.75 | ha: Mostly [NII] in a wide Hα filter: [NII] is about five times Hα here.
-Abell 46 | PN A66 46 | pn | 2k 2k 0k 1t | 1.05x1.05
-Abell 47 | PN A66 47 | pn | 2k 0m 0m 0t | 0.27x0.27 | tip: Small: long focal lengths only. | ha: Behind heavy dust: only Hα comes through. | tip: Small: long focal lengths only.
-Abell 48 | PN A66 48 | pn | 2k 1k 0k 1t | 0.67x0.67 | tip: Small: long focal lengths only.
-Abell 49 | PN A66 49 | pn | 2k 2k 0m 1t | 0.58x0.58 | tip: Small: long focal lengths only.
+Abell 38 | PN A66 38 | pn | 2k 2t 0t 0m | 1.53x1.53 | ha: Mostly [NII] in a wide Hα filter: [NII] is about eleven times Hα here.
+Abell 40 | PN A66 40 | pn | 2k 2m 1t 1m | 0.57x0.57 | tip: Small: long focal lengths only.
+Abell 41 | PN A66 41 | pn | 3k 2m 0m 1m | 0.31x0.31 | tip: Small: long focal lengths only.
+Abell 42 | PN A66 42 | pn | 2k 2k 0k 0m | 1x1
+Abell 43 | PN A66 43 | pn | 2k 3k 0k 1m | 1.33x1.33
+Abell 44 | PN A66 44 | pn | 2k 2m 1t 1m | 0.88x0.88 | tip: Small: long focal lengths only. | ha: Strong NII next to Hα: a wide Hα filter takes both.
+Abell 45 | PN A66 45 | pn | 2k 0m 0m 0m | 4.75x4.75 | ha: Mostly [NII] in a wide Hα filter: [NII] is about five times Hα here.
+Abell 46 | PN A66 46 | pn | 2k 2k 0k 1m | 1.05x1.05
+Abell 47 | PN A66 47 | pn | 2k 0m 0m 0m | 0.27x0.27 | tip: Small: long focal lengths only. | ha: Behind heavy dust: only Hα comes through. | tip: Small: long focal lengths only.
+Abell 48 | PN A66 48 | pn | 2k 1k 0k 1m | 0.67x0.67 | tip: Small: long focal lengths only.
+Abell 49 | PN A66 49 | pn | 2k 2k 0m 1m | 0.58x0.58 | tip: Small: long focal lengths only.
 Abell 50 | PN A66 50|NGC 6742 | pn | 3k 4k 2k 1k | 0.45x0.45 | tip: Small: long focal lengths only. | o3: About four times as bright as Hα.
-Abell 51 | PN A66 51 | pn | 2k 2m 1t 1t | 1.12x1.12
-Abell 52 | PN A66 52 | pn | 2k 2k 0k 0t | 0.62x0.62 | tip: Small: long focal lengths only.
-Abell 53 | PN A66 53 | pn | 2k 2k 1k 1t | 0.52x0.52 | tip: Small: long focal lengths only. | ha: Behind heavy dust: Hα and OIII come through dimmed. | tip: Small: long focal lengths only.
-Abell 54 | PN A66 54 | pn | 2k 2k 0k 0t | 0.93x0.93 | tip: Small: long focal lengths only.
-Abell 56 | PN A66 56 | pn | 2k 1m 0m 1t | 3.02x3.02
-Abell 57 | PN A66 57 | pn | 2k 3k 0k 0t | 0.62x0.62 | tip: Small: long focal lengths only.
-Abell 58 | PN A66 58 | pn | 2k 2m 1m 0t | 0.67x0.67 | tip: Small: long focal lengths only.
-Abell 59 | PN A66 59 | pn | 2k 2k 2k 1t | 1.45x1.45 | ha: Much of its red light is NII, which a wide Hα filter also passes.
-Abell 60 | PN A66 60 | pn | 2k 3k 0m 0t | 1.23x1.23
-Abell 61 | PN A66 61 | pn | 2k 2k 0k 0t | 3.33x3.33 | tip: Faint: shot in HOO, with no SII to speak of.
-Abell 62 | PN A66 62 | pn | 2k 2k 0m 1t | 2.68x2.68
-Abell 63 | PN A66 63 | pn | 2k 2k 1m 1t | 0.67x0.67 | tip: Small: long focal lengths only.
-Abell 66 | PN A66 66 | pn | 2k 2k 0t 0t | 4.45x4.45 | tip: OIII fills the middle and Hα the outer ring: give both many hours.
-Abell 67 | PN A66 67 | pn | 2k 3k 0k 0t | 1.12x1.12
-Abell 68 | PN A66 68 | pn | 2k 2m 0m 1t | 0.63x0.63 | tip: Small: long focal lengths only.
-Abell 69 | PN A66 69 | pn | 2k 1k 1m 1t | 0.37x0.37 | tip: Small: long focal lengths only. | ha: Mostly [NII] in a wide Hα filter: [NII] is about five times Hα here.
-Abell 72 | PN A66 72 | pn | 2k 3k 1k 0t | 2.12x2.12
-Abell 73 | PN A66 73 | pn | 2k 2k 0k 1t | 1.22x1.22
-Abell 74 | PN A66 74 | pn | 1k 1k 0k 0t | 13.83x13.83 | tip: Faint: many hours, dark skies.
-Abell 75 | PN A66 75|NGC 7076 | pn | 2k 2k 2k 1t | 0.93x0.93 | tip: Small: long focal lengths only.
-Abell 79 | PN A66 79 | pn | 2k 3k 2k 1t | 0.9x0.9 | tip: Small: long focal lengths only. | ha: Mostly [NII] in a wide Hα filter: [NII] is about five times Hα here.
-Abell 80 | PN A66 80 | pn | 2k 2m 1m 1t | 2.25x2.25 | ha: Mostly [NII] in a wide Hα filter: [NII] is about twice Hα here.
+Abell 51 | PN A66 51 | pn | 2k 2m 1t 1m | 1.12x1.12
+Abell 52 | PN A66 52 | pn | 2k 2k 0k 0m | 0.62x0.62 | tip: Small: long focal lengths only.
+Abell 53 | PN A66 53 | pn | 2k 2k 1k 1m | 0.52x0.52 | tip: Small: long focal lengths only. | ha: Behind heavy dust: Hα and OIII come through dimmed. | tip: Small: long focal lengths only.
+Abell 54 | PN A66 54 | pn | 2k 2k 0k 0m | 0.93x0.93 | tip: Small: long focal lengths only.
+Abell 56 | PN A66 56 | pn | 2k 1m 0m 1m | 3.02x3.02
+Abell 57 | PN A66 57 | pn | 2k 3k 0k 0m | 0.62x0.62 | tip: Small: long focal lengths only.
+Abell 58 | PN A66 58 | pn | 2k 2m 1m 0m | 0.67x0.67 | tip: Small: long focal lengths only.
+Abell 59 | PN A66 59 | pn | 2k 2k 2k 1m | 1.45x1.45 | ha: Much of its red light is NII, which a wide Hα filter also passes.
+Abell 60 | PN A66 60 | pn | 2k 3k 0m 0m | 1.23x1.23
+Abell 61 | PN A66 61 | pn | 2k 2k 0k 0m | 3.33x3.33 | tip: Faint: shot in HOO, with no SII to speak of.
+Abell 62 | PN A66 62 | pn | 2k 2k 0m 1m | 2.68x2.68
+Abell 63 | PN A66 63 | pn | 2k 2k 1m 1m | 0.67x0.67 | tip: Small: long focal lengths only.
+Abell 66 | PN A66 66 | pn | 2k 2k 0t 0m | 4.45x4.45 | tip: OIII fills the middle and Hα the outer ring: give both many hours.
+Abell 67 | PN A66 67 | pn | 2k 3k 0k 0m | 1.12x1.12
+Abell 68 | PN A66 68 | pn | 2k 2m 0m 1m | 0.63x0.63 | tip: Small: long focal lengths only.
+Abell 69 | PN A66 69 | pn | 2k 1k 1m 1m | 0.37x0.37 | tip: Small: long focal lengths only. | ha: Mostly [NII] in a wide Hα filter: [NII] is about five times Hα here.
+Abell 72 | PN A66 72 | pn | 2k 3k 1k 0m | 2.12x2.12
+Abell 73 | PN A66 73 | pn | 2k 2k 0k 1m | 1.22x1.22
+Abell 74 | PN A66 74 | pn | 1k 1k 0k 0m | 13.83x13.83 | tip: Faint: many hours, dark skies.
+Abell 75 | PN A66 75|NGC 7076 | pn | 2k 2k 2k 1k | 0.93x0.93 | tip: Small: long focal lengths only.
+Abell 79 | PN A66 79 | pn | 2k 3k 2k 1m | 0.9x0.9 | tip: Small: long focal lengths only. | ha: Mostly [NII] in a wide Hα filter: [NII] is about five times Hα here.
+Abell 80 | PN A66 80 | pn | 2k 2m 1m 1m | 2.25x2.25 | ha: Mostly [NII] in a wide Hα filter: [NII] is about twice Hα here.
 Abell 81 | PN A66 81|IC 1454 | pn | 2k 3k 2m 1k | 0.47x0.47 | tip: Small: long focal lengths only.
-Abell 82 | PN A66 82 | pn | 2k 3k 1m 1t | 1.57x1.57
-Abell 83 | PN A66 83 | pn | 2k 2m 0m 0t | 0.78x0.78 | tip: Small: long focal lengths only.
-Abell 84 | PN A66 84 | pn | 2k 2m 1k 1t | 2x2
-Abell 86 | PN A66 86 | pn | 2m 2k 1m 0t | 1.05x1.05
+Abell 82 | PN A66 82 | pn | 2k 3k 1m 1m | 1.57x1.57
+Abell 83 | PN A66 83 | pn | 2k 2m 0m 0m | 0.78x0.78 | tip: Small: long focal lengths only.
+Abell 84 | PN A66 84 | pn | 2k 2m 1k 1m | 2x2
+Abell 86 | PN A66 86 | pn | 2m 2k 1m 0m | 1.05x1.05
 # ---- van den Bergh's reflection nebulae (first pass, 11 Dec 2026): RGB from his
 # surface brightness class, the gases from the narrowband survey where it resolves
 # them, else the Hα of the sky round them (Finkbeiner). ----
@@ -1074,10 +1074,10 @@ RCW 17 | NGC 2452 | pn | 3k 4e 2e 1k | 0.3x0.3 | o3: Brighter than Hα: a high-e
 RCW 18 | | hii | 3m -u -u 1t | 1x1
 RCW 19 | | hii | 3k 1k 2e 1k | 48x40
 RCW 20 | NGC 2579 | hii | 4k 3e 1e 1t | 3.3x3.3 | o3: As bright as Hα in the gas, but thick dust cuts it to about 0.4 of Hα as seen.
-RCW 21 | | pn | 2k 2e 1e 1t | 1x1 | tip: NII is four times Hα here: a wide Hα filter takes both.
+RCW 21 | | pn | 2k 2e 1e 1e | 1x1 | tip: NII is four times Hα here: a wide Hα filter takes both.
 RCW 22 | | hii | 2k -u -u 0t | 45x45
 RCW 23 | | hii | 3m -u -u 1t | 2x1
-RCW 24 | | pn | 1k 1t 0t 0t | 16.8x6.7
+RCW 24 | | pn | 1k 1t 0t 0e | 16.8x6.7
 RCW 25 | | hii | 3m -u -u 1t | 2x1
 RCW 26 | | hii | 2m -u -u 0t | 3x3
 RCW 27 | | hii | 4k -u -u 1t | 100x100
@@ -1095,8 +1095,8 @@ RCW 39 | | hii | 3m 1e 1e 1t | 2x2
 RCW 40 | | hii | 4k 1k 1k 1t | 8x8
 RCW 41 | | hii | 2m -u -u 0t | 8x4
 RCW 42 | | hii | 3m -u -u 1t | 9x7
-RCW 43 | NGC 2899 | pn | 2k 2k 2e 1t | 2x2 | s2: Unusually strong for a planetary, like its NII. | tip: NII is four times Hα here: a wide Hα filter takes both.
-RCW 44 | | pn | 2k 2e 1e 0t | 2x2
+RCW 43 | NGC 2899 | pn | 2k 2k 2e 1m | 2x2 | s2: Unusually strong for a planetary, like its NII. | tip: NII is four times Hα here: a wide Hα filter takes both.
+RCW 44 | | pn | 2k 2e 1e 0e | 2x2
 RCW 45 | | hii | 1k -u -u 0t | 16x16
 RCW 46 | | hii | 3m -u -u 1t | 15x15
 RCW 47 | | hii | 2k -u -u 0t | 25x20
@@ -1116,8 +1116,8 @@ RCW 65 | | hii | 2k -u -u 0t | 11x6
 RCW 66 | | hii | 2m -u -u 0t | 2x1
 RCW 67 | | hii | 2m -u -u 0t | 4x4
 RCW 68 | | hii | 3m -u -u 1t | 15x15
-RCW 69 | | pn | 2m 2t 0t 0t | 5x3 | tip: NII is about seven times Hα here: a wide Hα filter takes both.
-RCW 70 | | pn | 2k 2e 1e 1t | 1x1 | tip: NII is about five times Hα here: a wide Hα filter takes both.
+RCW 69 | | pn | 2m 2t 0t 0e | 5x3 | tip: NII is about seven times Hα here: a wide Hα filter takes both.
+RCW 70 | | pn | 2k 2e 1e 1e | 1x1 | tip: NII is about five times Hα here: a wide Hα filter takes both.
 RCW 71 | | hii | 3k 0k 1k 1t | 4x3
 RCW 72 | | hii | 1m -u -u 0t | 2x2
 RCW 73 | | hii | 2m -u -u 0t | 2x2
@@ -1134,18 +1134,18 @@ RCW 85 | | hii | 3m -u -u 1t | 25x20
 RCW 87 | | hii | 3k -u -u 1t | 2x2
 RCW 88 | | hii | 3k -u -u 1t | 3x2
 RCW 89 | | snr | 1m 1t 1t 0t | 4x4
-RCW 90 | | pn | 3k 1e 0e 0t | 0.08x0.08
+RCW 90 | | pn | 3k 1e 0e 1e | 0.08x0.08
 RCW 91 | | hii | 3m -u -u 1t | 11x10
 RCW 92 | | hii | 2m -u -u 0t | 8x5
-RCW 93 | | pn | 3k 2k 1k 0t | 0.43x0.43
+RCW 93 | | pn | 3k 2k 1k 1e | 0.43x0.43
 RCW 94 | | hii | 3k 0e 1e 1t | 20x20 | o3: Next to none: cool stars and heavy dust in front.
 RCW 95 | | hii | 3m -u -u 1t | 3x2
 RCW 96 | | hii | 1m -u -u 0t | 2x2
 RCW 97 | | hii | 2m -u -u 0t | 6x5
 RCW 98 | | hii | 3k -u -u 1t | 6x5
 RCW 99 | | hii | 3k 1k 1e 1t | 4x2
-RCW 100 | Fine Ring Nebula | pn | 2k 2k 0t 0t | 1x1
-RCW 101 | Ant Nebula | pn | 3k 1k 1e 1t | 2x2 | o3: Weak: the Ant glows mostly in Hα and NII. | tip: NII is as strong as Hα: a wide Hα filter takes both.
+RCW 100 | Fine Ring Nebula | pn | 2k 2k 0t 0e | 1x1
+RCW 101 | Ant Nebula | pn | 3k 1k 1e 1e | 2x2 | o3: Weak: the Ant glows mostly in Hα and NII. | tip: NII is as strong as Hα: a wide Hα filter takes both.
 RCW 102 | | hii | 3k -u -u 1t | 12x8
 RCW 103 | | snr | 3m 2k 3k 1t | 5x3 | s2: A young remnant: SII is as bright as Hα in the shocked filaments.
 RCW 104 | | wr | 2k 0k 1e 0t | 20x20 | o3: Weak; a faint break-out on the south-west side shows in long OIII runs.
@@ -1174,7 +1174,7 @@ RCW 130 | | hii | 2k -u -u 0t | 30x30
 RCW 132 | Sh2-12 | hii | 4k -u -u 1t | 110x80
 RCW 133 | | hii | 4m -u -u 1t | 45x40
 RCW 134 | | hii | 4m -u -u 1t | 60x50
-RCW 135 | | pn | 3k 0e 0e 0t | 0.07x0.07 | o3: Almost none: a low-excitation nebula round a cool star.
+RCW 135 | | pn | 3k 0e 0e 1e | 0.07x0.07 | o3: Almost none: a low-excitation nebula round a cool star.
 RCW 136 | | hii | 2m -u -u 0t | 1x1
 RCW 137 | | hii | 3k -u -u 1t | 18x18
 RCW 138 | | hii | 2k -u -u 0t | 8x4
@@ -1216,7 +1216,7 @@ RCW 177 | | hii | 2k 0m 1m 0t | 12x12
 RCW 178 | | hii | 2m -u -u 0t | 2x2
 RCW 179 | | hii | 1k 0m 1m 0t | 20x15
 RCW 180 | | hii | 3m -u -u 1t | 1x1
-RCW 181 | | pn | 1k 0m 0m 0t | 5x5
+RCW 181 | | pn | 1k 0m 0m 0e | 5x5
 RCW 182 | LBN 109|Sh2-74 | hii | 2k 0m 1m 0t | 3x3
 
 # ---- Common names (11 Dec 2026): every deep-sky object widely known by a
