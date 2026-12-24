@@ -13,7 +13,7 @@ IC 1369	oc	1k 0k 0k 2m
 IC 1434	oc	0k 0k 0k 2m
 IC 1442	oc	0k 0k 0k 2m
 IC 1459	gal	0k 0t 0t 2k
-IC 1670	gal	0e 0t 0t 1t
+IC 1670	gal	0e 0t 0t 1m
 IC 1727	gal	0t 0t 0t 1k
 IC 1898	gal	0t 0t 0t 1k
 IC 1959	gal	0t 0t 0t 1m
@@ -420,7 +420,7 @@ NGC 3412	gal	0t 0t 0t 2m
 NGC 3423	gal	0t 0t 0t 2m
 NGC 3430	gal	0t 0t 0t 1k
 NGC 3432	gal	0t 0t 0t 2m
-NGC 3447	gal	0t 0t 0t 1t
+NGC 3447	gal	0t 0t 0t 1m
 NGC 3447A	gal	0t 0t 0t 1m
 NGC 3449	gal	0k 0t 0t 1k
 NGC 3486	gal	0t 0t 0t 2m
@@ -548,7 +548,7 @@ NGC 4477	gal	0t 0t 0t 2k
 NGC 4487	gal	0t 0t 0t 2k
 NGC 4490	gal	0t 0t 0t 2k
 NGC 4494	gal	0t 0t 0t 2m
-NGC 4496	gal	0k 0t 0t 1t
+NGC 4496	gal	0k 0t 0t 2m
 NGC 4503	gal	0t 0t 0t 2k
 NGC 4504	gal	0t 0t 0t 1k
 NGC 4517	gal	0t 0t 0t 2k
@@ -1152,8 +1152,8 @@ LDN 1765	dark	0k 0k 0k 2k
 LDN 1775	dark	0k 0k 0k 3k
 LDN 1782	dark	0k 0k 0k 3k
 LDN 1791	dark	0k 0k 0k 2k
-B 1	dark	0k 0k 0k 2t
-B 2	dark	0k 0k 0k 2t
+B 1	dark	0k 0k 0k 4m
+B 2	dark	0k 0k 0k 3m
 B 3	dark	1k 0k 0k 2t
 B 5	dark	1k 0k 0k 2k
 B 13	dark	0k 0k 0k 2t
@@ -1170,7 +1170,7 @@ B 34	dark	0k 0k 0k 2t
 B 35	dark	2k 0k 0k 2t
 B 36	dark	1k 0k 0k 2k
 B 37	dark	1k 0k 0k 2t
-B 41	dark	0k 0k 0k 2t
+B 41	dark	0k 0k 0k 4m
 B 44a	dark	2m 0k 0k 2t
 B 45	dark	0k 0k 0k 2t
 B 48	dark	2m 0k 0k 2m
@@ -1225,33 +1225,33 @@ B 153	dark	0k 0k 0k 2t
 B 155	dark	0k 0k 0k 2m
 B 156	dark	1k 0k 0k 2t
 B 157	dark	0k 0k 0k 2t
-B 158	dark	0k 0k 0k 2t
+B 158	dark	0k 0k 0k 2k
 B 159	dark	0k 0k 0k 2k
 B 160	dark	2k 0k 0k 2m
 B 162	dark	2k 0k 0k 2m
 B 165	dark	1k 0k 0k 2m
 B 167	dark	1k 0k 0k 2m
 B 169	dark	1k 0k 0k 2m
-B 175	dark	0k 0k 0k 2t
+B 175	dark	0k 0k 0k 3m
 B 201	dark	0k 0k 0k 2t
 B 202	dark	0k 0k 0k 2k
 B 204	dark	0k 0k 0k 2k
 B 205	dark	0k 0k 0k 3k
-B 206	dark	0k 0k 0k 2t
-B 214	dark	0k 0k 0k 2t
-B 218	dark	0k 0k 0k 2t
+B 206	dark	0k 0k 0k 3m
+B 214	dark	0k 0k 0k 3m
+B 218	dark	0k 0k 0k 3k
 B 219	dark	0k 0k 0k 2t
-B 221	dark	0k 0k 0k 2t
+B 221	dark	0k 0k 0k 2m
 B 222	dark	0k 0k 0k 2m
 B 224	dark	1k 0k 0k 2t
 B 226	dark	0k 0k 0k 2t
-B 227	dark	0k 0k 0k 2t
-B 228	dark	0k 0k 0k 2t
-B 229	dark	0k 0k 0k 2t
+B 227	dark	0k 0k 0k 2m
+B 228	dark	0k 0k 0k 2k
+B 229	dark	0k 0k 0k 3m
 B 230	dark	0k 0k 0k 2t
-B 231	dark	0k 0k 0k 2t
+B 231	dark	0k 0k 0k 2k
 B 232	dark	2m 0k 0k 2m
-B 233	dark	0k 0k 0k 2t
+B 233	dark	0k 0k 0k 3k
 B 234	dark	1m 0k 0k 2t
 B 235	dark	2m 0k 0k 2t
 B 237	dark	1m 0k 0k 2t
@@ -1262,24 +1262,24 @@ B 242	dark	1m 0k 0k 2t
 B 243	dark	0k 0k 0k 2k
 B 244	dark	0k 0k 0k 2k
 B 245	dark	1m 0k 0k 2k
-B 246	dark	0k 0k 0k 2t
+B 246	dark	0k 0k 0k 2k
 B 247	dark	1m 0k 0k 2t
 B 248	dark	1m 0k 0k 2k
 B 249	dark	1m 0k 0k 2k
 B 250	dark	1m 0k 0k 2k
-B 251	dark	0k 0k 0k 2t
+B 251	dark	0k 0k 0k 3m
 B 253	dark	0k 0k 0k 2t
 B 254	dark	1m 0k 0k 2t
 B 256	dark	0k 0k 0k 2m
 B 257	dark	1m 0k 0k 2t
 B 258	dark	1m 0k 0k 3m
 B 259	dark	0k 0k 0k 2k
-B 262	dark	0k 0k 0k 2t
+B 262	dark	0k 0k 0k 4m
 B 263	dark	1m 0k 0k 2t
 B 266	dark	0k 0k 0k 2k
 B 268	dark	0k 0k 0k 2m
-B 269	dark	0k 0k 0k 2t
-B 270	dark	0k 0k 0k 2t
+B 269	dark	0k 0k 0k 4m
+B 270	dark	0k 0k 0k 3m
 B 271	dark	1m 0k 0k 3m
 B 272	dark	0k 0k 0k 2m
 B 273	dark	1m 0k 0k 2t
@@ -1292,7 +1292,7 @@ B 280	dark	0k 0k 0k 2t
 B 282	dark	1m 0k 0k 2m
 B 283	dark	1m 0k 0k 3m
 B 284	dark	0k 0k 0k 3k
-B 285	dark	0k 0k 0k 2t
+B 285	dark	0k 0k 0k 3m
 B 286	dark	1m 0k 0k 2m
 B 289	dark	0k 0k 0k 2k
 B 290	dark	2m 0k 0k 2t
@@ -1304,7 +1304,7 @@ B 295	dark	0k 0k 0k 2k
 B 297	dark	1m 0k 0k 2t
 B 298	dark	0k 0k 0k 2t
 B 301	dark	1m 0k 0k 2t
-B 305	dark	0k 0k 0k 2t
+B 305	dark	0k 0k 0k 3m
 B 306	dark	1m 0k 0k 2m
 B 307	dark	3m 0k 0k 2m
 B 308	dark	1m 0k 0k 2m
@@ -1314,11 +1314,11 @@ B 312	dark	2k 0k 0k 2t
 B 313	dark	2k 0k 0k 2t
 B 315	dark	0k 0k 0k 2k
 B 316	dark	0k 0k 0k 2m
-B 317	dark	0k 0k 0k 2t
+B 317	dark	0k 0k 0k 3m
 B 318	dark	1k 0k 0k 2t
 B 319	dark	1k 0k 0k 2t
 B 320	dark	0k 0k 0k 2m
-B 321	dark	0k 0k 0k 2t
+B 321	dark	0k 0k 0k 3m
 B 323	dark	0k 0k 0k 2t
 B 324	dark	0k 0k 0k 2t
 B 325	dark	0k 0k 0k 2t
@@ -1347,24 +1347,24 @@ B 364	dark	0k 0k 0k 2t
 B 366	dark	1k 0k 0k 2m
 B 368	dark	1k 0k 0k 2m
 Sh2-6	pn	4k 3e 3e 1k
-Sh2-7	hii	2k -u -u 0t
+Sh2-7	hii	2k 0e 1e 0t
 Sh2-13	drop
 Sh2-16	drop
 Sh2-17	drop
-Sh2-18	hii	2t -u -u 0t
+Sh2-18	hii	2m 0e 1e 0t
 Sh2-19	drop
 Sh2-21	drop
 Sh2-23	hii	1k 0m 0k 0t
 Sh2-24	hii	1m 0m 0k 0t
-Sh2-29	hii	4k -u -u 1t
-Sh2-31	hii	3m -u -u 1t
-Sh2-32	hii	3m -u -u 1t
+Sh2-29	hii	4k 2e 2e 1t
+Sh2-31	hii	3m 0e 1e 1t
+Sh2-32	hii	3m 0e 1e 1t
 Sh2-33	hii	0k 0m 0k 0t
-Sh2-35	hii	4m -u -u 1t
+Sh2-35	hii	4m 2e 2e 1t
 Sh2-36	hii	0k 0m 0k 0t
 Sh2-37	drop
-Sh2-38	hii	1t -u -u 0t
-Sh2-42	hii	2t -u -u 0t
+Sh2-38	hii	1m 0e 0e 0t
+Sh2-42	hii	2m 0e 1e 0t
 Sh2-43	drop
 Sh2-47	hii	3k 1m 2m 1t
 Sh2-48	drop
@@ -1379,7 +1379,7 @@ LBN 982	hii	3k 0m 1m 1t
 LBN 985	hii	3k 0m 2m 1t
 LBN 993	drop
 LBN 995	drop
-LBN 999	mix	2k 0m 1m 1t
+LBN 999	mix	2k 0m 1m 1e
 LBN 1008	rn	1k 0k 0k 3m
 LBN 1015	drop
 LBN 1022	rn	0k 0k 0k 1m
@@ -1414,7 +1414,7 @@ Sh2-90	hii	3k 1k 1k 1k
 Sh2-91	snr	1k 2k 1e 0e
 Sh2-92	hii	2k 1m 1m 0t
 Sh2-94	snr	1k 2k 1e 0e
-Sh2-96	snr	1k 0m 1m 0t
+Sh2-96	snr	1k 0m 1m 0e
 Sh2-97	hii	2k 0m 1m 0t
 Sh2-98	hii	2m 0m 1m 0t
 Sh2-99	hii	3k 1m 2m 1t
@@ -1470,7 +1470,7 @@ Sh2-214	drop
 Sh2-217	hii	3k 0k 2m 1t
 Sh2-218	drop
 Sh2-219	hii	3k 0k 2k 1t
-Sh2-221	snr	1k 1m 1m 1t
+Sh2-221	snr	1k 1m 1m 0e
 Sh2-223	hii	1k 0m 1m 0t
 Sh2-225	hii	2k 0m 1m 0t
 Sh2-226	hii	3k 2m 1m 1t
@@ -1479,7 +1479,7 @@ Sh2-228	hii	3k 0k 1k 1t
 Sh2-230	hii	3k 1m 2m 1t
 Sh2-231	hii	3k 0m 2m 1t
 Sh2-232	hii	3k 0m 1m 1t
-Sh2-239	mix	1k 0m 1m 1t
+Sh2-239	mix	1k 0m 1m 1e
 Sh2-241	hii	3k 0m 1m 1t
 Sh2-242	hii	4m 0m 3m 1t
 Sh2-245	hii	2k 0m 1m 0t
@@ -1505,14 +1505,14 @@ Sh2-287	hii	3k 0m 1m 1t
 Sh2-289	hii	2k 1m 1m 0t
 Sh2-291	hii	3k 1m 1m 1t
 Sh2-300	hii	3m 0m 1m 1t
-Sh2-303	hii	2t -u -u 0t
+Sh2-303	hii	2m 0e 1e 0t
 Sh2-306	drop
 Sh2-307	drop
-Sh2-312	hii	2k -u -u 0t
+Sh2-312	hii	2k 0e 1e 0t
 LBN 33	drop
 LBN 46	drop
 LBN 47	drop
-LBN 52	hii	4m -u -u 1t
+LBN 52	hii	4m 0e 2e 1t
 LBN 59	hii	3m 0m 1m 1t
 LBN 67	drop
 LBN 73	mix	2m 0m 1m 1m
