@@ -420,8 +420,8 @@ NGC 3412	gal	0t 0t 0t 2m
 NGC 3423	gal	0t 0t 0t 2m
 NGC 3430	gal	0t 0t 0t 1k
 NGC 3432	gal	0t 0t 0t 2m
-NGC 3447	gal	0t 0t 0t 1m
-NGC 3447A	gal	0t 0t 0t 1m
+NGC 3447	gal	0t 0t 0t 1m	163.3478	16.7734
+NGC 3447A	drop
 NGC 3449	gal	0k 0t 0t 1k
 NGC 3486	gal	0t 0t 0t 2m
 NGC 3489	gal	0t 0t 0t 2k
@@ -548,7 +548,7 @@ NGC 4477	gal	0t 0t 0t 2k
 NGC 4487	gal	0t 0t 0t 2k
 NGC 4490	gal	0t 0t 0t 2k
 NGC 4494	gal	0t 0t 0t 2m
-NGC 4496	gal	0k 0t 0t 2m
+NGC 4496	gal	0k 0t 0t 1k
 NGC 4503	gal	0t 0t 0t 2k
 NGC 4504	gal	0t 0t 0t 1k
 NGC 4517	gal	0t 0t 0t 2k
@@ -1245,7 +1245,7 @@ B 221	dark	0k 0k 0k 2m
 B 222	dark	0k 0k 0k 2m
 B 224	dark	1k 0k 0k 2t
 B 226	dark	0k 0k 0k 2t
-B 227	dark	0k 0k 0k 2m
+B 227	dark	0k 0k 0k 2t
 B 228	dark	0k 0k 0k 2k
 B 229	dark	0k 0k 0k 3m
 B 230	dark	0k 0k 0k 2t
