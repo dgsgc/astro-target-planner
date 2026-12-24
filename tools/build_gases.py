@@ -202,7 +202,7 @@ NGC 6164 | Dragon's Egg|RCW 107 | wr | 3k 3e 2e 1k | 6x4 | s2: Mostly in the two
 Sh2-68 | | pn | 2k 3k 1k 0e | 7x7 | s2: Faint but real, about a third of its Hα.
 NGC 6751 | Glowing Eye Nebula | pn | 3k 3k 2m 1k | 1x1 | s2: Clear in the [NII]-bright knots round the rim.
 NGC 7009 | Saturn Nebula|Caldwell 55 | pn | 3k 4k 0k 2k | 1x1 | s2: Only in the small knots at the tips (the ansae).
-NGC 7293 | Helix Nebula|Caldwell 63 | pn | 4k 4k 1k 1e | 25x25 | ha: The red outer ring, much of it NII, which a wide Hα filter also passes. | o3: The blue-green middle. | s2: Very faint even after many hours.
+NGC 7293 | Helix Nebula|Caldwell 63 | pn | 2m 4k 1k 1e | 25x25 | ha: The red outer ring, much of it NII, which a wide Hα filter also passes. | o3: The blue-green middle. | s2: Very faint even after many hours.
 NGC 6726 | Corona Australis Nebula|NGC 6727|NGC 6729 | rn | 1k 0k 0e 4e | 60x40
 
 # ---- Southern sky ----
@@ -277,13 +277,13 @@ M49 | NGC 4472 | gal | 0k 0k 0k 3k | 10x8
 M58 | NGC 4579 | gal | 0k 0k 0k 2k | 6x5
 M60 | NGC 4649 | gal | 0k 0k 0k 3k | 7x6 | ha: None in M60; its spiral neighbour NGC 4647 has faint pink knots.
 M61 | NGC 4303 | gal | 2k 0k 1k 2k | 7x6 | s2: Some in the bright knots, about a quarter of the Hα.
-M88 | NGC 4501 | gal | 1k 0k 0k 2k | 7x4
+M88 | NGC 4501 | gal | 0k 0k 0k 2k | 7x4 | tip: Its Hα is redshifted just past a normal 3–7 nm Hα filter, so the filter shows little of it.
 M90 | NGC 4569 | gal | 0k 0k 0k 2k | 10x4
 M91 | NGC 4548 | gal | 1e 0k 0k 2k | 5x4
 M95 | NGC 3351 | gal | 1k 0k 0k 2k | 7x5 | ha: A ring of star-forming knots round the core.
 M96 | NGC 3368 | gal | 1k 0k 0k 2k | 8x5
 M98 | NGC 4192 | gal | 1k 0k 0k 2k | 10x3
-M99 | NGC 4254 | gal | 2k 0k 1k 2k | 5x5 | s2: Weak: about a fifth of the Hα, from its many HII regions.
+M99 | NGC 4254 | gal | 0k 0k 1k 2k | 5x5 | s2: Weak: about a fifth of the Hα, from its many HII regions. | tip: Its Hα is redshifted just past a normal 3–7 nm Hα filter, so the filter shows little of it.
 M105 | NGC 3379 | gal | 0k 0k 0k 3k | 5x5
 M110 | NGC 205 | gal | 0k 0k 0k 3k | 22x13
 M32 | NGC 221 | gal | 0e 0k 0k 3k | 9x7
@@ -306,7 +306,7 @@ NGC 4395 | | gal | 1k 1k 0k 1k | 13x11 | o3: The star-forming knots are as brigh
 NGC 2903 | | gal | 2k 0k 0k 3k | 13x6
 NGC 3521 | | gal | 1k 0k 0k 3k | 11x5
 NGC 4725 | | gal | 1k 0k 0k 2k | 11x8
-NGC 7479 | Caldwell 44 | gal | 2e 0t 0t 2k | 4x3
+NGC 7479 | Caldwell 44 | gal | 0k 0t 0t 2k | 4x3 | tip: Its Hα is redshifted just past a normal 3–7 nm Hα filter, so the filter shows little of it.
 NGC 1300 | | gal | 1k 0t 0t 2k | 6x4
 NGC 5033 | | gal | 1k 0e 0e 2k | 11x5
 NGC 4236 | Caldwell 3 | gal | 1k 0t 0t 1k | 22x7
@@ -499,7 +499,7 @@ Sh2-179 | PN BV 2 | pn | 2k 2k 2m 0t | 1x1
 Sh2-182 |  | hii | 1m 0m 0m 0t | 2x2
 Sh2-186 |  | hii | 1m 0k 1t 0t | 1x1
 Sh2-189 | Abell 3|PN A66 3 | pn | 2k 3k 1m 0t | 2x2 | o3: OIII as bright as its Hα, or brighter.
-Sh2-191 |  | hii | 0e 0e 0e 2m | 2x2
+Sh2-191 | Maffei 1 | gal | 0e 0e 0e 2m | 2x2
 Sh2-192 |  | hii | 3t 0e 2t 1t | 1x1
 Sh2-193 |  | hii | 3t 0e 2t 1t | 2x2
 Sh2-194 |  | hii | 3m 0m 2m 1t | 2x2 | tip: Almost no OIII: Hα with SII works best.
@@ -667,7 +667,7 @@ vdB 13 | | rn | 0k 0k 0k 1k | 4.6x4.6 | bb: Lit by BD+30 540.
 vdB 16 | | rn | 0k 0k 0k 2k | 9x9 | bb: Lit by BD+29 565 (A5, magnitude 9.10).
 vdB 17 | | rn | 0k 0k 0m 3m | 8x8 | bb: Lit by BD+30 549 (B8p, magnitude 9.50).
 vdB 18 | | rn | 0k 0k 0k 1k | 14.2x14.2 | bb: Lit by HD 22114 (A0, magnitude 7.58).
-vdB 19 | | rn | 1k 0k 1m 3k | 5.6x5.6 | bb: Lit by HD 281159 (B5V, magnitude 8.53). | ha: Starlight on dust (a B5 star): the faint Hα round it is the Perseus field's.
+vdB 19 | | rn | 1k 0k 0k 3k | 5.6x5.6 | bb: Lit by HD 281159 (B5V, magnitude 8.53). | ha: Starlight on dust (a B5 star): the faint Hα round it is the Perseus field's.
 vdB 20 | | rn | 0k 0k 0k 2k | 22x22 | bb: Lit by HD 23302 (B6III, magnitude 3.71).
 vdB 21 | | rn | 0k 0k 0k 3k | 52x52 | bb: Lit by HD 23408 (B7III, magnitude 3.88).
 vdB 22 | | rn | 0k 0k 0k 4k | 52x52 | bb: Lit by HD 23480 (B6IVnn, magnitude 4.18).
@@ -762,8 +762,8 @@ vdB 114 | | rn | 1m 0k 0k 1m | 1.2x1.2 | ha: The nebula is starlight on dust; th
 vdB 115 | | rn | 2m 0t 0t 3m | 1.8x1.8 | ha: The nebula is starlight on dust; the sky round it glows clearly in Hα. | bb: Lit by HD 165872 (B9, magnitude 9.30).
 vdB 116 | | rn | 1m 0k 0k 1m | 0.6x0.6 | ha: The nebula is starlight on dust; the sky round it glows faintly in Hα. | bb: Lit by HD 166288 (B8, magnitude 9.50).
 vdB 117 | | rn | 2m 0t 0t 2m | 2.2x2.2 | ha: The nebula is starlight on dust; the sky round it glows clearly in Hα. | bb: Lit by HD 167143 (B8, magnitude 9.10).
-vdB 118 | | rn | 2m 0t 0t 3m | 5.2x5.2 | ha: The nebula is starlight on dust; the sky round it glows clearly in Hα. | bb: Lit by HD 167638 (B5, magnitude 9.40).
-vdB 119 | Ced 157b|DG 150|LBN 46|NGC 6590|Sh2-37 | rn | 2m 0t 0t 4k | - | ha: The nebula is starlight on dust; the sky round it glows clearly in Hα. | bb: Lit by HD 313095 (B5, magnitude 9.40).
+vdB 118 | LBN 46 | rn | 2m 0t 0t 3m | 5.2x5.2 | ha: The nebula is starlight on dust; the sky round it glows clearly in Hα. | bb: Lit by HD 167638 (B5, magnitude 9.40).
+vdB 119 | Ced 157b|DG 150|NGC 6590|Sh2-37 | rn | 2m 0t 0t 4k | - | ha: The nebula is starlight on dust; the sky round it glows clearly in Hα. | bb: Lit by HD 313095 (B5, magnitude 9.40).
 vdB 120 | | rn | 2m 0t 0t 2m | 1.2x1.2 | ha: The nebula is starlight on dust; the sky round it glows clearly in Hα. | bb: Lit by HD 167746 (G5, magnitude 8.80).
 vdB 121 | | rn | 1m 0k 0t 1m | 0.6x0.6 | ha: The nebula is starlight on dust; the sky round it glows faintly in Hα. | bb: Lit by HD 168418 (B2III, magnitude 9.43).
 vdB 122 | | rn | 1k 0k 1m 2m | 1.2x1.2 | ha: The nebula is starlight on dust; the sky round it glows faintly in Hα. | bb: Lit by BD-13 4965 (B3n+B0, magnitude 9.30).
@@ -1073,7 +1073,7 @@ RCW 15 | | hii | 1k -u -u 0t | 300x300
 RCW 17 | NGC 2452 | pn | 3k 4e 2e 1k | 0.3x0.3 | o3: Brighter than Hα: a high-excitation nebula with a very hot star.
 RCW 18 | | hii | 3m -u -u 1t | 1x1
 RCW 19 | | hii | 3k 1k 2e 1k | 48x40
-RCW 20 | NGC 2579 | hii | 2k 1k 0k 1t | - | o3: As bright as Hα in the gas, but thick dust cuts it to about 0.4 of Hα as seen.
+RCW 20 | NGC 2579 | hii | 4k 3e 1e 1t | - | o3: As bright as Hα in the gas, but thick dust cuts it to about 0.4 of Hα as seen.
 RCW 21 | | pn | 2k 2e 1e 1t | 1x1 | tip: NII is four times Hα here: a wide Hα filter takes both.
 RCW 22 | | hii | 2k -u -u 0t | 45x45
 RCW 23 | | hii | 3m -u -u 1t | 2x1
@@ -1171,7 +1171,7 @@ RCW 126 | | hii | 2k -u -u 0t | 16x4
 RCW 128 | | hii | 3m -u -u 1t | 10x10
 RCW 129 | | hii | 4m -u -u 1t | 180x180
 RCW 130 | | hii | 2k -u -u 0t | 30x30
-RCW 132 | | hii | 4k -u -u 1t | 110x80
+RCW 132 | Sh2-12 | hii | 4k -u -u 1t | 110x80
 RCW 133 | | hii | 4m -u -u 1t | 45x40
 RCW 134 | | hii | 4m -u -u 1t | 60x50
 RCW 135 | | pn | 3k 0e 0e 0t | 0.07x0.07 | o3: Almost none: a low-excitation nebula round a cool star.
@@ -1240,13 +1240,13 @@ NGC 2169 | Muscleman Cluster|37 Cluster | oc | 1k 0k 0k 3k | 7x7 | bb: Small and
 ESO 350-40 | Cartwheel Galaxy|MCG-06-02-022 | gal | 0e 0t 0t 1e | 1.2x1 | bb: Small and faint (about magnitude 15): a long focal length and many hours. | ha: Its ring is all star birth, but its Hα is redshifted out of a normal filter. | tip: Redshifted: its Hα is near 676 nm, outside most Hα filters (see question 2).
 NGC 4151 | Eye of Sauron | gal | 0t 0t 0t 2k | 6x4.5 | bb: A bright core in a faint, wide disc: the "eye" needs long exposures.
 NGC 4676 | Mice Galaxies|The Mice|Arp 242 | gal | 0e 0e 0e 1k | 2.5x1 | bb: Two small colliding galaxies with long tails: faint, so a long focal length and many hours. | tip: Redshifted: its Hα falls at 671 nm, outside most Hα filters, so shoot it in L or RGB.
-NGC 4567 | Siamese Twins|NGC 4568|Butterfly Galaxies | gal | 1k 0k 0k 2k | 5x3 | ha: Star-forming knots in both: Hα is an optional extra.
+NGC 4567 | Siamese Twins|NGC 4568|Butterfly Galaxies | gal | 0k 0k 0k 2k | 5x3 | ha: Star-forming knots in both: Hα is an optional extra. | tip: Its Hα is redshifted just past a normal 3–7 nm Hα filter, so the filter shows little of it.
 NGC 4438 | The Eyes|Eyes Galaxies|NGC 4435 | gal | 1k 0e 1e 2k | 9x4 | ha: Faint Hα filaments trail from NGC 4438 towards M86: very deep Hα only. | s2: The disturbed gas shines as much in SII as in Hα: very deep frames only.
 NGC 2537 | Bear Paw Galaxy|Bear's Paw Galaxy|Arp 6 | gal | 2k 1k 1k 1k | 1.7x1.5 | ha: Covered in bright star-forming knots: Hα shows them well. | o3: A starburst dwarf: OIII about half its Hα, SII about a third.
 IC 2574 | Coddington's Nebula|Coddington's Galaxy|UGC 5666 | gal | 1k 1e 0e 1k | 13x5 | bb: A faint, ragged dwarf galaxy near M81. | ha: One big star-forming complex at one end shows in Hα. | o3: Its big HII complex is nearly as bright in OIII as in Hα.
 WLM | Wolf-Lundmark-Melotte|Wolf-Lundmark-Melotte Galaxy|DDO 221 | gal | 1k 1k 0e 1k | 11x4 | bb: A faint, low dwarf galaxy in Cetus: dark skies and long hours. | ha: A few small star-forming regions. | o3: Its few small nebulae glow about as much in OIII as in Hα.
-NGC 4535 | Lost Galaxy|Lost Galaxy of Virgo | gal | 1k 0k 0k 2k | 7x5 | bb: A face-on spiral with low surface brightness: fine in long exposures.
-NGC 4194 | Medusa Merger|Medusa Galaxy|Arp 160 | gal | 3k 1e 2e 1k | 1.8x1 | ha: A strong starburst from the merger. | o3: About a fifth of the Hα. | s2: About a third of the Hα. | bb: Small; its faint tidal "hair" needs long hours.
+NGC 4535 | Lost Galaxy|Lost Galaxy of Virgo | gal | 0k 0k 0k 2k | 7x5 | bb: A face-on spiral with low surface brightness: fine in long exposures. | tip: Its Hα is redshifted just past a normal 3–7 nm Hα filter, so the filter shows little of it.
+NGC 4194 | Medusa Merger|Medusa Galaxy|Arp 160 | gal | 0k 1e 2e 1k | 1.8x1 | ha: A strong starburst from the merger. | o3: About a fifth of the Hα. | s2: About a third of the Hα. | bb: Small; its faint tidal "hair" needs long hours. | tip: Its Hα is redshifted just past a normal 3–7 nm Hα filter, so the filter shows little of it.
 NGC 3184 | Little Pinwheel Galaxy | gal | 1k 0k 0k 2k | 7x7 | ha: Many small star-forming knots in the arms.
 UGC 10214 | Tadpole Galaxy|Arp 188 | gal | 0e 0t 0t 1k | 4x1 | bb: Faint (about magnitude 14) with a long tail: a long focal length and many hours. | ha: Redshifted to 677 nm: normal Hα filters miss it; shoot it in RGB.
 NGC 2936 | Penguin and Egg|Arp 142|NGC 2937 | gal | 0e 0e 0e 1k | 2.5x1.5 | bb: Small and faint: a long focal length. | tip: Redshifted: its Hα is near 671 nm, outside normal Hα filters. Shoot it in RGB.
