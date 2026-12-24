@@ -1170,7 +1170,7 @@ function showControllerFields() {
   // direct-send address — the ASIAIR-app route doesn't need it).
   const addr = form.querySelector('.addr-row');
   addr.hidden = ctl !== 'star-adventurer' && ctl !== 'nina-ts' && ctl !== 'asiair';
-  addr.querySelector('.addr-label').textContent = ctl === 'nina-ts' ? 'N.I.N.A. PC' : ctl === 'asiair' ? 'ASIAIR' : 'Address';
+  addr.querySelector('.addr-label').textContent = ctl === 'nina-ts' ? 'N.I.N.A. PC' : ctl === 'asiair' ? 'ASIAIR IP' : 'Address';
   form.elements.address.placeholder = ctl === 'nina-ts' ? '192.168.1.20 (for Send to Target Scheduler)'
     : ctl === 'asiair' ? '192.168.1.10 (for direct send)' : 'http://tracker.local';
   // Switching to or from N.I.N.A. keeps the same camera angle, written the other way.
@@ -3952,7 +3952,7 @@ async function loadDirect(rig) {
 }
 /** Why direct send can't go yet (null when it can). */
 function directBlocker(rig) {
-  if (!rig?.address?.trim()) return `Give ${rig?.name || 'the rig'} its ASIAIR address first: the cog beside the rig → ASIAIR.`;
+  if (!rig?.address?.trim()) return `Give ${rig?.name || 'the rig'} its ASIAIR address first: the cog beside the rig → ASIAIR IP.`;
   if (!direct.key) return 'Choose your ASIAIR key file first (below).';
   return null;
 }

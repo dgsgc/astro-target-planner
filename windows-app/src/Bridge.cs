@@ -150,7 +150,7 @@ namespace AstroTargetPlanner
         {
             var pem = ReadKey();
             if (pem == null) return D("error", "Choose your ASIAIR key file first (Direct send setup in Send).");
-            if (host.Length == 0) return D("error", "Give the rig its ASIAIR address first (the cog beside the rig → ASIAIR).");
+            if (host.Length == 0) return D("error", "Give the rig its ASIAIR address first (the cog beside the rig → ASIAIR IP).");
             var relay = RelayFor(host);
             try { return await Task.Run(() => talk(pem, relay)); }
             catch (Exception e) { return D("error", e.Message); }

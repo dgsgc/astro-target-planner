@@ -123,7 +123,7 @@ final class DirectSendBridge: NSObject, UIDocumentPickerDelegate {
 
     private static func cleanHost(_ h: String?) throws -> String {
         let host = (h ?? "").trimmingCharacters(in: .whitespaces)
-        guard !host.isEmpty else { throw RPCError("Give the rig its ASIAIR address first (the cog beside the rig → ASIAIR).") }
+        guard !host.isEmpty else { throw RPCError("Give the rig its ASIAIR address first (the cog beside the rig → ASIAIR IP).") }
         return host
     }
 
