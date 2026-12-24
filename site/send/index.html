@@ -47,6 +47,17 @@
     <p class="kicker">ASIAIR · Mac or Windows · recommended</p>
     <h2>Direct send</h2>
     <p class="lead">The free <b>Astro Plan Sender</b> writes each plan straight to the ASIAIR over the ASIAIR's own connection: every mosaic panel as a target, and every exposure line with its filter, gain, count and binning. It takes a few seconds, and it doesn't need the ASIAIR app or the mouse.</p>
+    <div class="need card" id="windows-app" data-for="asiair:win">
+      <h3>Planning in the Windows app?</h3>
+      <p>The Astro Target Planner app for Windows (from the Microsoft Store) sends by itself, with no Plan Sender:</p>
+      <ol>
+        <li>Open the rig's settings (the cog beside it under <b>Rigs</b>) and type the ASIAIR's address into <b>ASIAIR IP</b>, for example <code>192.168.1.10</code>.</li>
+        <li>Press <b>Send…</b> and tick the targets.</li>
+        <li>The first time, under <b>Key</b>, press <b>Choose the ASIAIR app, or your key…</b> and pick ZWO's ASIAIR Android app download (<code>.apk</code> or <code>.xapk</code>). The app reads the key from it, so there are no commands to type. An <code>asiair-key.pem</code> you already have works too. The key is kept encrypted on that PC, for your Windows account only.</li>
+        <li>Press <b>Send to ASIAIR</b>. <b>Check the connection</b> tests it without sending.</li>
+      </ol>
+      <p class="small">Plans are added, never started, and it won't send while a plan is running. It finds Astro Rig Monitor's relay by itself, if you use one. Sending from the new Windows app hasn't been tried on a real ASIAIR yet; the same sending code in the Plan Sender has. The steps below are for planning in a browser.</p>
+    </div>
     <div class="need card">
       <h3>What you need</h3>
       <ul>
@@ -96,7 +107,7 @@ if ($t -match '(?s)-----BEGIN [A-Z ]*PRIVATE KEY-----.*?-----END [A-Z ]*PRIVATE 
 
       <li id="address">
         <h3>Give the rig its ASIAIR address</h3>
-        <p>In the planner, open the rig's settings (the cog beside it under <b>Rigs</b>), check <b>Sends to</b> is <b>ASIAIR app</b>, and type the ASIAIR's network address into <b>ASIAIR</b>, for example <code>192.168.1.10</code>. The planner passes it to the Plan Sender with every send, so each rig goes to the right ASIAIR.</p>
+        <p>In the planner, open the rig's settings (the cog beside it under <b>Rigs</b>), check <b>Sends to</b> is <b>ASIAIR app</b>, and type the ASIAIR's network address into <b>ASIAIR IP</b>, for example <code>192.168.1.10</code>. The planner passes it to the Plan Sender with every send, so each rig goes to the right ASIAIR.</p>
         <p class="small">Find the address in your router's list of connected devices. If it changes now and then, give the ASIAIR a fixed address in the router (a “DHCP reservation”).</p>
       </li>
 

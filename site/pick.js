@@ -12,7 +12,7 @@
 
   // A link to a section of send/ chooses the rig that section is for.
   const fromHash = { direct: { ctl: "asiair", os: pick.os === "other" ? "mac" : pick.os },
-    "asiair-app": { ctl: "asiair", os: "mac" }, "by-hand": { ctl: "asiair", os: "other" },
+    "asiair-app": { ctl: "asiair", os: "mac" }, "windows-app": { ctl: "asiair", os: "win" }, "by-hand": { ctl: "asiair", os: "other" },
     nina: { ctl: "nina" }, tracker: { ctl: "tracker" } };
   const useHash = () => {
     const h = location.hash.slice(1);
