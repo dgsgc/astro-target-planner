@@ -5261,12 +5261,23 @@ const SAFARI_TIP_KEY = 'asiair-mosaic-planner.safari-tip';
 const appleTouch = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const safariMac = !appleTouch && /Safari\//.test(navigator.userAgent) && !/Chrome|Chromium|Edg|OPR|Firefox/.test(navigator.userAgent);
 const installed = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+// First use in a browser: plans live only here, and the app is the safer home for them.
+const BROWSER_TIP_KEY = 'asiair-mosaic-planner.browser-tip';
+function browserTipShown() {
+  const tip = $('#browser-tip');
+  if (!tip) return false;
+  let seen = false;
+  try { seen = !!localStorage.getItem(BROWSER_TIP_KEY); } catch { /* show it */ }
+  tip.hidden = inApp || inPlannerApp || seen;
+  return !tip.hidden;
+}
 function renderSafariTip() {
   const tip = $('#safari-tip');
   if (!tip) return;
   let seen = false;
   try { seen = !!localStorage.getItem(SAFARI_TIP_KEY); } catch { /* show it */ }
-  tip.hidden = inApp || inPlannerApp || seen || installed() || !(appleTouch || safariMac) || !state.targets.length;
+  // One storage note at a time: the browser note first.
+  tip.hidden = browserTipShown() || inApp || inPlannerApp || seen || installed() || !(appleTouch || safariMac) || !state.targets.length;
   $('#safari-tip-text').textContent = appleTouch
     ? 'Your browser clears a site’s data if it isn’t used for a while. To keep yours, add the planner to your Home Screen: Share → Add to Home Screen.'
     : 'Safari clears a site’s data if it isn’t used for a while. To keep yours, add the planner to your Dock: File → Add to Dock.';
@@ -5339,6 +5350,10 @@ function setupPlanFiles() {
     if (autoInfo.status === 'ok') stopAutoBackup();
     else if (autoInfo.status === 'off') chooseAutoBackup('astro-target-planner-backup.json');
     else resumeAutoBackup();
+  });
+  $('#browser-tip-ok').addEventListener('click', () => {
+    try { localStorage.setItem(BROWSER_TIP_KEY, '1'); } catch { /* fine */ }
+    renderSafariTip();
   });
   $('#safari-tip-ok').addEventListener('click', () => {
     try { localStorage.setItem(SAFARI_TIP_KEY, '1'); } catch { /* fine */ }
