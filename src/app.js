@@ -1104,17 +1104,6 @@ function autoZoneLabel(form) {
   form.elements.tz.options[0].textContent = guess ? `Automatic: ${zoneLabel(guess)} (${utcText(guess)})` : 'Automatic (from the site)';
 }
 
-function updateRigSummary() {
-  const form = $('#rig-form');
-  const v = rigFormValues(form);
-  const out = $('#rig-fov-summary');
-  if (!(v.focalLength && v.pixelSize && v.sensorWidthPx && v.sensorHeightPx)) { out.textContent = ''; return; }
-  const c = cameraFov(v);
-  const f = rigFov(v);
-  const text = `Field ${fmtDeg(f.width)} × ${fmtDeg(f.height)}${v.fovWidth > 0 && v.fovHeight > 0 ? ' (from plate solve)' : ''}, ${c.scale.toFixed(2)}″/px at ${Math.round(v.focalLength * 10) / 10} mm.`;
-  out.textContent = text;
-}
-
 let rigFormVisit = 0; // counts openings, so a slow answer never lands in another rig's settings
 function openRigForm(id, preset = null) {
   const form = $('#rig-form');
@@ -1151,7 +1140,6 @@ function openRigForm(id, preset = null) {
   showRigSolve();
   $('#rig-delete').hidden = !id;
   $('#rig-dialog-title').textContent = id ? `${r.name} settings` : 'Add rig';
-  updateRigSummary();
   const dlg = $('#rig-dialog');
   // Phones and tablets: open to look, with no box picked (that brings up the keyboard, and iPhones zoom in).
   const touch = matchMedia('(pointer: coarse)').matches;
@@ -1182,10 +1170,8 @@ function showControllerFields() {
   form.dataset.controller = ctl;
   showRigSolve();
   form.querySelector('.angle-pair').hidden = true;
-  form.querySelector('.angle-hint').classList.remove('warn', 'said');
-  form.querySelector('.angle-hint').textContent = ctl === 'nina-ts'
-    ? 'The position angle N.I.N.A. shows after a plate solve. New targets use it.'
-    : 'The angle the ASIAIR shows after a plate solve. New targets use it.';
+  form.querySelector('.angle-hint').classList.remove('warn');
+  form.querySelector('.angle-hint').textContent = '';
 }
 
 // The rig form is a dialog over the planner. Cancel, ✕ and Esc close it
@@ -1366,14 +1352,12 @@ function fillEquipment(form, r) {
 function setupRigForm() {
   const form = $('#rig-form');
   setupEquipment(form);
-  form.addEventListener('input', updateRigSummary);
   for (const name of ['lat', 'lon']) form.elements[name].addEventListener('input', () => autoZoneLabel(form));
   form.elements.name.addEventListener('input', showRigSolve);
   $('#rig-angle-read').addEventListener('click', () => readRigAngle());
   const pairNow = () => { const code = $('#rig-angle-code').value.trim(); if (code) readRigAngle(code); };
   $('#rig-angle-pair').addEventListener('click', pairNow);
   $('#rig-angle-code').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); pairNow(); } });
-  form.addEventListener('change', updateRigSummary);
   form.elements.controller.addEventListener('change', showControllerFields);
   form.addEventListener('submit', (e) => {
     e.preventDefault();
@@ -4383,7 +4367,6 @@ function useSolve(form, angle, fov) {
     form.elements.fovWidth.value = fov[0];
     form.elements.fovHeight.value = fov[1];
   }
-  updateRigSummary();
 }
 
 /** "Read from the rig" in the rig settings (the apps): the ASIAIR's last plate solve, or N.I.N.A.'s rotator or
@@ -4396,7 +4379,7 @@ async function readRigAngle(code = null) {
   const pair = form.querySelector('.angle-pair');
   const nina = E.controller.value === 'nina-ts';
   const address = E.address.value.trim();
-  const say = (text, warn = false) => { hint.textContent = text; hint.classList.add('said'); hint.classList.toggle('warn', warn); };
+  const say = (text, warn = false) => { hint.textContent = text; hint.classList.toggle('warn', warn); };
   // (An ASIAIR without an address can still be found by name in Astro Rig Monitor.)
   if (nina && !address) { say('Give the rig its N.I.N.A. PC’s address first, at the top.', true); return; }
   const visit = rigFormVisit;

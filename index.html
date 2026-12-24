@@ -620,12 +620,11 @@
         </div>
         <label class="s3">Camera rotation (°) <input name="angle" type="number" step="0.1" min="0" max="360" placeholder="0"></label>
         <button type="button" id="rig-angle-read" class="ghost small s3 angle-read" hidden>Read from the rig</button>
-        <p class="hint s3 new-row angle-hint">The angle the ASIAIR shows after a plate solve. New targets use it.</p>
+        <p class="hint s6 angle-hint" aria-live="polite"></p>
         <div class="s6 row angle-pair" hidden>
           <input id="rig-angle-code" type="text" maxlength="12" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="Code from N.I.N.A." aria-label="Pairing code from N.I.N.A.">
           <button type="button" id="rig-angle-pair" class="small">Pair and read</button>
         </div>
-        <p class="hint s3" id="rig-fov-summary" aria-live="polite"></p>
         <p class="hint s6 solve-from-monitor" hidden></p>
         <!-- The field of view a plate solve measured (read with the angle): cleared when the telescope or camera changes. -->
         <input name="fovWidth" type="hidden"><input name="fovHeight" type="hidden">
