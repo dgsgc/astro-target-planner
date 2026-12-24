@@ -167,7 +167,8 @@ private final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
                 replyHandler(["platform": PlannerModel.platform, "version": PlannerModel.version, "place": place.rawValue,
                               "menu": PlannerModel.platform != "iphone", "folders": true,
                               // asiair: direct send to an ASIAIR is built in (version of the ops below).
-                              "asiair": 1,
+                              // 2 adds asiairAngle and ninaAngle.
+                              "asiair": 2,
                               // trace: the page may use the camera and motion sensors (horizon tracer); not on the Mac.
                               "trace": PlannerModel.platform != "mac"], nil)
             case "read":
@@ -205,6 +206,10 @@ private final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
                 replyHandler(await self.model?.direct.send(file: body["file"] as? String ?? "", host: body["host"] as? String), nil)
             case "asiairRead":
                 replyHandler(await self.model?.direct.read(host: body["host"] as? String, rig: body["rig"] as? [String: Any] ?? [:]), nil)
+            case "asiairAngle":
+                replyHandler(await self.model?.direct.angle(host: body["host"] as? String ?? "", name: body["name"] as? String ?? ""), nil)
+            case "ninaAngle":
+                replyHandler(await self.model?.direct.ninaAngle(base: body["base"] as? String ?? "", code: body["code"] as? String), nil)
             default:
                 replyHandler(nil, "Unknown op \(op)")
             }

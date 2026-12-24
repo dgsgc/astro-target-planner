@@ -3,6 +3,7 @@
 //   asiairSetup, asiairKey, asiairForgetKey,
 //   asiairSetRelay, asiairFindRelay,
 //   asiairCheck, asiairSend, asiairRead     direct send to an ASIAIR (Asiair.cs)
+//   asiairAngle, ninaAngle                  the camera's angle (AngleRead.cs)
 // The user's ASIAIR key is kept in the app's folder, encrypted for this Windows user (DPAPI); it never goes to
 // the page.
 
@@ -40,7 +41,7 @@ namespace AstroTargetPlanner
             {
                 case "info":
                     // asiair: direct send is built in (version of the asiair… messages).
-                    return D("platform", "windows", "version", Program.Version, "place", "device", "menu", false, "folders", false, "asiair", 1);
+                    return D("platform", "windows", "version", Program.Version, "place", "device", "menu", false, "folders", false, "asiair", 2);
                 case "read":
                     return D("text", File.Exists(BackupFile) ? File.ReadAllText(BackupFile, Encoding.UTF8) : null, "place", "device");
                 case "backup":
@@ -114,6 +115,31 @@ namespace AstroTargetPlanner
                             }
                         });
                     }
+                case "asiairAngle":
+                    {
+                        var name = Json.Str(m, "name") ?? "";
+                        var pem = ReadKey();
+                        var relay = RelayFor(host);
+                        return await Task.Run(() =>
+                        {
+                            var why = "No plate solve found for this rig yet. Solve a frame in the ASIAIR app, then read again.";
+                            Dictionary<string, object> found = null;
+                            if (host.Length == 0) why = "No plate solve for a rig of this name in Astro Rig Monitor. To ask the ASIAIR itself, give the rig its address first.";
+                            else if (pem == null) why = "To read it from the ASIAIR, choose your ASIAIR key first: Send → Key. No plate solve was found in Astro Rig Monitor either.";
+                            else try { found = AngleRead.FromAsiair(host, pem, relay); } catch (Exception e) { why = e.Message; }
+                            found = found ?? AngleRead.FromMonitor(host, name);
+                            if (found == null) return D("error", why);
+                            found["ok"] = true;
+                            return found;
+                        });
+                    }
+                case "ninaAngle":
+                    {
+                        var at = Json.Str(m, "base") ?? "";
+                        var code = Json.Str(m, "code");
+                        var token = NinaToken(at);
+                        return await Task.Run(() => AngleRead.FromNina(at, code, token, t => SetNinaToken(at, t)));
+                    }
                 default:
                     throw new Exception("Unknown op " + op);
             }
@@ -157,6 +183,24 @@ namespace AstroTargetPlanner
         {
             try { return File.Exists(KeyFile) ? Encoding.UTF8.GetString(ProtectedData.Unprotect(File.ReadAllBytes(KeyFile), null, DataProtectionScope.CurrentUser)) : null; }
             catch { return null; }
+        }
+
+        // The N.I.N.A. plugin's token for each PC, encrypted for this Windows user like the key.
+        static string NinaToken(string at)
+        {
+            var kept = Json.Str(Json.Get(Settings(), "nina"), at);
+            try { return kept == null ? null : Encoding.UTF8.GetString(ProtectedData.Unprotect(Convert.FromBase64String(kept), null, DataProtectionScope.CurrentUser)); }
+            catch { return null; }
+        }
+
+        static void SetNinaToken(string at, string token)
+        {
+            var s = Settings();
+            var all = Json.Obj(Json.Get(s, "nina")) ?? new Dictionary<string, object>();
+            if (token == null) all.Remove(at);
+            else all[at] = Convert.ToBase64String(ProtectedData.Protect(Encoding.UTF8.GetBytes(token), null, DataProtectionScope.CurrentUser));
+            s["nina"] = all;
+            Save(s);
         }
 
         // ---- settings: the key's name, and Astro Rig Monitor's relay for each ASIAIR address ----

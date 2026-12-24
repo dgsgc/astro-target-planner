@@ -39,6 +39,20 @@ namespace AstroTargetPlanner
             // A check of the ASIAIR code with no window, for testing against a fake ASIAIR:
             //   AstroTargetPlanner.exe --test <host> <relay or -> <key.pem> <send file> <result.json>
             if (args.Length == 6 && args[0] == "--test") { SelfTest(args); return; }
+            // The camera's angle (AngleRead.cs), with no window:
+            //   AstroTargetPlanner.exe --test-angle <asiair> <key.pem> <http://nina-pc:1891> <pairing code> <out.json>
+            if (args.Length == 6 && args[0] == "--test-angle")
+            {
+                var log = new List<object>();
+                try { log.Add(AngleRead.FromAsiair(args[1], File.ReadAllText(args[2]), null)); } catch (Exception e) { log.Add("error: " + e.Message); }
+                string token = null;
+                log.Add(AngleRead.FromNina(args[3], null, token, t => token = t));
+                log.Add(AngleRead.FromNina(args[3], args[4], token, t => token = t));
+                log.Add(AngleRead.FromNina(args[3], null, token, t => token = t));
+                log.Add(AngleRead.FromMonitor(args[1], ""));
+                File.WriteAllText(args[5], Json.Write(log));
+                return;
+            }
             // Pull the key out of an ASIAIR app package, with no window:
             //   AstroTargetPlanner.exe --extract-key <package.apk/.xapk> <out.pem>
             if (args.Length == 3 && args[0] == "--extract-key")

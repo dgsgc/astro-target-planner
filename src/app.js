@@ -27,8 +27,8 @@ import { setupSuggest, openSuggest, warmSuggest } from './suggestview.js';
 import { isMulti, inUse, listIdOf, targetsIn, listById, tidyLists } from './lists.js';
 import { setupLists, openLists } from './listsview.js';
 import {
-  CAMERAS, TELESCOPES, REDUCERS, GUIDE_SCOPES, GUIDE_CAMERAS,
-  allCameras, allTelescopes, cameraNamed, telescopeNamed, reducerNamed, guideScopeNamed, guideScale, currentCameraName,
+  CAMERAS, TELESCOPES, REDUCERS,
+  allCameras, allTelescopes, cameraNamed, telescopeNamed, reducerNamed, currentCameraName,
 } from './equipment.js';
 
 const PALETTE = ['#ff5c5c', '#4fc3f7', '#ffd54f', '#81c784', '#ba68c8', '#ff8a65'];
@@ -1043,9 +1043,6 @@ function rigFormValues(form) {
     scopeBrand: form.elements.scopeBrand.value,
     scope: form.elements.scope.value,
     reducer: form.elements.reducer.value,
-    guideScope: form.elements.guideScope.value,
-    guideFocalLength: num('guideFocalLength'),
-    guideCamera: form.elements.guideCamera.value,
     // Site, for the altitude chart.
     lat: num('lat') !== null && Math.abs(num('lat')) <= 90 ? num('lat') : null,
     lon: num('lon') !== null && Math.abs(num('lon')) <= 180 ? num('lon') : null,
@@ -1114,12 +1111,11 @@ function updateRigSummary() {
   if (!(v.focalLength && v.pixelSize && v.sensorWidthPx && v.sensorHeightPx)) { out.textContent = ''; return; }
   const c = cameraFov(v);
   const f = rigFov(v);
-  let text = `Field ${fmtDeg(f.width)} × ${fmtDeg(f.height)}${v.fovWidth > 0 && v.fovHeight > 0 ? ' (from plate solve)' : ''}, ${c.scale.toFixed(2)}″/px.`;
-  const g = guideScale(v);
-  if (g) text += ` Guiding ${g.toFixed(2)}″/px, ${(g / c.scale).toFixed(1)}× the imaging scale.`;
+  const text = `Field ${fmtDeg(f.width)} × ${fmtDeg(f.height)}${v.fovWidth > 0 && v.fovHeight > 0 ? ' (from plate solve)' : ''}, ${c.scale.toFixed(2)}″/px.`;
   out.textContent = text;
 }
 
+let rigFormVisit = 0; // counts openings, so a slow answer never lands in another rig's settings
 function openRigForm(id, preset = null) {
   const form = $('#rig-form');
   const r = id ? rigById(id) : {
@@ -1128,6 +1124,9 @@ function openRigForm(id, preset = null) {
     ...(preset || {}),
   };
   editingRigId = id || null;
+  rigFormVisit++;
+  form.querySelector('.angle-pair').hidden = true;
+  $('#rig-angle-code').value = '';
   // A new rig is most likely at the same site as the others (unless the monitor said where it is).
   const site = id ? r : hasSite(preset) ? preset : (state.rigs.find(hasSite) ?? {});
   for (const k of ['name', 'color', 'focalLength', 'pixelSize', 'sensorWidthPx', 'sensorHeightPx', 'fovWidth', 'fovHeight', 'angle', 'address']) {
@@ -1182,6 +1181,8 @@ function showControllerFields() {
   }
   form.dataset.controller = ctl;
   showRigSolve();
+  form.querySelector('.angle-pair').hidden = true;
+  form.querySelector('.angle-hint').classList.remove('warn');
   form.querySelector('.angle-hint').textContent = ctl === 'nina-ts'
     ? 'The position angle N.I.N.A. shows after a plate solve. New targets use it.'
     : 'The angle the ASIAIR shows after a plate solve. New targets use it.';
@@ -1203,7 +1204,6 @@ function rigDialogClosed() {
 // ---- equipment pickers ---------------------------------------------------
 // Picking a telescope, reducer or camera fills in the numbers below it.
 // Typing a number that no longer matches sets the picker back to "Other".
-const OTHER_GUIDE = 'other';
 const sameNum = (a, b) => Math.abs((a ?? NaN) - b) < 0.05;
 const focalFor = (scope, reducer) => Math.round(scope.fl * (reducer?.f ?? 1) * 10) / 10;
 
@@ -1239,20 +1239,17 @@ function setupEquipment(form) {
     E.preset.focus();
   });
   // Every listed camera is mono or colour; Sensor is only asked for a typed-in one.
-  const showSensor = () => { form.querySelector('.sensor-row').hidden = !!E.cameraBrand.value; form.querySelector('.sensor-hint').hidden = !!E.cameraBrand.value; };
+  // The same for its pixel and sensor size. (With a make chosen, the model must be too, or old numbers would stay unseen.)
+  const showSensor = () => {
+    for (const n of form.querySelectorAll('.sensor-row, .sensor-hint, .sensor-size')) n.hidden = !!E.cameraBrand.value;
+    E.preset.required = !!E.cameraBrand.value;
+  };
   E.cameraBrand.addEventListener('change', showSensor);
   form.addEventListener('rig-form-filled', showSensor);
   // The dual-band filters only matter for a colour camera.
   const showDuo = () => { form.querySelector('.duo-row').hidden = cameraNamed(E.preset.value)?.mono ?? E.sensor.value === 'mono'; };
   for (const k of ['cameraBrand', 'preset', 'sensor']) E[k].addEventListener('change', showDuo);
   form.addEventListener('rig-form-filled', showDuo);
-  E.guideScope.replaceChildren(
-    el('option', { value: '' }, 'None'),
-    ...GUIDE_SCOPES.map((g) => el('option', { value: g.name }, g.name)),
-    el('option', { value: OTHER_GUIDE }, 'Other (type the focal length)'),
-  );
-  const guideCams = GUIDE_CAMERAS.map(cameraNamed).filter(Boolean);
-  fillSelect(E.guideCamera, [['', 'None']], [['Guide cameras', guideCams], ['All cameras', allCameras().filter((c) => !guideCams.includes(c) && !c.name.endsWith('(built-in camera)'))]]);
 
   // A smart telescope is camera and telescope in one: picking it on either
   // side fills in the other, with no reducer.
@@ -1305,21 +1302,16 @@ function setupEquipment(form) {
       E.sensorHeightPx.value = c.h;
     }
   });
+  // A measured field of view (from a plate solve) belongs to the telescope and camera it was taken with.
+  for (const k of ['scopeBrand', 'scope', 'reducer', 'focalLength', 'cameraBrand', 'preset', 'pixelSize', 'sensorWidthPx', 'sensorHeightPx']) {
+    E[k].addEventListener('change', () => { E.fovWidth.value = ''; E.fovHeight.value = ''; });
+  }
   for (const k of ['pixelSize', 'sensorWidthPx', 'sensorHeightPx']) {
     E[k].addEventListener('input', () => {
       const c = cameraNamed(E.preset.value);
       if (c && !(sameNum(parseFloat(E.pixelSize.value), c.px) && +E.sensorWidthPx.value === c.w && +E.sensorHeightPx.value === c.h)) E.preset.value = '';
     });
   }
-  E.guideScope.addEventListener('change', () => {
-    const g = guideScopeNamed(E.guideScope.value);
-    if (g?.fl) E.guideFocalLength.value = g.fl;
-    showGuideFields(form);
-  });
-  E.guideFocalLength.addEventListener('input', () => {
-    const g = guideScopeNamed(E.guideScope.value);
-    if (g?.fl && !sameNum(parseFloat(E.guideFocalLength.value), g.fl)) E.guideScope.value = OTHER_GUIDE;
-  });
 }
 
 // The camera model list for one make (empty and disabled for "Other").
@@ -1344,15 +1336,6 @@ function fillScopeModels(form, brand) {
   E.scope.disabled = !items.length;
 }
 
-function showGuideFields(form) {
-  const E = form.elements;
-  const g = guideScopeNamed(E.guideScope.value);
-  const off = !E.guideScope.value || g?.oag;
-  E.guideFocalLength.disabled = off;
-  E.guideFocalLength.placeholder = g?.oag ? 'The telescope’s' : '';
-  if (off) E.guideFocalLength.value = '';
-}
-
 // Sets the pickers for a rig: its saved choices. A rig made before the
 // pickers existed gets its camera matched from the sensor numbers.
 function fillEquipment(form, r) {
@@ -1372,10 +1355,6 @@ function fillEquipment(form, r) {
   E.scopeBrand.value = chosen?.brand ?? (TELESCOPES.some(([b]) => b === r.scopeBrand) ? r.scopeBrand : '');
   fillScopeModels(form, E.scopeBrand.value);
   E.scope.value = chosen?.name ?? '';
-  E.guideScope.value = guideScopeNamed(r.guideScope) || r.guideScope === OTHER_GUIDE ? r.guideScope : '';
-  E.guideCamera.value = cameraNamed(r.guideCamera) ? r.guideCamera : '';
-  E.guideFocalLength.value = r.guideFocalLength ?? '';
-  showGuideFields(form);
 }
 
 function setupRigForm() {
@@ -1384,6 +1363,10 @@ function setupRigForm() {
   form.addEventListener('input', updateRigSummary);
   for (const name of ['lat', 'lon']) form.elements[name].addEventListener('input', () => autoZoneLabel(form));
   form.elements.name.addEventListener('input', showRigSolve);
+  $('#rig-angle-read').addEventListener('click', () => readRigAngle());
+  const pairNow = () => { const code = $('#rig-angle-code').value.trim(); if (code) readRigAngle(code); };
+  $('#rig-angle-pair').addEventListener('click', pairNow);
+  $('#rig-angle-code').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); pairNow(); } });
   form.addEventListener('change', updateRigSummary);
   form.elements.controller.addEventListener('change', showControllerFields);
   form.addEventListener('submit', (e) => {
@@ -3942,6 +3925,7 @@ const DIRECT_HOWTO_URL = 'https://astroimagingtools.com/astro-target-planner/sen
 // refused while a plan runs. The page only shows the setup (key, the rig's ASIAIR address, Astro Rig
 // Monitor's relay) and asks the app; the key never reaches the page.
 let appDirect = false;      // the app says it has direct send built in (info.asiair)
+let appAngle = false;       // … and can read the camera's angle from the rig (info.asiair 2)
 const direct = { key: false, keyName: '', relay: '', host: '', note: '', busy: false, loaded: '' };
 const directAsk = (msg) => plannerApp.postMessage(msg);
 async function loadDirect(rig) {
@@ -4365,6 +4349,7 @@ function reportFromMonitor(lines) {
 /** In the rig settings: the monitor's last plate solve for a rig of this name, with a button to use it. */
 function showRigSolve() {
   const form = $('#rig-form');
+  $('#rig-angle-read').hidden = !appAngle || form.elements.controller.value === 'star-adventurer';
   const line = form.querySelector('.solve-from-monitor');
   const so = rigSolve({ name: form.elements.name.value, controller: form.elements.controller.value });
   line.hidden = !so;
@@ -4375,12 +4360,60 @@ function showRigSolve() {
     el('button', {
       type: 'button', class: 'link', title: 'Fill in the camera angle and solved field of view from this plate solve',
       onclick: () => {
-        form.elements.angle.value = Math.round(so.angle * 10) / 10;
-        if (so.fov) { form.elements.fovWidth.value = so.fov[0]; form.elements.fovHeight.value = so.fov[1]; }
-        for (const k of ['angle', 'fovWidth', 'fovHeight']) form.elements[k].dispatchEvent(new Event('input', { bubbles: true }));
+        useSolve(form, so.angle, so.fov);
       },
     }, 'Use it'),
   );
+}
+
+/** Puts a plate solve's angle (as this rig's field shows it) and field of view in the rig form. */
+function useSolve(form, angle, fov) {
+  form.elements.angle.value = Math.round((((angle % 360) + 360) % 360) * 10) / 10;
+  // Only a field like this telescope and camera's: another camera's solve, or a cropped frame, isn't this rig's.
+  const v = rigFormValues(form);
+  const own = v.focalLength && v.pixelSize && v.sensorWidthPx && v.sensorHeightPx ? cameraFov(v) : null;
+  const like = (a, b) => Math.abs(a / b - 1) < 0.2;
+  if (own && fov && like(fov[0], own.width) && like(fov[1], own.height)) {
+    form.elements.fovWidth.value = fov[0];
+    form.elements.fovHeight.value = fov[1];
+  }
+  updateRigSummary();
+}
+
+/** "Read from the rig" in the rig settings (the apps): the ASIAIR's last plate solve, or N.I.N.A.'s rotator or
+ *  a solve of its newest frame. Only reads; the rig is saved with Save rig as usual. */
+async function readRigAngle(code = null) {
+  const form = $('#rig-form');
+  const E = form.elements;
+  const btn = $('#rig-angle-read');
+  const hint = form.querySelector('.angle-hint');
+  const pair = form.querySelector('.angle-pair');
+  const nina = E.controller.value === 'nina-ts';
+  const address = E.address.value.trim();
+  const say = (text, warn = false) => { hint.textContent = text; hint.classList.toggle('warn', warn); };
+  // (An ASIAIR without an address can still be found by name in Astro Rig Monitor.)
+  if (nina && !address) { say('Give the rig its N.I.N.A. PC’s address first, at the top.', true); return; }
+  const visit = rigFormVisit;
+  btn.disabled = true;
+  $('#rig-angle-pair').disabled = true;
+  say(nina ? 'Asking N.I.N.A.… (up to 2 minutes if it has to plate solve a frame)' : 'Asking the ASIAIR…');
+  let r;
+  try {
+    r = await plannerApp.postMessage(nina ? { op: 'ninaAngle', base: bridgeUrl(address), ...(code ? { code } : {}) } : { op: 'asiairAngle', host: address, name: E.name.value.trim() });
+  } catch (e) { r = { error: `${e.message || e}` }; }
+  btn.disabled = false;
+  $('#rig-angle-pair').disabled = false;
+  if (visit !== rigFormVisit || !$('#rig-dialog').open) return; // another rig's settings by now
+  pair.hidden = !r?.needCode;
+  if (r?.needCode) {
+    say(r.error || 'Pair this app with N.I.N.A. once: there, open Plugins → Mosaic Planner Bridge, press Pair a browser and type the code here.', !!r.error);
+    return;
+  }
+  if (!r?.ok || !Number.isFinite(r.angle)) { say(r?.error || 'No answer.', true); return; }
+  useSolve(form, r.angle, r.fov);
+  const when = Number.isFinite(r.t) && r.t > 0 ? `, ${solveWhen(r)}` : '';
+  const from = { asiair: 'the ASIAIR’s last plate solve', monitor: `the last plate solve in Astro Rig Monitor${when}`, rotator: 'N.I.N.A.’s rotator', solve: `N.I.N.A.’s plate solve of its newest frame${when}` }[r.source] || 'the rig';
+  say(`${E.angle.value}°, from ${from}. Save the rig to keep it.`);
 }
 
 // ---- fit to object -------------------------------------------------------
@@ -5417,6 +5450,7 @@ async function setupPlannerApp() {
     appPlace = info?.place || '';
     appFolderStream = !!info?.folderStream;
     appDirect = (info?.asiair || 0) >= 1;
+    appAngle = (info?.asiair || 0) >= 2;
     // The horizon tracer needs the camera and motion sensors, which newer apps give the page.
     if (info?.trace) window.atpAppTrace = true;
     showHorizonWays();

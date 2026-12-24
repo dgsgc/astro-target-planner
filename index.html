@@ -607,9 +607,9 @@
         <h3 class="form-section">Camera</h3>
         <label class="s3">Make <select name="cameraBrand"></select></label>
         <label class="s3">Model <select name="preset"></select></label>
-        <label class="s2">Pixel (µm) <input name="pixelSize" type="number" step="0.01" min="0.1" required></label>
-        <label class="s2">Width (px) <input name="sensorWidthPx" type="number" step="1" min="1" required></label>
-        <label class="s2">Height (px) <input name="sensorHeightPx" type="number" step="1" min="1" required></label>
+        <label class="s2 sensor-size">Pixel (µm) <input name="pixelSize" type="number" step="0.01" min="0.1" required></label>
+        <label class="s2 sensor-size">Width (px) <input name="sensorWidthPx" type="number" step="1" min="1" required></label>
+        <label class="s2 sensor-size">Height (px) <input name="sensorHeightPx" type="number" step="1" min="1" required></label>
         <label class="s3 sensor-row">Sensor <select name="sensor">
           <option value="colour">Colour (one-shot colour)</option>
           <option value="mono">Mono, with filters</option>
@@ -621,21 +621,16 @@
           <label class="check"><input type="checkbox" name="so"> SII + OIII dual-band</label>
           <p class="hint">For the filter advice on each target. A colour camera with no filter, or a UV/IR cut, is always assumed.</p>
         </div>
-      </div>
-      <div class="rig-sec sec-solve">
-        <h3 class="form-section">Plate solve <span class="hint">optional</span></h3>
-        <p class="hint s6">Have a plate solve? Its field of view is more exact than the sums above. Leave blank to work it out.</p>
-        <label class="s3">Solved width (°) <input name="fovWidth" type="number" step="0.001" min="0"></label>
-        <label class="s3">Solved height (°) <input name="fovHeight" type="number" step="0.001" min="0"></label>
-        <label class="s3">Camera angle (°) <input name="angle" type="number" step="0.1" min="0" max="360" placeholder="0"></label>
-        <p class="hint s3 angle-hint">The angle the ASIAIR shows after a plate solve. New targets use it.</p>
+        <label class="s3">Camera rotation (°) <input name="angle" type="number" step="0.1" min="0" max="360" placeholder="0"></label>
+        <button type="button" id="rig-angle-read" class="ghost small s3 angle-read" hidden>Read from the rig</button>
+        <p class="hint s6 angle-hint">The angle the ASIAIR shows after a plate solve. New targets use it.</p>
+        <div class="s6 row angle-pair" hidden>
+          <input id="rig-angle-code" type="text" maxlength="12" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="Code from N.I.N.A." aria-label="Pairing code from N.I.N.A.">
+          <button type="button" id="rig-angle-pair" class="small">Pair and read</button>
+        </div>
         <p class="hint s6 solve-from-monitor" hidden></p>
-      </div>
-      <div class="rig-sec sec-guide">
-        <h3 class="form-section">Guiding <span class="hint">optional</span></h3>
-        <label class="s3">Guide scope <select name="guideScope"></select></label>
-        <label class="s3">Guide focal length (mm) <input name="guideFocalLength" type="number" step="1" min="1"></label>
-        <label class="s6">Guide camera <select name="guideCamera"></select></label>
+        <!-- The field of view a plate solve measured (read with the angle): cleared when the telescope or camera changes. -->
+        <input name="fovWidth" type="hidden"><input name="fovHeight" type="hidden">
       </div>
       <div class="rig-sec sec-site">
         <h3 class="form-section">Site <span class="hint">optional, for the altitude chart</span></h3>

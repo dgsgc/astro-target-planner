@@ -747,42 +747,8 @@ export const REDUCERS = [
   { name: '2× Barlow', f: 2 },
 ];
 
-// Guide scopes: focal length (mm). The off-axis guider uses the telescope's.
-export const GUIDE_SCOPES = [
-  { name: 'Off-axis guider', fl: null, oag: true },
-  { name: '30 mm guide scope (120 mm)', fl: 120 },
-  { name: '32 mm guide scope (120–130 mm)', fl: 125 },
-  { name: '40 mm guide scope (160 mm)', fl: 160 },
-  { name: '50 mm guide scope (162–200 mm)', fl: 180 },
-  { name: '50 mm ED guide scope (242 mm)', fl: 242 },
-  { name: '60 mm guide scope (240 mm)', fl: 240 },
-  { name: '60 mm ED guide scope (300–360 mm)', fl: 330 },
-  { name: '80 mm guide scope (400 mm)', fl: 400 },
-];
-
-// Guide cameras: names from CAMERAS, so their sizes stay in one place.
-export const GUIDE_CAMERAS = [
-  'ZWO ASI120MM (Mini)', 'ZWO ASI120MC (Mini)', 'ZWO ASI174MM (Mini)', 'ZWO ASI174MC (Mini)', 'ZWO ASI178MM', 'ZWO ASI178MC', 'ZWO ASI220MM Mini',
-  'ZWO ASI290MM (Mini)', 'ZWO ASI290MC', 'ZWO ASI462MM', 'ZWO ASI462MC', 'ZWO ASI662MC', 'ZWO ASI678MM', 'ZWO ASI678MC', 'ZWO ASI715MC', 'ZWO ASI432MM',
-  'QHY5L-II M', 'QHY5L-II C', 'QHY5III174M', 'QHY5III462C', 'QHY5III678M', 'QHY5III678C', 'QHY5III715C', 'QHY miniCAM5S / 5F',
-  'Orion StarShoot AutoGuider', 'Starlight Xpress Lodestar / Lodestar X2', 'QHY5 (original)',
-  'ToupTek GPM462M', 'ToupTek GPM462C', 'ToupTek GPM662C', 'ToupTek G3M678M', 'ToupTek G3M678C', 'ToupTek G3M2210M / 2210M', 'ToupTek GPCMOS02000KMA (IMX290)', 'ToupTek GPCMOS02000KPA (IMX290)',
-  'Player One Ceres-C', 'Player One Mars-M / Mars-M II', 'Player One Mars-C II', 'Player One Neptune-M', 'SVBony SV305', 'SVBony SV905C',
-];
-
 export const allCameras = () => CAMERAS.flatMap(([, items]) => items);
 export const allTelescopes = () => TELESCOPES.flatMap(([, items]) => items);
 export const cameraNamed = (name) => allCameras().find((c) => c.name === name) || null;
 export const telescopeNamed = (name) => allTelescopes().find((t) => t.name === name) || null;
 export const reducerNamed = (name) => REDUCERS.find((r) => r.name === name) || null;
-export const guideScopeNamed = (name) => GUIDE_SCOPES.find((g) => g.name === name) || null;
-
-// Guide image scale in ″/px, or null when something is missing.
-export function guideScale(rig) {
-  const cam = cameraNamed(rig.guideCamera);
-  const scope = guideScopeNamed(rig.guideScope);
-  if (!cam || !rig.guideScope) return null;
-  const fl = scope?.oag ? rig.focalLength : (rig.guideFocalLength || scope?.fl);
-  if (!fl) return null;
-  return (206.265 * cam.px) / fl;
-}

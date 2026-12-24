@@ -196,6 +196,33 @@ final class DirectSendBridge: NSObject, UIDocumentPickerDelegate {
         }.value
     }
 
+    // MARK: - The camera's angle (AngleRead.swift)
+
+    /// The ASIAIR's last plate solve, else the one Astro Rig Monitor recorded.
+    func angle(host: String, name: String) async -> [String: Any] {
+        let h = host.trimmingCharacters(in: .whitespaces)
+        let relay = relay(for: h)
+        var why = "No plate solve found for this rig yet. Solve a frame in the ASIAIR app, then read again."
+        if h.isEmpty { why = "No plate solve for a rig of this name in Astro Rig Monitor. To ask the ASIAIR itself, give the rig its address first." }
+        else if let pem = Keychain.read()?.pem {
+            let got: Result<[String: Any]?, Error> = await Task.detached {
+                Result { try AngleRead.fromAsiair(host: h, pem: pem, relay: relay) }
+            }.value
+            switch got {
+            case .success(let found?): return found.merging(["ok": true]) { a, _ in a }
+            case .success(nil): break
+            case .failure(let e): why = "\(e)"
+            }
+        } else { why = "To read it from the ASIAIR, choose your ASIAIR key first: Send → Key. No plate solve was found in Astro Rig Monitor either." }
+        if let found = await AngleRead.fromMonitor(host: h, name: name) { return found.merging(["ok": true]) { a, _ in a } }
+        return ["error": why]
+    }
+
+    /// The camera's angle from N.I.N.A. code: the pairing code, the first time.
+    func ninaAngle(base: String, code: String?) async -> [String: Any] {
+        await AngleRead.fromNina(base: base, code: code, token: Keychain.ninaToken(base)) { Keychain.setNinaToken($0, for: base) }
+    }
+
     /// Looks for Astro Rig Monitor's relay for this ASIAIR on the home network, and keeps it if found.
     func findRelay(host: String?) async -> [String: Any] {
         let h = (host ?? "").trimmingCharacters(in: .whitespaces)
@@ -244,4 +271,26 @@ private enum Keychain {
     }
 
     static func delete() { SecItemDelete(any as CFDictionary) }
+
+    // The N.I.N.A. plugin's token for each PC, on this device only (each device pairs itself).
+    private static func nina(_ base: String) -> [String: Any] {
+        [kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: "nina-bridge", kSecAttrAccount as String: base]
+    }
+
+    static func ninaToken(_ base: String) -> String? {
+        var q = nina(base)
+        q[kSecReturnData as String] = true
+        var out: CFTypeRef?
+        guard SecItemCopyMatching(q as CFDictionary, &out) == errSecSuccess, let d = out as? Data else { return nil }
+        return String(data: d, encoding: .utf8)
+    }
+
+    static func setNinaToken(_ token: String?, for base: String) {
+        SecItemDelete(nina(base) as CFDictionary)
+        guard let token else { return }
+        var q = nina(base)
+        q[kSecValueData as String] = Data(token.utf8)
+        q[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
+        SecItemAdd(q as CFDictionary, nil)
+    }
 }

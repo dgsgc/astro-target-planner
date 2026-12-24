@@ -14,15 +14,15 @@ namespace AstroTargetPlanner
 {
     static class RelayFinder
     {
-        static HashSet<string> Ips(string host)
+        public static HashSet<string> Ips(string host)
         {
             var h = host.Trim('[', ']', ' ');
             try { return new HashSet<string>(Dns.GetHostAddresses(h).Select(a => a.ToString())) { h }; }
             catch { return new HashSet<string> { h }; }
         }
 
-        /// (host, web port) of each monitor on the network that says it relays.
-        public static List<Tuple<string, int>> Monitors(int timeoutMs = 3000)
+        /// (host, web port) of each monitor on the network that says it relays (or of every monitor).
+        public static List<Tuple<string, int>> Monitors(int timeoutMs = 3000, bool relayingOnly = true)
         {
             var found = new List<Tuple<string, int>>();
             var srv = new Dictionary<string, Tuple<string, int>>(StringComparer.OrdinalIgnoreCase);
@@ -44,7 +44,7 @@ namespace AstroTargetPlanner
             }
             foreach (var kv in srv)
             {
-                if (!relays.Contains(kv.Key)) continue;
+                if (relayingOnly && !relays.Contains(kv.Key)) continue;
                 var host = addr.TryGetValue(kv.Value.Item1, out var ip) ? ip : kv.Value.Item1;
                 if (!found.Any(f => f.Item1 == host)) found.Add(Tuple.Create(host, kv.Value.Item2));
             }

@@ -24,23 +24,25 @@ public enum RelayFinder {
         return out.isEmpty ? [h] : out
     }
 
-    /// (host, web port) of each monitor that says it relays. Blocks for about `timeout` seconds.
-    public static func monitors(timeout: TimeInterval = 3) -> [(String, Int)] {
+    /// (host, web port) of each monitor that says it relays (or of every monitor). Blocks for about `timeout` seconds.
+    public static func monitors(timeout: TimeInterval = 3, relayingOnly: Bool = true) -> [(String, Int)] {
         final class Finder: NSObject, NetServiceBrowserDelegate, NetServiceDelegate {
             var services: [NetService] = []
             var found: [(String, Int)] = []
+            var relayingOnly = true
             func netServiceBrowser(_ b: NetServiceBrowser, didFind s: NetService, moreComing: Bool) {
                 services.append(s); s.delegate = self; s.resolve(withTimeout: 2)
             }
             func netServiceDidResolveAddress(_ s: NetService) {
-                guard let txt = s.txtRecordData(),
-                      let r = NetService.dictionary(fromTXTRecord: txt)["relay"], String(decoding: r, as: UTF8.self) == "1",
+                let relay = s.txtRecordData().flatMap { NetService.dictionary(fromTXTRecord: $0)["relay"] }
+                guard !relayingOnly || relay.map({ String(decoding: $0, as: UTF8.self) }) == "1",
                       let host = s.hostName, s.port > 0 else { return }
                 let h = host.hasSuffix(".") ? String(host.dropLast()) : host
                 if !found.contains(where: { $0.0 == h }) { found.append((h, s.port)) }
             }
         }
         let f = Finder()
+        f.relayingOnly = relayingOnly
         let browser = NetServiceBrowser()
         browser.delegate = f
         browser.searchForServices(ofType: "_arm._tcp.", inDomain: "local.")

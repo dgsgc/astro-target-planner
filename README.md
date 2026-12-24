@@ -134,8 +134,8 @@ there. It stores the panels and the first Light line; nothing moves until you st
 ## More features
 
 - **Equipment lists:** over 300 telescopes and lenses and about 130 cameras, by make then model. Anything can still be
-  typed by hand, and a plate solve's field of view can be entered for the most exact frame. Add a guide scope and
-  camera to see the guiding scale.
+  typed by hand. In the apps, **Read from the rig** in a rig's settings fills in the camera's rotation from the
+  ASIAIR's last plate solve or from N.I.N.A. (its rotator, or a solve of its newest frame); nothing moves.
 - **Sky view:** DSS, Pan-STARRS, SDSS and other surveys, plus a narrowband (OIII, Hα, SII) survey and a whole-sky
   hydrogen-alpha map for faint nebulae. For the southern sky: Hα of the southern Milky Way (SHS, sharp; not the
   Magellanic Clouds), Hα of the whole south (SHASSA, coarse, for wide fields such as the Gum Nebula), and two mixes
