@@ -34,6 +34,12 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
 OUT = DATA / "suggest.json"
 CACHE = pathlib.Path(__file__).resolve().parent / "suggest-positions.json"
+# Targets checked by hand or by catalogue cross-check (Dec 2026), which replace the
+# catalogue rules below: name, kind, levels (Ha OIII SII BB, "-" not known; a
+# trailing letter k/e/m/t/u is ignored here), and optionally RA Dec where two
+# sources agree on a better position. Kind "drop" removes a row that repeats a
+# target already in the list under another name.
+CHECKED = pathlib.Path(__file__).resolve().parent / "suggest-checked.tsv"
 OPENNGC = "https://raw.githubusercontent.com/mattiaverga/OpenNGC/master/database_files/"
 SESAME = "https://cds.unistra.fr/cgi-bin/nph-sesame/-oI/SNV?"
 MIN_SIZE = 3.0  # arcminutes: smaller is a few pixels across with most rigs
@@ -101,7 +107,11 @@ def sesame(name):
 
 
 def galaxy_level(sb, vmag, size):
-    """Broadband level 1–4 for a galaxy from its mean surface brightness (B mag per square arcsecond)."""
+    """Broadband level 1–4 for a galaxy from its mean surface brightness (B mag per square arcsecond).
+
+    Note (Dec 2026): these steps suit magnitudes per square arcminute, so with OpenNGC's per-arcsecond
+    values every galaxy comes out 1. The checked levels in suggest-checked.tsv (the planner's own
+    rgbLevel on two magnitudes) replace them for every galaxy in the list."""
     if sb is None and vmag is not None and size:
         # Spread the light over the ellipse: rough, only when OpenNGC has no SurfBr.
         sb = vmag + 2.5 * math.log10(math.pi / 4 * (size * 60) ** 2)
@@ -280,6 +290,7 @@ def main():
         if size and size >= MIN_SIZE:
             push(f"vdB {n}", ra, dec, size, size, "rn", [0, 0, 0, 2], [f"vdB {n}"], near_check=True)
 
+    rows = apply_checked(rows)
     OUT.write_text(json.dumps({
         "about": "Targets for Suggest a target (tools/build_suggest.py).",
         "source": "data/gases.json (the project's own), OpenNGC by Mattia Verga (CC BY-SA 4.0), VizieR (CDS): "
@@ -291,6 +302,35 @@ def main():
     print(f"{len(rows)} targets ({hand} hand-checked), {OUT.stat().st_size // 1024} KB")
     if missing:
         print(f"no position for {len(missing)}: {', '.join(missing[:30])}")
+
+
+def apply_checked(rows):
+    if not CHECKED.exists():
+        return rows
+    fix = {}
+    for line in CHECKED.read_text().splitlines():
+        if not line.strip() or line.startswith("#"):
+            continue
+        f = line.split("\t")
+        fix[f[0].strip()] = f[1:]
+    out, used = [], set()
+    for row in rows:
+        f = fix.get(row[0])
+        if f is None:
+            out.append(row)
+            continue
+        used.add(row[0])
+        if f[0] == "drop":
+            continue
+        row[6] = f[0]
+        row[7:11] = [None if v[0] == "-" else int(v[0]) for v in f[1].split()]
+        if len(f) > 3 and f[2] and f[3]:
+            row[2], row[3] = round(float(f[2]), 4), round(float(f[3]), 4)
+        out.append(row)
+    unused = sorted(set(fix) - used)
+    if unused:
+        print(f"suggest-checked.tsv: {len(unused)} names not in the list: {', '.join(unused[:20])}")
+    return out
 
 
 def viz_deg(text, hours):
