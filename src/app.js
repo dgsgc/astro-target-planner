@@ -968,14 +968,9 @@ function showHorizonWays() {
   const tip = $('#rig-horizon-tip');
   tip.hidden = tracing || matchMedia('(pointer: coarse)').matches;
   if (tip.hidden) return;
-  const how = ['Easiest on your phone or tablet, with its camera. '];
-  if (appPlatform === 'mac' && appDirect) {
-    how.push('In this app on your iPhone or iPad, open the rig’s settings, tap ', el('b', {}, 'Trace with the camera'), ' and save the rig. It reaches this Mac through iCloud.');
-  } else {
-    how.push('Open ', el('b', {}, 'astroimagingtools.com/astro-target-planner/app'), ' in its browser, tap ', el('b', {}, 'Trace with the camera'),
-      ' in any rig’s settings, then ', el('b', {}, 'Save as a file'), '. Send the file to this computer and load it here.');
-  }
-  tip.replaceChildren(...how);
+  tip.textContent = appPlatform === 'mac' && appDirect
+    ? 'Use the app on your phone to create a horizon. It reaches this Mac through iCloud.'
+    : 'Use the app on your phone to create a horizon file, then load it here.';
 }
 function setupHorizonPicker() {
   const input = $('#rig-horizon-file');
