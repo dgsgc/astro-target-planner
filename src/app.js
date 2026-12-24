@@ -968,9 +968,10 @@ function showHorizonWays() {
   const tip = $('#rig-horizon-tip');
   tip.hidden = tracing || matchMedia('(pointer: coarse)').matches;
   if (tip.hidden) return;
-  tip.textContent = appPlatform === 'mac' && appDirect
-    ? 'Use the app on your phone to create a horizon. It reaches this Mac through iCloud.'
-    : 'Use the app on your phone to create a horizon file, then load it here.';
+  tip.replaceChildren('Use ', el('a', { href: 'https://astroimagingtools.com/astro-target-planner/#get', target: '_blank', rel: 'noopener' }, 'the app on your phone'),
+    appPlatform === 'mac' && appDirect
+      ? ' to create a horizon. It reaches this Mac through iCloud.'
+      : ' to create a horizon file, then load it here.');
 }
 function setupHorizonPicker() {
   const input = $('#rig-horizon-file');
