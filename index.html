@@ -596,17 +596,14 @@
         </select></label>
         <label class="s3 addr-row"><span class="addr-label">Address</span> <input name="address" placeholder="http://tracker.local" maxlength="120"></label>
       </div>
-      <div class="rig-sec sec-scope">
-        <h3 class="form-section">Telescope</h3>
-        <label class="s3">Make <select name="scopeBrand"></select></label>
-        <label class="s3">Model <select name="scope"></select></label>
+      <div class="rig-sec sec-gear">
+        <h3 class="form-section">Telescope and camera</h3>
+        <label class="s3">Telescope make <select name="scopeBrand"></select></label>
+        <label class="s3">Telescope model <select name="scope"></select></label>
         <label class="s3">Reducer / flattener <select name="reducer"></select></label>
         <label class="s3 scope-focal">Focal length (mm) <input name="focalLength" type="number" step="0.1" min="1" required></label>
-      </div>
-      <div class="rig-sec sec-camera">
-        <h3 class="form-section">Camera</h3>
-        <label class="s3">Make <select name="cameraBrand"></select></label>
-        <label class="s3">Model <select name="preset"></select></label>
+        <label class="s3 new-row">Camera make <select name="cameraBrand"></select></label>
+        <label class="s3">Camera model <select name="preset"></select></label>
         <label class="s2 sensor-size">Pixel (µm) <input name="pixelSize" type="number" step="0.01" min="0.1" required></label>
         <label class="s2 sensor-size">Width (px) <input name="sensorWidthPx" type="number" step="1" min="1" required></label>
         <label class="s2 sensor-size">Height (px) <input name="sensorHeightPx" type="number" step="1" min="1" required></label>
@@ -654,9 +651,9 @@
       </div>
       <div class="row s6 dialog-foot">
         <p class="hint" id="rig-fov-summary" aria-live="polite"></p>
-        <button type="submit">Save rig</button>
-        <button type="button" id="rig-cancel" class="ghost">Cancel</button>
         <button type="button" id="rig-delete" class="danger ghost">Delete</button>
+        <button type="button" id="rig-cancel" class="ghost">Cancel</button>
+        <button type="submit">Save rig</button>
       </div>
     </form>
   </dialog>

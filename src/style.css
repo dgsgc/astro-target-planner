@@ -359,10 +359,9 @@ button[aria-pressed="true"] { background: var(--accent); color: var(--accent-tex
 @media (min-width: 1000px) {
   #rig-dialog { width: min(980px, calc(100vw - 48px)); }
   #rig-form { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px 28px;
-    grid-template-areas: "basics site" "scope site" "camera site" "foot foot"; grid-template-rows: auto auto 1fr auto; }
+    grid-template-areas: "basics site" "gear site" "foot foot"; grid-template-rows: auto 1fr auto; }
   .rig-sec { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px 8px; align-content: start; }
-  .sec-basics { grid-area: basics; padding-top: 10px; } .sec-site { grid-area: site; } .sec-scope { grid-area: scope; }
-  .sec-camera { grid-area: camera; }
+  .sec-basics { grid-area: basics; padding-top: 10px; } .sec-site { grid-area: site; } .sec-gear { grid-area: gear; }
   #rig-form > .dialog-foot { grid-area: foot; }
   .sec-site > .form-section:first-child { border-top: 0; }
 }
@@ -418,6 +417,9 @@ h3 .hint { font-weight: 400; margin-left: 4px; }
 #night-summary { font-size: 12.5px; line-height: 1.55; margin-top: 6px; }
 #night-nosite button { margin-left: 6px; }
 .locate, .angle-read { align-self: end; }
+#rig-form .new-row { grid-column: 1 / span 3; }
+@media (max-width: 520px) { #rig-form .new-row { grid-column: 1 / span 1; } }
+#rig-cancel { margin-left: auto; }
 .angle-pair { align-items: center; }
 .angle-pair input { flex: 1 1 140px; width: auto; }
 #site-hint:empty { display: none; }
