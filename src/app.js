@@ -1111,7 +1111,7 @@ function updateRigSummary() {
   if (!(v.focalLength && v.pixelSize && v.sensorWidthPx && v.sensorHeightPx)) { out.textContent = ''; return; }
   const c = cameraFov(v);
   const f = rigFov(v);
-  const text = `Field ${fmtDeg(f.width)} × ${fmtDeg(f.height)}${v.fovWidth > 0 && v.fovHeight > 0 ? ' (from plate solve)' : ''}, ${c.scale.toFixed(2)}″/px.`;
+  const text = `Field ${fmtDeg(f.width)} × ${fmtDeg(f.height)}${v.fovWidth > 0 && v.fovHeight > 0 ? ' (from plate solve)' : ''}, ${c.scale.toFixed(2)}″/px at ${Math.round(v.focalLength * 10) / 10} mm.`;
   out.textContent = text;
 }
 
@@ -1228,6 +1228,10 @@ function setupEquipment(form) {
     fillScopeModels(form, E.scopeBrand.value);
     E.scope.focus();
   });
+  // A listed telescope's focal length is known (with its reducer): only asked for one typed in.
+  const showFocal = () => { form.querySelector('.scope-focal').hidden = !!E.scopeBrand.value; E.scope.required = !!E.scopeBrand.value; };
+  E.scopeBrand.addEventListener('change', showFocal);
+  form.addEventListener('rig-form-filled', showFocal);
   E.reducer.replaceChildren(...REDUCERS.map((r) => el('option', { value: r.name }, r.name)));
   // Camera: the same, make then model. "Other" leaves the sensor as typed.
   E.cameraBrand.replaceChildren(
@@ -1278,6 +1282,7 @@ function setupEquipment(form) {
       fillScopeModels(form, t.brand);
       E.scope.value = t.name;
       pickSmart(t);
+      showFocal();
     }
   });
   E.reducer.addEventListener('focus', () => { E.reducer.dataset.was = E.reducer.value; });
@@ -1352,7 +1357,8 @@ function fillEquipment(form, r) {
   const fits = (t) => sameNum(r.focalLength, focalFor(t, red));
   // Only a saved choice: a focal length alone fits too many telescopes.
   const chosen = scope && fits(scope) ? scope : null;
-  E.scopeBrand.value = chosen?.brand ?? (TELESCOPES.some(([b]) => b === r.scopeBrand) ? r.scopeBrand : '');
+  // A focal length of its own (typed, or not the listed one) opens as Other, where it shows.
+  E.scopeBrand.value = chosen?.brand ?? '';
   fillScopeModels(form, E.scopeBrand.value);
   E.scope.value = chosen?.name ?? '';
 }
