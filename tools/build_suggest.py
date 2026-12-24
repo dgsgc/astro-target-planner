@@ -253,7 +253,8 @@ def main():
             continue
         b = int(num(r.get("Bright")) or 1)  # 1 faint .. 3 bright
         ha = {1: 1, 2: 2, 3: 3}.get(b, 1)
-        push(f"Sh2-{r['Sh2']}", float(r["_RAJ2000"]), float(r["_DEJ2000"]), d, d, "hii", [ha, None, None, 1], [f"Sh2-{r['Sh2']}"], near_check=True)
+        ra, dec = viz.SH2_FIX.get(r["Sh2"].strip(), (float(r["_RAJ2000"]), float(r["_DEJ2000"])))
+        push(f"Sh2-{r['Sh2']}", ra, dec, d, d, "hii", [ha, None, None, 1], [f"Sh2-{r['Sh2']}"], near_check=True)
     for r in viz.rows(viz.fetch("VII/9", ["Seq", "Diam1", "Bright"])):
         d = num(r.get("Diam1"))
         b = int(num(r.get("Bright")) or 6)  # 1 brightest .. 6 faintest
