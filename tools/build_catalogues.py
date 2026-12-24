@@ -31,6 +31,21 @@ CATALOGUES = {
 }
 
 
+# Sharpless positions that miss small nebulae (VII/20 is good to a minute or two). Each fix is where two
+# sources agree: the narrowband survey's Hα peak and the WISE HII catalogue (Anderson et al. 2014), or for
+# Sh2-233 its ionising star (Ladeyschikov et al. 2015). Checked 24 Dec 2026.
+SH2_FIX = {
+    "61": (278.3254, -4.9741),
+    "283": (99.6147, 0.7424),
+    "194": (41.8694, 61.9111),
+    "172": (3.8321, 61.248),
+    "241": (90.9987, 30.2439),
+    "62": (276.914, -3.839),
+    "208": (64.8971, 52.9792),
+    "233": (84.6313, 35.8553),
+}
+
+
 def fetch(table, cols):
     query = urllib.parse.urlencode({
         "-source": table,
@@ -85,6 +100,8 @@ def main():
                 except (KeyError, ValueError):
                     pass
             size = (2 * max(sizes) if isinstance(size_col, tuple) else sizes[0]) if sizes else None
+            if key == "sh2" and row[name_col] in SH2_FIX:
+                ra, dec = SH2_FIX[row[name_col]]
             items.append([row[name_col], ra, dec, size])
         out[key] = items
         print(f"{key}: {len(items)}")
