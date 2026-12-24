@@ -353,13 +353,13 @@ button[aria-pressed="true"] { background: var(--accent); color: var(--accent-tex
    which Chrome counts (with the padding beyond it) as room to scroll sideways. */
 .dialog .form { padding: 4px 18px 0; overflow-y: auto; overflow-x: hidden; min-height: 0; flex: 0 1 auto; }
 /* The rig form's sections: on narrow screens their fields join the form's own
-   grid; on wide ones the dialog widens and the sections sit two by two, so it
-   fits without scrolling. */
+   grid; on wide ones the dialog widens: the rig, its telescope and camera on the
+   left, its site and horizon on the right. */
 .rig-sec { display: contents; }
 @media (min-width: 1000px) {
   #rig-dialog { width: min(980px, calc(100vw - 48px)); }
   #rig-form { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px 28px;
-    grid-template-areas: "basics site" "scope camera" "foot foot"; }
+    grid-template-areas: "basics site" "scope site" "camera site" "foot foot"; grid-template-rows: auto auto 1fr auto; }
   .rig-sec { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px 8px; align-content: start; }
   .sec-basics { grid-area: basics; padding-top: 10px; } .sec-site { grid-area: site; } .sec-scope { grid-area: scope; }
   .sec-camera { grid-area: camera; }
