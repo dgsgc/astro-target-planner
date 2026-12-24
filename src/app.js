@@ -1131,7 +1131,11 @@ function openRigForm(id, preset = null) {
   $('#rig-dialog-title').textContent = id ? `${r.name} settings` : 'Add rig';
   updateRigSummary();
   const dlg = $('#rig-dialog');
+  // Phones and tablets: open to look, with no box picked (that brings up the keyboard, and iPhones zoom in).
+  const touch = matchMedia('(pointer: coarse)').matches;
+  form.elements.name.autofocus = !touch;
   if (!dlg.open) dlg.showModal();
+  if (touch && document.activeElement?.matches('input, select, textarea')) document.activeElement.blur();
   form.scrollTop = 0;
   renderRigs();
 }
