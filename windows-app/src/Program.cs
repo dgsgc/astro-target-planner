@@ -34,12 +34,39 @@ namespace AstroTargetPlanner
         }
 
         [STAThread]
-        static void Main()
+        static void Main(string[] args)
         {
+            // A check of the ASIAIR code with no window, for testing against a fake ASIAIR:
+            //   AstroTargetPlanner.exe --test <host> <relay or -> <key.pem> <send file> <result.json>
+            if (args.Length == 6 && args[0] == "--test") { SelfTest(args); return; }
             Directory.CreateDirectory(DataDir);
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
             Application.Run(new MainForm());
+        }
+
+        static void SelfTest(string[] a)
+        {
+            var log = new List<object>();
+            try
+            {
+                string host = a[1], relay = a[2] == "-" ? null : a[2], pem = File.ReadAllText(a[3]);
+                using (var air = DirectSend.Open(host, relay, out var route))
+                {
+                    air.Verify(pem);
+                    log.Add("check: " + route + "; wheel " + string.Join(",", air.WheelNames()) + "; busy " + air.AnyPlanRunning());
+                }
+                foreach (var p in Plan.ParseFile(File.ReadAllText(a[4])))
+                    log.Add(DirectSend.Send(p, host, pem, relay));
+                using (var air = DirectSend.Open(host, relay, out _))
+                {
+                    air.Verify(pem);
+                    log.Add(DirectSend.Projects(air.Plans(), air.WheelNames()));
+                }
+                log.Add("relay found: " + (RelayFinder.Find(host) ?? "none"));
+            }
+            catch (Exception e) { log.Add("error: " + e.Message); }
+            File.WriteAllText(a[5], Json.Write(log));
         }
     }
 
