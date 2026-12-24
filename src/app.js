@@ -1182,7 +1182,7 @@ function showControllerFields() {
   form.dataset.controller = ctl;
   showRigSolve();
   form.querySelector('.angle-pair').hidden = true;
-  form.querySelector('.angle-hint').classList.remove('warn');
+  form.querySelector('.angle-hint').classList.remove('warn', 'said');
   form.querySelector('.angle-hint').textContent = ctl === 'nina-ts'
     ? 'The position angle N.I.N.A. shows after a plate solve. New targets use it.'
     : 'The angle the ASIAIR shows after a plate solve. New targets use it.';
@@ -4396,7 +4396,7 @@ async function readRigAngle(code = null) {
   const pair = form.querySelector('.angle-pair');
   const nina = E.controller.value === 'nina-ts';
   const address = E.address.value.trim();
-  const say = (text, warn = false) => { hint.textContent = text; hint.classList.toggle('warn', warn); };
+  const say = (text, warn = false) => { hint.textContent = text; hint.classList.add('said'); hint.classList.toggle('warn', warn); };
   // (An ASIAIR without an address can still be found by name in Astro Rig Monitor.)
   if (nina && !address) { say('Give the rig its N.I.N.A. PC’s address first, at the top.', true); return; }
   const visit = rigFormVisit;
