@@ -40,6 +40,8 @@ final class PlannerModel: NSObject, ObservableObject {
     }
 
     override init() {
+        // Before the web view exists: nothing can still be reading the last run's picked files.
+        TempCleanup.removePickedFileCopies()
         let config = WKWebViewConfiguration()
         config.websiteDataStore = .default()
         // The horizon tracer shows the back camera in the page.
