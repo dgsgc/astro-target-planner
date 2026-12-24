@@ -5391,6 +5391,8 @@ async function setupPlannerApp() {
     appPlace = info?.place || '';
     appFolderStream = !!info?.folderStream;
     appDirect = (info?.asiair || 0) >= 1;
+    // The horizon tracer needs the camera and motion sensors, which newer apps give the page.
+    if (info?.trace) { window.atpAppTrace = true; $('#rig-horizon-trace').hidden = !canTrace(); }
     if (info?.folders) {
       appFolders = {
         pick: async () => { const r = await plannerApp.postMessage({ op: 'folderPick' }); return r?.cancelled ? null : appFolderSource(r); },

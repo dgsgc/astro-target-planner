@@ -1043,3 +1043,9 @@ a.suggest-pic-label:hover { color: #fff; text-decoration: underline; }
 .direct-setup[hidden] { display: none; }
 .direct-setup p { margin: 0; }
 .direct-setup .row input { flex: 1; min-width: 0; }
+/* Marking points on the horizon one by one. */
+.trace-more { justify-content: flex-end; }
+.trace-sweep.on { background: #c23b3b; border-color: #c23b3b; color: #fff; }
+.trace-sweep { touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.trace-cross.marked::before, .trace-cross.marked::after { animation: trace-mark 0.5s ease-out; }
+@keyframes trace-mark { from { background: #3bb3a1; box-shadow: 0 0 8px #3bb3a1; } }

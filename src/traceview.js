@@ -1,7 +1,7 @@
 // Trace the horizon with this phone: a full-screen view with the back camera
-// and a crosshair. Hold Record and turn slowly round with the crosshair on the
-// skyline; the planner reads where the phone points (src/trace.js) and keeps
-// the outline as the site's horizon. Phones and tablets only: a computer has
+// and a crosshair. Put the crosshair on the skyline and tap Mark point, turn and
+// mark again all the way round (or hold Sweep and turn slowly); the planner reads
+// where the phone points (src/trace.js) and keeps the outline as the site's horizon. Phones and tablets only: a computer has
 // no compass or tilt sensors, and keeps loading horizon files.
 
 import { cameraPointing, compassOffset, Skyline, turnBetween } from './trace.js';
@@ -14,7 +14,10 @@ export function canTrace() {
   try {
     // Being tried out first: shown only after opening the planner once with ?trace.
     if (new URLSearchParams(location.search).has('trace')) localStorage.setItem(FLAG, '1');
-    if (localStorage.getItem(FLAG) !== '1') return false;
+    // The iPhone and iPad app gives the page the camera and the motion sensors: shown there for everyone.
+    // (window.atpAppTrace: the app said so in its info reply; older apps have no camera permission.)
+    const appleApp = window.atpAppTrace === true;
+    if (!appleApp && localStorage.getItem(FLAG) !== '1') return false;
   } catch { return false; }
   return typeof window.DeviceOrientationEvent !== 'undefined' && matchMedia('(pointer: coarse)').matches;
 }
@@ -45,6 +48,7 @@ export async function openTrace(site) {
   }
 
   const skyline = new Skyline(1);
+  const marks = [];         // points marked one by one: { az, alt } as read (before lining up)
   let recording = false;
   let compassPairs = [];
   let absolute = false;     // alpha read from north (Android's absolute event)
@@ -57,17 +61,22 @@ export async function openTrace(site) {
 
   const video = el('video', { class: 'trace-video', autoplay: true, muted: true, playsinline: true });
   const readout = el('div', { class: 'trace-readout' }, 'Waiting for the sensors…');
-  const status = el('p', { class: 'trace-status' }, 'Put the crosshair on the skyline, hold Record and turn slowly all the way round. Sweep a part again to correct it.');
+  const status = el('p', { class: 'trace-status' }, 'Put the crosshair on the skyline (a roof edge, a treetop, a dip) and tap Mark point. Turn and mark the next one, all the way round: a point wherever the skyline bends. Or hold Sweep and turn slowly.');
   const strip = el('canvas', { class: 'trace-strip', width: 720, height: 120, 'aria-label': 'The skyline traced so far' });
-  const record = el('button', { type: 'button', class: 'trace-record' }, 'Hold to record');
+  const record = el('button', { type: 'button', class: 'ghost small trace-sweep' }, 'Hold to sweep');
+  const mark = el('button', { type: 'button', class: 'trace-record' }, '+ Mark point');
+  const undo = el('button', { type: 'button', class: 'ghost small', disabled: true }, 'Undo point');
   const done = el('button', { type: 'button', class: 'primary' }, 'Use this horizon');
   const cancel = el('button', { type: 'button', class: 'ghost' }, 'Cancel');
+  const cross = el('div', { class: 'trace-cross', 'aria-hidden': 'true' });
   const calRow = el('div', { class: 'trace-cal' });
   const dialog = el('dialog', { class: 'trace-dialog', 'aria-label': 'Trace the horizon' },
     video,
-    el('div', { class: 'trace-cross', 'aria-hidden': 'true' }),
+    cross,
     el('div', { class: 'trace-top' }, readout, status),
-    el('div', { class: 'trace-bottom' }, strip, calRow, el('div', { class: 'trace-buttons' }, cancel, record, done)));
+    el('div', { class: 'trace-bottom' }, strip, calRow,
+      el('div', { class: 'trace-buttons trace-more' }, undo, record),
+      el('div', { class: 'trace-buttons' }, cancel, mark, done)));
   document.body.append(dialog);
 
 
@@ -106,7 +115,8 @@ export async function openTrace(site) {
   function show(p) {
     const north = absolute || haveCompass;
     const shownAz = ((p.az + calTurn) % 360 + 360) % 360;
-    readout.textContent = `${north ? `Facing ${Math.round(shownAz)}° (${compassPoint(shownAz)})` : 'No compass: line it up on the Sun or Moon'} · ${(p.alt + calLift).toFixed(1)}° up · ${Math.round(skyline.coverage() * 100)}% of the way round`;
+    const got = marks.length ? `${marks.length} point${marks.length > 1 ? 's' : ''}` : `${Math.round(skyline.coverage() * 100)}% of the way round`;
+    readout.textContent = `${north ? `Facing ${Math.round(shownAz)}° (${compassPoint(shownAz)})` : 'No compass: line it up on the Sun or Moon'} · ${(p.alt + calLift).toFixed(1)}° up · ${got}`;
     const now = performance.now();
     if (now - drawn > 100) { drawn = now; drawStrip(shownAz); }
   }
@@ -135,6 +145,18 @@ export async function openTrace(site) {
       if (alt == null) continue;
       const az = (((n + calTurn) % 360) + 360) % 360;
       g.fillRect(x(az) - bin / 2, y(alt + calLift), bin + 0.5, H - y(alt + calLift));
+    }
+    // Marked points, joined in azimuth order (the way the planner will join them).
+    if (marks.length) {
+      const pts = marks.map((m) => [(((m.az + calTurn) % 360) + 360) % 360, m.alt + calLift]).sort((a, b) => a[0] - b[0]);
+      g.strokeStyle = '#3bb3a1';
+      g.lineWidth = 2;
+      g.beginPath();
+      pts.forEach(([az, alt], i) => (i ? g.lineTo(x(az), y(alt)) : g.moveTo(x(az), y(alt))));
+      g.stroke();
+      g.lineWidth = 1;
+      g.fillStyle = '#fff';
+      for (const [az, alt] of pts) { g.beginPath(); g.arc(x(az), y(alt), 4, 0, 2 * Math.PI); g.fill(); }
     }
     if (Number.isFinite(markAz)) {
       g.strokeStyle = '#f0b45a';
@@ -182,8 +204,28 @@ export async function openTrace(site) {
   }
   calButtons();
 
-  const startRec = (e) => { e.preventDefault(); recording = true; skyline.start(); record.classList.add('on'); record.textContent = 'Recording… turn slowly'; };
-  const stopRec = () => { if (!recording) return; recording = false; record.classList.remove('on'); record.textContent = 'Hold to record'; const p = pointing(); if (p) { drawn = 0; show(p); } };
+  const startRec = (e) => { e.preventDefault(); recording = true; skyline.start(); record.classList.add('on'); record.textContent = 'Sweeping… turn slowly'; };
+  const stopRec = () => { if (!recording) return; recording = false; record.classList.remove('on'); record.textContent = 'Hold to sweep'; const p = pointing(); if (p) { drawn = 0; show(p); } };
+  mark.addEventListener('click', () => {
+    const p = pointing();
+    if (!p) return;
+    marks.push(p);
+    undo.disabled = false;
+    cross.classList.remove('marked');
+    void cross.offsetWidth; // restart the flash
+    cross.classList.add('marked');
+    status.classList.remove('warn');
+    status.textContent = `Point ${marks.length} at ${Math.round((((p.az + calTurn) % 360) + 360) % 360)}°, ${(p.alt + calLift).toFixed(1)}° up. Turn to the next bend in the skyline and mark again.`;
+    drawn = 0;
+    show(p);
+  });
+  undo.addEventListener('click', () => {
+    marks.pop();
+    undo.disabled = !marks.length;
+    const p = pointing();
+    drawn = 0;
+    if (p) show(p); else drawStrip();
+  });
   record.addEventListener('pointerdown', startRec);
   for (const t of ['pointerup', 'pointercancel', 'pointerleave']) record.addEventListener(t, stopRec);
   record.addEventListener('contextmenu', (e) => e.preventDefault());
@@ -205,6 +247,8 @@ export async function openTrace(site) {
     dialog.classList.remove('no-camera');
   }).catch(() => { /* no camera: the crosshair alone */ });
 
+  const combine = () => combineTrace(skyline, marks, calTurn, calLift);
+
   return new Promise((resolve) => {
     const finish = (value) => {
       closed = true;
@@ -219,9 +263,13 @@ export async function openTrace(site) {
     cancel.addEventListener('click', () => finish(null));
     dialog.addEventListener('cancel', (e) => { e.preventDefault(); finish(null); });
     done.addEventListener('click', () => {
-      const points = skyline.points({ turn: calTurn, lift: calLift });
-      if (!points || skyline.coverage() < 0.5) {
-        status.textContent = 'Not enough yet: trace at least half of the way round (the more the better). Gaps are joined straight across.';
+      const points = combine();
+      const gap = biggestGap(points);
+      const enough = points.length >= 4 && gap <= 120 && (marks.length >= 4 || skyline.coverage() >= 0.5);
+      if (!enough) {
+        status.textContent = points.length < 4
+          ? 'Not enough yet: mark at least four points round the skyline (the more the better).'
+          : `Not all the way round yet: the biggest gap is ${Math.round(gap)}°. Mark a few points there too; gaps are joined straight across.`;
         status.classList.add('warn');
         return;
       }
@@ -229,6 +277,27 @@ export async function openTrace(site) {
       finish({ name: `Traced with this phone, ${date}`, points, traced: true });
     });
   });
+}
+
+/** The swept outline and the marked points together, as [[az, alt], ...] in azimuth order; a mark wins within 1°. */
+function combineTrace(skyline, marks, turn, lift) {
+  const r = (v) => Math.round(v * 10) / 10;
+  const norm = (a) => ((a % 360) + 360) % 360;
+  let out = (skyline.coverage() >= 0.25 ? skyline.points({ turn, lift }) : null) || [];
+  for (const m of marks) {
+    const az = r(norm(m.az + turn));
+    out = out.filter(([a]) => Math.abs(turnBetween(a, az)) >= 1);
+    out.push([az, r(Math.max(-10, m.alt + lift))]);
+  }
+  return out.sort((a, b) => a[0] - b[0]);
+}
+
+/** The widest stretch of azimuth with no point, wrapping round north. */
+function biggestGap(points) {
+  if (points.length < 2) return 360;
+  let gap = 360 - points[points.length - 1][0] + points[0][0];
+  for (let i = 1; i < points.length; i++) gap = Math.max(gap, points[i][0] - points[i - 1][0]);
+  return gap;
 }
 
 const compassPoint = (az) => ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'][Math.round(az / 45) % 8];

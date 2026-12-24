@@ -42,6 +42,9 @@ final class PlannerModel: NSObject, ObservableObject {
     override init() {
         let config = WKWebViewConfiguration()
         config.websiteDataStore = .default()
+        // The horizon tracer shows the back camera in the page.
+        config.allowsInlineMediaPlayback = true
+        config.mediaTypesRequiringUserActionForPlayback = []
         // Keeps Safari's own user agent, with the app named at the end.
         config.applicationNameForUserAgent = "AstroTargetPlanner/\(Self.version)"
         let controller = WKUserContentController()
@@ -162,7 +165,9 @@ private final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
                 replyHandler(["platform": PlannerModel.platform, "version": PlannerModel.version, "place": place.rawValue,
                               "menu": PlannerModel.platform != "iphone", "folders": true,
                               // asiair: direct send to an ASIAIR is built in (version of the ops below).
-                              "asiair": 1], nil)
+                              "asiair": 1,
+                              // trace: the page may use the camera and motion sensors (horizon tracer); not on the Mac.
+                              "trace": PlannerModel.platform != "mac"], nil)
             case "read":
                 let text = await CloudBackup.shared.read()
                 let place = await CloudBackup.shared.prepare()
@@ -280,6 +285,21 @@ extension PlannerModel: WKNavigationDelegate, WKUIDelegate, WKDownloadDelegate {
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
         webView.reload()
     }
+
+    // The horizon tracer: the camera and the motion sensors, for the planner's own page only (iOS still asks the
+    // person once for the camera, with NSCameraUsageDescription).
+    func webView(_ webView: WKWebView, requestMediaCapturePermissionFor origin: WKSecurityOrigin,
+                 initiatedByFrame frame: WKFrameInfo, type: WKMediaCaptureType,
+                 decisionHandler: @escaping @MainActor (WKPermissionDecision) -> Void) {
+        decisionHandler(origin.host == Self.plannerURL.host && type == .camera ? .grant : .deny)
+    }
+
+    #if !targetEnvironment(macCatalyst)
+    func webView(_ webView: WKWebView, requestDeviceOrientationAndMotionPermissionFor origin: WKSecurityOrigin,
+                 initiatedByFrame frame: WKFrameInfo, decisionHandler: @escaping @MainActor (WKPermissionDecision) -> Void) {
+        decisionHandler(origin.host == Self.plannerURL.host ? .grant : .deny)
+    }
+    #endif
 
     // The planner uses its own dialogs, but anything from the browser's own alert/confirm still shows.
     func webView(_ webView: WKWebView, runJavaScriptAlertPanelWithMessage message: String,

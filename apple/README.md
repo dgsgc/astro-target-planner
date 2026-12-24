@@ -15,6 +15,9 @@ what a web page can't do:
   (`helper/Sources/Core`, linked into `App/ASIAIR/`); the Accessibility route (typing plans into ZWO's app on a
   Mac) stays in Astro Plan Sender. Guards as in the Plan Sender: plans are created, never selected or started,
   and a rig with a plan running is refused.
+- **Traces the site's horizon with the camera** (iPhone and iPad): rig settings → Trace with the camera. The page
+  shows the back camera behind a crosshair; mark a point wherever the skyline bends (or hold Sweep), using the
+  compass and tilt. The app lets the planner's own page use the camera and motion sensors (`trace: true` in `info`).
 
 The Mac version is the same app built with Mac Catalyst and the Mac look, so it runs on Intel and Apple
 Silicon Macs (macOS 14 or later). It has the same bundle id, so it's one App Store app on iPhone, iPad
