@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { parseHorizon, horizonAt, stellariumOptions, horizonRange } from '../src/horizon.js';
+import { parseHorizon, horizonText, horizonAt, stellariumOptions, horizonRange } from '../src/horizon.js';
 import { nightSummary } from '../src/sky.js';
 
 const garden = `62 9
@@ -64,4 +64,10 @@ test('a night counts only time above both the lowest altitude and the horizon', 
   // Azimuths 210, 225 and 240 are behind the 40° hill (195 is on its slope, at 30°).
   const n = nightSummary(samples, { minAlt: 30, horizon: hills });
   assert.equal(n.usableHours, 10);
+});
+
+test('a horizon saved as a file reads back the same', () => {
+  const h = parseHorizon(garden);
+  assert.deepEqual(parseHorizon(horizonText(h)), h);
+  assert.equal(horizonText([[0, 5.5], [90, -1]]), '0 5.5\n90 -1\n');
 });

@@ -9,17 +9,21 @@ import { sunPosition, moonPosition, altAz, moonAltitude } from './sky.js';
 
 const FLAG = 'atp-trace';
 
-/** Whether this device can trace (motion sensors and a touch screen). */
+const hasSensors = () => typeof window.DeviceOrientationEvent !== 'undefined' && matchMedia('(pointer: coarse)').matches;
+
+/** Whether this device can trace: a phone or tablet, in its browser or in an app that gives the page the camera. */
 export function canTrace() {
+  // (window.atpAppTrace: the app said so in its info reply; older apps have no camera permission.)
+  const inApp = !!window.webkit?.messageHandlers?.plannerApp;
+  return hasSensors() && (!inApp || window.atpAppTrace === true);
+}
+
+/** Features still being tried out: only after opening the planner once with ?trace. */
+export function tryingOut() {
   try {
-    // Being tried out first: shown only after opening the planner once with ?trace.
     if (new URLSearchParams(location.search).has('trace')) localStorage.setItem(FLAG, '1');
-    // The iPhone and iPad app gives the page the camera and the motion sensors: shown there for everyone.
-    // (window.atpAppTrace: the app said so in its info reply; older apps have no camera permission.)
-    const appleApp = window.atpAppTrace === true;
-    if (!appleApp && localStorage.getItem(FLAG) !== '1') return false;
+    return localStorage.getItem(FLAG) === '1' && hasSensors();
   } catch { return false; }
-  return typeof window.DeviceOrientationEvent !== 'undefined' && matchMedia('(pointer: coarse)').matches;
 }
 
 const el = (tag, attrs = {}, ...kids) => {

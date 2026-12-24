@@ -10,7 +10,7 @@ import { moonOnSky, planetPosition, magText, keepAway } from './planets.js';
 import { nearestZone, validZone, siteNoon, zoneLabel, zoneParts, zonedTime, utcText } from './zone.js';
 import { typeText, sizeText, distanceText, otherNames, wikiTitles, infoLinks, simbadLookup, sdssLookup, wikiPage } from './info.js';
 import { nightSamples, nightSummary, darkness, sunPosition, moonIllumination, moonWaxing, moonPosition, crossings, altAz, hourAngle, floorAt, raDecAt, toJ2000, fromJ2000 } from './sky.js';
-import { parseHorizon, stellariumOptions, horizonRange } from './horizon.js';
+import { parseHorizon, horizonText, stellariumOptions, horizonRange } from './horizon.js';
 import { canTrace, openTrace } from './traceview.js';
 import { canPoint, askSensors, followPhone, lineUpCorrection, corrected } from './pointview.js';
 import { setupCoverage, attachCoverageSky } from './coverageview.js';
@@ -957,15 +957,36 @@ function showFormHorizon() {
     info.textContent = 'None: only the lowest altitude counts.';
   }
   $('#rig-horizon-clear').hidden = !formHorizon;
+  $('#rig-horizon-save').hidden = !formHorizon;
+  $('#rig-horizon-trace').textContent = formHorizon ? 'Trace again…' : 'Trace with the camera…';
   $('#rig-horizon-load').textContent = formHorizon ? 'Load another…' : 'Load horizon file…';
+}
+// Phones and tablets trace the skyline with the camera (the main way there); computers say to do it on one.
+function showHorizonWays() {
+  const tracing = canTrace();
+  $('#rig-horizon-trace').hidden = !tracing;
+  const tip = $('#rig-horizon-tip');
+  tip.hidden = tracing || matchMedia('(pointer: coarse)').matches;
+  if (tip.hidden) return;
+  const how = ['Easiest on your phone or tablet, with its camera. '];
+  if (appPlatform === 'mac' && appDirect) {
+    how.push('In this app on your iPhone or iPad, open the rig’s settings, tap ', el('b', {}, 'Trace with the camera'), ' and save the rig. It reaches this Mac through iCloud.');
+  } else {
+    how.push('Open ', el('b', {}, 'astroimagingtools.com/astro-target-planner/app'), ' in its browser, tap ', el('b', {}, 'Trace with the camera'),
+      ' in any rig’s settings, then ', el('b', {}, 'Save as a file'), '. Send the file to this computer and load it here.');
+  }
+  tip.replaceChildren(...how);
 }
 function setupHorizonPicker() {
   const input = $('#rig-horizon-file');
   $('#rig-horizon-load').addEventListener('click', () => input.click());
   $('#rig-horizon-clear').addEventListener('click', () => { formHorizon = null; showFormHorizon(); });
-  // Phones and tablets: trace the skyline with the phone's compass and tilt.
+  $('#rig-horizon-save').addEventListener('click', () => {
+    const site = $('#rig-form').elements.name.value;
+    if (formHorizon) download(`${safeName(`Horizon ${site}`)}.hrz`, horizonText(formHorizon.points), 'text/plain');
+  });
   const trace = $('#rig-horizon-trace');
-  trace.hidden = !canTrace();
+  showHorizonWays();
   trace.addEventListener('click', async () => {
     const form = $('#rig-form');
     const lat = parseFloat(form.elements.lat.value);
@@ -5396,7 +5417,8 @@ async function setupPlannerApp() {
     appFolderStream = !!info?.folderStream;
     appDirect = (info?.asiair || 0) >= 1;
     // The horizon tracer needs the camera and motion sensors, which newer apps give the page.
-    if (info?.trace) { window.atpAppTrace = true; $('#rig-horizon-trace').hidden = !canTrace(); }
+    if (info?.trace) window.atpAppTrace = true;
+    showHorizonWays();
     if (info?.folders) {
       appFolders = {
         pick: async () => { const r = await plannerApp.postMessage({ op: 'folderPick' }); return r?.cancelled ? null : appFolderSource(r); },

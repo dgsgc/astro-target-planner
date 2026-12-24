@@ -646,10 +646,12 @@
         <div class="s6 horizon-row">
           <span class="horizon-label">Horizon</span>
           <span id="rig-horizon-info" class="hint">None: only the lowest altitude counts.</span>
+          <button type="button" id="rig-horizon-trace" class="small" hidden title="Stand at the scope, hold the phone up and mark points along the skyline with the camera: the planner reads its compass and tilt">Trace with the camera…</button>
           <button type="button" id="rig-horizon-load" class="ghost small" title="A Stellarium landscape's horizon list (horizon.txt; pick landscape.ini with it if its list is altitude first or turned) or a N.I.N.A. horizon file (.hrz)">Load horizon file…</button>
-          <button type="button" id="rig-horizon-trace" class="ghost small" hidden title="Stand at the scope, hold the phone up and mark points along the skyline with the camera: the planner reads its compass and tilt">Trace with the camera…</button>
+          <button type="button" id="rig-horizon-save" class="ghost small" hidden title="The horizon as a file (.hrz), to load in the planner on another device or in N.I.N.A.">Save as a file</button>
           <button type="button" id="rig-horizon-clear" class="ghost small" hidden>Remove</button>
           <input type="file" id="rig-horizon-file" accept=".txt,.hrz,.ini,.csv" multiple hidden>
+          <p id="rig-horizon-tip" class="hint horizon-tip" hidden></p>
         </div>
         <p class="hint s4" id="site-hint">North and east are positive; a pair copied from a map can be pasted into Latitude. Lowest altitude: where the target clears your horizon.</p>
         <button type="button" id="rig-locate" class="ghost small s2 locate">Use my location</button>

@@ -8,10 +8,10 @@
 // see into the crosshair, and the difference is kept for the rest of the run.
 
 import { cameraPointing, compassOffset, turnBetween } from './trace.js';
-import { canTrace } from './traceview.js';
+import { tryingOut } from './traceview.js';
 
-/** Whether this device can point at the sky (the same sensors as tracing). */
-export const canPoint = () => canTrace();
+/** Whether this device can point at the sky (the same sensors as tracing), and it's being tried out here. */
+export const canPoint = () => tryingOut();
 
 /** Ask for the motion sensors (iPhone and iPad ask once; must come from a tap). */
 export async function askSensors() {

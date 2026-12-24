@@ -61,6 +61,9 @@ export function horizonAt(points, az) {
   return best;
 }
 
+/** A horizon as a file's text: "azimuth altitude" per line, as Stellarium, N.I.N.A. (.hrz) and Load horizon file read it. */
+export const horizonText = (points) => `${points.map(([az, alt]) => `${az} ${alt}`).join('\n')}\n`;
+
 /** Lowest and highest altitude of a horizon, for a short description. */
 export function horizonRange(points) {
   const alts = points.map((p) => p[1]);
