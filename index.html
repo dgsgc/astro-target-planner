@@ -642,7 +642,7 @@
         <button type="button" id="rig-locate" class="ghost small s6 locate">Use my location</button>
         <label class="s3">Latitude (°) <input name="lat" type="number" step="any" min="-90" max="90" placeholder="e.g. 51.48"></label>
         <label class="s3">Longitude (°) <input name="lon" type="number" step="any" min="-180" max="180" placeholder="e.g. −0.13"></label>
-        <p class="hint s6" id="site-hint">Or type them in: south and west need a minus sign. A pair copied from a map can be pasted into Latitude.</p>
+        <p class="hint s6" id="site-hint" aria-live="polite"></p>
         <label class="s3">Lowest altitude (°) <input name="minAlt" type="number" step="1" min="0" max="80" placeholder="30 if empty"></label>
         <label class="s3" title="The rig's When chart reads in this time. Automatic picks the zone of the nearest main city; near a border that can be the next country's, so choose it here if it's wrong.">Time zone <select name="tz"></select></label>
         <p class="hint s6">Lowest altitude: how high a target must be before you can image it.</p>

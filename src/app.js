@@ -1136,6 +1136,8 @@ function openRigForm(id, preset = null) {
   for (const k of ['lat', 'lon', 'minAlt']) form.elements[k].value = site[k] ?? '';
   formHorizon = site.horizon ?? null;
   showFormHorizon();
+  $('#site-hint').textContent = '';
+  $('#site-hint').classList.remove('warn');
   fillZoneSelect(form, site.tz ?? '');
   loadZones().then(() => autoZoneLabel(form));
   form.elements.controller.value = r.controller || 'asiair';
@@ -1405,7 +1407,6 @@ function setupRigForm() {
   $('#rig-start-go').addEventListener('click', () => { openRigForm(state.rigs[0]?.id ?? null); renderRigs(); });
   const locate = $('#rig-locate');
   locate.hidden = !navigator.geolocation;
-  const SITE_HINT = $('#site-hint').textContent;
   locate.addEventListener('click', () => {
     const hint = $('#site-hint');
     hint.textContent = 'Asking this computer where it is…';
@@ -1433,7 +1434,7 @@ function setupRigForm() {
       // Rounded to about 1 km: plenty for the sky, and less precise to keep.
       form.elements.lat.value = p.coords.latitude.toFixed(2);
       form.elements.lon.value = p.coords.longitude.toFixed(2);
-      hint.textContent = SITE_HINT;
+      hint.textContent = '';
       locate.disabled = false;
     }, (err) => { if (!answered) failed(err); }, { timeout: 15000, maximumAge: 600000 });
   });
@@ -1446,7 +1447,7 @@ function setupRigForm() {
       e.preventDefault();
       form.elements.lat.value = pair.lat.toFixed(4);
       form.elements.lon.value = pair.lon.toFixed(4);
-      $('#site-hint').textContent = SITE_HINT;
+      $('#site-hint').textContent = '';
       $('#site-hint').classList.remove('warn');
     });
   }
