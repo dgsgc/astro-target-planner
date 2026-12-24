@@ -43,6 +43,14 @@ $Msix = Join-Path $Out "Astro-Target-Planner-Store.msix"
 & $Kit.FullName pack /o /d $Stage /p $Msix | Select-String -Pattern "^MakeAppx : (error|warning)|Package creation" | ForEach-Object { Write-Host $_ }
 if ($LASTEXITCODE -ne 0) { throw "makeappx failed" }
 
+# The Store listing began with a bundle, and Partner Center then only takes bundles: the same package in one.
+$BundleDir = Join-Path $Out "bundle"
+New-Item -ItemType Directory -Force -Path $BundleDir | Out-Null
+Copy-Item $Msix (Join-Path $BundleDir "Astro-Target-Planner-x64.msix")
+& $Kit.FullName bundle /o /bv "$Version.0" /d $BundleDir /p (Join-Path $Out "Astro-Target-Planner-Store.msixbundle") | Select-String -Pattern "error|warning|succeeded" | ForEach-Object { Write-Host $_ }
+if ($LASTEXITCODE -ne 0) { throw "makeappx bundle failed" }
+Remove-Item -Recurse -Force $BundleDir
+
 if ($TestSign) {
     # A throwaway self-signed certificate whose subject matches the Publisher, only for test installs: the PC must
     # trust Astro-Target-Planner-test.cer (Local Machine → Trusted People) to install the test package.

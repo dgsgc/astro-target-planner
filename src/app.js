@@ -5268,7 +5268,17 @@ function openAppSettings() {
   $('#settings-backup-text').textContent = appBackupText();
   $('#settings-dialog').showModal();
 }
+// The Windows app replaced one that kept its plans in Edge's storage, which it can't read: say where they are
+// until there are plans here.
+const MOVED_TIP_KEY = 'asiair-mosaic-planner.moved-tip';
+function renderMovedTip() {
+  let seen = false;
+  try { seen = !!localStorage.getItem(MOVED_TIP_KEY); } catch { /* show it */ }
+  const fresh = !state.targets.length && state.rigs.length === 1 && state.rigs[0].name === 'Example rig';
+  $('#moved-tip').hidden = !(inPlannerApp && appPlatform === 'windows' && appChecked && fresh && !seen);
+}
 function renderBackup() {
+  renderMovedTip();
   const line = $('#backup-line');
   if (!line || inApp) return;
   const { savedAt, changedAt } = backupInfo();
@@ -5463,6 +5473,11 @@ async function setupPlannerApp() {
   $('#app-settings').hidden = false;
   $('#app-settings').addEventListener('click', openAppSettings);
   $('#settings-backup').addEventListener('click', () => { $('#settings-dialog').close(); backupWithInfo(); });
+  $('#moved-restore').addEventListener('click', () => $('#import-plan').click());
+  $('#moved-tip-ok').addEventListener('click', () => {
+    try { localStorage.setItem(MOVED_TIP_KEY, '1'); } catch { /* this time only */ }
+    renderMovedTip();
+  });
   $('#settings-restore').addEventListener('click', () => { $('#settings-dialog').close(); $('#import-plan').click(); });
   for (const n of document.querySelectorAll('[data-planner-app]')) n.textContent = n.dataset.plannerApp;
   renderBackup();

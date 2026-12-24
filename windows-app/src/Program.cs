@@ -183,7 +183,9 @@ namespace AstroTargetPlanner
 
         static void OpenOutside(string uri)
         {
-            if (!Uri.TryCreate(uri, UriKind.Absolute, out var u) || !new[] { "http", "https", "mailto", "asiairplan" }.Contains(u.Scheme)) return;
+            if (!Uri.TryCreate(uri, UriKind.Absolute, out var u) || !new[] { "http", "https", "mailto", "asiairplan", "microsoft-edge" }.Contains(u.Scheme)) return;
+            // Only the planner itself is opened in Edge by name (its plans from the earlier app are there).
+            if (u.Scheme == "microsoft-edge" && !uri.StartsWith("microsoft-edge:https://astroimagingtools.com/")) return;
             try { Process.Start(new ProcessStartInfo(u.AbsoluteUri) { UseShellExecute = true }); } catch { }
         }
     }

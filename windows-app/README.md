@@ -29,8 +29,8 @@ powershell -ExecutionPolicy Bypass -File windows-app\build.ps1 -TestSign
 ```
 
 Results in `windows-app\build\`: `Astro-Target-Planner-<version>-win-x64.zip` (unzip and run
-`AstroTargetPlanner.exe`, no install), `Astro-Target-Planner-Store.msix` (unsigned, for Partner Center, which signs
-it) and, with `-TestSign`, `Astro-Target-Planner-test.msix` with its throwaway `.cer`.
+`AstroTargetPlanner.exe`, no install), `Astro-Target-Planner-Store.msixbundle` (unsigned, for Partner Center, which signs
+it; the listing takes bundles only) and the `.msix` inside it and, with `-TestSign`, `Astro-Target-Planner-test.msix` with its throwaway `.cer`.
 
 To show your own copy of the page, set `ATP_PLANNER_URL=http://localhost:8765/` before starting it (developer tools
 are on then).
@@ -45,4 +45,4 @@ The earlier package (1.0.0) was the web app packaged with [PWABuilder](https://w
 [`pwabuilder-request.json`](pwabuilder-request.json): Edge's app host with no code of its own. Its rigs and
 targets live in Edge's storage for the page (shared with the planner opened in Microsoft Edge itself), which this
 app can't read: people moving from it open the planner in Microsoft Edge, use Back up to a file, and open that file
-in this app.
+in this app. The page tells them so while the app has no plans yet (`renderMovedTip` in `src/app.js`).

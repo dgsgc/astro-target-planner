@@ -21,4 +21,5 @@ jobs:
           path: |
             windows-app/build/*.zip
             windows-app/build/*.msix
+            windows-app/build/*.msixbundle
             windows-app/build/*.cer
