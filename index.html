@@ -639,10 +639,13 @@
       </div>
       <div class="rig-sec sec-site">
         <h3 class="form-section">Site <span class="hint">optional, for the altitude chart</span></h3>
-        <label class="s2">Latitude (°) <input name="lat" type="number" step="any" min="-90" max="90" placeholder="e.g. 51.48"></label>
-        <label class="s2">Longitude (°) <input name="lon" type="number" step="any" min="-180" max="180" placeholder="e.g. −0.13"></label>
-        <label class="s2">Lowest altitude (°) <input name="minAlt" type="number" step="1" min="0" max="80" placeholder="30 if empty"></label>
-        <label class="s2" title="The rig's When chart reads in this time. Automatic picks the zone of the nearest main city; near a border that can be the next country's, so choose it here if it's wrong.">Time zone <select name="tz"></select></label>
+        <button type="button" id="rig-locate" class="ghost small s6 locate">Use my location</button>
+        <label class="s3">Latitude (°) <input name="lat" type="number" step="any" min="-90" max="90" placeholder="e.g. 51.48"></label>
+        <label class="s3">Longitude (°) <input name="lon" type="number" step="any" min="-180" max="180" placeholder="e.g. −0.13"></label>
+        <p class="hint s6" id="site-hint">Or type them in: south and west need a minus sign. A pair copied from a map can be pasted into Latitude.</p>
+        <label class="s3">Lowest altitude (°) <input name="minAlt" type="number" step="1" min="0" max="80" placeholder="30 if empty"></label>
+        <label class="s3" title="The rig's When chart reads in this time. Automatic picks the zone of the nearest main city; near a border that can be the next country's, so choose it here if it's wrong.">Time zone <select name="tz"></select></label>
+        <p class="hint s6">Lowest altitude: how high a target must be before you can image it.</p>
         <div class="s6 horizon-row">
           <span class="horizon-label">Horizon</span>
           <span id="rig-horizon-info" class="hint">None: only the lowest altitude counts.</span>
@@ -653,8 +656,6 @@
           <input type="file" id="rig-horizon-file" accept=".txt,.hrz,.ini,.csv" multiple hidden>
           <p id="rig-horizon-tip" class="hint horizon-tip" hidden></p>
         </div>
-        <p class="hint s4" id="site-hint">North and east are positive; a pair copied from a map can be pasted into Latitude. Lowest altitude: where the target clears your horizon.</p>
-        <button type="button" id="rig-locate" class="ghost small s2 locate">Use my location</button>
       </div>
       <div class="row s6 dialog-foot">
         <p class="hint" id="rig-fov-summary" aria-live="polite"></p>
