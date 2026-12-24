@@ -134,20 +134,22 @@ namespace AstroTargetPlanner
 
         object PickKey()
         {
-            using (var d = new OpenFileDialog { Title = "Choose your ASIAIR key file", Filter = "Key files (*.pem;*.key;*.txt)|*.pem;*.key;*.txt|All files (*.*)|*.*" })
+            using (var d = new OpenFileDialog { Title = "Choose your ASIAIR key, or the ASIAIR app download", Filter = "Key or ASIAIR app (*.pem;*.key;*.txt;*.apk;*.xapk)|*.pem;*.key;*.txt;*.apk;*.xapk|All files (*.*)|*.*" })
             {
                 if (d.ShowDialog(owner) != DialogResult.OK) return D("cancelled", true);
-                string pem;
+                // A small file is the key itself; a big one is ZWO's ASIAIR app package (.apk/.xapk) — read the
+                // key out of it (only the one library is read, not the whole gigabyte).
+                string pem = null, name = Path.GetFileName(d.FileName);
                 try
                 {
-                    if (new FileInfo(d.FileName).Length > 64000) throw new Exception();
-                    pem = File.ReadAllText(d.FileName);
+                    if (new FileInfo(d.FileName).Length < 200000) pem = File.ReadAllText(d.FileName);
+                    else { pem = AsiairPackage.ExtractKey(d.FileName); if (pem != null) name = "asiair-key.pem"; }
                     using (PemKey.Load(pem)) { }
                 }
-                catch { return D("error", Path.GetFileName(d.FileName) + " isn’t an RSA private key (PEM). See the how-to for the key file."); }
+                catch { return D("error", "No ASIAIR key was found in " + Path.GetFileName(d.FileName) + ". Pick asiair-key.pem, or ZWO’s ASIAIR app download (a .apk file). See the how-to."); }
                 File.WriteAllBytes(KeyFile, ProtectedData.Protect(Encoding.UTF8.GetBytes(pem), null, DataProtectionScope.CurrentUser));
-                SetSetting("keyName", Path.GetFileName(d.FileName));
-                return D("ok", true, "keyName", Path.GetFileName(d.FileName));
+                SetSetting("keyName", name);
+                return D("ok", true, "keyName", name);
             }
         }
 

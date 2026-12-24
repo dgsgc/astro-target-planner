@@ -63,7 +63,8 @@ final class DirectSendBridge: NSObject, UIDocumentPickerDelegate {
         #endif
         let url: URL? = await withCheckedContinuation { done in
             picking = done
-            let picker = UIDocumentPickerViewController(forOpeningContentTypes: [.item], asCopy: true)
+            // asCopy: false — an ASIAIR app package is over 1 GB; we read only the key out of it, never a copy.
+            let picker = UIDocumentPickerViewController(forOpeningContentTypes: [.item], asCopy: false)
             picker.delegate = self
             picker.allowsMultipleSelection = false
             presenter.present(picker, animated: true)
@@ -75,16 +76,26 @@ final class DirectSendBridge: NSObject, UIDocumentPickerDelegate {
     private func keep(_ url: URL) -> [String: Any] {
         let access = url.startAccessingSecurityScopedResource()
         defer { if access { url.stopAccessingSecurityScopedResource() } }
-        guard let data = try? Data(contentsOf: url), data.count < 64_000,
-              let pem = String(data: data, encoding: .utf8) else {
-            return ["error": "That file couldn’t be read as a key."]
+        let size = (try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0
+        // A small file: the key itself (asiair-key.pem). A big one: ZWO's ASIAIR app package (.apk/.xapk) —
+        // read the key out of it without copying the whole gigabyte.
+        var pem: String?
+        var name = url.lastPathComponent
+        if size > 0, size < 200_000, let data = try? Data(contentsOf: url), let text = String(data: data, encoding: .utf8) {
+            pem = text
+        } else if let fromPackage = AsiairPackage.extractKey(from: url) {
+            pem = fromPackage
+            name = "asiair-key.pem"
+        }
+        guard let pem else {
+            return ["error": "That isn’t an ASIAIR key or app. Pick asiair-key.pem, or ZWO’s ASIAIR app download (a .apk file). See the how-to."]
         }
         do { _ = try PEMKey.rsaPrivateKey(fromPEM: pem) } catch {
-            return ["error": "\(url.lastPathComponent) isn’t an RSA private key (PEM). See the how-to for the key file."]
+            return ["error": "No ASIAIR key was found in \(url.lastPathComponent). See the how-to for the key file."]
         }
-        guard Keychain.save(pem, name: url.lastPathComponent) else { return ["error": "The key couldn’t be kept in the keychain."] }
-        UserDefaults.standard.set(url.lastPathComponent, forKey: keyNameKey)
-        return ["ok": true, "keyName": url.lastPathComponent]
+        guard Keychain.save(pem, name: name) else { return ["error": "The key couldn’t be kept in the keychain."] }
+        UserDefaults.standard.set(name, forKey: keyNameKey)
+        return ["ok": true, "keyName": name]
     }
 
     func forgetKey() -> [String: Any] {

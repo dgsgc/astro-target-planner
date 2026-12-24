@@ -37,44 +37,53 @@ Unofficial. Not made or supported by ZWO.
 
 ## Step 1: get your key (once)
 
-The ASIAIR only accepts a connection that is signed with a key ZWO ships inside their own app. The Plan Sender
-doesn't include that key (it isn't ours to hand out), so you take a copy from **your own** copy of the ASIAIR app.
-It's a short block of text in a file you'll call `asiair-key.pem`. You do this once, and every ASIAIR you own
-accepts it.
+The ASIAIR only accepts a connection that is signed with a key ZWO ships inside their own app. The planner
+doesn't include that key (it isn't ours to hand out), so you give it **your own** copy, from the ASIAIR app you
+already use. You do this once, and every ASIAIR you own accepts it.
 
-1. **Get the ASIAIR Android app package** (`.apk` or `.xapk`): from an Android device you own, or from a mirror
-   that serves the same app. (The Mac and iPhone apps hold the key too, but the Android package is the easiest to
-   open.)
-2. **Open it like a zip.** An `.apk` or `.xapk` is a zip file: rename it to `.zip` if your computer won't open it.
-   In an `.xapk`, the library is inside the inner `.apk` (open that as a zip too). Find
-   `lib/<some folder>/libopenssllib.so`. Every folder under `lib` holds the same key; any one will do.
-3. **Copy the key out of that file** into `asiair-key.pem`, with one command in the folder where
-   `libopenssllib.so` is:
+### The easy way: let the app do it
 
-   On a **Mac** (Terminal) or Linux:
+The planner apps (iPhone, iPad, Mac and Windows) can take the key out of ZWO's app download for you — no Terminal.
+**Do this once on a Mac or PC**, where the download is quick and there's room for it; on Apple devices the key then
+reaches your iPhone and iPad on its own (through iCloud Keychain).
 
-   ```bash
-   strings libopenssllib.so | \
-     awk '/-----BEGIN .*PRIVATE KEY-----/{f=1} f{print} /-----END .*PRIVATE KEY-----/{f=0}' \
-     > asiair-key.pem
-   ```
+1. **Download the ASIAIR Android app** from ZWO's own page: <https://www.zwoastro.com/software/asiair/>. Under
+   **Android**, use the **Google Driver Download** button (the file is about 1 GB, so use Wi-Fi; ignore the Google
+   Play button — it can't give you a file). Google Drive may say it can't scan such a big file: choose **Download
+   anyway**.
+2. In the planner, open a rig's **Send** window and, under **Send straight to the ASIAIR**, press
+   **Choose the ASIAIR app, or your key…**. Pick the file you just downloaded (`ASIAIR_v…apk`).
+3. That's it: the app finds the key inside and keeps it (on Apple devices in iCloud Keychain; on Windows, on that
+   PC for your Windows account). You can delete the download afterwards. The key is never put in your backup file.
 
-   On **Windows** (PowerShell):
+If ZWO's download ever fails ("too many downloads today"), try again later, or use the older version on the same
+page.
 
-   ```powershell
-   $t = [IO.File]::ReadAllText("$PWD\libopenssllib.so", [Text.Encoding]::ASCII)
-   if ($t -match '(?s)-----BEGIN [A-Z ]*PRIVATE KEY-----.*?-----END [A-Z ]*PRIVATE KEY-----') {
-     $Matches[0] | Set-Content asiair-key.pem -NoNewline
-   }
-   ```
+### The manual way (optional)
 
-   (Community tools such as `air-control`'s `extract_key.py` or `seestar_alp` do the same and open the nested zip
-   for you.)
-4. **Check it.** Open `asiair-key.pem` in a text editor: it should start with `-----BEGIN PRIVATE KEY-----` and
-   end with `-----END PRIVATE KEY-----`.
-5. **Keep it somewhere private**, such as your Documents folder. Don't share or publish it: it's ZWO's key, and
-   there's no reason to pass it around. (A name starting with a dot, such as `~/.asiair-key.pem`, hides it on a Mac;
-   press **⌘⇧.** in the file picker to see hidden files.)
+If you'd rather get the key out yourself, or the app can't read a newer package, the key is a short block of text
+inside the download. An `.apk` or `.xapk` is a zip: open it (rename it to `.zip` if your computer won't), find
+`lib/<some folder>/libopenssllib.so` (in an `.xapk` it's inside the inner `.apk`), and copy the key out into a file
+called `asiair-key.pem`:
+
+```bash
+strings libopenssllib.so | \
+  awk '/-----BEGIN .*PRIVATE KEY-----/{f=1} f{print} /-----END .*PRIVATE KEY-----/{f=0}' \
+  > asiair-key.pem
+```
+
+On **Windows** (PowerShell):
+
+```powershell
+$t = [IO.File]::ReadAllText("$PWD\libopenssllib.so", [Text.Encoding]::ASCII)
+if ($t -match '(?s)-----BEGIN [A-Z ]*PRIVATE KEY-----.*?-----END [A-Z ]*PRIVATE KEY-----') {
+  $Matches[0] | Set-Content asiair-key.pem -NoNewline
+}
+```
+
+It should start with `-----BEGIN PRIVATE KEY-----` and end with `-----END PRIVATE KEY-----`. Then pick that file
+with the same **Choose…** button. Don't share or publish it: it's ZWO's key, and there's no reason to pass it
+around. (Community tools such as `air-control`'s `extract_key.py` or `seestar_alp` do the same.)
 
 ## Step 2: install the Plan Sender
 

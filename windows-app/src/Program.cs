@@ -39,6 +39,17 @@ namespace AstroTargetPlanner
             // A check of the ASIAIR code with no window, for testing against a fake ASIAIR:
             //   AstroTargetPlanner.exe --test <host> <relay or -> <key.pem> <send file> <result.json>
             if (args.Length == 6 && args[0] == "--test") { SelfTest(args); return; }
+            // Pull the key out of an ASIAIR app package, with no window:
+            //   AstroTargetPlanner.exe --extract-key <package.apk/.xapk> <out.pem>
+            if (args.Length == 3 && args[0] == "--extract-key")
+            {
+                var pem = AsiairPackage.ExtractKey(args[1]);
+                if (pem == null) { Console.WriteLine("NOT FOUND"); return; }
+                using (PemKey.Load(pem)) { }
+                File.WriteAllText(args[2], pem);
+                Console.WriteLine("FOUND len=" + pem.Length);
+                return;
+            }
             Directory.CreateDirectory(DataDir);
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);

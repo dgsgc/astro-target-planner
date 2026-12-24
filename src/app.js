@@ -3954,8 +3954,8 @@ function renderDirect(rig, sel) {
   if (direct.busy) $('#send-go').textContent = 'Sending…';
   const keyRow = el('p', { class: 'hint' }, el('b', {}, 'Key: '),
     direct.key ? `${direct.keyName || 'chosen'} ✓ ` : 'none yet. ',
-    el('button', { type: 'button', class: 'link', onclick: pickDirectKey }, direct.key ? 'Change' : 'Choose your key file…'),
-    direct.key ? ' · ' : ' (once, from your own copy of the ASIAIR app: ',
+    el('button', { type: 'button', class: 'link', onclick: pickDirectKey }, direct.key ? 'Change' : 'Choose the ASIAIR app, or your key…'),
+    direct.key ? ' · ' : ' (once; download ZWO’s ASIAIR app and pick it — easiest on a Mac or PC: ',
     direct.key ? el('button', { type: 'button', class: 'link', onclick: forgetDirectKey }, 'Forget') : el('a', { href: DIRECT_HOWTO_URL, target: '_blank', rel: 'noopener' }, 'how-to'),
     direct.key ? '' : ').');
   const addr = (rig.address || '').trim();
