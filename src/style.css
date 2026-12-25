@@ -1064,8 +1064,13 @@ a.suggest-pic-label:hover { color: #fff; text-decoration: underline; }
 .ready-list .ready-row + .ready-row { border-top: 1px solid var(--line); }
 .ready-mark { flex: none; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; border: 1px solid var(--line); color: var(--muted); font-size: 12px; font-weight: 700; }
 .ready-row.ok .ready-mark { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+.ready-row.bad .ready-mark { background: var(--warn, #e0a03a); border-color: var(--warn, #e0a03a); color: #14100a; }
 .ready-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .ready-acts { flex: none; display: flex; gap: 14px; }
+#direct-go { display: flex; flex-direction: column; gap: 8px; }
+#direct-go p { margin: 0; }
+#direct-go p:empty { display: none; }
+#direct-go #send-go { width: 100%; padding-block: 12px; }
 #direct-relay { padding: 0 0 10px 30px; }
 #direct-relay .row { margin-top: 6px; }
 .direct-setup .row input { flex: 1; min-width: 0; }

@@ -3597,9 +3597,11 @@ function openSend(id) {
   for (const x of listTargets()) if (t ? x.id === t.id : x.rigId === sendRigId) sendChecked.add(x.id);
   clearSendStatus();
   bridgeState = { rigId: null, ok: false, status: null };
-  renderSend();
   const dlg = $('#send-dialog');
+  direct.opened += 1;
+  direct.note = '';
   if (!dlg.open) dlg.showModal();
+  renderSend();
 }
 
 // ---- hand-over to a phone or tablet ------------------------------------
@@ -3916,7 +3918,7 @@ const appHowtoUrl = () => DIRECT_HOWTO_URL.replace('#direct', { windows: '#windo
 // Monitor's relay) and asks the app; the key never reaches the page.
 let appDirect = false;      // the app says it has direct send built in (info.asiair)
 let appAngle = false;       // … and can read the camera's angle from the rig (info.asiair 2)
-const direct = { key: false, keyName: '', relay: '', host: '', note: '', busy: false, loaded: '', ready: false, relayOpen: false };
+const direct = { key: false, keyName: '', relay: '', host: '', note: '', busy: false, loaded: '', ready: false, relayOpen: false, finding: false, opened: 0, check: null };
 const directAsk = (msg) => plannerApp.postMessage(msg);
 async function loadDirect(rig) {
   const host = (rig?.address || '').trim();
@@ -3929,11 +3931,25 @@ async function loadDirect(rig) {
   direct.ready = true;
   if (host && !direct.relay) {
     // Astro Rig Monitor on the home network: its relay lets the ASIAIR app stay connected while sending.
+    direct.finding = true;
     directAsk({ op: 'asiairFindRelay', host }).then((f) => {
-      if (f?.relay && direct.host === host) { direct.relay = f.relay; renderSend(); }
-    }).catch(() => {});
-  }
+      if (f?.relay && direct.host === host) direct.relay = f.relay;
+    }).catch(() => {}).finally(() => { if (direct.host === host) direct.finding = false; renderSend(); });
+  } else direct.finding = false;
   renderSend();
+}
+/** Tries the connection by itself, once each time Send opens and again when the key, address or route changes.
+    Read-only: signs in, reads the filter wheel's names and whether a plan runs, and hangs up. */
+function autoCheck(rig, again = false) {
+  const host = (rig.address || '').trim();
+  const id = [direct.opened, host, direct.relay, direct.keyName].join('|');
+  if (!again && direct.check?.id === id) return;
+  const c = { id, state: 'checking', text: '' };
+  direct.check = c;
+  c.done = directAsk({ op: 'asiairCheck', host }).then((r) => {
+    c.state = r?.ok ? (r.busy ? 'busy' : 'ok') : 'failed';
+    c.text = r?.ok ? (r.wheel?.length ? `Filter wheel: ${r.wheel.join(', ')}.` : '') : r?.error || 'No answer.';
+  }).catch((e) => { c.state = 'failed'; c.text = `${e.message || e}`; }).then(() => { if (direct.check === c) renderSend(); });
 }
 /** Why direct send can't go yet (null when it can). */
 function directBlocker(rig) {
@@ -3962,23 +3978,35 @@ function renderDirect(rig, sel) {
     'Writes the plans straight to ', el('b', {}, rig.name), '’s ASIAIR over its own connection, without the ASIAIR app. ',
     'Each target becomes its own ASIAIR plan, exposures and filters included; nothing is started. Open them in the ASIAIR app to check and start.');
   const why = directBlocker(rig);
+  if (!why && direct.ready && direct.host === (rig.address || '').trim() && !direct.finding && !direct.busy && $('#send-dialog').open) autoCheck(rig);
+  // The last thing in the window: the Send button, full width, with its result above it.
+  let go = $('#direct-go');
+  if (!go) {
+    go = el('div', { id: 'direct-go' }, $('#asiair-status'), $('#send-go'));
+    $('#send-asiair').append(go);
+  }
+  $('#sender-file').parentElement.style.display = direct.key ? 'none' : '';
   $('#send-go').disabled = !sel.length || !!why || direct.busy;
   if (direct.busy) $('#send-go').textContent = 'Sending…';
   // A checklist line: a tick (or a dash when it's optional and missing), what it is, and what can be changed.
-  const row = (ok, label, value, ...acts) => el('div', { class: `ready-row${ok ? ' ok' : ''}` },
-    el('span', { class: 'ready-mark', 'aria-hidden': 'true' }, ok ? '✓' : '–'),
+  const row = (ok, label, value, ...acts) => el('div', { class: `ready-row${ok === true ? ' ok' : ok ? ` ${ok}` : ''}` },
+    el('span', { class: 'ready-mark', 'aria-hidden': 'true' }, ok === true ? '✓' : ok === 'bad' ? '!' : ok === 'wait' ? '…' : '–'),
     el('span', { class: 'ready-text' }, el('b', {}, label), ' ', value), el('span', { class: 'ready-acts' }, ...acts));
   const keyRow = direct.key ? row(true, 'Key', 'ready',
     el('button', { type: 'button', class: 'link', onclick: pickDirectKey }, 'Change'),
     el('button', { type: 'button', class: 'link', onclick: forgetDirectKey }, 'Forget')) : '';
   const addr = (rig.address || '').trim();
   const editRig = () => { $('#send-dialog').close(); openRigForm(rig.id); };
-  const addrRow = addr ? row(true, 'ASIAIR', addr, el('button', { type: 'button', class: 'link', onclick: editRig }, 'Change'))
+  const c = why ? null : direct.check;
+  const said = { ok: 'connected, key accepted', busy: 'a plan is running, so wait to send', failed: 'not connected' }[c?.state] || 'checking the connection…';
+  const addrRow = addr ? row(why ? null : { ok: true, busy: 'bad', failed: 'bad' }[c?.state] || 'wait', 'ASIAIR', why ? addr : `${addr}, ${said}`,
+    ...(c?.state === 'failed' || c?.state === 'busy' ? [el('button', { type: 'button', class: 'link', onclick: () => { autoCheck(rig, true); renderSend(); } }, 'Try again')] : []), el('button', { type: 'button', class: 'link', onclick: editRig }, 'Change'))
     : el('p', { class: 'hint warn' }, el('b', {}, 'ASIAIR: '), 'no address yet. ', el('button', { type: 'button', class: 'link', onclick: editRig }, 'Add it'));
   const relay = el('input', { type: 'text', value: direct.relay, placeholder: 'computer:14700', 'aria-label': 'Astro Rig Monitor relay', maxlength: '120', spellcheck: 'false' });
   relay.addEventListener('change', async () => {
     direct.relay = relay.value.trim();
     try { await directAsk({ op: 'asiairSetRelay', host: addr, relay: direct.relay }); } catch { /* kept for this visit */ }
+    renderSend();
   });
   const find = el('button', { type: 'button', class: 'ghost small' }, 'Find');
   find.addEventListener('click', async () => {
@@ -3990,20 +4018,6 @@ function renderDirect(rig, sel) {
       direct.relay = f?.relay || direct.relay;
       direct.note = f?.relay ? 'Found Astro Rig Monitor’s relay for this ASIAIR.' : 'No Astro Rig Monitor relay found for this ASIAIR.';
     } catch { direct.note = ''; }
-    renderSend();
-  });
-  const check = el('button', { type: 'button', class: 'ghost small' }, 'Check the connection');
-  check.disabled = !!why || direct.busy;
-  check.addEventListener('click', async () => {
-    check.disabled = true;
-    direct.note = `Connecting to ${rig.name}’s ASIAIR…`;
-    renderSend();
-    try {
-      const r = await directAsk({ op: 'asiairCheck', host: addr });
-      direct.note = r?.ok
-        ? `Connected ${r.route}, and the ASIAIR accepted your key.${r.wheel?.length ? ` Filter wheel: ${r.wheel.join(', ')}.` : ' No filter wheel.'}${r.busy ? ' A plan is running, so sending waits until it ends.' : ''}`
-        : r?.error || 'No answer.';
-    } catch (e) { direct.note = `${e.message || e}`; }
     renderSend();
   });
   // What's still missing goes above the Send button; once it's there, it's a line below.
@@ -4035,14 +4049,19 @@ function renderDirect(rig, sel) {
   const relayRow = row(!!direct.relay, 'Astro Rig Monitor', direct.relay ? 'found, plans go through it' : 'not found (optional)', moreBtn);
   box.replaceChildren(
     needKey ? (addr ? addrRow : '') : el('div', { class: 'ready-list' }, keyRow, addr ? addrRow : '', relayRow, more),
-    ...(needKey ? [] : [el('div', { class: 'row' }, check), note]),
-    onMac ? el('p', { class: 'hint' }, 'Prefer to enter plans through the ASIAIR app for Mac? ',
-      el('a', { href: SENDER_MAC_URL, target: '_blank', rel: 'noopener' }, 'Astro Plan Sender'), ' still does that.') : '');
+    ...(needKey ? [] : [c?.text ? el('p', { class: c.state === 'failed' ? 'hint warn' : 'hint', role: 'status' }, c.text) : '', note]));
+  $('#hand-summary').textContent = 'Alternative send options';
+  const alt = $('#alt-sender');
+  alt.hidden = false;
+  alt.replaceChildren(
+    onMac ? el('p', { class: 'hint' }, el('b', {}, 'Through the ASIAIR app for Mac: '), 'the free ',
+      el('a', { href: SENDER_MAC_URL, target: '_blank', rel: 'noopener' }, 'Astro Plan Sender'), ' enters the plans in ZWO’s app for you.') : '',
+    el('p', { class: 'hint' }, el('b', {}, 'By hand:')));
 }
 async function pickDirectKey() {
   try {
     const r = await directAsk({ op: 'asiairKey' });
-    if (r?.ok) { direct.key = true; direct.keyName = r.keyName || ''; direct.note = appPlatform === 'windows' ? 'Key kept on this PC, for your Windows account only.' : 'Key kept in iCloud Keychain, so your other Apple devices have it too.'; }
+    if (r?.ok) { direct.check = null; direct.key = true; direct.keyName = r.keyName || ''; direct.note = appPlatform === 'windows' ? 'Key kept on this PC, for your Windows account only.' : 'Key kept in iCloud Keychain, so your other Apple devices have it too.'; }
     else if (r?.error) direct.note = r.error;
   } catch (e) { direct.note = `${e.message || e}`; }
   renderSend();
@@ -4051,6 +4070,7 @@ async function forgetDirectKey() {
   if (!await askUser({ title: 'Forget the key?', text: appPlatform === 'windows' ? 'Direct send needs it again before the next send.' : 'It goes from this app on all your Apple devices (iCloud Keychain). Direct send needs it again before the next send.', ok: 'Forget' })) return;
   try { await directAsk({ op: 'asiairForgetKey' }); } catch { /* gone anyway */ }
   direct.key = false;
+  direct.check = null;
   direct.keyName = '';
   direct.note = '';
   renderSend();
@@ -4063,6 +4083,7 @@ async function directSend(targets, file) {
   const empty = file.plans.filter((p) => !p.exposures.length).map((p) => p.name);
   const n = file.plans.length;
   direct.busy = true;
+  await direct.check?.done;   // one connection at a time
   status.textContent = `Sending ${n === 1 ? file.plans[0].name : `${n} plans`} to ${rig.name}…`;
   renderSend();
   let r;
