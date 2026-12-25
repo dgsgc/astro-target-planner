@@ -5,14 +5,15 @@
   const KEY = "atp-site-pick";
   const ua = navigator.userAgent;
   const guessOs = /Windows/.test(ua) ? "win"
-    : /iPad|iPhone|Android|Linux/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1) ? "other"
+    : /iPad|iPhone/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1) ? "ios"
+    : /Android|Linux/.test(ua) ? "other"
     : "mac";
   let pick = { ctl: "asiair", os: guessOs };
   try { Object.assign(pick, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) {}
 
   // A link to a section of send/ chooses the rig that section is for.
-  const fromHash = { direct: { ctl: "asiair", os: pick.os === "other" ? "mac" : pick.os },
-    "asiair-app": { ctl: "asiair", os: "mac" }, "windows-app": { ctl: "asiair", os: "win" }, "by-hand": { ctl: "asiair", os: "other" },
+  const fromHash = { direct: { ctl: "asiair", os: pick.os === "other" || pick.os === "ios" ? "mac" : pick.os },
+    "asiair-app": { ctl: "asiair", os: "mac" }, "windows-app": { ctl: "asiair", os: "win" }, "ios-app": { ctl: "asiair", os: "ios" }, "by-hand": { ctl: "asiair", os: "other" },
     nina: { ctl: "nina" }, tracker: { ctl: "tracker" } };
   const useHash = () => {
     const h = location.hash.slice(1);
