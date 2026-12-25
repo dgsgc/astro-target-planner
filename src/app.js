@@ -3916,7 +3916,7 @@ const appHowtoUrl = () => DIRECT_HOWTO_URL.replace('#direct', { windows: '#windo
 // Monitor's relay) and asks the app; the key never reaches the page.
 let appDirect = false;      // the app says it has direct send built in (info.asiair)
 let appAngle = false;       // … and can read the camera's angle from the rig (info.asiair 2)
-const direct = { key: false, keyName: '', relay: '', host: '', note: '', busy: false, loaded: '', ready: false };
+const direct = { key: false, keyName: '', relay: '', host: '', note: '', busy: false, loaded: '', ready: false, relayOpen: false };
 const directAsk = (msg) => plannerApp.postMessage(msg);
 async function loadDirect(rig) {
   const host = (rig?.address || '').trim();
@@ -3944,6 +3944,8 @@ function directBlocker(rig) {
 function renderDirect(rig, sel) {
   const box = $('#direct-setup');
   const first = $('#direct-first');
+  // The file is for opening in the Plan Sender by hand; with a key the app sends by itself.
+  $('#sender-file').hidden = appDirect && direct.key;
   if (!appDirect || !rig || isSa(rig) || isNina(rig)) { box.hidden = true; first.hidden = true; return; }
   if (direct.loaded !== (rig.address || '').trim()) loadDirect(rig);
   box.hidden = false;
@@ -3962,13 +3964,17 @@ function renderDirect(rig, sel) {
   const why = directBlocker(rig);
   $('#send-go').disabled = !sel.length || !!why || direct.busy;
   if (direct.busy) $('#send-go').textContent = 'Sending…';
-  const keyRow = direct.key ? el('p', { class: 'hint' }, el('b', {}, 'Key: '), `${direct.keyName || 'chosen'} ✓ `,
-    el('button', { type: 'button', class: 'link', onclick: pickDirectKey }, 'Change'), ' · ',
+  // A checklist line: a tick (or a dash when it's optional and missing), what it is, and what can be changed.
+  const row = (ok, label, value, ...acts) => el('div', { class: `ready-row${ok ? ' ok' : ''}` },
+    el('span', { class: 'ready-mark', 'aria-hidden': 'true' }, ok ? '✓' : '–'),
+    el('span', { class: 'ready-text' }, el('b', {}, label), ' ', value), el('span', { class: 'ready-acts' }, ...acts));
+  const keyRow = direct.key ? row(true, 'Key', 'ready',
+    el('button', { type: 'button', class: 'link', onclick: pickDirectKey }, 'Change'),
     el('button', { type: 'button', class: 'link', onclick: forgetDirectKey }, 'Forget')) : '';
   const addr = (rig.address || '').trim();
-  const addrRow = el('p', { class: addr ? 'hint' : 'hint warn' }, el('b', {}, 'ASIAIR: '),
-    addr ? `${addr} · ` : 'no address yet. ',
-    el('button', { type: 'button', class: 'link', onclick: () => { $('#send-dialog').close(); openRigForm(rig.id); } }, addr ? 'Change' : 'Add it'));
+  const editRig = () => { $('#send-dialog').close(); openRigForm(rig.id); };
+  const addrRow = addr ? row(true, 'ASIAIR', addr, el('button', { type: 'button', class: 'link', onclick: editRig }, 'Change'))
+    : el('p', { class: 'hint warn' }, el('b', {}, 'ASIAIR: '), 'no address yet. ', el('button', { type: 'button', class: 'link', onclick: editRig }, 'Add it'));
   const relay = el('input', { type: 'text', value: direct.relay, placeholder: 'computer:14700', 'aria-label': 'Astro Rig Monitor relay', maxlength: '120', spellcheck: 'false' });
   relay.addEventListener('change', async () => {
     direct.relay = relay.value.trim();
@@ -4016,14 +4022,20 @@ function renderDirect(rig, sel) {
       appPlatform === 'iphone' || appPlatform === 'ipad' ? 'Have a Mac? Choose it once in the Mac app (1.1 or later), and iCloud Keychain brings the key here. ' : '',
       el('a', { href: appHowtoUrl(), target: '_blank', rel: 'noopener' }, 'More help')),
     note] : []));
-  const more = el('details', { class: 'more' },
-      el('summary', {}, direct.relay ? 'Goes through Astro Rig Monitor ✓' : 'Astro Rig Monitor (optional): not found'),
+  const more = el('div', { id: 'direct-relay' },
       el('p', { class: 'hint' }, 'An ASIAIR lets in only two devices. When Astro Rig Monitor watches this one, plans go through the monitor, so it and the ASIAIR app both stay connected. It’s found by itself on your home network. If it doesn’t answer, plans go straight to the ASIAIR.'),
       el('div', { class: 'row' }, relay, find));
-  more.open = !!box.querySelector('details[open]');
+  more.hidden = !direct.relayOpen;
+  const moreBtn = el('button', { type: 'button', class: 'link', 'aria-expanded': `${!!direct.relayOpen}`, 'aria-controls': 'direct-relay' }, direct.relay ? 'Change' : 'Set up');
+  moreBtn.addEventListener('click', () => {
+    direct.relayOpen = !direct.relayOpen;
+    more.hidden = !direct.relayOpen;
+    moreBtn.setAttribute('aria-expanded', `${direct.relayOpen}`);
+  });
+  const relayRow = row(!!direct.relay, 'Astro Rig Monitor', direct.relay ? 'found, plans go through it' : 'not found (optional)', moreBtn);
   box.replaceChildren(
-    keyRow, addr ? addrRow : '',
-    ...(needKey ? [] : [more, el('div', { class: 'row' }, check), note]),
+    needKey ? (addr ? addrRow : '') : el('div', { class: 'ready-list' }, keyRow, addr ? addrRow : '', relayRow, more),
+    ...(needKey ? [] : [el('div', { class: 'row' }, check), note]),
     onMac ? el('p', { class: 'hint' }, 'Prefer to enter plans through the ASIAIR app for Mac? ',
       el('a', { href: SENDER_MAC_URL, target: '_blank', rel: 'noopener' }, 'Astro Plan Sender'), ' still does that.') : '');
 }
