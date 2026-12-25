@@ -3599,6 +3599,7 @@ function openSend(id) {
   bridgeState = { rigId: null, ok: false, status: null };
   const dlg = $('#send-dialog');
   direct.opened += 1;
+  if (!direct.relay) direct.loaded = '';   // look for the monitor again
   direct.note = '';
   if (!dlg.open) dlg.showModal();
   renderSend();
@@ -3924,6 +3925,7 @@ async function loadDirect(rig) {
   const host = (rig?.address || '').trim();
   if (direct.loaded === host) return;
   direct.loaded = host;
+  direct.finding = true;   // no connection check until the route is known
   try {
     const r = await directAsk({ op: 'asiairSetup', host });
     Object.assign(direct, { key: !!r?.key, keyName: r?.keyName || '', relay: r?.relay || '', host });
@@ -3931,7 +3933,6 @@ async function loadDirect(rig) {
   direct.ready = true;
   if (host && !direct.relay) {
     // Astro Rig Monitor on the home network: its relay lets the ASIAIR app stay connected while sending.
-    direct.finding = true;
     directAsk({ op: 'asiairFindRelay', host }).then((f) => {
       if (f?.relay && direct.host === host) direct.relay = f.relay;
     }).catch(() => {}).finally(() => { if (direct.host === host) direct.finding = false; renderSend(); });
@@ -3940,15 +3941,17 @@ async function loadDirect(rig) {
 }
 /** Tries the connection by itself, once each time Send opens and again when the key, address or route changes.
     Read-only: signs in, reads the filter wheel's names and whether a plan runs, and hangs up. */
-function autoCheck(rig, again = false) {
+function autoCheck(rig) {
   const host = (rig.address || '').trim();
   const id = [direct.opened, host, direct.relay, direct.keyName].join('|');
-  if (!again && direct.check?.id === id) return;
+  if (direct.check?.id === id) return;
   const c = { id, state: 'checking', text: '' };
   direct.check = c;
   c.done = directAsk({ op: 'asiairCheck', host }).then((r) => {
     c.state = r?.ok ? (r.busy ? 'busy' : 'ok') : 'failed';
     c.text = r?.ok ? (r.wheel?.length ? `Filter wheel: ${r.wheel.join(', ')}.` : '') : r?.error || 'No answer.';
+    // iOS blocks the home network until it's allowed, and the first try fails while it asks.
+    if (c.state === 'failed' && ['iphone', 'ipad'].includes(appPlatform) && /reach|find/.test(c.text)) c.text += ` Check this ${appPlatform === 'ipad' ? 'iPad' : 'iPhone'} is on the same Wi-Fi, and that Settings → Privacy & Security → Local Network is on for Astro Target Planner. Then press Try again.`;
   }).catch((e) => { c.state = 'failed'; c.text = `${e.message || e}`; }).then(() => { if (direct.check === c) renderSend(); });
 }
 /** Why direct send can't go yet (null when it can). */
@@ -4000,7 +4003,7 @@ function renderDirect(rig, sel) {
   const c = why ? null : direct.check;
   const said = { ok: 'connected, key accepted', busy: 'a plan is running, so wait to send', failed: 'not connected' }[c?.state] || 'checking the connection…';
   const addrRow = addr ? row(why ? null : { ok: true, busy: 'bad', failed: 'bad' }[c?.state] || 'wait', 'ASIAIR', why ? addr : `${addr}, ${said}`,
-    ...(c?.state === 'failed' || c?.state === 'busy' ? [el('button', { type: 'button', class: 'link', onclick: () => { autoCheck(rig, true); renderSend(); } }, 'Try again')] : []), el('button', { type: 'button', class: 'link', onclick: editRig }, 'Change'))
+    ...(c?.state === 'failed' || c?.state === 'busy' ? [el('button', { type: 'button', class: 'link', onclick: () => { direct.check = null; if (!direct.relay) direct.loaded = ''; renderSend(); } }, 'Try again')] : []), el('button', { type: 'button', class: 'link', onclick: editRig }, 'Change'))
     : el('p', { class: 'hint warn' }, el('b', {}, 'ASIAIR: '), 'no address yet. ', el('button', { type: 'button', class: 'link', onclick: editRig }, 'Add it'));
   const relay = el('input', { type: 'text', value: direct.relay, placeholder: 'computer:14700', 'aria-label': 'Astro Rig Monitor relay', maxlength: '120', spellcheck: 'false' });
   relay.addEventListener('change', async () => {
