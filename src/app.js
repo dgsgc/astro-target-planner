@@ -3912,7 +3912,7 @@ const DIRECT_HOWTO_URL = 'https://astroimagingtools.com/astro-target-planner/sen
 // Monitor's relay) and asks the app; the key never reaches the page.
 let appDirect = false;      // the app says it has direct send built in (info.asiair)
 let appAngle = false;       // … and can read the camera's angle from the rig (info.asiair 2)
-const direct = { key: false, keyName: '', relay: '', host: '', note: '', busy: false, loaded: '' };
+const direct = { key: false, keyName: '', relay: '', host: '', note: '', busy: false, loaded: '', ready: false };
 const directAsk = (msg) => plannerApp.postMessage(msg);
 async function loadDirect(rig) {
   const host = (rig?.address || '').trim();
@@ -3922,6 +3922,7 @@ async function loadDirect(rig) {
     const r = await directAsk({ op: 'asiairSetup', host });
     Object.assign(direct, { key: !!r?.key, keyName: r?.keyName || '', relay: r?.relay || '', host });
   } catch { /* shown as no key */ }
+  direct.ready = true;
   if (host && !direct.relay) {
     // Astro Rig Monitor on the home network: its relay lets the ASIAIR app stay connected while sending.
     directAsk({ op: 'asiairFindRelay', host }).then((f) => {
@@ -3933,12 +3934,13 @@ async function loadDirect(rig) {
 /** Why direct send can't go yet (null when it can). */
 function directBlocker(rig) {
   if (!rig?.address?.trim()) return `Give ${rig?.name || 'the rig'} its ASIAIR address first: the cog beside the rig → ASIAIR IP.`;
-  if (!direct.key) return 'Choose your ASIAIR key file first (below).';
+  if (!direct.key) return 'Choose your ASIAIR key first, in the Send window.';
   return null;
 }
 function renderDirect(rig, sel) {
   const box = $('#direct-setup');
-  if (!appDirect || !rig || isSa(rig) || isNina(rig)) { box.hidden = true; return; }
+  const first = $('#direct-first');
+  if (!appDirect || !rig || isSa(rig) || isNina(rig)) { box.hidden = true; first.hidden = true; return; }
   if (direct.loaded !== (rig.address || '').trim()) loadDirect(rig);
   box.hidden = false;
   $('#asiair-mac-head').textContent = 'Send straight to the ASIAIR';
@@ -3948,12 +3950,9 @@ function renderDirect(rig, sel) {
   const why = directBlocker(rig);
   $('#send-go').disabled = !sel.length || !!why || direct.busy;
   if (direct.busy) $('#send-go').textContent = 'Sending…';
-  const keyRow = el('p', { class: 'hint' }, el('b', {}, 'Key: '),
-    direct.key ? `${direct.keyName || 'chosen'} ✓ ` : 'none yet. ',
-    el('button', { type: 'button', class: 'link', onclick: pickDirectKey }, direct.key ? 'Change' : 'Choose the ASIAIR app, or your key…'),
-    direct.key ? ' · ' : ' (once; download ZWO’s ASIAIR app and pick it — easiest on a Mac or PC: ',
-    direct.key ? el('button', { type: 'button', class: 'link', onclick: forgetDirectKey }, 'Forget') : el('a', { href: DIRECT_HOWTO_URL, target: '_blank', rel: 'noopener' }, 'how-to'),
-    direct.key ? '' : ').');
+  const keyRow = direct.key ? el('p', { class: 'hint' }, el('b', {}, 'Key: '), `${direct.keyName || 'chosen'} ✓ `,
+    el('button', { type: 'button', class: 'link', onclick: pickDirectKey }, 'Change'), ' · ',
+    el('button', { type: 'button', class: 'link', onclick: forgetDirectKey }, 'Forget')) : '';
   const addr = (rig.address || '').trim();
   const addrRow = el('p', { class: addr ? 'hint' : 'hint warn' }, el('b', {}, 'ASIAIR: '),
     addr ? `${addr} · ` : 'no address yet. ',
@@ -3989,15 +3988,24 @@ function renderDirect(rig, sel) {
     } catch (e) { direct.note = `${e.message || e}`; }
     renderSend();
   });
+  // What's still missing goes above the Send button; once it's there, it's a line below.
+  const needKey = direct.ready && !direct.key;
+  const note = direct.note ? el('p', { class: 'hint', role: 'status' }, direct.note) : '';
+  first.hidden = !needKey && !!addr;
+  first.replaceChildren(...(addr ? [] : [addrRow]), ...(needKey ? [
+    el('p', {}, el('b', {}, 'First, choose your key')),
+    el('p', { class: 'hint' }, 'The ASIAIR only lets this app in with a key from ZWO’s own app. Download the ASIAIR app for Android and choose that file here. You only do this once, and it’s easiest on a Mac or PC. ',
+      el('a', { href: DIRECT_HOWTO_URL, target: '_blank', rel: 'noopener' }, 'How to get it')),
+    el('button', { type: 'button', onclick: pickDirectKey }, 'Choose the ASIAIR app, or your key…'),
+    note] : []));
   const more = el('details', { class: 'more' },
-      el('summary', {}, 'Astro Rig Monitor (optional)'),
-      el('p', { class: 'hint' }, 'If Astro Rig Monitor watches this ASIAIR, send through its relay so the ASIAIR app and the monitor stay connected (the ASIAIR takes only two devices).'),
+      el('summary', {}, direct.relay ? 'Goes through Astro Rig Monitor ✓' : 'Astro Rig Monitor (optional): not found'),
+      el('p', { class: 'hint' }, 'An ASIAIR lets in only two devices. When Astro Rig Monitor watches this one, plans go through the monitor, so it and the ASIAIR app both stay connected. It’s found by itself on your home network. If it doesn’t answer, plans go straight to the ASIAIR.'),
       el('div', { class: 'row' }, relay, find));
-  more.open = !!direct.relay || !!box.querySelector('details[open]');
+  more.open = !!box.querySelector('details[open]');
   box.replaceChildren(
-    keyRow, addrRow, more,
-    el('div', { class: 'row' }, check),
-    direct.note ? el('p', { class: 'hint', role: 'status' }, direct.note) : '',
+    keyRow, addr ? addrRow : '',
+    ...(needKey ? [] : [more, el('div', { class: 'row' }, check), note]),
     onMac ? el('p', { class: 'hint' }, 'Prefer to enter plans through the ASIAIR app for Mac? ',
       el('a', { href: SENDER_MAC_URL, target: '_blank', rel: 'noopener' }, 'Astro Plan Sender'), ' still does that.') : '');
 }

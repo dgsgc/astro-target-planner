@@ -469,6 +469,7 @@ html.night .bmc { display: none; }
 .send { display: flex; flex-direction: column; gap: 12px; }
 .send-dialog { width: min(560px, calc(100vw - 32px)); }
 .send-body { padding: 14px 18px 18px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
+.send-body > * { flex-shrink: 0; } /* a full window scrolls; the target list keeps its size */
 .send-pick { display: flex; flex-direction: column; gap: 3px; font-size: 12px; color: var(--muted); }
 .send-pick select { height: 34px; }
 .ts-filters { display: grid; grid-template-columns: auto 1fr; gap: 6px 10px; align-items: center; font-size: 12px; color: var(--muted); }
@@ -1045,7 +1046,10 @@ a.suggest-pic-label:hover { color: #fff; text-decoration: underline; }
 @media (max-width: 560px) { .suggest-flip { width: 40px; height: 40px; font-size: 26px; } }
 /* Direct send built into the app: key, the rig's ASIAIR address, the relay. */
 .direct-setup { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
-.direct-setup[hidden] { display: none; }
+.direct-setup[hidden], .direct-first[hidden] { display: none; }
+/* What sending still needs (the key, the address), above the Send button until it's there. */
+.direct-first { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin: 4px 0 12px; }
+.direct-first p { margin: 0; }
 .direct-setup p { margin: 0; }
 .direct-setup .row input { flex: 1; min-width: 0; }
 /* Marking points on the horizon one by one. */
