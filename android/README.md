@@ -9,7 +9,8 @@ what a web page can't do:
 - **Files the planner makes** (backups, plan files) go to the share sheet (Drive, Files, Gmail…); links to other
   sites open in the browser; links to other apps open those apps.
 - **The camera's field of view** for the AR view, from the back camera's focal length and sensor size.
-- Camera and location for horizon tracing and pointing at the sky, asked for the first time they're used.
+- The camera and an approximate location (never the precise one) for horizon tracing, **Use my location** and pointing
+  at the sky, asked for the first time they're used.
 
 ## Building
 

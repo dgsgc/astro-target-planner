@@ -351,7 +351,7 @@ class MainActivity : ComponentActivity() {
     private inner class Chrome : WebChromeClient() {
         override fun onGeolocationPermissionsShowPrompt(origin: String, callback: GeolocationPermissions.Callback) {
             if (!ours(Uri.parse(origin))) { callback.invoke(origin, false, false); return }
-            ensure(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION) { ok ->
+            ensure(Manifest.permission.ACCESS_COARSE_LOCATION) { ok ->
                 callback.invoke(origin, ok, false)
             }
         }

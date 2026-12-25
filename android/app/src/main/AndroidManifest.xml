@@ -4,8 +4,8 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- Horizon tracing and the AR view show the back camera; the pointer needs to know where you are. -->
     <uses-permission android:name="android.permission.CAMERA" />
+    <!-- Approximate only: a site is kept to about 1 km. Google Play wants a declaration for precise location. -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
-    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <!-- Not needed to plan: phones and tablets without them can still install it. -->
     <uses-feature android:name="android.hardware.camera" android:required="false" />
     <uses-feature android:name="android.hardware.location" android:required="false" />
