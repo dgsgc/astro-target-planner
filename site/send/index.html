@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sending plans to your rig: Astro Target Planner (ATP)</title>
-<meta name="description" content="Step by step: send plans from the Astro Target Planner to an ASIAIR (Mac, Windows or by hand) or N.I.N.A.'s Target Scheduler.">
+<meta name="description" content="Step by step: send plans from the Astro Target Planner to an ASIAIR (Mac, Windows or by hand), N.I.N.A.'s Target Scheduler or a Star Tracker Controller.">
 <meta property="og:title" content="Sending plans to your rig: Astro Target Planner (ATP)">
-<meta property="og:description" content="Step by step: send plans from the Astro Target Planner to an ASIAIR (Mac, Windows or by hand) or N.I.N.A.'s Target Scheduler.">
+<meta property="og:description" content="Step by step: send plans from the Astro Target Planner to an ASIAIR (Mac, Windows or by hand), N.I.N.A.'s Target Scheduler or a Star Tracker Controller.">
 <meta property="og:url" content="https://astroimagingtools.com/astro-target-planner/send/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Astro imaging tools">
@@ -35,7 +35,7 @@
     <p class="lead">Plan in the daytime, then send each target to the rig with its panels, exposures and filters, so there's nothing to type in at the telescope. Pick your rig below for step-by-step instructions.</p>
     <p class="safe"><b>Nothing is ever started.</b> Every way of sending only adds plans. None of them starts a plan, moves the mount or touches the camera: you check the plan on the rig and start it yourself.</p>
     <div class="picker" hidden>
-      <label>My rig is run by <select data-pick="ctl" aria-label="Rig controller"><option value="asiair">an ASIAIR</option><option value="nina">N.I.N.A. (Target Scheduler)</option></select></label>
+      <label>My rig is run by <select data-pick="ctl" aria-label="Rig controller"><option value="asiair">an ASIAIR</option><option value="nina">N.I.N.A. (Target Scheduler)</option><option value="tracker">a Star Tracker Controller</option></select></label>
       <label data-for="asiair">and I plan on <select data-pick="os" aria-label="Your computer"><option value="mac">a Mac</option><option value="win">a Windows PC</option><option value="ios">an iPhone or iPad</option><option value="other">an Android phone, Intel Mac or Linux</option></select></label>
     </div>
 </div>
@@ -245,6 +245,15 @@ if ($t -match '(?s)-----BEGIN [A-Z ]*PRIVATE KEY-----.*?-----END [A-Z ]*PRIVATE 
       <li><div class="pair"><div><h3>Look in Target Scheduler</h3><p>In N.I.N.A., <b>Plugins → Target Scheduler → Target Management</b>. The new project is there, and Target Scheduler picks it up the next time it plans.</p></div><a class="shot zoom" href="../img/send/nina-ts-project.jpg"><img src="../img/send/nina-ts-project.jpg" width="1040" height="810" loading="lazy" alt="The new project in Target Scheduler with its six panels"></a></div></li>
     </ol>
     <p class="small">Only browsers you've paired can read or add, and only in the N.I.N.A. profile that's loaded. It only adds: it never changes or deletes anything, and it backs up Target Scheduler's database first. Don't forward its port to the internet. Full details: <a href="https://github.com/dgsgc/astro-target-planner/tree/main/nina-plugin#readme">the plugin guide</a>.</p>
+  </div>
+</section>
+
+<section id="tracker" data-for="tracker">
+  <div class="wrap">
+    <p class="kicker">Star Tracker Controller</p>
+    <h2>Star Tracker Controller</h2>
+    <p class="lead">Nothing to install. Set the rig's <b>Address</b> in the planner (for example <code>http://tracker.local</code>). <b>Send</b> opens the controller's page in a new tab with the plan: press <b>Save plan</b> there. It stores the panels and the first Light line; nothing moves until you start it on the controller.</p>
+    <p class="small"><a href="https://astroimagingtools.com/star-tracker-controller/">About the Star Tracker Controller</a></p>
   </div>
 </section>
 

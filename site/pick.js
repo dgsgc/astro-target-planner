@@ -14,7 +14,7 @@
   // A link to a section of send/ chooses the rig that section is for.
   const fromHash = { direct: { ctl: "asiair", os: pick.os === "other" || pick.os === "ios" ? "mac" : pick.os },
     "asiair-app": { ctl: "asiair", os: "mac" }, "windows-app": { ctl: "asiair", os: "win" }, "ios-app": { ctl: "asiair", os: "ios" }, "by-hand": { ctl: "asiair", os: "other" },
-    nina: { ctl: "nina" } };
+    nina: { ctl: "nina" }, tracker: { ctl: "tracker" } };
   const useHash = () => {
     const h = location.hash.slice(1);
     const sec = h && document.getElementById(h) && document.getElementById(h).closest("[data-for]");
@@ -25,6 +25,8 @@
 
   const sels = document.querySelectorAll("[data-pick]");
   const apply = () => {
+    // A choice this page doesn't offer (the Star Tracker Controller isn't on the project page) falls back to the first.
+    sels.forEach(s => { if (![...s.options].some(o => o.value === pick[s.dataset.pick])) pick[s.dataset.pick] = s.options[0].value; });
     sels.forEach(s => { s.value = pick[s.dataset.pick]; });
     document.querySelectorAll("[data-for]").forEach(el => {
       const ok = el.dataset.for.split(/\s+/).some(t => {
