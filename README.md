@@ -106,7 +106,8 @@ macOS asks whether to open an app downloaded from the internet: press **Open** (
 [the latest release](https://github.com/dgsgc/astro-target-planner/releases/tag/sender-win-v1.2.0); no administrator
 needed). The Microsoft Store copy is signed; only the installer from GitHub isn't, so Windows may warn the first
 time you run that one: **More info → Run anyway**. You need the Plan Sender
-for an ASIAIR whether you plan in the browser or in an app: the apps hand the plans to it too. More: [helper/README.md](helper/README.md) (Mac) and
+to send to an ASIAIR from the browser, or from version 1.0 of the Mac app. The iPhone, iPad and Windows apps send by
+themselves from version 1.1. More: [helper/README.md](helper/README.md) (Mac) and
 [helper/windows/README.md](helper/windows/README.md) (Windows).
 
 ### N.I.N.A. Target Scheduler
