@@ -3944,6 +3944,14 @@ function renderDirect(rig, sel) {
   if (direct.loaded !== (rig.address || '').trim()) loadDirect(rig);
   box.hidden = false;
   $('#asiair-mac-head').textContent = 'Send straight to the ASIAIR';
+  const info = $('#asiair-mac-i');
+  info.hidden = false;
+  $('#asiair-mac-hint').hidden = info.getAttribute('aria-expanded') !== 'true';
+  info.onclick = () => {
+    const open = info.getAttribute('aria-expanded') !== 'true';
+    info.setAttribute('aria-expanded', `${open}`);
+    $('#asiair-mac-hint').hidden = !open;
+  };
   $('#asiair-mac-hint').replaceChildren(
     'Writes the plans straight to ', el('b', {}, rig.name), '’s ASIAIR over its own connection, without the ASIAIR app. ',
     'Each target becomes its own ASIAIR plan, exposures and filters included; nothing is started. Open them in the ASIAIR app to check and start.');

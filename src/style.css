@@ -512,6 +512,12 @@ button:disabled { opacity: 0.45; cursor: default; }
 .way { display: flex; flex-direction: column; gap: 8px; }
 .way + .way, .mores { border-top: 1px solid var(--line); padding-top: 14px; }
 .way h3 { font-size: 13px; }
+/* A small (i) beside a heading: press it to show or hide the explanation under it. */
+.head-i { display: flex; align-items: center; gap: 8px; }
+.i-btn { position: relative; flex: none; width: 18px; height: 18px; min-height: 0; padding: 0; border: 1px solid var(--accent); border-radius: 50%; background: none; color: var(--accent); font: italic 700 11px/1 Georgia, serif; }
+.i-btn::after { content: ''; position: absolute; inset: -12px; } /* a finger-sized place to tap */
+.i-btn[aria-expanded="true"] { background: var(--accent); color: var(--bg); }
+.i-btn[hidden] { display: none; }
 .mores { display: flex; flex-direction: column; gap: 2px; }
 .hint[role=status]:empty, .summary:empty { display: none; }
 
