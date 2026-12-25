@@ -3904,6 +3904,8 @@ const SENDER_MAC_URL = 'https://github.com/dgsgc/astro-target-planner/releases/t
 const SENDER_WIN_URL = 'https://apps.microsoft.com/detail/9N6F9ZGMDSDR';
 // How to set up direct send (the key), for both Plan Senders.
 const DIRECT_HOWTO_URL = 'https://astroimagingtools.com/astro-target-planner/send/#direct';
+// The apps send by themselves, with fewer steps: each has its own part of that page.
+const appHowtoUrl = () => DIRECT_HOWTO_URL.replace('#direct', { windows: '#windows-app', mac: '#mac-app' }[appPlatform] || '#ios-app');
 
 // ---- Direct send built into the app (the Apple app, the Windows app) ----
 // The app writes the plans straight to the ASIAIR over its own connection (port 4700) with the user's key,
@@ -4003,7 +4005,7 @@ function renderDirect(rig, sel) {
   first.replaceChildren(...(addr ? [] : [addrRow]), ...(needKey ? [
     el('p', {}, el('b', {}, 'First, choose your key')),
     el('p', { class: 'hint' }, 'The ASIAIR only lets this app in with a key from ZWO’s own app. Download the ASIAIR app for Android and choose that file here. You only do this once, and it’s easiest on a Mac or PC. ',
-      el('a', { href: DIRECT_HOWTO_URL, target: '_blank', rel: 'noopener' }, 'How to get it')),
+      el('a', { href: appHowtoUrl(), target: '_blank', rel: 'noopener' }, 'How to get it')),
     el('button', { type: 'button', onclick: pickDirectKey }, 'Choose the ASIAIR app, or your key…'),
     note] : []));
   const more = el('details', { class: 'more' },
