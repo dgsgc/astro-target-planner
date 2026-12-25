@@ -104,7 +104,8 @@ travels in the link itself, not through any server.
 macOS asks whether to open an app downloaded from the internet: press **Open** (it's signed and notarised by Apple). On Windows, install it from the
 [Microsoft Store](https://apps.microsoft.com/detail/9N6F9ZGMDSDR), which keeps it up to date (or run the installer from
 [the latest release](https://github.com/dgsgc/astro-target-planner/releases/tag/sender-win-v1.2.0); no administrator
-needed; it isn't code-signed, so Windows may warn the first time: **More info → Run anyway**). You need the Plan Sender
+needed). The Microsoft Store copy is signed; only the installer from GitHub isn't, so Windows may warn the first
+time you run that one: **More info → Run anyway**. You need the Plan Sender
 for an ASIAIR whether you plan in the browser or in an app: the apps hand the plans to it too. More: [helper/README.md](helper/README.md) (Mac) and
 [helper/windows/README.md](helper/windows/README.md) (Windows).
 
