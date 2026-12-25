@@ -3904,6 +3904,8 @@ const SENDER_MAC_URL = 'https://github.com/dgsgc/astro-target-planner/releases/t
 const SENDER_WIN_URL = 'https://apps.microsoft.com/detail/9N6F9ZGMDSDR';
 // How to set up direct send (the key), for both Plan Senders.
 const DIRECT_HOWTO_URL = 'https://astroimagingtools.com/astro-target-planner/send/#direct';
+// ZWO's own page, not the Drive file: ZWO changes the file with each version.
+const ASIAIR_APP_URL = 'https://www.zwoastro.com/software/asiair/';
 // The apps send by themselves, with fewer steps: each has its own part of that page.
 const appHowtoUrl = () => DIRECT_HOWTO_URL.replace('#direct', { windows: '#windows-app', mac: '#mac-app' }[appPlatform] || '#ios-app');
 
@@ -4004,9 +4006,15 @@ function renderDirect(rig, sel) {
   first.hidden = !needKey && !!addr;
   first.replaceChildren(...(addr ? [] : [addrRow]), ...(needKey ? [
     el('p', {}, el('b', {}, 'First, choose your key')),
-    el('p', { class: 'hint' }, 'The ASIAIR only lets this app in with a key from ZWO’s own app. Download the ASIAIR app for Android and choose that file here. You only do this once, and it’s easiest on a Mac or PC. ',
-      el('a', { href: appHowtoUrl(), target: '_blank', rel: 'noopener' }, 'How to get it')),
-    el('button', { type: 'button', onclick: pickDirectKey }, 'Choose the ASIAIR app, or your key…'),
+    el('p', { class: 'hint' }, 'The ASIAIR only lets this app in with a key, and the key is inside ZWO’s own ASIAIR app for Android. You need that file once. You don’t install it, and you don’t need an Android phone.'),
+    el('ol', { class: 'hint key-steps' },
+      el('li', {}, 'Open ', el('a', { href: ASIAIR_APP_URL, target: '_blank', rel: 'noopener' }, 'ZWO’s ASIAIR download page'),
+        '. Press the first Download button: Android, “Google Driver Download” (not Google Play). It’s about 1.4 GB, so use Wi-Fi.'),
+      el('li', {}, 'Come back here and choose the file you downloaded (its name ends in .apk). The key is read from it on this device.')),
+    el('button', { type: 'button', onclick: pickDirectKey }, 'Choose the file…'),
+    el('p', { class: 'hint' }, 'Already have an asiair-key.pem? Choose that instead. ',
+      appPlatform === 'iphone' || appPlatform === 'ipad' ? 'Have a Mac? Choose it once in the Mac app (1.1 or later), and iCloud Keychain brings the key here. ' : '',
+      el('a', { href: appHowtoUrl(), target: '_blank', rel: 'noopener' }, 'More help')),
     note] : []));
   const more = el('details', { class: 'more' },
       el('summary', {}, direct.relay ? 'Goes through Astro Rig Monitor ✓' : 'Astro Rig Monitor (optional): not found'),
