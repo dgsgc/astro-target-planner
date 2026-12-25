@@ -132,37 +132,20 @@
     <h3 class="sub step"><span>2</span>To send plans, add your rig's helper</h3>
     <div class="picker" hidden>
       <label>My rig is run by <select data-pick="ctl" aria-label="Rig controller"><option value="asiair">an ASIAIR</option><option value="nina">N.I.N.A. (Target Scheduler)</option></select></label>
-      <label data-for="asiair">and I plan on <select data-pick="os" aria-label="Your computer"><option value="mac">a Mac</option><option value="win">a Windows PC</option><option value="ios">an iPhone or iPad</option><option value="other">an Android phone, Intel Mac or Linux</option></select></label>
     </div>
     <p class="getlead" data-for="asiair">Unofficial: not made by or affiliated with ZWO. Nothing on a rig is changed except writing the plan you send.</p>
-    <div class="choice" data-for="asiair:mac">
+    <div class="choice" data-for="asiair">
       <div class="card">
-        <h4>Astro Plan Sender for Mac <span class="badge">Recommended</span></h4>
-        <p>Writes your plans straight to the ASIAIR in seconds, after a five-minute key setup. Apple Silicon, macOS 13 or later; needed whether you plan in the browser or the Mac app.</p>
-        <div class="btns"><a class="btn primary" data-asset="sender" href="https://github.com/dgsgc/astro-target-planner/releases/download/sender-v1.2.0/Astro-Plan-Sender.zip">Download for Mac</a><a class="btn" href="send/#direct">Step by step</a></div>
+        <h4>The apps send by themselves <span class="badge">Recommended</span></h4>
+        <p>Plan in the iPhone, iPad or Windows app and it writes your plans straight to the ASIAIR. The first time, pick ZWO's ASIAIR Android app download (or your key file) and the app reads the key from it: no commands to type.</p>
+        <p class="small">Sending from the apps hasn't been tried on a real ASIAIR yet; the same sending code in the Plan Sender has.</p>
+        <div class="btns"><a class="btn" href="send/#ios-app">Step by step: iPhone or iPad</a><a class="btn" href="send/#windows-app">Step by step: Windows</a></div>
       </div>
-    </div>
-    <div class="choice" data-for="asiair:win">
-      <div class="card">
-        <h4>The Windows app sends by itself <span class="badge">Recommended</span></h4>
-        <p>Plan in the Windows app and it writes your plans straight to the ASIAIR. The first time, pick ZWO's ASIAIR Android app download and it reads the key from it: no commands to type. Windows 10 or 11.</p>
-        <p class="small">Sending from the new Windows app hasn't been tried on a real ASIAIR yet; the same sending code in the Plan Sender has. Planning in a browser instead? Get the <a href="https://apps.microsoft.com/detail/9N6F9ZGMDSDR">Astro Plan Sender for Windows</a>.</p>
-        <div class="btns"><a class="store" data-store="microsoft" href="https://apps.microsoft.com/detail/9MT1B82XTBS6"><img src="img/microsoft-store-badge.svg" width="176" height="48" alt="Get Astro Target Planner from Microsoft"></a><a class="btn" href="send/#windows-app">Step by step</a></div>
-      </div>
-    </div>
-    <div class="choice" data-for="asiair:ios">
-      <div class="card">
-        <h4>The iPhone and iPad app sends by itself <span class="badge">Recommended</span></h4>
-        <p>Plan in the iPhone or iPad app and it writes your plans straight to the ASIAIR. The first time, pick ZWO's ASIAIR Android app download (or an <code>asiair-key.pem</code> you have) and it reads the key from it. That step is easiest with the file on a computer and iCloud Drive. iOS and iPadOS 17 or later.</p>
-        <p class="small">Sending from the iPhone and iPad app hasn't been tried on a real ASIAIR yet; the same sending code in the Plan Sender has. No key? The <a href="send/#by-hand">QR code route</a> needs nothing installed.</p>
-        <div class="btns"><a class="store" data-store="apple" href="https://apps.apple.com/app/id6846090572"><img src="img/app-store-badge.svg" width="144" height="48" alt="Download Astro Target Planner on the App Store"></a><a class="btn" href="send/#ios-app">Step by step</a></div>
-      </div>
-    </div>
-    <div class="choice" data-for="asiair:other">
-      <div class="card">
-        <h4>Nothing to install</h4>
-        <p>Scan the planner's QR code with the phone or tablet that runs the ASIAIR app: one tap copies the panels to paste with <b>Import</b>, and lists the exposure lines to add.</p>
-        <div class="btns"><a class="btn" href="send/#by-hand">How it works</a></div>
+      <div class="card alt">
+        <h4>In a browser or the Mac app</h4>
+        <p>The free <b>Astro Plan Sender</b> sends for you, on an Apple Silicon Mac (macOS 13 or later) or a Windows PC, after the same one-time key step.</p>
+        <p>No key, or planning on Android? A <b>QR code</b> gets the panels into the ASIAIR app with one tap, with nothing to install.</p>
+        <div class="btns"><a class="btn" href="send/#direct">Plan Sender</a><a class="btn" href="send/#by-hand">QR code</a></div>
       </div>
     </div>
     <div class="choice" data-for="nina">
