@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sending plans to your rig: Astro Target Planner (ATP)</title>
-<meta name="description" content="Step by step: send plans from the Astro Target Planner to an ASIAIR (Mac, Windows or by hand), N.I.N.A.'s Target Scheduler or a Star Tracker Controller.">
+<meta name="description" content="Step by step: send plans from the Astro Target Planner to an ASIAIR (from the app, the Plan Sender or by hand), N.I.N.A.'s Target Scheduler or a Star Tracker Controller.">
 <meta property="og:title" content="Sending plans to your rig: Astro Target Planner (ATP)">
-<meta property="og:description" content="Step by step: send plans from the Astro Target Planner to an ASIAIR (Mac, Windows or by hand), N.I.N.A.'s Target Scheduler or a Star Tracker Controller.">
+<meta property="og:description" content="Step by step: send plans from the Astro Target Planner to an ASIAIR (from the app, the Plan Sender or by hand), N.I.N.A.'s Target Scheduler or a Star Tracker Controller.">
 <meta property="og:url" content="https://astroimagingtools.com/astro-target-planner/send/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Astro imaging tools">
@@ -42,46 +42,48 @@
   </div>
 </section>
 
-<section id="ios-app" data-for="asiair:ios">
+<section id="apps" data-for="asiair">
+  <span id="ios-app"></span><span id="windows-app"></span>
   <div class="wrap">
-    <p class="kicker">ASIAIR · iPhone or iPad · recommended</p>
-    <h2>From the iPhone or iPad app</h2>
-    <p class="lead">The Astro Target Planner app for iPhone and iPad (from the App Store) writes each plan straight to the ASIAIR by itself, with no Plan Sender: every mosaic panel as a target, and every exposure line with its filter.</p>
-    <div class="need card">
+    <p class="kicker">ASIAIR · iPhone, iPad or Windows app · recommended</p>
+    <h2>From the app</h2>
+    <p class="lead">The Astro Target Planner app for iPhone, iPad and Windows writes each plan straight to the ASIAIR by itself: every mosaic panel as a target, and every exposure line with its filter. There's nothing else to install, no Terminal and no unzipping.</p>
+    <div class="need card" id="app-key">
+      <h3>Get your key (once)</h3>
+      <p>The ASIAIR only accepts a connection signed with a key that's inside ZWO's own ASIAIR app. The planner doesn't include it (it isn't ours to hand out), so the first time you give the planner ZWO's app and it reads the key from it.</p>
       <ol>
-        <li>Open the rig's settings (the cog beside it under <b>Rigs</b>) and type the ASIAIR's address into <b>ASIAIR IP</b>, for example <code>192.168.1.10</code>.</li>
-        <li>Press <b>Send…</b> and tick the targets.</li>
-        <li>The first time, under <b>Key</b>, press <b>Choose the ASIAIR app, or your key…</b> and pick ZWO's ASIAIR Android app download (<code>.apk</code> or <code>.xapk</code>). The app reads the key from it, so there are no commands to type. An <code>asiair-key.pem</code> you already have works too. This step is easiest on a computer: download the file there, put it in iCloud Drive, and pick it in the app. The key is kept in your Keychain and syncs to your other Apple devices through iCloud Keychain.</li>
-        <li>Press <b>Send to ASIAIR</b>. <b>Check the connection</b> tests it without sending.</li>
+        <li>On <a href="https://www.zwoastro.com/software/asiair/">ZWO's ASIAIR page</a>, press the first <b>Download</b> button, for Android (not the Google Play one). It's a large file, about 1.4 GB. You don't need an Android phone, and you don't install it.</li>
+        <li>In the planner, press <b>Send…</b>. Under <b>First, choose your key</b>, press <b>Choose the file…</b> and pick the file you downloaded. The app reads the key from it. An <code>asiair-key.pem</code> you already have works too.</li>
       </ol>
-      <p class="small">Plans are added, never started. <b>Read from the rig</b>, in the rig's settings, fills in the camera rotation from the ASIAIR. Sending from the iPhone and iPad app hasn't been tried on a real ASIAIR yet; the same sending code in the Plan Sender has. No key? The <a href="#by-hand">QR code route</a> below needs nothing installed.</p>
-      <div class="btns"><a class="store" data-store="apple" href="https://apps.apple.com/app/id6846090572"><img src="../img/app-store-badge.svg" width="144" height="48" alt="Download Astro Target Planner on the App Store"></a></div>
+      <ul>
+        <li><b>iPhone or iPad:</b> it's easiest to download the file on a computer into iCloud Drive, then pick it from there. The key is kept in your Keychain and syncs to your other Apple devices through iCloud Keychain.</li>
+        <li><b>Windows:</b> the key is kept encrypted on that PC, for your Windows account only.</li>
+      </ul>
+    </div>
+    <div class="need card">
+      <h3>Send</h3>
+      <ol>
+        <li>Open the rig's settings (the cog beside it under <b>Rigs</b>) and type the ASIAIR's address into <b>ASIAIR IP</b>, for example <code>192.168.1.10</code>. <b>Read from the rig</b>, there too, fills in the camera rotation from the ASIAIR.</li>
+        <li>Press <b>Send…</b>, tick the targets and press <b>Send to ASIAIR</b>. <b>Check the connection</b> tests it without sending.</li>
+        <li>Open the ASIAIR app and go to <b>Plan</b>: the new plan is in the list, with a target for each panel. Look it over and start it when you're ready.</li>
+      </ol>
+      <p class="small">Plans are added, never started, and it won't send while a plan is running. If you use Astro Rig Monitor, the app finds it by itself and the Send window shows <b>Goes through Astro Rig Monitor ✓</b>. Sending from the apps hasn't been tried on a real ASIAIR yet; the same sending code in the Plan Sender has. No key? The <a href="#by-hand">QR code route</a> needs nothing installed.</p>
+      <div class="btns"><a class="store" data-store="apple" href="https://apps.apple.com/app/id6846090572"><img src="../img/app-store-badge.svg" width="144" height="48" alt="Download Astro Target Planner on the App Store"></a><a class="store" data-store="microsoft" href="https://apps.microsoft.com/detail/9MT1B82XTBS6"><img src="../img/microsoft-store-badge.svg" width="176" height="48" alt="Get Astro Target Planner from Microsoft"></a></div>
     </div>
   </div>
 </section>
 
 <section id="direct" data-for="asiair:mac asiair:win">
   <div class="wrap">
-    <p class="kicker">ASIAIR · Mac or Windows · recommended</p>
-    <h2>Direct send</h2>
+    <p class="kicker">ASIAIR · planning in a browser on a Mac or Windows PC</p>
+    <h2>Planning in a browser instead? The Plan Sender</h2>
     <p class="lead">The free <b>Astro Plan Sender</b> writes each plan straight to the ASIAIR over the ASIAIR's own connection: every mosaic panel as a target, and every exposure line with its filter, gain, count and binning. It takes a few seconds, and it doesn't need the ASIAIR app or the mouse.</p>
-    <div class="need card" id="windows-app" data-for="asiair:win">
-      <h3>Planning in the Windows app?</h3>
-      <p>The Astro Target Planner app for Windows (from the Microsoft Store) sends by itself, with no Plan Sender:</p>
-      <ol>
-        <li>Open the rig's settings (the cog beside it under <b>Rigs</b>) and type the ASIAIR's address into <b>ASIAIR IP</b>, for example <code>192.168.1.10</code>.</li>
-        <li>Press <b>Send…</b> and tick the targets.</li>
-        <li>The first time, under <b>Key</b>, press <b>Choose the ASIAIR app, or your key…</b> and pick ZWO's ASIAIR Android app download (<code>.apk</code> or <code>.xapk</code>). The app reads the key from it, so there are no commands to type. An <code>asiair-key.pem</code> you already have works too. The key is kept encrypted on that PC, for your Windows account only.</li>
-        <li>Press <b>Send to ASIAIR</b>. <b>Check the connection</b> tests it without sending.</li>
-      </ol>
-      <p class="small">Plans are added, never started, and it won't send while a plan is running. <b>Read from the rig</b>, in the rig's settings, fills in the camera rotation from the ASIAIR. It finds Astro Rig Monitor's relay by itself, if you use one. Sending from the new Windows app hasn't been tried on a real ASIAIR yet; the same sending code in the Plan Sender has. The steps below are for planning in a browser.</p>
-    </div>
     <div class="need card">
       <h3>What you need</h3>
       <ul>
         <li>An <b>ASIAIR</b>, switched on and on the same network as your computer (or reachable over Tailscale).</li>
         <li>A <b>Mac</b> (Apple Silicon, macOS 13 or later) or a <b>Windows 10 or 11</b> PC, with the <a href="../app/">planner</a> open in a browser. Intel Mac? The Plan Sender needs Apple Silicon: use the <a href="#by-hand">QR code route</a> instead.</li>
-        <li>Your <b>ASIAIR key</b>, a small file you take once from your own copy of the ASIAIR app (step 1, about five minutes).</li>
+        <li>Your <b>ASIAIR key</b> as a file, <code>asiair-key.pem</code>, which you copy once from ZWO's ASIAIR app (step 1, about five minutes).</li>
       </ul>
       <p class="small">Unofficial: ZWO doesn't publish this connection, and doesn't make or support the Plan Sender. <a href="#why-key">Why there's a key</a>.</p>
     </div>
@@ -92,7 +94,7 @@
         <p>The ASIAIR only accepts a connection signed with a key that ZWO ships inside their own app. The Plan Sender doesn't include it (it isn't ours to hand out), so you copy it once from <b>your own</b> copy of the ASIAIR app into a file called <code>asiair-key.pem</code>. Every ASIAIR you own accepts it. It takes about five minutes.</p>
         <details class="fold"><summary>How to copy the key out</summary>
         <ol class="sub">
-          <li><b>Get the ASIAIR Android app package</b> (<code>.apk</code> or <code>.xapk</code>), from an Android device you own or a mirror of the same app. The Mac and iPhone apps hold the key too, but the Android package is the easiest to open.</li>
+          <li><b>Download ZWO's ASIAIR app for Android</b> from <a href="https://www.zwoastro.com/software/asiair/">ZWO's ASIAIR page</a>: the first <b>Download</b> button (not the Google Play one), about 1.4 GB. You don't need an Android phone.</li>
           <li><b>Open it like a zip</b> (rename it to <code>.zip</code> if your computer won't). In an <code>.xapk</code>, open the inner <code>.apk</code> the same way. Find <code>lib/&lt;any folder&gt;/libopenssllib.so</code>: every folder holds the same key.</li>
           <li><b>Copy the key out</b> with one command, in the folder holding <code>libopenssllib.so</code>:
             <div data-for="asiair:mac"><p class="oslabel small">Mac or Linux (Terminal):</p><pre><code>strings libopenssllib.so | \
