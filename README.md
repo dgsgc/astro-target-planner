@@ -63,7 +63,7 @@ The screenshots use example rigs and targets.
 
 | Your rig | What you need | Press |
 |---|---|---|
-| **ASIAIR** (iPhone, iPad or Windows app, 1.1 or later) | Your ASIAIR key (set up once) | **Send to ASIAIR**: the app writes the plans itself. [Step by step](https://astroimagingtools.com/astro-target-planner/send/#apps). Not tested yet: sending from the Windows app to a real ASIAIR |
+| **ASIAIR** (iPhone, iPad or Windows app, 1.1 or later) | Your ASIAIR key (set up once) | **Send to ASIAIR**: the app writes the plans itself. [Step by step](https://astroimagingtools.com/astro-target-planner/send/#apps) |
 | **ASIAIR** (browser on an Apple Silicon Mac or Windows, or the Mac app 1.0) | The free Astro Plan Sender for [Mac](https://github.com/dgsgc/astro-target-planner/releases/tag/sender-v1.2.0) or [Windows](https://apps.microsoft.com/detail/9N6F9ZGMDSDR) (Microsoft Store), and your ASIAIR key (set up once) | **Send to ASIAIR**: the Plan Sender opens with your plans (the first time it asks for your key); press **Send** there. [Step by step](helper/docs/direct-send.md) |
 | **ASIAIR** (browser on an iPad, phone, Intel Mac, Linux or Chromebook) | Nothing extra | **Paste into the ASIAIR app by hand**: scan the QR code with the phone or tablet running the ASIAIR app, tap **Copy** there and paste with **Import** |
 | **N.I.N.A. Target Scheduler** | The free [Mosaic Planner Bridge](nina-plugin/) plugin on the N.I.N.A. PC | **Send to N.I.N.A.**: a new tab opens in your browser to confirm; press **Add** |
