@@ -4078,6 +4078,13 @@ async function forgetDirectKey() {
   direct.note = '';
   renderSend();
 }
+/** The result of a send, as a box with a green tick (or an amber !) above the Send button. */
+function showSendResult(box, ok, head, text) {
+  box.className = `send-result ${ok ? 'ok' : 'bad'}`;
+  box.replaceChildren(el('span', { class: 'ready-mark', 'aria-hidden': 'true' }, ok ? '✓' : '!'),
+    el('span', {}, el('b', {}, head), el('span', {}, text)));
+  setTimeout(() => box.scrollIntoView({ block: 'nearest' }), 0);
+}
 async function directSend(targets, file) {
   const rig = rigById(targets[0].rigId);
   const status = $('#asiair-status');
@@ -4087,6 +4094,7 @@ async function directSend(targets, file) {
   const n = file.plans.length;
   direct.busy = true;
   await direct.check?.done;   // one connection at a time
+  status.className = 'hint';
   status.textContent = `Sending ${n === 1 ? file.plans[0].name : `${n} plans`} to ${rig.name}…`;
   renderSend();
   let r;
@@ -4101,10 +4109,11 @@ async function directSend(targets, file) {
   if (done.length) clearLater(targets.filter((t) => done.includes(t.name)).map((t) => t.id));
   const list = done.length > 3 ? `${done.length} plans` : done.join(', ');
   if (r?.ok) {
-    status.textContent = `Sent to ${rig.name} ${sent[0]?.route || ''}: ${list}. Open ${done.length > 1 ? 'them' : 'it'} in the ASIAIR app, check and start when you’re ready.`
-      + (empty.length ? ` No exposures yet for: ${empty.join(', ')}.` : '');
+    const route = (sent[0]?.route || '').replace(/^(through Astro Rig Monitor) at .*$/, '$1');
+    showSendResult(status, true, `Sent to ${rig.name}`, `${list} ${done.length > 1 ? 'are' : 'is'} on the ASIAIR${route ? `, sent ${route}` : ''}. Open ${done.length > 1 ? 'them' : 'it'} in the ASIAIR app, check and start when you’re ready.`
+      + (empty.length ? ` No exposures yet for: ${empty.join(', ')}.` : ''));
   } else {
-    status.textContent = `${done.length ? `Sent ${list}, then stopped: ` : 'Not sent: '}${r?.error || 'no answer from the app.'}`;
+    showSendResult(status, false, done.length ? 'Stopped part way' : 'Not sent', `${done.length ? `${list} went. Then: ` : ''}${r?.error || 'No answer from the app.'}`);
   }
   renderSend();
 }
