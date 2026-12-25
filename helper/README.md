@@ -44,8 +44,8 @@ started.
   instead ([By hand](../README.md#asiair)).
 - The planner on the same Mac: in a browser, or the Target Planner app.
 - For direct send: your ASIAIR key ([how to get it](docs/direct-send.md#step-1-get-your-key-once)).
-- For sending through the ASIAIR app: the ASIAIR app for Mac, from the App Store, connected to your ASIAIR. Tested
-  with ASIAIR app 3.0.0 and ASIAIR firmware 14.39.
+- For sending through the ASIAIR app: the ASIAIR app for Mac, from the App Store, connected to your ASIAIR.
+  It works with ASIAIR app 3.0.0 and ASIAIR firmware 14.39.
 
 ## Install
 

@@ -27,8 +27,8 @@ Unofficial. Not made or supported by ZWO.
 
 ## What you need
 
-- An **ASIAIR** (tested with an ASIAIR Mini on firmware 14.39), switched on and on the same network as your
-  computer (or reachable over Tailscale).
+- An **ASIAIR**, switched on and on the same network as your computer (or reachable over Tailscale). It works with
+  the ASIAIR Mini and the ASI2600MC Air. Not tested yet: ASIAIR Plus and Pro.
 - A **Mac** (Apple Silicon, macOS 13 or later) or a **Windows 10 or 11** PC. Intel Mac? The Plan Sender needs Apple
   Silicon: use the [QR code route](#other-ways-to-send-to-an-asiair) instead.
 - The **planner** on that computer: in a browser (<https://astroimagingtools.com/astro-target-planner/app/>) or the

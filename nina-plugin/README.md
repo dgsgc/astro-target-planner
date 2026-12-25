@@ -12,8 +12,8 @@ plans, by filter. No retyping coordinates, no Framing Assistant, no bulk-import 
 
 ## What you need
 
-- **N.I.N.A. 3.2 or later** on Windows, with the **Target Scheduler** plugin (tested with Target Scheduler 5.9;
-  5.10 and 5.11 use the same database). Since 0.2.10 it also accepts database versions 24 to 28: Target Scheduler
+- **N.I.N.A. 3.2 or later** on Windows, with the **Target Scheduler** plugin 5.9 or later
+  (5.10 and 5.11 use the same database). Since 0.2.10 it also accepts database versions 24 to 28: Target Scheduler
   keeps one database for every N.I.N.A. version, so running a N.I.N.A. 3.3 build once leaves it newer, and those
   versions only add columns the plugin leaves at their defaults.
 - **The planner** in any browser (online, nothing to install) or the Target Planner app, on a computer, tablet or phone on the
