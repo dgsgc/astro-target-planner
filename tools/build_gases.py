@@ -90,7 +90,7 @@ M43 | NGC 1982|De Mairan's Nebula | hii | 4k 3k 3k 3k | 20x15 | o3: Weaker than 
 NGC 1977 | Running Man Nebula|Sh2-279 | mix | 3k 0e 3m 4e | 20x10 | ha: Its HII region (Sh2-279) glows strongly behind the blue. | bb: Blue reflection: broadband shows it best. | o3: None: lit by a B1 star, too cool to make much OIII. | s2: Fairly strong, as in most nebulae lit by B stars.
 M78 | NGC 2068|Casper the Friendly Ghost | rn | 1k 0k 1k 4k | 8x6 | bb: Blue reflection with dark dust; Barnard's Loop nearby is Hα.
 IC 434 | Horsehead Nebula|Barnard 33 | hii | 4k 1k 2k 2e | 60x10 | ha: The glowing curtain behind the Horsehead. | o3: Faint and patchy.
-NGC 2024 | Flame Nebula|Sh2-277 | mix | 3k 1k 2e 3k | 30x30 | bb: Orange-yellow in RGB, with dust lanes. | s2: Clear, though weak for its Hα: the Flame's red glow is mostly Hα and NII.
+NGC 2024 | Flame Nebula|Sh2-277 | mix | 3k 1k 2k 3k | 30x30 | bb: Orange-yellow in RGB, with dust lanes. | s2: Clear, though weak for its Hα: the Flame's red glow is mostly Hα and NII.
 Sh2-276 | Barnard's Loop | hii | 3k 1k 1k 1e | 600x200 | o3: Very faint.
 Sh2-264 | Lambda Orionis Ring|Angelfish Nebula | hii | 3k 1k 1k 1k | 300x300 | o3: Some in the middle, round Lambda Orionis.
 NGC 1499 | California Nebula|Sh2-220 | hii | 4k 1k 2k 1k | 160x40 | o3: Faint: lit by one cooler O star (Xi Persei).
