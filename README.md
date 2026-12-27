@@ -51,8 +51,8 @@ in Dec, or **West first** (the order they set: the most westerly column first, b
 
 **5. Send it.** Press **Send these targets to your rig** (under the target list) or **Send…** in a target's panel,
 tick the targets and send them: see [Sending to your rig](#sending-to-your-rig). For an ASIAIR, the iPhone,
-iPad and Windows apps write the plans straight to it. From the browser, the free Plan Sender opens with the plans
-and does the same.
+iPad, Mac and Windows apps write the plans straight to it. From the browser, the free Plan Sender opens with the
+plans and does the same.
 
 ![The Astro Plan Sender ready to send a plan to its ASIAIR](docs/screenshots/send/mac-direct-sender.jpg)
 
@@ -62,8 +62,8 @@ The screenshots use example rigs and targets.
 
 | Your rig | What you need | Press |
 |---|---|---|
-| **ASIAIR** (iPhone, iPad or Windows app, 1.1 or later) | Your ASIAIR key (set up once) | **Send to ASIAIR**: the app writes the plans itself. [Step by step](https://astroimagingtools.com/astro-target-planner/send/#apps) |
-| **ASIAIR** (browser on an Apple Silicon Mac or Windows, or the Mac app 1.0) | The free Astro Plan Sender for [Mac](https://github.com/dgsgc/astro-target-planner/releases/tag/sender-v1.2.2) or [Windows](https://apps.microsoft.com/detail/9N6F9ZGMDSDR) (Microsoft Store), and your ASIAIR key (set up once) | **Send to ASIAIR**: the Plan Sender opens with your plans (the first time it asks for your key); press **Send** there. [Step by step](helper/docs/direct-send.md) |
+| **ASIAIR** (iPhone, iPad, Mac or Windows app, 1.1 or later) | Your ASIAIR key (set up once) | **Send to ASIAIR**: the app writes the plans itself. [Step by step](https://astroimagingtools.com/astro-target-planner/send/#apps) |
+| **ASIAIR** (browser on an Apple Silicon Mac or Windows) | The free Astro Plan Sender for [Mac](https://github.com/dgsgc/astro-target-planner/releases/tag/sender-v1.2.2) or [Windows](https://apps.microsoft.com/detail/9N6F9ZGMDSDR) (Microsoft Store), and your ASIAIR key (set up once) | **Send to ASIAIR**: the Plan Sender opens with your plans (the first time it asks for your key); press **Send** there. [Step by step](helper/docs/direct-send.md) |
 | **ASIAIR** (browser on an iPad, phone, Intel Mac, Linux or Chromebook) | Nothing extra | **Paste into the ASIAIR app by hand**: scan the QR code with the phone or tablet running the ASIAIR app, tap **Copy** there and paste with **Import** |
 | **N.I.N.A. Target Scheduler** | The free [Mosaic Planner Bridge](nina-plugin/) plugin on the N.I.N.A. PC | **Send to N.I.N.A.**: a new tab opens in your browser to confirm; press **Add** |
 | **Star Tracker Controller** | Nothing extra | **Send**: a new tab opens on the controller's page to confirm; press **Save plan** |
@@ -106,9 +106,9 @@ macOS asks whether to open an app downloaded from the internet: press **Open** (
 [Microsoft Store](https://apps.microsoft.com/detail/9N6F9ZGMDSDR), which keeps it up to date (or run the installer from
 [the latest release](https://github.com/dgsgc/astro-target-planner/releases/tag/sender-win-v1.2.2); no administrator
 needed). The Microsoft Store copy is signed; only the installer from GitHub isn't, so Windows may warn the first
-time you run that one: **More info → Run anyway**. You need the Plan Sender
-to send to an ASIAIR from the browser, or from version 1.0 of the Mac app. The iPhone, iPad and Windows apps send by
-themselves from version 1.1. More: [helper/README.md](helper/README.md) (Mac) and
+time you run that one: **More info → Run anyway**. You only need the
+Plan Sender to send to an ASIAIR from the browser: the iPhone, iPad, Mac and Windows apps send by themselves from
+version 1.1. More: [helper/README.md](helper/README.md) (Mac) and
 [helper/windows/README.md](helper/windows/README.md) (Windows).
 
 ### N.I.N.A. Target Scheduler
@@ -271,8 +271,8 @@ iCloud Drive or Dropbox for a copy off the computer). Safari, and every browser 
 site's data if it isn't used for a while: add the planner to your Dock or Home Screen to keep yours.
 
 **Do I need to install anything?** Not to plan: it runs in any modern browser, and the apps are optional. To send
-plans to an ASIAIR: the iPhone, iPad or Windows app, or from the browser, the free Plan Sender on an Apple Silicon
-Mac or a Windows PC, or the QR code with nothing installed; for N.I.N.A., the free Mosaic Planner Bridge
+plans to an ASIAIR: the iPhone, iPad, Mac or Windows app, or from the browser, the free Plan Sender on an Apple
+Silicon Mac or a Windows PC, or the QR code with nothing installed; for N.I.N.A., the free Mosaic Planner Bridge
 plugin. A Star Tracker Controller needs nothing.
 
 **Can it be an app in my Dock or on my Home Screen?** Yes: get the app from the App Store or the Microsoft Store
