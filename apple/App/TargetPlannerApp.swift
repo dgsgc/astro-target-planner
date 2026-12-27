@@ -55,19 +55,22 @@ struct PlannerScreen: View {
 
     var body: some View {
         ZStack {
-            Color(red: 0x0f / 255, green: 0x12 / 255, blue: 0x16 / 255).ignoresSafeArea()
+            (model.night ? Color.black : Color(red: 0x0f / 255, green: 0x12 / 255, blue: 0x16 / 255)).ignoresSafeArea()
+            // To the bottom edge on iPhone, as in the other tools' apps: the page scrolls under the home indicator.
             PlannerWebView(model: model)
+                .ignoresSafeArea(.container, edges: PlannerModel.platform == "iphone" ? .bottom : [])
                 .opacity(model.state == .ready ? 1 : 0)
             switch model.state {
             case .loading:
-                ProgressView().tint(.white)
+                ProgressView().tint(model.night ? OfflineView.red : .white)
             case .offline(let message):
-                OfflineView(message: message) { model.load() }
+                OfflineView(message: message, night: model.night) { model.load() }
             case .ready:
                 EmptyView()
             }
         }
         .preferredColorScheme(.dark)
+        .statusBarHidden(model.night)
         #if targetEnvironment(macCatalyst)
         .onAppear {
             for case let scene as UIWindowScene in UIApplication.shared.connectedScenes {
@@ -88,30 +91,38 @@ struct PlannerScreen: View {
 
 struct OfflineView: View {
     let message: String
+    let night: Bool
     let retry: () -> Void
 
+    // The suite's colours (design/suite.css), day and night.
+    static let red = Color(red: 0xd9 / 255, green: 0x3a / 255, blue: 0x2b / 255)
+    private var accent: Color { night ? Self.red : Color(red: 0x3b / 255, green: 0xb3 / 255, blue: 0xa1 / 255) }
+    private var text: Color { night ? Color(red: 0xee / 255, green: 0x55 / 255, blue: 0x45 / 255) : Color(red: 0xe6 / 255, green: 0xe9 / 255, blue: 0xee / 255) }
+    private var quiet: Color { night ? Color(red: 0xc9 / 255, green: 0x40 / 255, blue: 0x2f / 255) : Color(red: 0xa9 / 255, green: 0xb2 / 255, blue: 0xbf / 255) }
+
+    // The same layout as the other tools' apps (their Message screen and main button).
     var body: some View {
-        VStack(spacing: 14) {
-            Image(systemName: "wifi.exclamationmark")
-                .font(.system(size: 40))
-                .foregroundStyle(Color(red: 0x3b / 255, green: 0xb3 / 255, blue: 0xa1 / 255))
-            Text("Can’t reach the planner")
-                .font(.title3.weight(.semibold))
-            Text(message)
-                .font(.callout)
-                .foregroundStyle(.secondary)
-                .multilineTextAlignment(.center)
-            Text("Your rigs and targets are safe: they’re kept on this device and backed up to iCloud.")
-                .font(.footnote)
-                .foregroundStyle(.secondary)
-                .multilineTextAlignment(.center)
-            Button("Try again", action: retry)
-                .buttonStyle(.borderedProminent)
-                .tint(Color(red: 0x3b / 255, green: 0xb3 / 255, blue: 0xa1 / 255))
-                .padding(.top, 4)
+        ScrollView {
+            VStack(spacing: 14) {
+                Image(systemName: "wifi.exclamationmark").font(.system(size: 44)).foregroundStyle(accent).frame(minHeight: 60)
+                Text("Can’t reach the planner").font(.title.bold()).foregroundStyle(text)
+                Text(message).foregroundStyle(quiet)
+                Text("Your rigs and targets are safe: they’re kept on this device and backed up to iCloud.").foregroundStyle(quiet)
+                Button("Try again", action: retry).buttonStyle(MainButton(color: accent, label: night ? .black : Color(red: 0x04 / 255, green: 0x20 / 255, blue: 0x1b / 255))).padding(.top, 18)
+            }
+            .multilineTextAlignment(.center).frame(maxWidth: 420).padding(24).containerRelativeFrame(.vertical)
         }
-        .frame(maxWidth: 360)
-        .padding(24)
+        .frame(maxWidth: .infinity).scrollBounceBehavior(.basedOnSize)
+    }
+}
+
+struct MainButton: ButtonStyle {
+    let color: Color, label: Color
+
+    func makeBody(configuration c: Configuration) -> some View {
+        c.label.font(.headline).foregroundStyle(label)
+            .frame(maxWidth: .infinity, minHeight: 56).background(color, in: .rect(cornerRadius: 14))
+            .opacity(c.isPressed ? 0.7 : 1).contentShape(.rect)
     }
 }
 

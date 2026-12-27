@@ -5,6 +5,7 @@
 //   {op: 'info'}          → {platform: 'iphone' | 'ipad' | 'mac', version, place: 'icloud' | 'device'}
 //   {op: 'read'}          → {text: the backup file or null, place}
 //   {op: 'backup', text}  → {ok, place}
+//   {op: 'night', on}     → {ok}: Night view is on, so the app's own edges go black and the status bar hides
 // The app calls `window.plannerAppActive()` when it comes back to the front, so the page can look for
 // newer plans from the person's other devices.
 
@@ -18,6 +19,10 @@ final class PlannerModel: NSObject, ObservableObject {
     enum LoadState: Equatable { case loading, ready, offline(String) }
 
     @Published var state: LoadState = .loading
+    /// Follows the page's Night view; kept, so the next launch starts dark.
+    @Published var night = UserDefaults.standard.bool(forKey: "night") {
+        didSet { UserDefaults.standard.set(night, forKey: "night") }
+    }
     let webView: WKWebView
     private var triedCache = false
     private var downloads: [ObjectIdentifier: URL] = [:]
@@ -169,6 +174,8 @@ private final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
                               // asiair: direct send to an ASIAIR is built in (version of the ops below).
                               // 2 adds asiairAngle and ninaAngle.
                               "asiair": 2,
+                              // edge: the page runs to the bottom of the screen and keeps its buttons clear of the home indicator.
+                              "edge": PlannerModel.platform == "iphone",
                               // trace: the page may use the camera and motion sensors (horizon tracer); not on the Mac.
                               "trace": PlannerModel.platform != "mac"], nil)
             case "read":
@@ -179,6 +186,9 @@ private final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
                 guard let text = body["text"] as? String else { replyHandler(nil, "No text"); return }
                 let place = await CloudBackup.shared.save(text)
                 replyHandler(["ok": place != nil, "place": place?.rawValue ?? ""], nil)
+            case "night":
+                model?.night = body["on"] as? Bool ?? false
+                replyHandler(["ok": true], nil)
             case "folderPick":
                 guard let model = self.model else { replyHandler(nil, "Gone"); return }
                 replyHandler(await model.folders.pick(from: model.presenter()), nil)
@@ -284,8 +294,17 @@ extension PlannerModel: WKNavigationDelegate, WKUIDelegate, WKDownloadDelegate {
         if !triedCache {
             triedCache = true
             webView.load(URLRequest(url: Self.plannerURL, cachePolicy: .returnCacheDataDontLoad))
+            // With no kept copy iOS may not answer at all, which left the spinner going for ever.
+            Task { [weak self] in
+                try? await Task.sleep(for: .seconds(4))
+                if let self, triedCache, state == .loading { showOffline() }
+            }
             return
         }
+        showOffline()
+    }
+
+    private func showOffline() {
         state = .offline("Check your internet connection and try again. The sky pictures need it too.")
     }
 
