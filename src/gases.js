@@ -77,6 +77,13 @@ export function findEntry(index, names = []) {
   return null;
 }
 
+/** Where the target list (data/suggest.json's rows) has the object this name belongs to: { desig, ra, dec }, or null. */
+export function listPosition(index, targets, name) {
+  const e = findEntry(index, [name]);
+  const t = e && (targets ?? []).find((x) => x[0] === e.n);
+  return t ? { desig: e.n, ra: t[2], dec: t[3] } : null;
+}
+
 // ---- kinds of object ----------------------------------------------------------
 
 /** The planner's type text ("Emission nebula (HII region)", "Spiral galaxy (SA(s)b)"…) as a kind. */

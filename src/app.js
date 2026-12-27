@@ -19,7 +19,7 @@ import { shareHash, readShare } from './share.js';
 import { startTour } from './tour.js';
 import { nameIndex, findLocal, sesameQueries, squash, catalogueName } from './search.js';
 import { mapFilters, ALIASES, filterKey } from './filters.js';
-import { loadGases, findEntry, kindOf, gasProfile, filterAdvice, surveyHa, surveyLines, surveyDust, galacticLat, lineMeasurable, loadHotStars, hottestStar, starRadius, fitsImage, lineShades, SURE_TEXT } from './gases.js';
+import { loadGases, findEntry, listPosition, kindOf, gasProfile, filterAdvice, surveyHa, surveyLines, surveyDust, galacticLat, lineMeasurable, loadHotStars, hottestStar, starRadius, fitsImage, lineShades, SURE_TEXT } from './gases.js';
 import { encodeHand } from './handoff.js';
 import { setupMyImages, attachSky, restackImages, skyMoved, isPictureLayer, showPictures, placePictures, namesFromPicture, solvedPictures, onPicturesChanged, addPictureFolder, showPictureNames, pictureSolutions, foldersChanged, readKeptFolders, appFolderSupport } from './myimages.js';
 import { mergeFolders } from './folders.js';
@@ -2664,6 +2664,8 @@ async function findTarget(q) {
   // found here without the name service, which now and then refuses the page.
   const ngc = await sizeListHit(q);
   if (ngc) return ngc;
+  const listed = await targetListHit(q);
+  if (listed) return listed;
   for (const { ask, name } of sesameQueries(q)) {
     const pos = await resolveName(ask);
     if (pos) return { name, ...pos };
@@ -2682,6 +2684,17 @@ async function sizeListHit(q) {
   const desig = o[0][0];
   const name = cat ? cat.label : q.trim();
   return { name, ra: o[1], dec: o[2], desig: desig !== name ? desig : undefined };
+}
+
+/** An object in the target list by any of its names, as a search hit, or null: small and southern ones OpenNGC's list lacks. */
+async function targetListHit(q) {
+  const { index } = await loadGases();
+  if (!findEntry(index, [q])) return null;
+  const list = await fetch(new URL('../data/suggest.json', import.meta.url)).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  const pos = listPosition(index, list?.targets, q);
+  if (!pos) return null;
+  const name = catalogueName(q)?.label ?? q.trim();
+  return { name, ra: pos.ra, dec: pos.dec, desig: pos.desig !== name ? pos.desig : undefined };
 }
 
 /** Common names as suggestions while typing. */

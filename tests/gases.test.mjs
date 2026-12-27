@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { gasIndex, findEntry, kindOf, gasProfile, filterAdvice, haLevel, fitsMedian, nameKeys, typeCode, hottestStar, predictLines, lineLevel, lineFigure, lineMeasurable, lineShades } from '../src/gases.js';
+import { gasIndex, findEntry, listPosition, kindOf, gasProfile, filterAdvice, haLevel, fitsMedian, nameKeys, typeCode, hottestStar, predictLines, lineLevel, lineFigure, lineMeasurable, lineShades } from '../src/gases.js';
 
 const data = JSON.parse(readFileSync(new URL('../data/gases.json', import.meta.url)));
 const index = gasIndex(data);
@@ -231,4 +231,13 @@ test('advice mentions IFN round a galaxy with faint dust', async () => {
   assert.match(g.filterAdvice(m81, { mono: true })[0].why, /IFN/);
   const m51 = g.gasProfile({ type: 'Spiral galaxy', mag: 8.4, dims: [11, 7], dust: 0.03, glat: 68 });
   assert.doesNotMatch(g.filterAdvice(m51, { mono: true })[0].why, /IFN/);
+});
+
+test('the target list gives a position by any of its names', () => {
+  const ix = gasIndex({ objects: [{ n: 'NGC 6857', a: ['Sh2-100'] }, { n: 'RCW 86' }] });
+  const rows = [['NGC 6857', '', 300.45, 33.52]];
+  assert.deepEqual(listPosition(ix, rows, 'sh2-100'), { desig: 'NGC 6857', ra: 300.45, dec: 33.52 });
+  assert.equal(listPosition(ix, rows, 'RCW 86'), null);
+  assert.equal(listPosition(ix, null, 'NGC 6857'), null);
+  assert.equal(listPosition(ix, rows, 'Nothing 1'), null);
 });
