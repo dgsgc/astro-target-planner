@@ -26,7 +26,7 @@
         <div class="brand-row">
           <h1><a class="brand-link" href="https://astroimagingtools.com/astro-target-planner/" target="_blank" rel="noopener" title="About the planner"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="4.8" width="15.2" height="12.4" rx="1.5" fill="none" stroke="currentColor" stroke-width="2.6"/><rect x="13.8" y="14.8" width="15.2" height="12.4" rx="1.5" fill="none" stroke="currentColor" stroke-width="2.6"/></svg>Astro Target Planner</a></h1>
           
-        <button type="button" id="app-settings" class="ghost small app-gear" hidden title="Settings: backup and restore" aria-label="Settings"><svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path fill="none" stroke="currentColor" stroke-width="1.8" d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+        <button type="button" id="app-settings" class="app-gear" hidden title="Settings: backup and night view" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9M15 4.8a2.2 2.2 0 1 0 0 4.4 2.2 2.2 0 0 0 0-4.4zM9 14.8a2.2 2.2 0 1 0 0 4.4 2.2 2.2 0 0 0 0-4.4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
           </div>
         <p class="retire-note app-only" role="note" hidden>This Mac app won’t be updated any more: the planner now runs in your browser at <a href="https://astroimagingtools.com/astro-target-planner/app/" target="_blank" rel="noopener">astroimagingtools.com/astro-target-planner/app</a>, and sends to the ASIAIR through the free Astro Plan Sender. To move your rigs and targets, press <b>Save rigs &amp; targets</b> here, then <b>Restore from a file</b> in the browser planner.</p>
         <div class="plan-files">
@@ -42,7 +42,7 @@
       <section class="card" id="view-card">
         <div class="card-head">
           <h2><button type="button" class="fold" data-fold="view" aria-expanded="true" aria-controls="view-body" title="Show or hide the sky settings"><span class="caret" aria-hidden="true"></span>Sky view<span class="current" data-fold-current="view"></span></button></h2>
-          <button id="night-mode" class="ghost small night-toggle" type="button" aria-pressed="false" title="Turn the whole page red, to keep your eyes dark-adapted at the scope"><svg class="btn-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M13 9.6A5.5 5.5 0 0 1 6.4 3 5.5 5.5 0 1 0 13 9.6Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>Night</button>
+          <button id="night-mode" class="ghost small night-toggle" type="button" aria-pressed="false" title="Turn the whole page red, to keep your eyes dark-adapted at the scope"><svg class="btn-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M13 9.6A5.5 5.5 0 0 1 6.4 3 5.5 5.5 0 1 0 13 9.6Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>Night view</button>
         </div>
         <div id="view-body" class="fold-body settings">
         <label class="survey">Sky
@@ -375,6 +375,8 @@
     <form method="dialog">
       <div class="dialog-head"><h2 id="settings-title">Settings</h2></div>
       <div class="settings-body">
+        <h3>Display</h3>
+        <label class="settings-switch"><span><b>Night view</b><small>The whole page in red, to keep your eyes dark-adapted at the scope</small></span><input type="checkbox" class="sw" id="settings-night"></label>
         <h3>Backup</h3>
         <p class="settings-status"><span class="backup-dot ok" aria-hidden="true"></span><span id="settings-backup-text"></span></p>
         <p class="settings-help">You don’t need to do anything. To keep a copy of your own, or to move your plans to another device or the browser, use a backup file.</p>
@@ -383,7 +385,7 @@
           <button type="button" class="ghost" id="settings-restore">Restore from a file</button>
         </div>
       </div>
-      <div class="confirm-foot"><button type="submit" value="ok">Done</button></div>
+      <div class="confirm-foot"><button type="submit" value="ok" autofocus>Done</button></div>
     </form>
   </dialog>
   <dialog id="backup-dialog" class="dialog confirm backup-info" aria-labelledby="backup-title">
@@ -662,7 +664,7 @@
       </div>
     </form>
   </dialog>
-  <!-- Night mode: everything shown as shades of pure red (brightness kept, green and blue removed). -->
+  <!-- Night view: everything shown as shades of pure red (brightness kept, green and blue removed). -->
   <svg class="filters" aria-hidden="true" width="0" height="0"><filter id="night-red" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0.3 0.55 0.15 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0"/></filter></svg>
 <script type="module" src="src/app.js"></script>
 </body>

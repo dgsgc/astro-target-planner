@@ -127,21 +127,30 @@ body {
 .backup.stale { color: var(--warn); }
 .backup.stale .backup-dot { background: var(--warn); }
 button.night-toggle[aria-pressed="true"] { background: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--accent); border-color: var(--accent); }
-/* Night mode: the page, the sky and every dialog in shades of pure red. */
-/* Night mode: a red colour scheme for the page itself, so every panel, card
+/* Night view: the page, the sky and every dialog in shades of pure red. */
+/* Night view: a red colour scheme for the page itself, so every panel, card
    and dialog follows it in every browser. Only pictures (the sky, the chart,
    rig colour dots) go through the red filter: a filter on the whole page is
    skipped by some browsers for panels on their own layer, such as the
    sliding target panel. */
 html:root.night {
-  --bg: #000; --panel: #0d0202; --field: #070101; --line: #3b0e0a; --sky: #000;
-  --text: #e0402f; --muted: #a32e22; --accent: #c9301f; --accent-text: #000;
+  /* the suite's night colours (design/suite.css); --muted here is its --text-2 */
+  --bg: #000; --panel: #140504; --field: #0c0302; --line: #43110c; --sky: #000;
+  --text: #ee5545; --muted: #c9402f; --accent: #d93a2b; --accent-text: #000;
   --danger: #ff5a3c; --warn: #b8341f; color-scheme: dark;
 }
-html.night #aladin, html.night .night-svg, html.night .dot, html.night img,
+/* The sky is drawn on a WebGL canvas, which Safari and the Apple apps don't filter: a red layer over it
+   does the same everywhere, and takes in the time button and the zoom row. */
+html.night main.sky { isolation: isolate; }
+html.night main.sky::after { content: ""; position: absolute; inset: 0; z-index: 9; background: #d0281a; mix-blend-mode: multiply; pointer-events: none; }
+html.night .backup-dot { background: var(--accent) !important; }
+html.night .line-map canvas, html.night .night-svg, html.night .dot, html.night img,
 html.night input[type="checkbox"], html.night input[type="range"], html.night input[type="color"] { filter: url(#night-red); }
-html.night .chip { --chip: #c9301f !important; }
-html.night #rig-list li { --rig: #c9301f !important; }
+html.night .chip { --chip: #d93a2b !important; }
+html.night #rig-list li { --rig: #d93a2b !important; }
+/* The browser draws a menu's arrows in white: draw our own in red. */
+html.night select { appearance: none; -webkit-appearance: none; padding-right: 24px; background: var(--field) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 14'%3E%3Cpath d='M2 5l3-3 3 3M2 9l3 3 3-3' fill='none' stroke='%23d93a2b' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 8px center / 10px 14px; }
+html.night ::placeholder { color: var(--muted); }
 html.night .confirm-foot button.danger:not(.ghost) { color: #000; }
 .filters { position: absolute; width: 0; height: 0; }
 .btn-icon { width: 13px; height: 13px; margin-right: 4px; flex: none; }
@@ -463,7 +472,7 @@ button.link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2p
 .foot-info > summary svg { width: 12px; height: 12px; transition: transform .15s ease; }
 .foot-info[open] > summary svg { transform: rotate(180deg); }
 .foot-info[open] .lbl-closed, .foot-info:not([open]) .lbl-open { display: none; }
-/* Night mode keeps the page red and dark: no bright yellow button. */
+/* Night view keeps the page red and dark: no bright yellow button. */
 html.night .bmc { display: none; }
 /* Send card: each way to send is its own block, well spaced. */
 .send { display: flex; flex-direction: column; gap: 12px; }
@@ -876,11 +885,29 @@ main.sky input, main.sky textarea, main.sky select { -webkit-user-select: auto; 
 
 /* The apps back up by themselves: Back up and Restore move to Settings (the gear) and, on Mac and iPad, the File menu. */
 .in-planner-app .plan-files, .in-planner-app #backup-line { display: none; }
-.app-gear { padding: 6px; min-width: 0; }
-.app-gear .btn-icon { width: 17px; height: 17px; margin: 0; }
+.in-planner-app #night-mode { display: none; } /* in Settings there */
+/* "Sky view  DSS colour  Night view" on one line, on narrow side panels too. */
+#view-card .card-head :is(h2, .fold, .current, #night-mode) { white-space: nowrap; }
+#night-mode { flex: none; }
+@media (max-width: 1250px) { #night-mode .btn-icon { display: none; } }
+button.app-gear { width: 44px; height: 44px; margin: -8px -10px -8px 0; padding: 0; border: 0; border-radius: 10px; background: none; color: var(--muted); }
+button.app-gear[hidden] { display: none; }
+button.app-gear:hover { color: var(--accent); }
+.app-gear svg { width: 24px; height: 24px; }
 .dialog.confirm.settings-dialog { width: min(440px, calc(100vw - 32px)); }
 .settings-body { padding: 12px 18px 4px; }
 .settings-body h3 { margin: 0 0 6px; font-size: 13px; font-weight: 650; color: var(--muted); }
+.settings-switch { display: flex; align-items: center; gap: 12px; margin: 0 0 16px; font-size: 14px; cursor: pointer; }
+.settings-switch > span { flex: 1; min-width: 0; }
+.settings-switch b { display: block; font-weight: 600; }
+.settings-switch small { display: block; margin-top: 1px; font-size: 12.5px; color: var(--muted); line-height: 1.4; }
+/* The suite's switch. */
+.sw { appearance: none; -webkit-appearance: none; width: 50px; height: 30px; padding: 0; border: 0; border-radius: 15px; background: var(--line); position: relative; flex: none; margin: 0; cursor: pointer; }
+.sw::after { content: ""; position: absolute; left: 3px; top: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; transition: transform 0.15s; }
+.sw:checked { background: var(--accent); }
+.sw:checked::after { transform: translateX(20px); }
+html.night input.sw[type="checkbox"] { filter: none; }
+html.night .sw::after { background: #000; }
 .settings-status { display: flex; gap: 8px; align-items: flex-start; margin: 0 0 8px; font-size: 13.5px; line-height: 1.45; }
 .settings-status .backup-dot { margin-top: 6px; background: var(--ok, #4fb06d); }
 .settings-help { margin: 0 0 12px; font-size: 12.5px; color: var(--muted); line-height: 1.5; }
@@ -894,8 +921,8 @@ main.sky input, main.sky textarea, main.sky select { -webkit-user-select: auto; 
 .backup-skip { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); padding: 8px 18px 0; }
 
 /* The title opens the planner's web page. */
-.brand-link { color: inherit; text-decoration: none; display: flex; align-items: center; gap: 8px; }
-.brand-link:hover { color: var(--accent); }
+.brand-link { color: var(--accent); text-decoration: none; display: flex; align-items: center; gap: 8px; }
+.brand-link:hover { text-decoration: underline; text-underline-offset: 3px; }
 
 /* The app's Help menu has these (Mac, iPad). */
 .app-file-menu .foot-links { display: none; }
@@ -924,7 +951,7 @@ main.sky input, main.sky textarea, main.sky select { -webkit-user-select: auto; 
 }
 .suggest-open .btn-icon { color: #ffd98a; }
 .suggest-open:hover, .suggest-open:focus-visible { border-color: #6f7fc0; color: #fff; filter: brightness(1.12); }
-html.night .suggest-open { background: #7a1a10; border-color: #7a1a10; color: #fff; }
+html.night .suggest-open { background: var(--accent); border-color: var(--accent); color: #000; }
 html.night .suggest-open .btn-icon { color: inherit; }
 .suggest-dialog { width: min(620px, calc(100vw - 32px)); }
 .suggest-progress { display: flex; gap: 4px; padding: 10px 18px 0; }
@@ -1089,4 +1116,36 @@ html.night #direct-go .send-result { --mark: var(--accent); }
 /* Phones and tablets: iPhones zoom the page in on a box whose text is under 16px, and stay zoomed. */
 @media (pointer: coarse) {
   input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]), select, textarea { font-size: 16px !important; }
+}
+
+/* The iPhone app runs the page to the screen's bottom edge: what sits there clears the home indicator
+   (--edge is 0 everywhere else). */
+:root { --edge: env(safe-area-inset-bottom, 0px); }
+.side { padding-bottom: calc(24px + var(--edge)); }
+#aladin { bottom: var(--edge); }
+.target-panel .done-row { padding-bottom: max(12px, var(--edge)); }
+.lists-dialog { padding-bottom: var(--edge); }
+@media (max-width: 760px) {
+  .side { padding-bottom: calc(16px + var(--edge)); }
+  #aladin { bottom: 0; }
+}
+@media (min-width: 761px) { .target-panel { bottom: max(12px, var(--edge)); } .target-panel .done-row { padding-bottom: 12px; } }
+
+/* Phones: buttons a finger can hit and text at the suite's caption size. The cards keep their compact layout. */
+@media (pointer: coarse) and (max-width: 560px), (pointer: coarse) and (max-height: 500px) {
+  :is(.side, .target-panel, dialog) button:not([class]), .confirm-foot button { min-height: 40px; }
+  :is(.side, .target-panel, dialog) :is(button, .button):is(.small, .ghost, .add-row, .menu-item):not(.app-gear) { min-height: 40px; font-size: 14px; }
+  :is(#editor-close, .dialog-head > button[aria-label^="Close"]) { width: 40px; padding: 0; }
+  .form input[type="color"] { height: 40px; }
+  /* Same look, more room for a finger. */
+  button.fold, .rig-settings { position: relative; }
+  button.fold::after, .rig-settings::after { content: ""; position: absolute; inset: -10px; }
+  .night-nav button#night-prev, .night-nav button#night-next { width: 40px; height: 40px; }
+  :is(.side, .target-panel, dialog) .chip { min-height: 34px; padding: 5px 11px; font-size: 14px; }
+  .settings .row-label { padding-top: 8px; }
+  #targets-card:not(.folded) > .card-head { height: 40px; margin: -6px 0 4px; }
+  .search input[type="search"] { height: 48px; padding-right: 72px; }
+  .settings { grid-template-columns: 62px minmax(0, 1fr); }
+  .form label, .survey, .settings .survey, .hint, .settings-help, .settings-switch small, .moon-keep-row { font-size: 14px; }
+  .form input:not([type="checkbox"]):not([type="range"]):not([type="color"]), .form select, .survey select { height: 40px; }
 }

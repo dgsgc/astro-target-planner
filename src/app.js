@@ -5286,14 +5286,17 @@ function setupNightChart() {
   });
 }
 
-// ---- night mode ----------------------------------------------------------
+// ---- night view ----------------------------------------------------------
 // The whole page in shades of red, for use at the scope. Kept per browser
 // (it's about this screen, not the plan).
 const NIGHT_KEY = 'asiair-mosaic-planner.night';
 function setNight(on) {
   document.documentElement.classList.toggle('night', on);
   $('#night-mode').setAttribute('aria-pressed', String(on));
+  $('#settings-night').checked = on; // the apps have the switch in Settings instead
   try { localStorage.setItem(NIGHT_KEY, on ? '1' : ''); } catch { /* fine */ }
+  // The Apple app darkens its own edges and hides the clock (apps before 1.2 don't know this and say no).
+  plannerApp?.postMessage?.({ op: 'night', on })?.catch?.(() => {});
 }
 // The note at the foot of the side panel can be folded away; the browser remembers it.
 const FOOT_KEY = 'asiair-mosaic-planner.foot-hidden';
@@ -5310,6 +5313,7 @@ function setupNight() {
   try { on = localStorage.getItem(NIGHT_KEY) === '1'; } catch { /* fine */ }
   setNight(on);
   $('#night-mode').addEventListener('click', () => setNight(!document.documentElement.classList.contains('night')));
+  $('#settings-night').addEventListener('change', (e) => setNight(e.target.checked));
 }
 
 // ---- keeping rigs and targets safe ---------------------------------------
@@ -5541,6 +5545,8 @@ async function setupPlannerApp() {
       readKeptFolders();
     }
     appFolderSupport(!!info?.folders);
+    // The iPhone app (1.2 on) runs the page to the bottom of the screen: the page then gets the safe area's size.
+    if (info?.edge) document.querySelector('meta[name="viewport"]').content += ', viewport-fit=cover';
     // Newer apps have Back Up and Restore in their File menu (Mac, iPad): the buttons go.
     if (info?.menu) document.documentElement.classList.add('app-file-menu');
   } catch { /* still works */ }
@@ -6093,7 +6099,7 @@ function tourSteps() {
       text: '<p>Each target has a When chart for the night, exposure lines with filters, nights to finish and the best months.</p><p>When it’s ready, <b>Send these targets to your rig</b>, or <b>Send later</b> if the rig is off.</p>' },
     inPlannerApp
       ? { target: '#app-settings', title: 'Your plans stay with you',
-        text: `<p>Rigs and targets are saved by the app, ${appPlace === 'icloud' ? 'in iCloud Drive for your other Apple devices too' : appPlatform === 'android' ? 'with your Google account backup too' : 'on this device'}, with no account. To keep a copy of your own, use <b>Back up to a file</b> in Settings (the gear)${document.documentElement.classList.contains('app-file-menu') ? ' or the File menu' : ''}.</p><p><b>Night</b> turns the page red at the scope, and <b>Tour</b> shows this again.</p>` }
+        text: `<p>Rigs and targets are saved by the app, ${appPlace === 'icloud' ? 'in iCloud Drive for your other Apple devices too' : appPlatform === 'android' ? 'with your Google account backup too' : 'on this device'}, with no account. To keep a copy of your own, use <b>Back up to a file</b> in Settings (the gear)${document.documentElement.classList.contains('app-file-menu') ? ' or the File menu' : ''}.</p><p><b>Night view</b> turns the page red at the scope, and <b>Tour</b> shows this again.</p>` }
       : { target: '#export-plan', title: 'Your plans stay with you',
       text: '<p>Rigs and targets are kept in this browser, with no account. Press <b>Back up to a file</b> now and then to keep them safe, or to move them to another device.</p><p><b>Night</b> turns the page red at the scope, and <b>Tour</b> shows this again.</p>' },
   ];

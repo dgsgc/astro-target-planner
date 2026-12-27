@@ -257,7 +257,7 @@ there. It stores the panels and the first Light line; nothing moves until you st
   angle instead).
 - **Progress from the [Astro Rig Monitor](https://github.com/dgsgc/astro-rig-monitor):** its **Show in Target
   Planner** link ticks off the panels each ASIAIR plan has shot, with the time still to go.
-- **Night mode** (beside the title) turns the page red for use at the scope.
+- **Night view** (on the Sky view card; in the apps, in Settings) turns the page red for use at the scope.
 - **Tour:** the first time the planner opens in a browser, a short tour points out the rigs, search, the sky, the time
   bar, Sky view, sending and saving. Skip it at any point; **Tour** beside the title shows it again.
 
