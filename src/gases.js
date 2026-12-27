@@ -400,13 +400,15 @@ export function gasProfile({ entry = null, type = null, rayleighs = null, size =
   const base = entry ? entry.g : BY_KIND[kind] ?? BY_KIND.hii;
   const notes = { ...(entry ? {} : KIND_NOTES[kind] ?? {}), ...(entry?.t ?? {}) };
   const said = ['too faint to show', 'faint', 'clear', 'bright', 'very bright'];
+  // Known, measured and estimated readings were weighed when the list was made; a raw survey reading only fills a guess or a gap.
+  const unread = (sure) => sure === 't' || sure === 'u';
   const rows = [];
   for (const [i, g] of GASES.entries()) {
     let [level, sure] = base[i];
     let note = notes[g.key] ?? null;
     const r = lines?.[g.key];
-    if (sure !== 'k' && r != null && lineMeasurable(kind, size)) {
-      // The narrowband survey, for anything not checked by hand.
+    if (unread(sure) && r != null && lineMeasurable(kind, size)) {
+      // The narrowband survey, for anything the list has no reading of its own for.
       level = lineLevel(r);
       sure = 'm';
       note = `The narrowband survey reads about ${Math.round(Math.max(0, r))} rayleighs: ${said[level]}.`;
@@ -420,7 +422,7 @@ export function gasProfile({ entry = null, type = null, rayleighs = null, size =
       level = dustLevel(dust);
       sure = 'm';
       note = `The dust map reads E(B−V) ${dust.toFixed(2)} here: ${['clean sky', 'faint dust', 'clear dust', 'thick dust', 'very thick dust'][level]}.`;
-    } else if (g.key === 'ha' && sure !== 'k' && ['hii', 'mix', 'snr', 'wr', 'neb'].includes(kind) && (size == null || size >= 10) && rayleighs != null) {
+    } else if (g.key === 'ha' && unread(sure) && ['hii', 'mix', 'snr', 'wr', 'neb'].includes(kind) && (size == null || size >= 10) && rayleighs != null) {
       // The coarser all-sky Hα survey, where the narrowband one doesn't reach.
       level = haLevel(rayleighs);
       sure = 'm';

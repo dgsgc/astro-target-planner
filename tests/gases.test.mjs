@@ -152,6 +152,12 @@ test('measured levels replace rules and guesses, never hand-checked ones', () =>
   // NGC 7000 is hand-checked: the survey doesn't change it.
   const n7000 = gasProfile({ entry: findEntry(index, ['NGC 7000']), size: 120, lines: { ha: 1, o3: 1, s2: 1 } });
   assert.deepEqual(n7000.rows.slice(0, 3).map((r) => r.sure), ['k', 'k', 'k']);
+  // Nor does it change a level the list measured or estimated: it only fills a guess or a gap.
+  const listed = gasProfile({ entry: { n: 'X', k: 'hii', g: [[3, 'm'], [0, 'e'], [null, 'u'], [1, 't']], t: { o3: 'Too cool for OIII.' } }, size: 20, lines });
+  assert.deepEqual(listed.rows.slice(0, 3).map((r) => [r.level, r.sure]), [[3, 'm'], [0, 'e'], [1, 'm']]);
+  assert.equal(listed.rows[1].note, 'Too cool for OIII.');
+  const south = gasProfile({ entry: { n: 'Y', k: 'snr', g: [[2, 'm'], [1, 'e'], [2, 'e'], [0, 'e']] }, size: 40, rayleighs: 51 });
+  assert.deepEqual([south.rows[0].level, south.rows[0].sure], [2, 'm']);
   // Too small to measure: the rules stand.
   const small = gasProfile({ type: 'Emission nebula (HII region)', size: 2, lines });
   assert.equal(small.rows[1].sure, 'u');
