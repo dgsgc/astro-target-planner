@@ -99,7 +99,7 @@ You need Apple's command line tools (`xcode-select --install`).
 
 **Signing:** by default the apps get an ad-hoc signature, so macOS treats every new build as a new app and asks for Accessibility again. Run `tools/make-signing-cert.sh` once to make a free code-signing certificate of your own (kept in its own keychain in `~/.asiair-signing`, not your login keychain); `build.sh` then signs with it, and permissions survive new builds. `SIGN_IDENTITY="…" ./build.sh` uses another certificate, such as an Apple Developer ID; add `NOTARY_PROFILE=<notarytool keychain profile>` to have it notarised and the ticket stapled (the released app is built this way).
 
-**Icons:** `swift tools/make_icon.swift` draws the app icons into `Resources/AppIcon.icns` (Astro Plan Sender: the Target Planner's two frames in teal on a dark tile, with a send badge, in the suite's style) and `Resources/PlannerIcon.icns` (the retired Mac planner). `windows/make_icons.py` then makes the Windows `icon.ico` and Store pictures from the same drawing.
+**Icons:** `swift tools/make_icon.swift` draws the app icons into `Resources/AppIcon.icns` (Astro Plan Sender: the Target Planner’s two frames in teal on a dark tile, with a send badge; the planner’s own icons come from `../tools/make_icons.py`) and `Resources/PlannerIcon.icns` (the retired Mac planner). `windows/make_icons.py` then makes the Windows `icon.ico` and Store pictures from the same drawing.
 
 ```bash
 ./build.sh

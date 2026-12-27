@@ -16,7 +16,7 @@ import ImageIO
 import UniformTypeIdentifiers
 
 func color(_ hex: UInt32, _ a: CGFloat = 1) -> CGColor {
-    CGColor(red: CGFloat((hex >> 16) & 0xff) / 255, green: CGFloat((hex >> 8) & 0xff) / 255, blue: CGFloat(hex & 0xff) / 255, alpha: a)
+    CGColor(srgbRed: CGFloat((hex >> 16) & 0xff) / 255, green: CGFloat((hex >> 8) & 0xff) / 255, blue: CGFloat(hex & 0xff) / 255, alpha: a)
 }
 
 /// A repeatable pseudo-random sequence, so the stars are the same every build.
@@ -37,7 +37,9 @@ func drawSender(size: Int, full: Bool = false) -> CGImage {
     ctx.scaleBy(x: CGFloat(size) / 1024, y: CGFloat(size) / 1024)
     // Tile (macOS icon grid: 824-point square, 185-point corners, centred), as Astro Rig Monitor's icon.
     let body = full ? CGRect(x: 0, y: 0, width: 1024, height: 1024) : CGRect(x: 100, y: 100, width: 824, height: 824)
-    let k = body.width / 32          // the suite's icons are drawn on a 32-unit grid
+    // The suite's icons are drawn on a 32-unit grid over 70 % of the tile.
+    let k = body.width * 0.70 / 32
+    let grid = CGPoint(x: body.minX + body.width * 0.15, y: body.maxY - body.width * 0.15)
     let shape = CGPath(roundedRect: body, cornerWidth: 185 * body.width / 824, cornerHeight: 185 * body.width / 824, transform: nil)
     if !full {
         ctx.saveGState()
@@ -46,16 +48,16 @@ func drawSender(size: Int, full: Bool = false) -> CGImage {
         ctx.restoreGState()
     }
     ctx.addPath(shape); ctx.setFillColor(color(0x171b21)); ctx.fillPath()
-    // Two overlapping frames (the Target Planner's icon: rects at 4,6 and 14,15, 14×11, y down).
+    // Two overlapping frames (the Target Planner's icon, as in tools/make_icons.py; y down).
     let teal = color(0x3bb3a1), dark = color(0x171b21)
-    ctx.setStrokeColor(teal); ctx.setLineWidth(2.0 * k)
-    for (x, y) in [(4.0, 6.0), (14.0, 15.0)] as [(CGFloat, CGFloat)] {
-        let r = CGRect(x: body.minX + x * k, y: body.maxY - (y + 11) * k, width: 14 * k, height: 11 * k)
-        ctx.addPath(CGPath(roundedRect: r, cornerWidth: 1.6 * k, cornerHeight: 1.6 * k, transform: nil))
+    ctx.setStrokeColor(teal); ctx.setLineWidth(2.6 * k)
+    for (x, y) in [(3.0, 4.8), (13.8, 14.8)] as [(CGFloat, CGFloat)] {
+        let r = CGRect(x: grid.x + x * k, y: grid.y - (y + 12.4) * k, width: 15.2 * k, height: 12.4 * k)
+        ctx.addPath(CGPath(roundedRect: r, cornerWidth: 1.5 * k, cornerHeight: 1.5 * k, transform: nil))
         ctx.strokePath()
     }
     // Send badge, bottom right: a teal disc with a dark rim and a dark paper plane pointing up right.
-    let c = CGPoint(x: body.minX + 24.6 * k, y: body.maxY - 24.6 * k), r = 5.3 * k
+    let c = CGPoint(x: grid.x + 28.2 * k, y: grid.y - 27.2 * k), r = 6.0 * k
     ctx.setFillColor(dark)
     ctx.fillEllipse(in: CGRect(x: c.x - r - k, y: c.y - r - k, width: 2 * (r + k), height: 2 * (r + k)))
     ctx.setFillColor(teal)

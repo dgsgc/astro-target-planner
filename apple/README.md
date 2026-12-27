@@ -30,7 +30,7 @@ git); see `Config.xcconfig`. To test against a copy of the planner on your Mac:
 
     PLANNER_URL = http:/$()/localhost:8765/
 
-The icon is drawn by `swift tools/make_icon.swift`.
+The icon is drawn by `python3 ../tools/make_icons.py`, with the Android, Windows and web ones.
 
 ## Releasing
 

@@ -7,5 +7,5 @@
         <item name="android:windowLightStatusBar">false</item>
     </style>
     <color name="planner_bg">#0f1216</color>
-    <color name="icon_bg">#1e242c</color>
+    <color name="icon_bg">#171b21</color>
 </resources>
