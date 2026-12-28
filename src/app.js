@@ -4,6 +4,7 @@ import {
   sequenceSeconds, formatDuration, formatRa, formatDec, parseRa, parseDec,
   asiairToPa, paToAsiair, senderFile, panelsToCover, targetSchedulerCsv, orderPanels, PANEL_ORDERS, rigPlanUrl, separation, fitMosaic, panelName, tsPanelName, bridgeUrl, bridgeRequest, fitGrid,
 } from './mosaic.js';
+import { widgetData, widgetKey } from './widget.js';
 import { autoBackupSupported, setupAutoBackup, chooseAutoBackup, resumeAutoBackup, stopAutoBackup, autoBackupSoon } from './autobackup.js';
 import { LAYERS, skyLayers, upgradeLayers, catalogueFacts } from './layers.js';
 import { moonOnSky, planetPosition, magText, keepAway } from './planets.js';
@@ -141,6 +142,7 @@ function save() {
   try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch { /* fine: nothing kept */ }
   autoBackupSoon();
   appBackupSoon();
+  appWidgetSoon();
 }
 
 const rigById = (id) => state.rigs.find((r) => r.id === id);
@@ -5447,6 +5449,45 @@ async function appBackupNow() {
     if (r?.ok) { appPlace = r.place; noteBackup('savedAt'); renderBackup(); }
   } catch { /* tried again after the next change */ }
 }
+// The Tonight widget (iPhone and iPad app 1.3 on): the nights ahead for the rig in use, worked out a few
+// seconds after a change, when the page is quiet, and only if something they depend on has changed.
+let appWidget = false;
+let widgetTimer = null;
+let widgetSent = '';
+let widgetRun = 0;
+function appWidgetSoon(wait = 3000) {
+  if (!appWidget) return;
+  clearTimeout(widgetTimer);
+  widgetTimer = setTimeout(appWidgetNow, wait);
+}
+function widgetInputs() {
+  const rig = activeRig();
+  const now = new Date();
+  if (!hasSite(rig)) return { site: null, targets: [], saved: state.targets.length, now };
+  const here = (r) => hasSite(r) && Math.abs(r.lat - rig.lat) < 0.05 && Math.abs(r.lon - rig.lon) < 0.05;
+  const targets = listTargets().filter((t) => here(rigById(t.rigId))).map((t) => {
+    const own = rigById(t.rigId);
+    return { name: t.name, ra: t.ra, dec: t.dec, fav: !!t.fav, minAlt: Number.isFinite(own.minAlt) ? own.minAlt : DEFAULT_MIN_ALT, horizon: own.horizon?.points ?? null };
+  });
+  return { site: { lat: rig.lat, lon: rig.lon, tz: rigZone(rig) }, targets, saved: state.targets.length, now };
+}
+// Left soon after a change: work it out now rather than next time.
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && widgetTimer) appWidgetNow(); });
+async function appWidgetNow() {
+  clearTimeout(widgetTimer);
+  widgetTimer = null;
+  const run = ++widgetRun;
+  try {
+    await loadZones();   // a site's time zone may be guessed from it
+    const inputs = widgetInputs();
+    const key = widgetKey(inputs);
+    if (key === widgetSent) return;
+    const data = await widgetData({ ...inputs, pause: () => new Promise((go) => { setTimeout(go, 0); }) });
+    if (run !== widgetRun) return;   // changed again meanwhile: that run sends it
+    const r = await plannerApp.postMessage({ op: 'widget', text: JSON.stringify(data) });
+    if (r?.ok) widgetSent = key;
+  } catch { /* tried again after the next change, or the next time the app opens */ }
+}
 // A plan file without its backup note, ready to take in place of this browser's.
 function takePlans(s) {
   const { backup, ...rest } = s;
@@ -5536,6 +5577,7 @@ async function setupPlannerApp() {
     appFolderStream = !!info?.folderStream;
     appDirect = (info?.asiair || 0) >= 1;
     appAngle = (info?.asiair || 0) >= 2;
+    appWidget = !!info?.widget;
     // The horizon tracer needs the camera and motion sensors, which newer apps give the page.
     if (info?.trace) window.atpAppTrace = true;
     showHorizonWays();
@@ -5574,8 +5616,9 @@ async function setupPlannerApp() {
   for (const n of document.querySelectorAll('[data-planner-app]')) n.textContent = n.dataset.plannerApp;
   renderBackup();
   await checkAppCloud();
+  appWidgetSoon();
   // Back from another app or device: look again.
-  window.plannerAppActive = () => { if (appChecked) checkAppCloud(); };
+  window.plannerAppActive = () => { if (appChecked) checkAppCloud(); appWidgetSoon(); };
 }
 
 // Automatic backup (Chrome and Edge): see autobackup.js.
