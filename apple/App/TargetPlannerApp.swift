@@ -102,17 +102,19 @@ struct OfflineView: View {
 
     // The same layout as the other tools' apps (their Message screen and main button).
     var body: some View {
-        ScrollView {
-            VStack(spacing: 14) {
-                Image(systemName: "wifi.exclamationmark").font(.system(size: 44)).foregroundStyle(accent).frame(minHeight: 60)
-                Text("Can’t reach the planner").font(.title.bold()).foregroundStyle(text)
-                Text(message).foregroundStyle(quiet)
-                Text("Your rigs and targets are safe: they’re kept on this device and backed up to iCloud.").foregroundStyle(quiet)
-                Button("Try again", action: retry).buttonStyle(MainButton(color: accent, label: night ? .black : Color(red: 0x04 / 255, green: 0x20 / 255, blue: 0x1b / 255))).padding(.top, 18)
+        GeometryReader { g in  // centred when it fits, and scrolls when large text makes it taller than the screen
+            ScrollView {
+                VStack(spacing: 14) {
+                    Image(systemName: "wifi.exclamationmark").font(.system(size: 44)).foregroundStyle(accent).frame(minHeight: 60)
+                    Text("Can’t reach the planner").font(.title.bold()).foregroundStyle(text)
+                    Text(message).foregroundStyle(quiet)
+                    Text("Your rigs and targets are safe: they’re kept on this device and backed up to iCloud.").foregroundStyle(quiet)
+                    Button("Try again", action: retry).buttonStyle(MainButton(color: accent, label: night ? .black : Color(red: 0x04 / 255, green: 0x20 / 255, blue: 0x1b / 255))).padding(.top, 18)
+                }
+                .multilineTextAlignment(.center).frame(maxWidth: 420).padding(24).frame(maxWidth: .infinity, minHeight: g.size.height)
             }
-            .multilineTextAlignment(.center).frame(maxWidth: 420).padding(24).containerRelativeFrame(.vertical)
+            .scrollBounceBehavior(.basedOnSize)
         }
-        .frame(maxWidth: .infinity).scrollBounceBehavior(.basedOnSize)
     }
 }
 

@@ -141,8 +141,8 @@ html:root.night {
 }
 /* The sky is drawn on a WebGL canvas, which Safari and the Apple apps don't filter: a red layer over it
    does the same everywhere, and takes in the time button and the zoom row. */
-html.night main.sky { isolation: isolate; }
 html.night main.sky::after { content: ""; position: absolute; inset: 0; z-index: 9; background: #d0281a; mix-blend-mode: multiply; pointer-events: none; }
+html.night .target-panel { z-index: 10; }   /* above that layer: it has its own night colours */
 html.night .backup-dot { background: var(--accent) !important; }
 html.night .line-map canvas, html.night .night-svg, html.night .dot, html.night img,
 html.night input[type="checkbox"], html.night input[type="range"], html.night input[type="color"] { filter: url(#night-red); }
@@ -1118,6 +1118,7 @@ html.night #direct-go .send-result { --mark: var(--accent); }
   input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]), select, textarea { font-size: 16px !important; }
   /* At that size the narrow boxes of an exposure line cut their words off ("Ligh"): no arrow, so they fit. */
   .seq select { appearance: none; -webkit-appearance: none; padding: 5px 2px; text-align: center; text-align-last: center; }
+  html.night .seq select { padding: 5px 2px; background-image: none; }
 }
 
 /* The iPhone app runs the page to the screen's bottom edge: what sits there clears the home indicator
