@@ -12,8 +12,7 @@ targets stay on your own device. ([Project page](https://astroimagingtools.com/a
 [App Store](https://apps.apple.com/app/id6846090572) (iOS and iPadOS 17 or macOS 14 or later; one listing for all
 three) and for Windows 10 or 11 from the
 [Microsoft Store](https://apps.microsoft.com/detail/9MT1B82XTBS6). The apps keep a backup of your rigs and
-targets: to iCloud Drive by themselves on Apple devices, and on Windows to a file you choose once with **Back up
-automatically** (for example in OneDrive). The browser is all you need; the apps are optional.
+targets by themselves: in iCloud Drive on Apple devices, and on the PC itself on Windows. The browser is all you need; the apps are optional.
 Formerly **Astro Mosaic Planner** (renamed 2 Dec 2026): old links forward here, and rigs, targets and pictures saved
 in your browser carry on as they were.
 
@@ -36,7 +35,7 @@ size you chose).
 **3. Frame it.** The target's settings open beside the sky. Drag the sky underneath to frame the shot, set the
 camera angle, the number of panels and the overlap, or press **Fit to object** to cover the whole object with the
 fewest panels. **Save** locks the target where it is: open it again and dragging the sky just looks around, until
-you press **Unlock to reframe**. Plan as many rigs as you like side by side: here a 1370 mm RC needs six panels for the Soul Nebula.
+you press **Tap to unlock and reframe**. Plan as many rigs as you like side by side: here a 1370 mm RC needs six panels for the Soul Nebula.
 
 ![A 3×2 mosaic of the Soul Nebula for a second rig](docs/screenshots/another-rig.jpg)
 
@@ -265,7 +264,7 @@ there. It stores the panels and the first Light line; nothing moves until you st
 
 **Where are my rigs and targets kept?** On your own device: in the browser you plan in (for that web address), or
 in the app. Nothing is uploaded. The iPhone, iPad and Mac app also backs up to your iCloud Drive by itself, and the
-Windows app to a file you choose. In the browser, press **Back up to a file** now and then to keep them safe (the planner shows when you last did), and
+Windows app keeps a copy on the PC. In the browser, press **Back up to a file** now and then to keep them safe (the planner shows when you last did), and
 **Restore from a file** to bring them back or move them to another device or browser. In Chrome and Edge on a
 computer, **Back up automatically** keeps one file of your choice up to date after every change (put it in OneDrive,
 iCloud Drive or Dropbox for a copy off the computer). Safari, and every browser on an iPad or iPhone, clears a
