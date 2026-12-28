@@ -24,7 +24,7 @@ Unofficial. Not made or supported by ZWO.
 
 1. Install **Astro Plan Sender** from the [Microsoft Store](https://apps.microsoft.com/detail/9N6F9ZGMDSDR).
    Or download `Astro-Plan-Sender-Setup.exe` from
-   [the latest release](https://github.com/dgsgc/astro-target-planner/releases/tag/sender-win-v1.2.0) and run it
+   [the latest release](https://github.com/dgsgc/astro-target-planner/releases/tag/sender-win-v1.2.1) and run it
    (it installs for your user only; no administrator needed). It isn't code-signed, so Windows may warn the first
    time: **More info → Run anyway**. The Store version is signed by Microsoft and updates itself.
 2. In the planner, give the rig its ASIAIR address (the cog beside the rig → **ASIAIR**).
