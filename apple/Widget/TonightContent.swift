@@ -6,6 +6,7 @@ import WidgetKit
 struct TonightEntry: TimelineEntry {
     var date: Date
     var content: TonightContent
+    var now: Double? = nil         // the time to mark (seconds since 1970), between sunset and sunrise
 }
 
 /// What one entry shows.
@@ -20,13 +21,35 @@ enum TonightContent {
         guard data.site else { return [TonightEntry(date: now, content: .noSite)] }
         let tz = data.tz.flatMap(TimeZone.init(identifier:)) ?? .current
         var out: [TonightEntry] = [], start = now
-        for n in data.nights where n.end > now.timeIntervalSince1970 {
-            out.append(TonightEntry(date: start, content: .night(n, tz: tz, saved: data.saved, here: data.here)))
+        for (i, n) in data.nights.filter({ $0.end > now.timeIntervalSince1970 }).enumerated() {
+            let content = TonightContent.night(n, tz: tz, saved: data.saved, here: data.here)
+            // The marker moves every 10 minutes tonight. The next night has it every 30 in case iOS is late asking
+            // again, and later nights do without: their one entry starts in daylight, when there's nothing to mark.
+            for t in times(n, from: start.timeIntervalSince1970, every: i == 0 ? 600 : i == 1 ? 1800 : nil) {
+                out.append(TonightEntry(date: Date(timeIntervalSince1970: t), content: content, now: n.marks(t) ? t : nil))
+            }
             start = Date(timeIntervalSince1970: n.end)
         }
         out.append(TonightEntry(date: start, content: .outOfDate))
         return out
     }
+
+    private static func times(_ n: TonightData.Night, from start: Double, every step: Double?) -> [Double] {
+        guard let step, let sun = n.sun else { return [start] }
+        var out = [start], t = max(start, sun[0])
+        if t > start { out.append(t) }                       // sunset itself
+        t = (t / step).rounded(.down) * step + step          // then on the round ten minutes
+        while t < min(sun[1], n.end) { out.append(t); t += step }
+        return out
+    }
+
+    /// When to ask for the marker's next night: the sunrise that ends this one.
+    static func refresh(_ data: TonightData?, from now: Date) -> Date? {
+        data?.nights.first { $0.end > now.timeIntervalSince1970 }.map { Date(timeIntervalSince1970: $0.end) }
+    }
+
+    /// The time marked on the made-up night.
+    static let exampleNow = 20_833.0 * 86400 + 21.5 * 3600
 
     /// A made-up night for the widget gallery and the loading state.
     static let example: TonightContent = {

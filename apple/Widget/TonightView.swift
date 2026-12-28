@@ -29,11 +29,12 @@ struct TonightBackground: View {
 
 struct TonightView: View {
     var content: TonightContent
+    var now: Double? = nil
     @Environment(\.widgetFamily) private var family
     @Environment(\.colorScheme) private var scheme
     @Environment(\.widgetRenderingMode) private var mode
     var body: some View {
-        TonightLayout(content: content, family: family, look: Look(dark: scheme == .dark, plain: mode != .fullColor))
+        TonightLayout(content: content, now: now, family: family, look: Look(dark: scheme == .dark, plain: mode != .fullColor))
             .padding(14)
             .widgetAccentable(false)
     }
@@ -41,6 +42,7 @@ struct TonightView: View {
 
 struct TonightLayout: View {
     var content: TonightContent
+    var now: Double? = nil
     var family: WidgetFamily
     var look: Look
     @Environment(\.dynamicTypeSize) private var type
@@ -130,10 +132,15 @@ struct TonightLayout: View {
             .padding(.top, 7)
             if n.sun != nil {
                 if family == .systemMedium { Spacer(minLength: 0) }
-                MoonCurve(moon: n.moon, look: look)
-                    .frame(minHeight: 8, maxHeight: 30).frame(height: family == .systemMedium ? nil : 30)
-                    .padding(.top, family == .systemMedium ? 0 : 6)
-                NightBar(night: n, look: look).frame(height: 10).padding(.top, 3).widgetAccentable()
+                let x = now.map { n.place($0) }
+                VStack(spacing: 3) {
+                    MoonCurve(moon: n.moon, look: look)
+                        .frame(minHeight: 8, maxHeight: 30).frame(height: family == .systemMedium ? nil : 30)
+                    NightBar(night: n, look: look).mask(NowGap(x: x).fill(style: FillStyle(eoFill: true)))
+                        .frame(height: 10).widgetAccentable()
+                }
+                .overlay { if let x { NowMark(x: x, moon: n.moon, look: look, bar: 13) } }
+                .padding(.top, family == .systemMedium ? 0 : 6)
                 HStack { Text(w.sunset); Spacer(); Text(w.sunrise) }
                     .fixedSize(horizontal: false, vertical: true)
                     .font(f(13)).foregroundStyle(look.quiet).padding(.top, 3)
@@ -190,6 +197,10 @@ struct TonightLayout: View {
                             Capsule().fill(look.accent).frame(width: max(4, g.size.width * (y - x))).offset(x: g.size.width * x)
                         }
                         .widgetAccentable()
+                    }
+                    .mask(NowGap(x: now.map { ($0 - sun[0]) / (sun[1] - sun[0]) }).fill(style: FillStyle(eoFill: true)))
+                    .overlay {
+                        if let now { NowLine(x: (now - sun[0]) / (sun[1] - sun[0]), look: look).padding(.vertical, -1.5) }
                     }
                     .frame(height: 4)
                 }
@@ -317,15 +328,13 @@ struct MoonCurve: View {
                     }
                     .fill(look.moonLine.opacity(0.16))
                     line.stroke(look.moonLine, style: StrokeStyle(lineWidth: 2, lineJoin: .round))
-                    MoonDisc(moon: moon, look: look).frame(width: 13, height: 13)
-                        .background(Circle().fill(look.plain ? Color.clear : Look.background(dark: look.dark)))
-                        .position(x: min(max(moon.topAt * g.size.width, 6.5), g.size.width - 6.5), y: max(6.5, y(moon.top, g.size)))
                 }
             }
         }
         .accessibilityHidden(true)
     }
-    private func y(_ alt: Double, _ s: CGSize) -> CGFloat { s.height * (1 - max(0, alt) / 90) }
+    private func y(_ alt: Double, _ s: CGSize) -> CGFloat { Self.y(alt, s.height) }
+    static func y(_ alt: Double, _ height: CGFloat) -> CGFloat { height * (1 - max(0, alt) / 90) }
     private func points(_ curve: [[Double]], _ s: CGSize) -> [CGPoint] {
         var out: [CGPoint] = [], last: [Double]?
         for c in curve where c.count == 2 {
@@ -337,6 +346,48 @@ struct MoonCurve: View {
             last = c
         }
         return out
+    }
+}
+
+/// The current time: a line through the bar, hanging from the Moon where it is on its curve, if it's up.
+struct NowMark: View {
+    var x: Double
+    var moon: TonightData.Moon?
+    var look: Look
+    var bar: CGFloat               // the height below the curve
+    var body: some View {
+        GeometryReader { g in
+            let height = g.size.height - bar, up = moon?.height(at: x) ?? -1
+            let y = max(6.5, MoonCurve.y(up, height))
+            // From the Moon down through the bar, or from just above the bar when the Moon is down.
+            NowLine(x: x, look: look).padding(.top, up >= 0 ? min(y + 6.5, height) : max(0, height - 4)).padding(.bottom, -1.5)
+            if let moon, up >= 0 {
+                MoonDisc(moon: moon, look: look).frame(width: 13, height: 13)
+                    .background(Circle().fill(look.plain ? Color.clear : Look.background(dark: look.dark)))
+                    .position(x: min(max(x * g.size.width, 6.5), g.size.width - 6.5), y: y)
+            }
+        }
+        .accessibilityHidden(true)
+    }
+}
+
+struct NowLine: View {
+    var x: Double
+    var look: Look
+    var body: some View {
+        GeometryReader { g in
+            Capsule().fill(look.text).frame(width: 2).offset(x: min(max(x * g.size.width - 1, 0), g.size.width - 2))
+        }
+    }
+}
+
+/// Everything but a narrow gap either side of the line, so it stands out on a bar in any style.
+struct NowGap: Shape {
+    var x: Double?
+    func path(in r: CGRect) -> Path {
+        var p = Path(r)
+        if let x { p.addRect(CGRect(x: x * r.width - 3, y: r.minY, width: 6, height: r.height).intersection(r)) }
+        return p
     }
 }
 

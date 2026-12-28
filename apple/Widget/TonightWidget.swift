@@ -7,7 +7,7 @@ import WidgetKit
 struct TonightWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "Tonight", provider: TonightProvider()) { entry in
-            TonightView(content: entry.content)
+            TonightView(content: entry.content, now: entry.now)
                 .containerBackground(for: .widget) { TonightBackground() }
         }
         .configurationDisplayName("Tonight")
@@ -18,18 +18,22 @@ struct TonightWidget: Widget {
 }
 
 struct TonightProvider: TimelineProvider {
-    func placeholder(in context: Context) -> TonightEntry { TonightEntry(date: .now, content: .example) }
+    private var example: TonightEntry { TonightEntry(date: .now, content: .example, now: TonightContent.exampleNow) }
+
+    func placeholder(in context: Context) -> TonightEntry { example }
 
     func getSnapshot(in context: Context, completion: @escaping (TonightEntry) -> Void) {
         let first = TonightContent.entries(TonightData.load(), from: .now).first
         // In the widget gallery, show an example rather than "Open the planner".
-        if context.isPreview, !(first?.content.isNight ?? false) { completion(TonightEntry(date: .now, content: .example)); return }
+        if context.isPreview, !(first?.content.isNight ?? false) { completion(example); return }
         completion(first ?? TonightEntry(date: .now, content: .outOfDate))
     }
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<TonightEntry>) -> Void) {
-        // One entry a night, each starting at the sunrise before it, then "Open the planner". The app asks for a
-        // new timeline whenever the page has worked out new nights.
-        completion(Timeline(entries: TonightContent.entries(TonightData.load(), from: .now), policy: .never))
+        // Tonight with its marker moving, the nights after it, then "Open the planner". Asked for again at sunrise,
+        // and by the app whenever the page has worked out new nights.
+        let data = TonightData.load(), now = Date.now
+        completion(Timeline(entries: TonightContent.entries(data, from: now),
+                            policy: TonightContent.refresh(data, from: now).map { .after($0) } ?? .never))
     }
 }

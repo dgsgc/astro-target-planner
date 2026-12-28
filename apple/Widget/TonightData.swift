@@ -8,6 +8,14 @@ struct TonightData: Codable {
         var rise: Double?, set: Double?
         var top: Double, topAt: Double
         var curve: [[Double]]          // [how far through the night 0...1, height in degrees]
+
+        /// Its height at a point in the night, between the curve's own points.
+        func height(at x: Double) -> Double? {
+            guard let i = curve.firstIndex(where: { $0[0] >= x }) else { return nil }
+            guard i > 0 else { return curve[0][1] }
+            let a = curve[i - 1], b = curve[i]
+            return b[0] == a[0] ? b[1] : a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0])
+        }
     }
     struct Target: Codable, Hashable {
         var name: String
@@ -23,6 +31,10 @@ struct TonightData: Codable {
         var full: Bool?
         var moon: Moon?
         var targets: [Target]?
+
+        func marks(_ t: Double) -> Bool { sun.map { t >= $0[0] && t < $0[1] } ?? false }
+        /// How far through the night a time is, 0...1.
+        func place(_ t: Double) -> Double { sun.map { (t - $0[0]) / ($0[1] - $0[0]) } ?? 0 }
     }
     var v: Int
     var site: Bool
