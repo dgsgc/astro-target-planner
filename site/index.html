@@ -41,7 +41,7 @@
 <meta property="og:image" content="https://astroimagingtools.com/astro-target-planner/img/og.jpg?v=4">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='4.8' width='15.2' height='12.4' rx='1.5' fill='none' stroke='%233bb3a1' stroke-width='2.6'/%3E%3Crect x='13.8' y='14.8' width='15.2' height='12.4' rx='1.5' fill='none' stroke='%233bb3a1' stroke-width='2.6'/%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="/astro-target-planner/apple-touch-icon.png">
-<link rel="stylesheet" href="site.css?v=202612281000">
+<link rel="stylesheet" href="site.css?v=202612281400">
 <link rel="stylesheet" href="https://astroimagingtools.com/design/feedback.css?v=2">
 </head>
 <body>
@@ -169,34 +169,32 @@
 })();
 </script>
     <p class="small getnote">Your rigs and targets stay on the device you plan on. iCloud and Windows backups don't cross over: to move from a Windows PC to an iPad, say, use <b>Back up to a file</b> and <b>Restore from a file</b>.</p>
-    <h3 class="sub step"><span>2</span>To send plans, add your rig's helper</h3>
+    <h3 class="sub step"><span>2</span>Send plans to your rig</h3>
     <div class="picker" hidden>
       <label>My rig is run by <select data-pick="ctl" aria-label="Rig controller"><option value="asiair">an ASIAIR</option><option value="nina">N.I.N.A. (Target Scheduler)</option></select></label>
     </div>
-    <p class="getlead" data-for="asiair">Unofficial: not made by or affiliated with ZWO. Nothing on a rig is changed except writing the plan you send.</p>
-    <div class="choice" data-for="asiair">
-      <div class="card">
-        <h4>The apps send by themselves <span class="badge">Recommended</span></h4>
-        <p>Plan in the iPhone, iPad or Windows app and it writes your plans straight to the ASIAIR. The first time, download ZWO's ASIAIR app for Android from <a href="https://www.zwoastro.com/software/asiair/">ZWO's site</a> (no Android phone needed) and pick it in the planner: it reads the key from it, with no commands to type.</p>
-        <p class="small">Not tested yet: filter wheel matching from the apps, and the ASIAIR Plus and Pro.</p>
-        <div class="btns"><a class="btn" href="send/#apps">Step by step</a></div>
+    <div class="card ways" data-for="asiair">
+      <div class="way">
+        <div><h4>iPhone, iPad or Windows app <span class="badge">Recommended</span></h4><p>Sends by itself after a one-time set-up.</p></div>
+        <a class="btn" href="send/#apps">Set-up steps</a>
       </div>
-      <div class="card alt">
-        <h4>In a browser or the Mac app</h4>
-        <p>The free <b>Astro Plan Sender</b> sends for you, on an Apple Silicon Mac (macOS 13 or later) or a Windows PC, after the same one-time key step.</p>
-        <p>No key, or planning on Android? A <b>QR code</b> gets the panels into the ASIAIR app with one tap, with nothing to install.</p>
-        <div class="btns"><a class="btn" href="send/#direct">Plan Sender</a><a class="btn" href="send/#by-hand">QR code</a></div>
+      <div class="way">
+        <div><h4>Browser or Mac app</h4><p>Add the free Astro Plan Sender on a Mac or Windows PC. The one-time set-up is a little longer.</p></div>
+        <a class="btn" href="send/#direct">Get Plan Sender</a>
       </div>
-    </div>
-    <div class="choice" data-for="nina">
-      <div class="card">
-        <h4>Mosaic Planner Bridge for N.I.N.A.</h4>
-        <p>A free plugin on the N.I.N.A. PC. Each target goes into Target Scheduler as a project, with a target per panel and its exposures; you confirm on its Add page. Plan on any device. N.I.N.A. 3.2 or later with Target Scheduler.</p>
-        <p class="small">Install it from N.I.N.A.'s plugin list: <b>Plugins → Available</b>, search for <b>Mosaic Planner Bridge</b>.</p>
-        <div class="btns"><a class="btn primary" href="send/#nina">Step by step</a></div>
+      <div class="way">
+        <div><h4>Android, or no set-up</h4><p>Scan a QR code to put the panels in the ASIAIR app, then add the exposures there.</p></div>
+        <a class="btn" href="send/#by-hand">How it works</a>
       </div>
     </div>
-    <p class="small" style="margin-top:16px"><a href="send/">Other ways to send</a>: without a key, through the ASIAIR app, from an Intel Mac or with the Windows installer.</p>
+    <p class="small waysnote" data-for="asiair">Unofficial: not made by or affiliated with ZWO. Sending only adds a plan; you start it yourself. <a href="send/">Other ways to send</a></p>
+    <div class="card ways" data-for="nina">
+      <div class="way">
+        <div><h4>Mosaic Planner Bridge</h4><p>A free N.I.N.A. plugin that adds your targets to Target Scheduler. Plan on any device.</p></div>
+        <a class="btn" href="send/#nina">Set-up steps</a>
+      </div>
+    </div>
+    <p class="small waysnote" data-for="nina">Sending only adds a project; nothing is started, changed or deleted.</p>
   </div>
 </section>
 

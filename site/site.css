@@ -352,3 +352,12 @@ dialog.info .itile p { margin: 0; font-size: 14.5px; }
 @media (max-width: 820px) { .tabbed > .card:not([hidden]) { grid-template-columns: minmax(0, 1fr); gap: 20px; } .tabbed > .card { padding: 20px; } }
 @media (max-width: 620px) { .tablist { display: grid; grid-template-columns: 1fr 1fr; } .tablist button:last-child:nth-child(odd) { grid-column: 1 / -1; } }
 .tablist svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+/* Ways to send: one line and one button each */
+.ways { padding: 4px 24px; }
+.way { display: grid; grid-template-columns: minmax(0, 1fr) 190px; gap: 8px 28px; align-items: center; padding: 18px 0; }
+.way + .way { border-top: 1px solid var(--line); }
+.way h4 { margin: 0 0 4px; font-size: 18px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.way p { margin: 0; color: var(--text2); }
+.way .btn { justify-content: center; }
+.waysnote { margin: 14px 0 0; }
+@media (max-width: 620px) { .ways { padding: 2px 18px; } .way { grid-template-columns: minmax(0, 1fr); gap: 12px; } }

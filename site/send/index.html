@@ -15,7 +15,7 @@
 <meta property="og:image" content="https://astroimagingtools.com/astro-target-planner/img/og.jpg?v=4">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='4.8' width='15.2' height='12.4' rx='1.5' fill='none' stroke='%233bb3a1' stroke-width='2.6'/%3E%3Crect x='13.8' y='14.8' width='15.2' height='12.4' rx='1.5' fill='none' stroke='%233bb3a1' stroke-width='2.6'/%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="/astro-target-planner/apple-touch-icon.png">
-<link rel="stylesheet" href="../site.css?v=202612281000">
+<link rel="stylesheet" href="../site.css?v=202612281400">
 <link rel="stylesheet" href="send.css">
 </head>
 <body>
@@ -49,6 +49,7 @@
     <p class="kicker">ASIAIR · iPhone, iPad or Windows app · recommended</p>
     <h2>From the app</h2>
     <p class="lead">The Astro Target Planner app for iPhone, iPad and Windows writes each plan straight to the ASIAIR by itself: every mosaic panel as a target, and every exposure line with its filter. There's nothing else to install, no Terminal and no unzipping.</p>
+    <p class="small"><b>Not tested yet:</b> filter wheel matching from the apps, and the ASIAIR Plus and Pro.</p>
     <div class="need card" id="app-key">
       <h3>Get your key (once)</h3>
       <p>The ASIAIR only accepts a connection signed with a key that's inside ZWO's own ASIAIR app. The planner doesn't include it (it isn't ours to hand out), so the first time you give the planner ZWO's app and it reads the key from it.</p>
@@ -68,7 +69,7 @@
         <li>Press <b>Send…</b> and tick the targets. The app checks the connection by itself: the <b>ASIAIR</b> line says <b>connected, key accepted</b>, <b>a plan is running, so wait to send</b>, or <b>not connected</b> with <b>Try again</b>. Press <b>Send to ASIAIR</b> at the bottom; it says <b>Sent to</b> your rig in a green box, or <b>Not sent</b> and why.</li>
         <li>Open the ASIAIR app and go to <b>Plan</b>: the new plan is in the list, with a target for each panel. Look it over and start it when you're ready.</li>
       </ol>
-      <p class="small">Plans are added, never started, and it won't send while a plan is running. Once the key is chosen, the Send window shows a checklist: <b>Key ready</b>, the <b>ASIAIR</b> and whether Astro Rig Monitor was found (it's found by itself, and plans then go through it). Other ways to send are under <b>Alternative send options</b>. Not tested yet: filter wheel matching from the apps, and the ASIAIR Plus and Pro. No key? The <a href="#by-hand">QR code route</a> needs nothing installed.</p>
+      <p class="small">Plans are added, never started, and it won't send while a plan is running. Once the key is chosen, the Send window shows a checklist: <b>Key ready</b>, the <b>ASIAIR</b> and whether Astro Rig Monitor was found (it's found by itself, and plans then go through it). Other ways to send are under <b>Alternative send options</b>. No key? The <a href="#by-hand">QR code route</a> needs nothing installed.</p>
       <div class="btns"><a class="store" data-store="apple" href="https://apps.apple.com/app/id6846090572"><img src="../img/app-store-badge.svg" width="144" height="48" alt="Download Astro Target Planner on the App Store"></a><a class="store" data-store="microsoft" href="https://apps.microsoft.com/detail/9MT1B82XTBS6"><img src="../img/microsoft-store-badge.svg" width="176" height="48" alt="Get Astro Target Planner from Microsoft"></a></div>
     </div>
   </div>
@@ -82,7 +83,7 @@
     <div class="need card">
       <h3>What you need</h3>
       <ul>
-        <li>An <b>ASIAIR</b>, switched on and on the same network as your computer (or reachable over Tailscale).</li>
+        <li>An <b>ASIAIR</b>, switched on and on the same network as your computer (or reachable over Tailscale). Not tested yet: the ASIAIR Plus and Pro.</li>
         <li>A <b>Mac</b> (Apple Silicon, macOS 13 or later) or a <b>Windows 10 or 11</b> PC, with the <a href="../app/">planner</a> open in a browser. Intel Mac? The Plan Sender needs Apple Silicon: use the <a href="#by-hand">QR code route</a> instead.</li>
         <li>Your <b>ASIAIR key</b> as a file, <code>asiair-key.pem</code>, which you copy once from ZWO's ASIAIR app (step 1, about five minutes).</li>
       </ul>
