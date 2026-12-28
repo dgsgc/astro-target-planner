@@ -9,6 +9,7 @@
 //   {op: 'read'}                 → {text: the backup file or null, place}
 //   {op: 'backup', text}         → {ok, place}
 //   {op: 'camera'}               → {hfov, vfov} of the back camera in degrees (sensor held sideways), or null
+//   {op: 'night', on}            → {ok}: black edges and dark status bar icons in Night view
 //   {op: 'share', name, data}    → files the page offers as downloads (a data: URL), to the share sheet
 //   {op: 'folderPick'}           → Android's folder picker: {name, files: [{name, path, size}]} or {cancelled}
 //   {op: 'folderOpen', name}     → a folder picked before: its listing, or {error}
@@ -56,6 +57,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.webkit.JavaScriptReplyProxy
 import androidx.webkit.ServiceWorkerClientCompat
 import androidx.webkit.ServiceWorkerControllerCompat
@@ -71,6 +73,7 @@ class MainActivity : ComponentActivity() {
 
     private lateinit var web: WebView
     private lateinit var offline: View
+    private lateinit var root: FrameLayout
     private var triedCache = false
     private var rendererGone = false
     private val work = Executors.newSingleThreadExecutor()
@@ -158,7 +161,7 @@ class MainActivity : ComponentActivity() {
             webChromeClient = Chrome()
         }
         offline = offlineView()
-        val root = FrameLayout(this).apply {
+        root = FrameLayout(this).apply {
             setBackgroundColor(Color.parseColor("#0f1216"))
             addView(web, ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
             addView(offline, ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
@@ -269,6 +272,11 @@ class MainActivity : ComponentActivity() {
                     out.put("reply", JSONObject().put("ok", true).put("place", "device"))
                 }
                 "camera" -> out.put("reply", cameraView() ?: JSONObject.NULL)
+                "night" -> {
+                    val on = msg.optBoolean("on")
+                    runOnUiThread { showNight(on) }
+                    out.put("reply", JSONObject().put("ok", true))
+                }
                 "share" -> {
                     share(msg.optString("name", "planner-file"), msg.optString("data", ""))
                     out.put("reply", JSONObject().put("ok", true))
@@ -289,6 +297,22 @@ class MainActivity : ComponentActivity() {
             out.put("error", if (e is OutOfMemoryError) "too big to read on this device" else e.message ?: e.toString())
         }
         runOnUiThread { reply.postMessage(out.toString()) }
+    }
+
+    /**
+     * Night view: nothing bright around the red page. The bars go black with dark icons rather than away:
+     * Android covers a full-screen app with a bright white notice the first time.
+     */
+    @Suppress("DEPRECATION")   // the bar colours, for Android 14 and earlier
+    private fun showNight(on: Boolean) {
+        val edge = if (on) Color.BLACK else Color.parseColor("#0f1216")
+        root.setBackgroundColor(edge)
+        window.statusBarColor = edge
+        window.navigationBarColor = edge
+        WindowInsetsControllerCompat(window, root).run {
+            isAppearanceLightStatusBars = on
+            isAppearanceLightNavigationBars = on
+        }
     }
 
     private fun backupFile() = File(filesDir, "planner-backup.json")
