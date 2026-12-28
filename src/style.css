@@ -533,7 +533,7 @@ button:disabled { opacity: 0.45; cursor: default; }
 @media (max-width: 760px) {
   .target-panel { position: fixed; top: auto; left: 0; right: 0; bottom: 0; width: auto; max-height: 50vh; border-radius: 14px 14px 0 0; border: 0; border-top: 2px solid var(--accent); box-shadow: 0 -10px 30px rgb(0 0 0 / 0.35); }
   .layout { grid-template-columns: 1fr; grid-template-rows: 55vh auto; height: auto; }
-  .sky { order: -1; height: 55vh; }
+  .sky { order: -1; height: 55vh; min-height: 0; }
   .side { border-right: 0; padding: 0 16px 16px; overflow: visible; }
   .brand { position: static; }
 }
@@ -1116,6 +1116,8 @@ html.night #direct-go .send-result { --mark: var(--accent); }
 /* Phones and tablets: iPhones zoom the page in on a box whose text is under 16px, and stay zoomed. */
 @media (pointer: coarse) {
   input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]), select, textarea { font-size: 16px !important; }
+  /* At that size the narrow boxes of an exposure line cut their words off ("Ligh"): no arrow, so they fit. */
+  .seq select { appearance: none; -webkit-appearance: none; padding: 5px 2px; text-align: center; text-align-last: center; }
 }
 
 /* The iPhone app runs the page to the screen's bottom edge: what sits there clears the home indicator
