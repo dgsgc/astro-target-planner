@@ -38,7 +38,7 @@
 <main>
 <div class="wrap doc">
 <h1>Privacy</h1>
-<p class="updated">The Astro Target Planner (web page, and its app for iPhone, iPad, Mac, Android and Windows) and Astro Plan Sender for Mac and Windows. Last updated 25 December 2026.</p>
+<p class="updated">The Astro Target Planner (web page, and its app for iPhone, iPad, Mac, Android and Windows) and Astro Plan Sender for Mac and Windows. Last updated 29 December 2026.</p>
 <div class="box"><p><b>In short:</b> none of them collects any data. There's no account, no ads, no analytics and no tracking. Your rigs and targets stay on your own devices, Astro Plan Sender talks only to devices on your own network, and nothing is sent to the project.</p></div>
 
 <h2>What Astro Plan Sender does</h2>
@@ -67,7 +67,14 @@
 <p>The Sender never checks for updates by itself, so it doesn't contact anything to do so. New versions come from <a href="https://github.com/dgsgc/astro-target-planner/releases">GitHub</a>, or on Windows from the Microsoft Store.</p>
 
 <h2>The planner web page</h2>
-<p>The planner runs in your browser. Your rigs, targets and pictures are kept in the browser's own storage, not on this site. Sky images come from the CDS in Strasbourg through Aladin Lite. If you plate solve one of your pictures under <b>Your images</b>, it's solved in your browser once the star catalogue is downloaded (from catalogue.astroimagingtools.com, stored on Cloudflare R2). Otherwise a smaller copy goes to Steersman (through the project's relay) or SkySolver, free plate solvers that say they keep nothing. A picture you add with its ASTAP .wcs file isn't sent anywhere.</p>
+<p>The planner runs in your browser. Your rigs, targets and pictures are kept in the browser's own storage, not on this site.</p>
+<p>To show you the sky, it uses these outside services. Like any website, they see your internet address:</p>
+<ul>
+  <li><b>Sky images</b> come from the CDS in Strasbourg, ESA and IRSA, through Aladin Lite.</li>
+  <li><b>Names and details:</b> when you search for a name the planner doesn't know, open a target's details or show faint galaxies, the name or its place in the sky is looked up with public astronomy services (the CDS and its Harvard mirror), Wikipedia and Wikimedia Commons.</li>
+  <li><b>Some of the page's code and sky data</b> comes from jsDelivr, and the Buy me a coffee button from Buy Me a Coffee.</li>
+</ul>
+<p>If you plate solve one of your pictures under <b>Your images</b>, it's solved in your browser once the star catalogue is downloaded (from catalogue.astroimagingtools.com, stored on Cloudflare R2). Otherwise a smaller copy goes to Steersman (through the project's relay) or SkySolver, free plate solvers that say they keep nothing. A picture you add with its ASTAP .wcs file isn't sent anywhere.</p>
 
 <h2>The planner app (iPhone, iPad, Mac, Android and Windows)</h2>
 <p>The app plans the same way as the website, so everything above about the planner page applies to it too. It collects no data: its App Store privacy label is <b>Data Not Collected</b>, its Google Play data safety section says <b>No data collected</b> and <b>No data shared</b>, and the Windows app collects nothing either.</p>
