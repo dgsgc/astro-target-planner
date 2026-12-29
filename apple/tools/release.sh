@@ -5,7 +5,6 @@
 #   tools/release.sh 1.1          # new version 1.1, next build number
 #   tools/release.sh              # same version, next build number
 #   tools/release.sh 1.1 --no-upload   # archive only
-#   tools/release.sh 1.3 --ios-only    # iPhone/iPad only, for a version the Mac app doesn't need
 #
 # Most changes never need this: the apps show the live planner page, so a change to the planner itself
 # (pushed to main, published by GitHub Pages) reaches the browser, the iPhone/iPad/Mac apps and the
@@ -18,7 +17,6 @@ cd "${0:A:h}/.."
 
 VERSION="${1:-}"; [[ "$VERSION" == --* ]] && VERSION=""
 UPLOAD=1; for a in "$@"; do [[ "$a" == "--no-upload" ]] && UPLOAD=0; done
-KINDS=(ios mac); for a in "$@"; do [[ "$a" == "--ios-only" ]] && KINDS=(ios); done
 
 TEAM=$(sed -n 's/^DEVELOPMENT_TEAM *= *//p' Local.xcconfig 2>/dev/null | tail -1)
 [[ -z "$TEAM" ]] && { echo "Put DEVELOPMENT_TEAM in Local.xcconfig first."; exit 1; }
@@ -50,7 +48,7 @@ cat > $OPTS <<EOF
 </dict></plist>
 EOF
 
-for kind in $KINDS; do
+for kind in ios mac; do
   if [[ $kind == ios ]]; then DEST='generic/platform=iOS'; else DEST='generic/platform=macOS,variant=Mac Catalyst'; fi
   ARCHIVE=$OUT/TargetPlanner-$VERSION-$BUILD-$kind.xcarchive
   echo "== $kind: archive"
@@ -61,4 +59,4 @@ for kind in $KINDS; do
     -exportPath $OUT/export-$VERSION-$BUILD-$kind -allowProvisioningUpdates
 done
 rm -f $OPTS
-echo "Done: $VERSION ($BUILD) (${KINDS}). Commit the version change in $PBX."
+echo "Done: $VERSION ($BUILD) for iPhone/iPad and Mac. Commit the version change in $PBX."

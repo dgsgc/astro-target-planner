@@ -5,7 +5,6 @@
 //   {op: 'info'}          → {platform: 'iphone' | 'ipad' | 'mac', version, place: 'icloud' | 'device'}
 //   {op: 'read'}          → {text: the backup file or null, place}
 //   {op: 'backup', text}  → {ok, place}
-//   {op: 'widget', text}  → {ok}: the nights ahead, for the Tonight widget (iPhone and iPad)
 //   {op: 'night', on}     → {ok}: Night view is on, so the app's own edges go black and the status bar hides
 // The app calls `window.plannerAppActive()` when it comes back to the front, so the page can look for
 // newer plans from the person's other devices.
@@ -175,8 +174,6 @@ private final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
                               // asiair: direct send to an ASIAIR is built in (version of the ops below).
                               // 2 adds asiairAngle and ninaAngle.
                               "asiair": 2,
-                              // widget: the page works out the nights ahead for the Tonight widget.
-                              "widget": WidgetStore.available,
                               // edge: the page runs to the bottom of the screen and keeps its buttons clear of the home indicator.
                               "edge": PlannerModel.platform == "iphone",
                               // trace: the page may use the camera and motion sensors (horizon tracer); not on the Mac.
@@ -189,8 +186,6 @@ private final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
                 guard let text = body["text"] as? String else { replyHandler(nil, "No text"); return }
                 let place = await CloudBackup.shared.save(text)
                 replyHandler(["ok": place != nil, "place": place?.rawValue ?? ""], nil)
-            case "widget":
-                replyHandler(["ok": await WidgetStore.save(body["text"] as? String ?? "")], nil)
             case "night":
                 model?.night = body["on"] as? Bool ?? false
                 replyHandler(["ok": true], nil)
