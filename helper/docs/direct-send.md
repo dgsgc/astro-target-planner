@@ -29,7 +29,9 @@ Unofficial. Not made or supported by ZWO.
 
 - An **ASIAIR**, switched on and on the same network as your computer (or reachable over Tailscale).
 - A **Mac** (Apple Silicon, macOS 13 or later) or a **Windows 10 or 11** PC. Intel Mac? The Plan Sender needs Apple
-  Silicon: use the [QR code route](#other-ways-to-send-to-an-asiair) instead.
+  Silicon: use the
+  [Target Planner app for Mac](https://astroimagingtools.com/astro-target-planner/send/#mac-app) (macOS 14 or later), which sends by itself, or the
+  [QR code route](#other-ways-to-send-to-an-asiair).
 - The **planner** on that computer: in a browser (<https://astroimagingtools.com/astro-target-planner/app/>) or the
   Target Planner app.
 - Your **ASIAIR key** file (step 1).

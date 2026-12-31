@@ -91,7 +91,7 @@ into the ASIAIR app for Mac the way you would, through macOS Accessibility: abou
 open and connected and the mouse left alone while it works. A mosaic's lines go on one panel and the app's own
 **Copy Schedule to All** gives them to the others. See [the Plan Sender guide](helper/README.md).
 
-**By hand, from any device.** On an iPad, a phone, an Intel Mac, Linux or a Chromebook, open **Paste into the ASIAIR app by hand** in the Send
+**By hand, from any device.** On an iPad, a phone, Linux or a Chromebook, or in a browser on an Intel Mac, open **Paste into the ASIAIR app by hand** in the Send
 window. On a computer it shows a QR code: scan it with the phone or tablet that runs the ASIAIR app, and a page
 opens there with a **Copy** button for each plan's panels and the exposure lines (filters, exposures, gain) to add.
 In the ASIAIR app, make a plan, tap **Import** and paste, add the lines to one panel, then tap its copy button,

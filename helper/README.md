@@ -40,8 +40,9 @@ started.
 
 ## What you need
 
-- A Mac with Apple Silicon (M1 or later), macOS 13 or later. On an Intel Mac, use the planner's QR code route
-  instead ([By hand](../README.md#asiair)).
+- A Mac with Apple Silicon (M1 or later), macOS 13 or later. On an Intel Mac, use the
+  [Target Planner app for Mac](https://astroimagingtools.com/astro-target-planner/send/#mac-app) (macOS 14 or later), which sends by itself, or the
+  planner's QR code route ([By hand](../README.md#asiair)).
 - The planner on the same Mac: in a browser, or the Target Planner app.
 - For direct send: your ASIAIR key ([how to get it](docs/direct-send.md#step-1-get-your-key-once)).
 - For sending through the ASIAIR app: the ASIAIR app for Mac, from the App Store, connected to your ASIAIR.
