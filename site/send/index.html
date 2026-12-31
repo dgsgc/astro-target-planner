@@ -54,10 +54,10 @@
       <p>The ASIAIR only accepts a connection signed with a key that's inside ZWO's own ASIAIR app. The planner doesn't include it (it isn't ours to hand out), so the first time you give the planner ZWO's app and it reads the key from it.</p>
       <ol>
         <li>On <a href="https://www.zwoastro.com/software/asiair/">ZWO's ASIAIR page</a>, press the first <b>Download</b> button, for Android (not the Google Play one). It's a large file, about 1.4 GB. You don't need an Android phone, and you don't install it.</li>
-        <li>In the planner, press <b>Send…</b>. Under <b>First, choose your key</b>, press <b>Choose the file…</b> and pick the file you downloaded. The app reads the key from it. An <code>asiair-key.pem</code> you already have works too.</li>
+        <li>In the planner, press <b>Send…</b>. The first time, <b>Set up your ASIAIR key</b> opens: press <b>Choose the file…</b> and pick the file you downloaded. The app reads the key from it and the window closes by itself. An <code>asiair-key.pem</code> you already have works too. Closed it too soon? Press <b>Set up your key…</b> in the Send window.</li>
       </ol>
       <ul>
-        <li><b>iPhone, iPad and Mac:</b> the key is kept in your Keychain and syncs to your other Apple devices through iCloud Keychain. On an iPhone or iPad, it's easiest to download the file on a computer into iCloud Drive, then pick it from there. When you're asked to let the app find devices on your local network, allow it; if the first check says <b>not connected</b>, press <b>Try again</b>. The setting is in <b>Settings</b> (<b>System Settings</b> on a Mac) <b>→ Privacy &amp; Security → Local Network → Astro Target Planner</b>.</li>
+        <li><b>iPhone, iPad and Mac:</b> the key is kept in your Keychain and syncs to your other Apple devices through iCloud Keychain. On an iPhone or iPad, it's easiest to download the file on a computer into iCloud Drive, then pick it from there. When you're asked to let the app find devices on your local network, allow it; if the first check says <b>Can't reach the ASIAIR</b>, press <b>Try again</b>. The setting is in <b>Settings</b> (<b>System Settings</b> on a Mac) <b>→ Privacy &amp; Security → Local Network → Astro Target Planner</b>.</li>
         <li><b>Windows:</b> the key is kept encrypted on that PC, for your Windows account only.</li>
       </ul>
     </div>
@@ -65,10 +65,10 @@
       <h3>Send</h3>
       <ol>
         <li>Open the rig's settings (the cog beside it under <b>Rigs</b>) and type the ASIAIR's address into <b>ASIAIR IP</b>, for example <code>192.168.1.10</code>. <b>Read from the rig</b>, there too, fills in the camera rotation from the ASIAIR.</li>
-        <li>Press <b>Send…</b> and tick the targets. The app checks the connection by itself: the <b>ASIAIR</b> line says <b>connected, key accepted</b>, <b>a plan is running, so wait to send</b>, or <b>not connected</b> with <b>Try again</b>. Press <b>Send to ASIAIR</b> at the bottom; it says <b>Sent to</b> your rig in a green box, or <b>Not sent</b> and why.</li>
+        <li>Press <b>Send…</b> and tick the targets. The app checks the connection by itself and says <b>Ready to send</b>, <b>A plan is running, so wait to send</b>, or <b>Can't reach the ASIAIR</b> with <b>Try again</b> beside it. Press <b>Send to ASIAIR</b> at the bottom; it says <b>Sent to</b> your rig in a green box, or <b>Not sent</b> and why.</li>
         <li>Open the ASIAIR app and go to <b>Plan</b>: the new plan is in the list, with a target for each panel. Look it over and start it when you're ready.</li>
       </ol>
-      <p class="small">Plans are added, never started, and it won't send while a plan is running. Once the key is chosen, the Send window shows a checklist: <b>Key ready</b>, the <b>ASIAIR</b> and whether Astro Rig Monitor was found (it's found by itself, and plans then go through it). Other ways to send are under <b>Alternative send options</b>. No key? The <a href="#by-hand">QR code route</a> needs nothing installed.</p>
+      <p class="small">Plans are added, never started, and it won't send while a plan is running. <b>Details</b>, beside <b>Ready to send</b>, shows the key, the ASIAIR's address and whether Astro Rig Monitor was found (it's found by itself, and plans then go through it). Other ways to send are under <b>Alternative send options</b>, and <b>Send later</b> keeps the plans until the rig is on. No key? The <a href="#by-hand">QR code route</a> needs nothing installed.</p>
       <div class="btns"><a class="store" data-store="apple" href="https://apps.apple.com/app/id6846090572"><img src="../img/app-store-badge.svg" width="144" height="48" alt="Download Astro Target Planner on the App Store"></a><a class="store" data-store="microsoft" href="https://apps.microsoft.com/detail/9MT1B82XTBS6"><img src="../img/microsoft-store-badge.svg" width="176" height="48" alt="Get Astro Target Planner from Microsoft"></a></div>
     </div>
   </div>
@@ -222,7 +222,7 @@ if ($t -match '(?s)-----BEGIN [A-Z ]*PRIVATE KEY-----.*?-----END [A-Z ]*PRIVATE 
     <div class="pair phonepair"><div>
       <p class="lead">The planner hands your plans to the phone or tablet that runs the ASIAIR app with a QR code. The panels paste in one go; the exposure lines you add yourself.</p>
       <ol class="sub">
-        <li>In the planner, press <b>Send…</b> and open <b>Paste into the ASIAIR app by hand</b>.</li>
+        <li>In the planner, press <b>Send…</b> and open <b>Paste into the ASIAIR app by hand</b> (in the apps, <b>Alternative send options</b>).</li>
         <li>Scan the QR code with the phone or tablet's camera. The copy page opens there, with your plans in the link.</li>
         <li>Tap <b>Copy</b> for a plan's panels.</li>
         <li>In the ASIAIR app, open <b>Plan</b>, make a new plan, tap <b>Import</b> and paste. Each panel becomes a target.</li>
