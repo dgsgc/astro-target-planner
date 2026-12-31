@@ -417,7 +417,7 @@
         <div id="send-targets"></div>
       </fieldset>
       <div id="later-row" class="later-row" hidden>
-        <button id="send-later" class="ghost small" type="button">Send later</button>
+        <button id="send-later" class="ghost small" type="button" title="Keep the ticked targets under Waiting to send, and send them when the rig is online">Send later</button>
         <p class="hint"><span id="later-hint">Planning ahead? Keep the ticked targets under Waiting to send, and send them when the rig is online.</span><span id="later-status" role="status"></span></p>
       </div>
       <div class="send" id="send">
@@ -514,6 +514,13 @@
         </div>
       </div>
     </div>
+  </dialog>
+  <dialog id="key-dialog" class="dialog key-dialog" aria-labelledby="key-title">
+    <div class="dialog-head">
+      <h2 id="key-title">Set up your ASIAIR key</h2>
+      <button type="button" id="key-close" class="ghost small" aria-label="Close" title="Close">✕</button>
+    </div>
+    <div id="key-body" class="send-body"></div>
   </dialog>
   <dialog id="images-dialog" class="dialog images-dialog" aria-labelledby="images-dialog-title">
     <div class="dialog-head">
