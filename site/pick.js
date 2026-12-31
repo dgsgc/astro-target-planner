@@ -22,6 +22,15 @@
     if (k) Object.assign(pick, fromHash[k]);
   };
   useHash();
+  // Goes to the part the address names, opening any fold it's in (or, for a section, the fold that holds its steps).
+  const goTo = () => {
+    const t = document.getElementById(location.hash.slice(1));
+    if (!t) return;
+    const own = t.matches("section") && t.querySelector("details.bigfold");
+    if (own) own.open = true;
+    for (let n = t; n; n = n.parentElement) if (n.tagName === "DETAILS") n.open = true;
+    t.scrollIntoView();
+  };
 
   const sels = document.querySelectorAll("[data-pick]");
   const apply = () => {
@@ -43,9 +52,11 @@
   apply();
   window.addEventListener("hashchange", () => {
     useHash(); apply();
-    const t = document.getElementById(location.hash.slice(1)); if (t) t.scrollIntoView();
+    goTo();
   });
-  if (location.hash) { const t = document.getElementById(location.hash.slice(1)); if (t) setTimeout(() => t.scrollIntoView(), 0); }
+  if (location.hash) setTimeout(goTo, 0);
+  // The same link pressed again changes no address, so it needs its own nudge.
+  document.addEventListener("click", e => { const a = e.target.closest && e.target.closest('a[href^="#"]'); if (a && a.hash && a.hash === location.hash) goTo(); });
 
   // The Plan Sender and plugin downloads point at the newest release (the links in the page are a fallback).
   (async () => {

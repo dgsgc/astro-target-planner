@@ -16,7 +16,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='4.8' width='15.2' height='12.4' rx='1.5' fill='none' stroke='%233bb3a1' stroke-width='2.6'/%3E%3Crect x='13.8' y='14.8' width='15.2' height='12.4' rx='1.5' fill='none' stroke='%233bb3a1' stroke-width='2.6'/%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="/astro-target-planner/apple-touch-icon.png">
 <link rel="stylesheet" href="../site.css?v=202612281400">
-<link rel="stylesheet" href="send.css">
+<link rel="stylesheet" href="send.css?v=202612312000">
 </head>
 <body>
 
@@ -76,8 +76,9 @@
 
 <section id="direct" data-for="asiair:mac asiair:win">
   <div class="wrap">
-    <p class="kicker">ASIAIR · planning in a browser on a Mac or Windows PC</p>
-    <h2>Planning in a browser instead? The Plan Sender</h2>
+    <details class="bigfold">
+    <summary><h2>Planning in a browser? Use the Plan Sender</h2></summary>
+    <div class="inside">
     <p class="lead">The free <b>Astro Plan Sender</b> writes each plan straight to the ASIAIR over the ASIAIR's own connection: every mosaic panel as a target, and every exposure line with its filter, gain, count and binning. It takes a few seconds, and it doesn't need the ASIAIR app or the mouse.</p>
     <div class="need card">
       <h3>What you need</h3>
@@ -198,14 +199,9 @@ if ($t -match '(?s)-----BEGIN [A-Z ]*PRIVATE KEY-----.*?-----END [A-Z ]*PRIVATE 
       <summary>Why there's a key</summary>
       <p>ZWO doesn't publish the ASIAIR's plan connection (port 4700), and the ASIAIR only accepts it after a challenge-and-signature handshake with a key that ships inside ZWO's own app. The Plan Sender doesn't contain that key and never will: it's ZWO's file, not ours to distribute. Instead you use <b>your own</b> copy of the key, from <b>your own</b> copy of the app, to talk to <b>your own</b> ASIAIR. In the United States that kind of personal interoperability is what the DMCA's §1201(f) reverse-engineering exemption covers; other countries have their own rules. It's unofficial and unsupported by ZWO, it can stop working after a firmware or app update, and you use it at your own risk. Other community projects (for example seestar_alp) work the same way.</p>
     </details>
-  </div>
-</section>
 
-<section id="asiair-app" data-for="asiair:mac">
-  <div class="wrap">
-    <p class="kicker">ASIAIR · Mac · no key</p>
-    <h2>Through the ASIAIR app for Mac</h2>
-    <p class="lead">No key? The same Mac Plan Sender can enter the plans into ZWO's ASIAIR app for Mac the way you would, through macOS Accessibility. It's slower (about a minute per plan) and you leave the mouse alone while it works.</p>
+    <details id="asiair-app" class="fold" data-for="asiair:mac"><summary>No key? Send through the ASIAIR app for Mac</summary>
+    <p>The same Mac Plan Sender can enter the plans into ZWO's ASIAIR app for Mac the way you would, through macOS Accessibility. It's slower (about a minute per plan) and you leave the mouse alone while it works.</p>
     <ol class="gsteps">
       <li><h3>Install and allow it</h3><p>Install the Mac Plan Sender as <a href="#install">above</a>. The first time, it offers to open System Settings → Privacy &amp; Security → <b>Accessibility</b>: turn on <b>Astro Plan Sender</b>.</p></li>
       <li><h3>Open the ASIAIR app</h3><p>Connect it to the ASIAIR and go into the device, so it shows its main screen, not the list of devices.</p></li>
@@ -213,6 +209,9 @@ if ($t -match '(?s)-----BEGIN [A-Z ]*PRIVATE KEY-----.*?-----END [A-Z ]*PRIVATE 
       <li><h3>Check the plan and start it</h3><p>As with direct send. Plan options (guiding, flip, cooling, times) are left at the app's defaults, and a filter it can't match is listed at the end for you to set.</p></li>
     </ol>
     <p class="small">More detail and known limits: <a href="https://github.com/dgsgc/astro-target-planner/tree/main/helper#sending-through-the-asiair-app">the Plan Sender guide</a>.</p>
+    </details>
+    </div>
+    </details>
   </div>
 </section>
 
@@ -332,6 +331,6 @@ if ($t -match '(?s)-----BEGIN [A-Z ]*PRIVATE KEY-----.*?-----END [A-Z ]*PRIVATE 
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') set(false); });
 })();
 </script>
-<script src="../pick.js"></script>
+<script src="../pick.js?v=202612312000"></script>
 </body>
 </html>
