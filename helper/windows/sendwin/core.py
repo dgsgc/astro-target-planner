@@ -274,12 +274,7 @@ class Air:
         return list(s.get("names", [])) if isinstance(s, dict) else []
 
     def any_plan_running(self) -> bool:
-        # is_plan_started stays true on a plan that was run once, even after a reset in the app;
-        # only the selected ("enable") plan can be the one running now.
-        for p in (result(self.call("get_plan", [{"id": 1}])) or []):
-            if p.get("is_plan_started") and p.get("enable"):
-                return True
-        return False
+        return any(plan_running(p) for p in (result(self.call("get_plan", [{"id": 1}])) or []))
 
     def next_free_id(self) -> int:
         used = {p["id"] for p in self.list_plans()}
@@ -287,6 +282,32 @@ class Air:
         while i in used:
             i += 1
         return i
+
+
+def plan_running(p: dict) -> bool:
+    """is_plan_started stays true on a plan that was run once, even after a reset in the app or
+    when it has finished. So only the selected ("enable") plan counts, and only while it still
+    has frames to take."""
+    return bool(p.get("is_plan_started") and p.get("enable") and not all_frames_taken(p))
+
+
+def all_frames_taken(p: dict) -> bool:
+    """True when every line that's switched on has all its frames (lapsed = taken, repeat = asked for).
+    False when that can't be told, so a plan is then still treated as running."""
+    lines = 0
+    for t in p.get("targets") or []:
+        if t.get("enable") is False:
+            continue
+        if not isinstance(t.get("seqs"), list):
+            return False
+        for q in t["seqs"]:
+            if q.get("enable") is False:
+                continue
+            want, got = q.get("repeat"), q.get("lapsed")
+            if not isinstance(want, int) or not isinstance(got, int) or want <= 0 or got < want:
+                return False
+            lines += 1
+    return lines > 0
 
 
 def result(msg):

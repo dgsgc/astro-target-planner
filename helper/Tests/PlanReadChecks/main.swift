@@ -60,6 +60,23 @@ check(good?.id == "abc" && good?.host == "air.local" && good?.rigName == "RC6", 
 check(ReadRequest.from(link(["id": "abc", "back": "https://evil.example/"])) == nil, "read link to another site refused")
 check(ReadRequest.from(URL(string: "asiairplan://send#r=e30")!) == nil, "send link isn't a read link")
 
+// Is a plan running? The first is what the RC6 held the morning after a plan finished (31 Dec 2026).
+func plan(_ lines: [(Int, Int, Bool)], enable: Bool = true, started: Bool = true) -> [String: Any] {
+    ["enable": enable, "is_plan_started": started, "targets": [["enable": true, "seqs": lines.map {
+        ["type": "light", "lapsed": $0.0, "repeat": $0.1, "enable": $0.2] as [String: Any] }]]]
+}
+check(!AirRPC.planRunning(plan([(10, 10, true), (10, 10, true), (10, 10, true)])), "finished plan, still selected: not running")
+check(!AirRPC.planRunning(plan([(20, 20, true), (30, 30, true), (0, 30, false)])), "a line switched off doesn't count")
+check(AirRPC.planRunning(plan([(10, 10, true), (3, 10, true)])), "frames left: running")
+check(AirRPC.planRunning(plan([(0, 5, true)])), "started, nothing taken yet: running")
+check(!AirRPC.planRunning(plan([(3, 10, true)], enable: false)), "not selected: not running")
+check(!AirRPC.planRunning(plan([(0, 10, true)], started: false)), "not started: not running")
+check(AirRPC.planRunning(plan([])), "no lines: can't tell, so running")
+check(AirRPC.planRunning(["enable": true, "is_plan_started": true]), "no targets: can't tell, so running")
+check(AirRPC.planRunning(["enable": true, "is_plan_started": true, "targets": [["seqs": [["repeat": 5]]]]]), "no frame count: can't tell, so running")
+check(AirRPC.planRunning(["enable": true, "is_plan_started": true, "targets": [
+    ["seqs": [["repeat": 5, "lapsed": 5]]], ["seqs": [["repeat": 5, "lapsed": 0]]]]]), "second panel still to do: running")
+
 let code = try PlanRead.encode(["v": 1, "projects": out])
 if CommandLine.arguments.contains("--print") { print(code) }
 check(!code.contains("+") && !code.contains("/") && !code.contains("="), "base64url")

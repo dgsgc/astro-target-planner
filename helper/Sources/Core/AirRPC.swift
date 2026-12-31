@@ -220,9 +220,28 @@ public final class AirRPC {
 
     public func anyPlanRunning() throws -> Bool {
         let plans = (AirRPC.result(try call("get_plan", [["id": 1]])) as? [[String: Any]]) ?? []
-        // is_plan_started stays true on a plan that was run once, even after a reset in the app;
-        // only the selected ("enable") plan can be the one running now.
-        return plans.contains { ($0["is_plan_started"] as? Bool) == true && ($0["enable"] as? Bool) == true }
+        return plans.contains(where: AirRPC.planRunning)
+    }
+
+    /// is_plan_started stays true on a plan that was run once, even after a reset in the app or
+    /// when it has finished. So only the selected ("enable") plan counts, and only while it still
+    /// has frames to take.
+    static func planRunning(_ p: [String: Any]) -> Bool {
+        (p["is_plan_started"] as? Bool) == true && (p["enable"] as? Bool) == true && !allFramesTaken(p)
+    }
+
+    /// True when every line that's switched on has all its frames (lapsed = taken, repeat = asked for).
+    /// False when that can't be told, so a plan is then still treated as running.
+    static func allFramesTaken(_ p: [String: Any]) -> Bool {
+        var lines = 0
+        for t in (p["targets"] as? [[String: Any]]) ?? [] where (t["enable"] as? Bool) != false {
+            guard let seqs = t["seqs"] as? [[String: Any]] else { return false }
+            for q in seqs where (q["enable"] as? Bool) != false {
+                guard let want = q["repeat"] as? Int, let got = q["lapsed"] as? Int, want > 0, got >= want else { return false }
+                lines += 1
+            }
+        }
+        return lines > 0
     }
 
     func nextFreeId() throws -> Int {

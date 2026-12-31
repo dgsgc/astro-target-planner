@@ -53,6 +53,15 @@ namespace AstroTargetPlanner
                 File.WriteAllText(args[5], Json.Write(log));
                 return;
             }
+            // Which plans count as running, with no window (exit code: how many cases came out wrong):
+            //   AstroTargetPlanner.exe --check-running <cases.json>
+            if (args.Length == 2 && args[0] == "--check-running")
+            {
+                var cases = Json.Arr(Json.Parse(File.ReadAllText(args[1])));
+                Environment.ExitCode = cases == null || cases.Length == 0 ? 99
+                    : cases.Count(c => Air.PlanRunning(Json.Get(c, "plan")) != (Json.Bool(Json.Get(c, "running")) == true));
+                return;
+            }
             // Pull the key out of an ASIAIR app package, with no window:
             //   AstroTargetPlanner.exe --extract-key <package.apk/.xapk> <out.pem>
             if (args.Length == 3 && args[0] == "--extract-key")

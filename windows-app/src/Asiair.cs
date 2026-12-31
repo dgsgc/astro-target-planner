@@ -207,9 +207,33 @@ namespace AstroTargetPlanner
 
         public object[] Plans() => Json.Arr(Result(Call("get_plan", new object[] { new Dictionary<string, object> { ["id"] = 1 } }))) ?? new object[0];
 
-        public bool AnyPlanRunning() =>
-            // is_plan_started stays true on a plan run once; only the selected ("enable") plan can be running now.
-            Plans().Any(p => Json.Bool(Json.Get(p, "is_plan_started")) == true && Json.Bool(Json.Get(p, "enable")) == true);
+        public bool AnyPlanRunning() => Plans().Any(PlanRunning);
+
+        /// is_plan_started stays true on a plan run once, even when it has finished. So only the selected
+        /// ("enable") plan counts, and only while it still has frames to take.
+        internal static bool PlanRunning(object p) =>
+            Json.Bool(Json.Get(p, "is_plan_started")) == true && Json.Bool(Json.Get(p, "enable")) == true && !AllFramesTaken(p);
+
+        /// True when every line that's switched on has all its frames (lapsed = taken, repeat = asked for).
+        /// False when that can't be told, so a plan is then still treated as running.
+        internal static bool AllFramesTaken(object p)
+        {
+            int lines = 0;
+            foreach (var t in Json.Arr(Json.Get(p, "targets")) ?? new object[0])
+            {
+                if (Json.Bool(Json.Get(t, "enable")) == false) continue;
+                var seqs = Json.Arr(Json.Get(t, "seqs"));
+                if (seqs == null) return false;
+                foreach (var q in seqs)
+                {
+                    if (Json.Bool(Json.Get(q, "enable")) == false) continue;
+                    int? want = Json.Int(Json.Get(q, "repeat")), got = Json.Int(Json.Get(q, "lapsed"));
+                    if (want == null || got == null || want <= 0 || got < want) return false;
+                    lines++;
+                }
+            }
+            return lines > 0;
+        }
 
         public int NextFreeId()
         {

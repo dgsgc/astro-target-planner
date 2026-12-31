@@ -217,7 +217,8 @@ sending says which way each plan went. Leave the relay empty on the computer tha
   third is turned away. Close the ASIAIR app on another phone or tablet (or disconnect it from the rig), or send from
   the computer that's already connected, or [send through Astro Rig Monitor](#sending-through-astro-rig-monitor),
   then send again. Sending through the ASIAIR app for Mac counts as a device too.
-- **“A plan is running on the rig”:** stop the running plan on the ASIAIR first, or send later.
+- **“A plan is running on the rig”:** stop the running plan on the ASIAIR first, or send later. Up to version 1.2.1 this also
+  appears when the selected plan has already finished: select another plan in the ASIAIR app, then send again.
 - **“The wheel has no slot matching …”:** see *Filters by name* above. “No filter wheel was found” means the ASIAIR
   doesn't see a wheel: connect it in the ASIAIR app, or leave the filters off the lines.
 - **Nothing opens when you press Send to ASIAIR in the planner:** check the Plan Sender is installed and (on a Mac)

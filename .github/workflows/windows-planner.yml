@@ -15,6 +15,13 @@ jobs:
       - name: Build
         shell: pwsh
         run: windows-app\build.ps1 -TestSign
+      - name: Check which ASIAIR plans count as running
+        shell: pwsh
+        run: |
+          Expand-Archive (Get-Item windows-app\build\*.zip | Select-Object -First 1) checkapp
+          $exe = Get-ChildItem checkapp -Recurse -Filter AstroTargetPlanner.exe | Select-Object -First 1
+          $p = Start-Process $exe.FullName -ArgumentList '--check-running', "$PWD\windows-app\tests\running-plans.json" -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "$($p.ExitCode) cases came out wrong" }
       - uses: actions/upload-artifact@v4
         with:
           name: Astro-Target-Planner-Windows

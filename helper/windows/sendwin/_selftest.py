@@ -91,6 +91,22 @@ def main() -> int:
     raw = zlib.decompress(base64.urlsafe_b64decode(packed + "=" * (-len(packed) % 4)), -15)
     check(json.loads(raw)["projects"][0]["name"] == "NGC 7000", "read: payload round trip")
 
+    # is a plan running? The first is what the RC6 held the morning after a plan finished (31 Dec 2026)
+    def plan(*lines, enable=True, started=True):
+        return {"enable": enable, "is_plan_started": started, "targets": [{"enable": True, "seqs": [
+            {"type": "light", "lapsed": got, "repeat": want, "enable": on} for got, want, on in lines]}]}
+    run = core.plan_running
+    check(not run(plan((10, 10, True), (10, 10, True), (10, 10, True))), "running: finished plan, still selected")
+    check(not run(plan((20, 20, True), (30, 30, True), (0, 30, False))), "running: a line switched off doesn't count")
+    check(run(plan((10, 10, True), (3, 10, True))), "running: frames left")
+    check(run(plan((0, 5, True))), "running: nothing taken yet")
+    check(not run(plan((3, 10, True), enable=False)), "running: not selected")
+    check(not run(plan((0, 10, True), started=False)), "running: not started")
+    check(run(plan()) and run({"enable": True, "is_plan_started": True}), "running: can't tell")
+    check(run({"enable": True, "is_plan_started": True, "targets": [{"seqs": [{"repeat": 5}]}]}), "running: no frame count")
+    check(run({"enable": True, "is_plan_started": True, "targets": [
+        {"seqs": [{"repeat": 5, "lapsed": 5}]}, {"seqs": [{"repeat": 5, "lapsed": 0}]}]}), "running: second panel to do")
+
     print("sendwin self-test OK, version", __import__("sendwin").__version__)
     return 0
 
