@@ -39,7 +39,7 @@ are on then).
 
 The package has the Store listing's identity (`AstroImagingTools.AstroTargetPlanner`, publisher
 `CN=12002DEA-96D2-4923-89C1-DE1926B30977`), so it replaces the earlier package as an update. The version is in
-`VERSION` (1.2.0; the earlier package was 1.0.0).
+`VERSION` (1.2.1; the earlier package was 1.0.0).
 
 The earlier package (1.0.0) was the web app packaged with [PWABuilder](https://www.pwabuilder.com/) from
 [`pwabuilder-request.json`](pwabuilder-request.json): Edge's app host with no code of its own. Its rigs and
