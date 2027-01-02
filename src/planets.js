@@ -15,6 +15,7 @@ const OBLIQUITY = 23.43928;           // J2000
 const KM_PER_AU = 149597870.7;
 const EARTH_RADIUS_KM = 6378.14;
 const MOON_RADIUS_KM = 1737.4;
+const SUN_RADIUS_KM = 695700;
 
 // a (AU), e, I, L, long. of perihelion, long. of node (degrees), and their rates per century.
 const ELEMENTS = {
@@ -161,6 +162,15 @@ export function litOutline(moon, steps = 24) {
     put(r * k * Math.cos(t), r * Math.sin(t));
   }
   return pts;
+}
+
+/** The Sun: RA, Dec (J2000), distance (km) and radius (degrees). Its parallax (9″) is left out. */
+export function sunOnSky(date) {
+  const d = daysJ2000(date);
+  const l = (sunPosition(date).lambda - 1.396971 * (d / 36525)) * D2R;
+  const g = (357.528 + 0.9856003 * d) * D2R;
+  const dist = (1.00014 - 0.01671 * Math.cos(g) - 0.00014 * Math.cos(2 * g)) * KM_PER_AU;
+  return { id: 'sun', name: 'Sun', ...toRaDec([Math.cos(l), Math.sin(l), 0]), dist, radius: Math.asin(SUN_RADIUS_KM / dist) * R2D };
 }
 
 /** Everything to draw at a time: the Moon and the seven planets. */

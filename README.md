@@ -163,16 +163,20 @@ there. It stores the panels and the first Light line; nothing moves until you st
   staying on the same stars so you can watch targets rise and set past the horizon. The **lock** button beside it
   holds the view on one place in the rig's sky instead (best with As seen from the rig), so the sky drifts across
   it as past a fixed camera. While another
-  time is picked the button turns amber, with **Now** beside it to go back. The Moon and planets, the horizon views
+  time is picked the button turns amber, with **Now** beside it to go back. The solar system, the horizon views
   and every target's When chart follow it; a When chart's ‹ › step the sky time by a night (**Tonight** beside them
   goes straight back), hovering it previews a time on the sky, and clicking it picks that time. The planner always opens on now.
-- **The Moon and planets** on the sky for the sky time (their own section under Sky view: **Moon**, **Planets**,
+- **The solar system** on the sky for the sky time (its own section under Sky view: **Sun**, **Moon**, **Planets**,
   **Glow** and **Keep-away ring**, each on or off). The Moon is drawn at its
   size with its lit part, inside a soft glow as strong as it is bright, so you can see at a glance whether it sits
   next to a target. Click one for its phase, brightness, size and distance. Positions come from JPL's approximate
   orbital elements and agree with JPL Horizons to a few arcminutes. A dashed, lightly shaded **keep-away ring** shows how far to keep
   targets from the Moon, by the classic moon-avoidance rule N.I.N.A.'s Target Scheduler and ACP use: the distance you
   set in that section (120° by default) at full Moon, half of it the number of days you set (14) before or after. A target's When chart says whether the target is inside or outside it.
+- **Sun, daylight and twilight** (**Sun** under Solar system, off at first): the Sun at its size, with the sky over
+  the rig's site coloured for the sky time, from blue day through the glow after sunset to full night, when the Sun is
+  18° down. Press Play to watch it fade. The colours are an impression, not a measurement. It needs the rig's latitude
+  and longitude, and goes well with As seen from the rig.
 - **Horizon, meridian and alt-az grid** for the rig's site (**Horizon**, **Meridian** and **Alt-az grid** under
   Show; they need the rig's latitude and longitude). The horizon has N, E, S and W marked and the rig's lowest
   altitude dashed; the meridian runs from north through the overhead point to south, where targets are highest
@@ -333,7 +337,7 @@ published by `.github/workflows/pages.yml` (the project page from `site/` at the
 - `src/info.js`: the facts and links on a found object's card (SIMBAD, SDSS, Wikipedia).
 - `src/filters.js`: matching the planner's filter names to a rig's own.
 - `src/layers.js`: the sky overlays. `src/sky.js`: sun and moon positions for the altitude chart.
-  `src/planets.js`: the Moon and planets on the sky. `src/zone.js`: rigs' time zones (`data/zones.json`, made by
+  `src/planets.js`: the Sun, Moon and planets on the sky. `src/daylight.js`: daylight and twilight. `src/zone.js`: rigs' time zones (`data/zones.json`, made by
   `tools/build_zones.py` from the IANA time zone database's zone.tab).
 - `helper/`: the Astro Plan Sender for Mac, the command-line `asiair-send` and the Plan Sender for Windows
   (`helper/windows/`). See [helper/README.md](helper/README.md).

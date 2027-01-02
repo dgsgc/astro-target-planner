@@ -7,7 +7,7 @@ import {
 import { untouchedPlans } from './appcloud.js';
 import { autoBackupSupported, setupAutoBackup, chooseAutoBackup, resumeAutoBackup, stopAutoBackup, autoBackupSoon } from './autobackup.js';
 import { LAYERS, skyLayers, upgradeLayers, catalogueFacts } from './layers.js';
-import { moonOnSky, planetPosition, magText, keepAway } from './planets.js';
+import { moonOnSky, sunOnSky, planetPosition, magText, keepAway } from './planets.js';
 import { nearestZone, validZone, siteNoon, zoneLabel, zoneParts, zonedTime, utcText } from './zone.js';
 import { typeText, sizeText, distanceText, otherNames, wikiTitles, infoLinks, simbadLookup, sdssLookup, wikiPage } from './info.js';
 import { nightSamples, nightSummary, darkness, sunPosition, moonIllumination, moonWaxing, moonPosition, crossings, altAz, hourAngle, floorAt, raDecAt, toJ2000, fromJ2000 } from './sky.js';
@@ -565,6 +565,7 @@ function viewMoved(ra, dec) {
 const DRAG_SPEEDS = [1, 1.5, 2];
 function applySkyLook() {
   aladin?.setProjection?.(state.skyLook === 'dome' ? 'STG' : 'SIN');
+  showLayer?.redrawDaylight?.();
 }
 const dragSpeed = () => (DRAG_SPEEDS.includes(state.dragSpeed) ? state.dragSpeed : 1.5);
 function setupFastDrag(box) {
@@ -4665,11 +4666,13 @@ function updateSolar() {
   // A note on the sky when it's drawn for another time, or when the
   // horizon layers are on but the rig has no site to draw them for.
   const local = LOCAL_LAYERS.some((id) => state.layers?.[id]);
+  const noSun = !!state.layers?.sun && !site;
   const note = $('#solar-time');
   const when = whenText(date);
   if (local && !site) note.textContent = `The horizon views need ${rig?.name ?? 'the rig'}’s latitude and longitude (rig settings)`;
-  else if (hover) note.textContent = `${local ? 'Sky' : 'Moon and planets'} at ${when}`;
-  note.hidden = !((local && !site) || (hover && (local || SOLAR_LAYERS.some((id) => state.layers?.[id]))));
+  else if (noSun) note.textContent = `Daylight needs ${rig?.name ?? 'the rig'}’s latitude and longitude (rig settings)`;
+  else if (hover) note.textContent = `${local ? 'Sky' : 'Solar system'} at ${when}`;
+  note.hidden = !((local && !site) || noSun || (hover && (local || SOLAR_LAYERS.some((id) => state.layers?.[id]))));
   if (key === solarKey) return;
   solarKey = key;
   showLayer.solarTime(date, site, keep);
@@ -4773,7 +4776,7 @@ function renderTimeBar() {
   $('#time-back').hidden = !simTime;
   pill.querySelector('.time-label').textContent = simTime ? `${hhmm(now, tz)}, ${dayText(now, tz)}` : `Now ${hhmm(now, tz)}`;
   pill.title = simTime
-    ? `The sky, the Moon and planets and the When charts are shown for ${whenText(now)}, not now. Click to change it.`
+    ? `The sky, the solar system and the When charts are shown for ${whenText(now)}, not now. Click to change it.`
     : `The sky is shown for now. Click to pick another time or night.`;
   if ($('#time-panel').hidden) return;
   const p = zoneParts(now, tz);
@@ -4929,15 +4932,19 @@ function setupMoonKeep() {
 
 // The card for a clicked Moon or planet: facts for the time it's drawn at,
 // and no Add button (they move against the stars).
-const SOLAR_WIKI = { moon: 'Moon', mercury: 'Mercury_(planet)', venus: 'Venus', mars: 'Mars', jupiter: 'Jupiter', saturn: 'Saturn', uranus: 'Uranus', neptune: 'Neptune' };
+const SOLAR_WIKI = { sun: 'Sun', moon: 'Moon', mercury: 'Mercury_(planet)', venus: 'Venus', mars: 'Mars', jupiter: 'Jupiter', saturn: 'Saturn', uranus: 'Uranus', neptune: 'Neptune' };
 function solarCard(id) {
   const { date } = solarTime();
   const rig = activeRig();
   const site = hasSite(rig) ? { lat: rig.lat, lon: rig.lon } : null;
-  const b = id === 'moon' ? moonOnSky(date, site) : planetPosition(id, date);
+  const b = id === 'moon' ? moonOnSky(date, site) : id === 'sun' ? sunOnSky(date) : planetPosition(id, date);
   const pct = Math.round(b.lit * 100);
   const when = whenText(date);
-  const info = id === 'moon' ? {
+  const info = id === 'sun' ? {
+    type: 'The star at the centre of the solar system. Never point a telescope or camera at it without a proper solar filter',
+    size: `${(b.radius * 120).toFixed(1)}′ across`,
+    distance: `${(b.dist / 1e6).toFixed(1)} million km`,
+  } : id === 'moon' ? {
     type: 'The earth’s moon',
     phase: `${pct}% lit, ${moonWaxing(date) ? 'waxing' : 'waning'}`,
     size: `${(b.radius * 120).toFixed(0)}′ across`,
@@ -6195,7 +6202,7 @@ function tourSteps() {
     { target: '#time-pill', title: 'Any night, any time',
       text: '<p>Pick a date and time, or press Play to run the night like a time-lapse. The lock keeps your view still while the sky drifts past.</p>' },
     { target: () => $('#view-card .card-head') || $('#view-card'), title: 'Sky view',
-      text: '<p>Sky surveys, object outlines, the Moon and planets, your horizon, and <b>Your images</b>: add your own pictures and they sit on the sky in place, solved for you if needed.</p>' },
+      text: '<p>Sky surveys, object outlines, the solar system, your horizon, and <b>Your images</b>: add your own pictures and they sit on the sky in place, solved for you if needed.</p>' },
     { target: () => ($('#open-send')?.hidden === false ? $('#open-send') : $('#target-list')?.closest('.card')), title: 'When, how long, and send',
       text: '<p>Each target has a When chart for the night, exposure lines with filters, nights to finish and the best months.</p><p>When it’s ready, <b>Send these targets to your rig</b>, or <b>Send later</b> if the rig is off.</p>' },
     inPlannerApp

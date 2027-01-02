@@ -8,7 +8,8 @@
 // none depends on the CDS servers. PGC galaxies (HyperLEDA) are too many to
 // ship: they're looked up on VizieR for the part of the sky in view.
 
-import { solarSystem, litOutline, keepAway, skyCircle } from './planets.js';
+import { solarSystem, sunOnSky, litOutline, keepAway, skyCircle } from './planets.js';
+import { daylightLayer } from './daylight.js';
 import { raDecAt, toJ2000, fromJ2000, altAz } from './sky.js';
 import { horizonAt } from './horizon.js';
 
@@ -31,6 +32,7 @@ export const LAYERS = [
   { id: 'lines', short: 'Lines', label: 'Constellation lines', group: 'sky', colour: '#7fc8ff' },
   { id: 'borders', short: 'Borders', label: 'Constellation borders', group: 'sky', colour: '#d8a657' },
   { id: 'names', short: 'Names', label: 'Constellation names', group: 'sky', colour: '#a9c7e8' },
+  { id: 'sun', short: 'Sun', label: 'The Sun at its size, with daylight and twilight over the rig’s site for the sky time: the glow fades after sunset until the sky is fully dark. An impression, not a measurement. Needs the rig’s latitude and longitude', group: 'solar', colour: '#ffe3a0' },
   { id: 'moon', short: 'Moon', label: 'The Moon at its size, with its lit part, for the sky time: now, or the time picked on the clock button at the top right of the sky', group: 'solar', colour: '#ffe3a0' },
   { id: 'planets', short: 'Planets', label: 'Mercury to Neptune, for the sky time: now, or the time picked on the clock button at the top right of the sky', group: 'solar', colour: '#ffe3a0' },
   { id: 'moonglow', short: 'Glow', label: 'A soft glow round the Moon, out to 40°, as strong as the Moon is bright', group: 'solar', colour: '#ffe3a0' },
@@ -61,6 +63,9 @@ export const LAYERS = [
 ];
 const byId = new Map(LAYERS.map((l) => [l.id, l]));
 const COLOURS = Object.fromEntries(LAYERS.map((l) => [l.id, l.colour]));
+// Labels without a mark: an empty picture, as Aladin gives a mark of size 0 a small
+// black square, which shows against daylight.
+const NO_MARK = typeof document === 'undefined' ? 'circle' : Object.assign(document.createElement('canvas'), { width: 1, height: 1 });
 // Constellation lines and borders, the coordinate grid and the alt-az grid: half strength over the sky.
 const SKY_LINE_OPACITY = 0.5;
 
@@ -357,7 +362,7 @@ export function skyLayers(A, aladin, { onMove = () => {} } = {}) {
     }
     if (id === 'names') {
       const data = await load('constellations.json');
-      const cat = A.catalog({ name: 'Constellations', sourceSize: 0, color: 'rgba(0,0,0,0)', displayLabel: true, labelColumn: 'name', labelColor: COLOURS.names, labelFont: '13px sans-serif' });
+      const cat = A.catalog({ name: 'Constellations', shape: NO_MARK, sourceSize: 0, color: 'rgba(0,0,0,0)', displayLabel: true, labelColumn: 'name', labelColor: COLOURS.names, labelFont: '13px sans-serif' });
       aladin.addCatalog(cat);
       cat.addSources(data.features.map((f) => {
         const [ra, dec] = f.geometry.coordinates;
@@ -381,7 +386,7 @@ export function skyLayers(A, aladin, { onMove = () => {} } = {}) {
       const colour = COLOURS[id];
       const shapes = quiet(A.graphicOverlay({ color: colour, lineWidth: id === 'altaz' ? 1 : 1.5, }));
       aladin.addOverlay(shapes);
-      const labels = A.catalog({ name: 'Local sky', sourceSize: 0, color: 'rgba(0,0,0,0)', displayLabel: true, labelColumn: 'label', labelColor: colour, labelFont: id === 'horizon' ? '13px sans-serif' : '11px sans-serif' });
+      const labels = A.catalog({ name: 'Local sky', shape: NO_MARK, sourceSize: 0, color: 'rgba(0,0,0,0)', displayLabel: true, labelColumn: 'label', labelColor: colour, labelFont: id === 'horizon' ? '13px sans-serif' : '11px sans-serif' });
       aladin.addCatalog(labels);
       localParts.set(id, { shapes, labels });
       drawLocal(id);
@@ -395,16 +400,16 @@ export function skyLayers(A, aladin, { onMove = () => {} } = {}) {
       const colour = COLOURS.planets;
       const shapes = quiet(A.graphicOverlay({ color: colour, lineWidth: 1 }));
       aladin.addOverlay(shapes);
-      const marks = A.catalog({ name: 'Moon and planets', shape: 'circle', sourceSize: 8, color: colour, displayLabel: true, labelColumn: 'label', labelColor: colour, labelFont: '12px sans-serif' });
-      const moonMark = A.catalog({ name: 'Moon and planets', sourceSize: 0, color: 'rgba(0,0,0,0)', displayLabel: true, labelColumn: 'label', labelColor: colour, labelFont: '12px sans-serif' });
+      const marks = A.catalog({ name: 'Solar system', shape: 'circle', sourceSize: 8, color: colour, displayLabel: true, labelColumn: 'label', labelColor: colour, labelFont: '12px sans-serif' });
+      const moonMark = A.catalog({ name: 'Solar system', shape: NO_MARK, sourceSize: 0, color: 'rgba(0,0,0,0)', displayLabel: true, labelColumn: 'label', labelColor: colour, labelFont: '12px sans-serif' });
       aladin.addCatalog(marks);
       aladin.addCatalog(moonMark);
       solarParts = { shapes, marks, moonMark };
       drawSolar();
-      // What's drawn follows the four Moon and planets choices, so this layer
+      // What's drawn follows the Solar system choices, so this layer
       // is always shown; clicks look in its labels.
       return {
-        name: 'Moon and planets',
+        name: 'Solar system',
         show() {},
         hide() {},
         getSources: () => [...moonMark.getSources(), ...marks.getSources()],
@@ -468,6 +473,7 @@ export function skyLayers(A, aladin, { onMove = () => {} } = {}) {
   }
   aladin.on('zoomChanged', (f) => {
     onMove();
+    daylight.soon();
     fov = Array.isArray(f) ? f[0] : f;
     for (const l of LAYERS) if (l.zoomed) refresh(l.id);
     turnSoon();
@@ -476,7 +482,9 @@ export function skyLayers(A, aladin, { onMove = () => {} } = {}) {
     sdssSoon();
     if (made.has('sdss') && (fov <= SDSS_LABEL_FOV) !== sdssLabelled) fillSdss();
   });
-  aladin.on('positionChanged', () => { onMove(); drawSoon(); pgcSoon(); sdssSoon(); turnSoon(); });
+  new ResizeObserver(() => daylight.soon()).observe(aladin.aladinDiv ?? document.getElementById('aladin'));
+  show.redrawDaylight = () => daylight.soon();
+  aladin.on('positionChanged', () => { onMove(); daylight.soon(); drawSoon(); pgcSoon(); sdssSoon(); turnSoon(); });
 
   // PGC galaxies: looked up for a circle a little bigger than the view, and
   // kept, so moving about nearby asks again only past the circles already got.
@@ -593,6 +601,13 @@ export function skyLayers(A, aladin, { onMove = () => {} } = {}) {
   // as it is bright; the planets as marks, with their discs when zoomed in.
   let solarParts = null;
   let solarAt = { date: new Date(), site: null, keep: null };
+  // Daylight and twilight, with the Sun: over the site's sky only.
+  const daylight = daylightLayer(aladin, aladin.aladinDiv ?? document.getElementById('aladin'), () => {
+    const { date, site } = solarAt;
+    if (!wanted.get('sun') || !site) return null;
+    const sun = sunOnSky(date);
+    return { sun: [sun.ra, sun.dec], overhead: raDecJ2000(90, 0, site, date), sunAlt: altAzJ2000(sun.ra, sun.dec, site, date).alt };
+  });
   function drawSolar() {
     if (!solarParts) return;
     const { shapes, marks, moonMark } = solarParts;
@@ -600,6 +615,7 @@ export function skyLayers(A, aladin, { onMove = () => {} } = {}) {
     const [moon, ...planets] = solarSystem(solarAt.date, solarAt.site);
     const want = (id) => !!wanted.get(id);
     shapes.removeAll();
+    daylight.soon();
     if (want('moonglow') && moon.lit > 0.03) {
       // Rings of faint fill, stacked: brightest near the Moon, fading out to 40°.
       for (const r of [40, 32, 25, 19, 14, 10, 7, 4.5, 2.5]) {
@@ -611,6 +627,8 @@ export function skyLayers(A, aladin, { onMove = () => {} } = {}) {
       const lit = litOutline(moon);
       if (lit.length) shapes.add(A.polygon(lit, { color: 'rgba(255,240,210,0.9)', fill: true, fillColor: 'rgba(245,238,215,0.92)' }), false);
     }
+    const sun = want('sun') ? sunOnSky(solarAt.date) : null;
+    if (sun) shapes.add(A.circle(sun.ra, sun.dec, sun.radius, { color: 'rgba(255,244,200,0.9)', fillColor: 'rgba(255,248,222,0.97)' }), false);
     // The keep-away ring, dashed, with its distance written at its top.
     const keep = want('moonkeep') && solarAt.keep ? keepAway(solarAt.date, solarAt.keep) : 0;
     let keepLabel = null;
@@ -643,8 +661,9 @@ export function skyLayers(A, aladin, { onMove = () => {} } = {}) {
     moonMark.removeAll();
     // The label goes just off the Moon's western edge (labels are drawn to the
     // right, which is west), so it stays readable when the Moon is big.
-    const labelRa = moon.ra - (moon.radius * 1.05) / Math.cos(moon.dec * Math.PI / 180);
-    if (want('moon')) moonMark.addSources([A.source((labelRa + 360) % 360, moon.dec, { name: 'Moon', solar: 'moon', label: `Moon ${Math.round(moon.lit * 100)}%`, centre: [moon.ra, moon.dec] })]);
+    const edgeRa = (b) => (b.ra - (b.radius * 1.05) / Math.cos(b.dec * Math.PI / 180) + 360) % 360;
+    if (sun) moonMark.addSources([A.source(edgeRa(sun), sun.dec, { name: 'Sun', solar: 'sun', label: 'Sun', centre: [sun.ra, sun.dec] })]);
+    if (want('moon')) moonMark.addSources([A.source(edgeRa(moon), moon.dec, { name: 'Moon', solar: 'moon', label: `Moon ${Math.round(moon.lit * 100)}%`, centre: [moon.ra, moon.dec] })]);
     if (keepLabel) moonMark.addSources([keepLabel]);
     marks.removeAll();
     if (want('planets')) marks.addSources(planets.map((p) => A.source(p.ra, p.dec, { name: p.name, solar: p.id, label: p.name })));
@@ -731,7 +750,7 @@ export function skyLayers(A, aladin, { onMove = () => {} } = {}) {
     requestAnimationFrame(() => { turning = false; turnView(); });
   }
   // Aladin turns down an angle of exactly 0 (it reads it as no angle), so 0 is sent as 360.
-  const setTurn = (deg) => aladin.setRotation((((deg % 360) + 360) % 360) || 360);
+  const setTurn = (deg) => { aladin.setRotation((((deg % 360) + 360) % 360) || 360); daylight.soon(); };
   const turnedBy = () => { const r = (((aladin.getRotation?.() ?? 0) % 360) + 360) % 360; return Math.min(r, 360 - r); };
   function turnView(ease = false) {
     if (!upright()) { if (turnedBy() > 1e-6) setTurn(0); return; }
@@ -958,14 +977,13 @@ export function skyLayers(A, aladin, { onMove = () => {} } = {}) {
       }
     }
     if (best) return best;
-    // On the Moon's disc, however big it is drawn.
-    const moonSrc = wanted.get('moon') ? solarParts?.moonMark.getSources().find((s) => s.data?.centre) : null;
-    if (moonSrc?.data?.centre) {
-      const [mra, mdec] = moonSrc.data.centre;
+    // On the Moon's or the Sun's disc, however big it is drawn.
+    for (const disc of solarParts?.moonMark.getSources().filter((s) => s.data?.centre) ?? []) {
+      const [mra, mdec] = disc.data.centre;
       const c = aladin.world2pix(mra, mdec);
-      const edge = aladin.world2pix(moonSrc.ra, moonSrc.dec);
+      const edge = aladin.world2pix(disc.ra, disc.dec);
       if (c && edge && (c[0] - x) ** 2 + (c[1] - y) ** 2 <= (c[0] - edge[0]) ** 2 + (c[1] - edge[1]) ** 2) {
-        return { ra: mra, dec: mdec, data: moonSrc.data, catalog: { name: 'Moon and planets' }, layer: 'solar', outline: null };
+        return { ra: mra, dec: mdec, data: disc.data, catalog: { name: 'Solar system' }, layer: 'solar', outline: null };
       }
     }
     // Not on a mark: the smallest outline the click is inside.
