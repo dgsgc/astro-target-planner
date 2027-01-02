@@ -24,7 +24,7 @@ import { loadGases, findEntry, listPosition, kindOf, gasProfile, filterAdvice, s
 import { encodeHand } from './handoff.js';
 import { setupMyImages, attachSky, restackImages, skyMoved, isPictureLayer, showPictures, placePictures, namesFromPicture, solvedPictures, onPicturesChanged, addPictureFolder, showPictureNames, pictureSolutions, foldersChanged, readKeptFolders, appFolderSupport } from './myimages.js';
 import { mergeFolders } from './folders.js';
-import { setupSuggest, openSuggest, warmSuggest } from './suggestview.js';
+import { setupSuggest, openSuggest, closeFinder, finderOpen, warmSuggest } from './suggestview.js';
 import { isMulti, inUse, listIdOf, targetsIn, listById, tidyLists } from './lists.js';
 import { setupLists, openLists } from './listsview.js';
 import {
@@ -2055,16 +2055,22 @@ function renderTargets() {
   const inList = listTargets();
   $('#open-send').hidden = !inList.length;
   $('#open-send-label').textContent = multi ? `Send ${listInUse().name} to your rig` : 'Send these targets to your rig';
-  $('#menu-lists').textContent = multi ? 'Manage lists…' : 'New list…';
+  const listsBtn = $('#menu-lists');
+  listsBtn.title = multi ? 'Manage lists: open, rename, move and copy targets' : 'New list: keep targets in separate lists, such as Moon up and Moon down';
+  listsBtn.setAttribute('aria-label', multi ? 'Manage lists' : 'New list');
+  const sortable = !multi && !cloudWait && state.targets.length > 1;
+  $('#target-sort-row').hidden = !sortable;
+  $('#target-sort-note').hidden = !sortable;
+  $('#target-count').textContent = multi ? `${state.lists.length} lists` : sortable ? '' : `${state.targets.length} target`;
+  $('#target-tools').hidden = cloudWait || !(multi || state.targets.length);
   if ($('#send-dialog').open) { if (inList.length) renderSend(); else $('#send-dialog').close(); }
   list.hidden = multi;
   renderListRows(multi);
-  if (multi) { $('#target-tools').hidden = true; return; }
-  if (cloudWait) { $('#target-tools').hidden = true; list.append(el('li', { class: 'empty' }, 'Your targets will show here in a moment.')); return; }
+  if (multi) return;
+  if (cloudWait) { list.append(el('li', { class: 'empty' }, 'Your targets will show here in a moment.')); return; }
   if (!state.targets.length) list.append(el('li', { class: 'empty' }, isPhone()
-    ? 'No targets yet. Find an object above to see your rig\u2019s frame on it.'
-    : 'No targets yet. Find an object above, or move the sky and press Add this target.'));
-  $('#target-tools').hidden = state.targets.length < 2;
+    ? 'No targets yet. Press Find a target to see your rig\u2019s frame on one.'
+    : 'No targets yet. Press Find a target, or move the sky and press Add this target.'));
   const sort = $('#target-sort');
   sort.value = TARGET_SORTS.includes(state.targetSort) ? state.targetSort : 'added';
   const { list: ordered, when } = sortedTargets(sort.value);
@@ -2576,6 +2582,7 @@ function setupTargetForm() {
     const c = typedCoords(q);
     if (c) {
       status.textContent = '';
+      closeFinder();
       showFound({ name: 'Custom target', ra: c.ra, dec: c.dec, typed: true });
       return;
     }
@@ -2589,11 +2596,16 @@ function setupTargetForm() {
         return;
       }
       status.textContent = '';
+      // Closed while it was looking: they've moved on to something else.
+      if (!finderOpen()) return;
+      closeFinder();
       showFound(hit);
+      // On a phone the sidebar is below the sky: bring the card into view.
+      if (isPhone()) $('#found').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }).finally(() => { button.disabled = false; });
   });
-  $('#found-back').addEventListener('click', () => openSuggest());
-  $('#found-clear').addEventListener('click', () => { clearFound(); $('#search').value = ''; $('#search').focus(); });
+  $('#found-back').addEventListener('click', () => openSuggest({ back: true }));
+  $('#found-clear').addEventListener('click', () => { clearFound(); $('#search').value = ''; });
   $('#found-size').addEventListener('change', () => { renderFound(); draw(); frameFound(); });
   $('#found-add-btn').addEventListener('click', addFound);
   $('#found-more').addEventListener('click', () => { if (found) openInfo(found); });
@@ -6055,6 +6067,7 @@ setupPointer();
 
 // What I've imaged (being tried out: only after opening the planner with ?coverage).
 setupSuggest({
+  search: $('#find-box'),
   rigs: () => state.rigs,
   activeRig,
   rigFilters: (rig) => (rig?.duo ? 'duo' : rigMono(rig) ? 'nb' : 'rgb'),
@@ -6108,8 +6121,7 @@ setupLists({
   },
   openImport: () => $('#open-import').click(),
 });
-// The ⋯ menu by the Targets heading: Import, and New list / Manage lists.
-// The same ⋯ menu by the Your images heading: Add a folder, Manage.
+// The ⋯ menu by the Your images heading: Add a folder, Manage.
 for (const wrap of document.querySelectorAll('.menu-wrap')) {
   const btn = wrap.querySelector('.menu-btn');
   const menu = wrap.querySelector('.menu-pop');
@@ -6176,8 +6188,8 @@ function tourSteps() {
       text: '<p>Frame targets and mosaics on real sky images, see when they’re up from your garden, and send them to your rig: the ASIAIR app, N.I.N.A. or a Star Tracker Controller.</p><p>A quick look round takes under a minute.</p>' },
     { target: '#rigs-card', title: 'Start with your rig',
       text: '<p>Pick your telescope, reducer and camera from the lists, and say what runs it. Frames on the sky are then the right size.</p><p>Add the rig’s site too: it gives darkness, the Moon, the meridian and your own horizon for every target.</p>' },
-    { target: '#search-form', title: 'Find a target',
-      text: '<p>Type a name or catalogue number (M31, Soul Nebula, Sh2-155) or RA and Dec. Your rig’s frame is drawn on it; add it as one frame or as a mosaic.</p>' },
+    { target: '#open-suggest', title: 'Find a target',
+      text: '<p>Type a name or catalogue number (M31, Soul Nebula, Sh2-155) or RA and Dec, or answer a few questions for suggestions that suit your rig and sky. Your rig’s frame is drawn on it; add it as one frame or as a mosaic.</p>' },
     { target: '#aladin', title: 'Frame it on the sky',
       text: `<p>${touch ? 'Drag to move round the sky and pinch to zoom.' : 'Drag to move round the sky and scroll to zoom.'} With a target open, drag the sky under the frame until it sits where you want, then lock it.</p><p>Columns, rows, overlap and the camera angle are in the target’s settings, with <b>Fit to object</b> to pick them for you.</p>` },
     { target: '#time-pill', title: 'Any night, any time',

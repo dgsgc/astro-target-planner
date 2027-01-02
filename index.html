@@ -130,17 +130,11 @@
           <h2><button type="button" class="fold" data-fold="targets" aria-expanded="true" aria-controls="targets-body" title="Show or hide the targets"><span class="caret" aria-hidden="true"></span>Targets<span class="current" data-fold-current="targets"></span></button></h2>
           <div class="tools" id="target-head-tools">
             <button id="add-here" class="small ghost" title="Add the frame in the middle of the sky view as a new target">Add this target</button>
+            <button id="open-import" type="button" class="icon-tool" aria-label="Import targets" title="Import targets from N.I.N.A.’s Target Scheduler or an ASIAIR’s plans, or rebuild a mosaic from one picture per panel"><svg class="btn-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v8M4.5 6.5 8 10l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M2.5 10.5v2a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1v-2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
           </div>
         </div>
         <div id="targets-body" class="fold-body">
-        <form id="search-form" class="search" autocomplete="off">
-          <input id="search" type="search" list="name-suggestions" placeholder="Find an object: M31, Soul Nebula, Sh2-155 or RA, Dec" aria-label="Find an object" enterkeyhint="search" autocapitalize="off" spellcheck="false">
-          <datalist id="name-suggestions"></datalist>
-          <button type="submit" class="small">Find</button>
-        </form>
-        <p id="search-status" class="hint" role="status"></p>
-        <button type="button" id="open-suggest" class="send-all suggest-open" title="A few quick questions, then targets that suit your rig, filters and sky, up on the night you choose"><svg class="btn-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.8 9.3 6.2 13.7 7.5 9.3 8.8 8 13.2 6.7 8.8 2.3 7.5 6.7 6.2Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M13 1.8v2.6M11.7 3.1h2.6" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>Suggest a target</button>
-        <div class="tool-row"><button id="open-import" type="button" class="ghost small import-open" title="Import targets from N.I.N.A.’s Target Scheduler or an ASIAIR’s plans, or rebuild a mosaic from one picture per panel"><svg class="btn-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v8M4.5 6.5 8 10l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M2.5 10.5v2a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1v-2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Import…</button><button id="menu-lists" type="button" class="ghost small" title="Keep targets in separate lists, such as Moon up and Moon down">New list…</button></div>
+        <button type="button" id="open-suggest" class="send-all suggest-open" title="Search by name or coordinates, or get suggestions that suit your rig, filters and sky"><svg class="btn-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.8 9.3 6.2 13.7 7.5 9.3 8.8 8 13.2 6.7 8.8 2.3 7.5 6.7 6.2Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M13 1.8v2.6M11.7 3.1h2.6" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>Find a target</button>
         <div id="found" class="found" hidden>
           <button type="button" id="found-back" class="ghost small found-back" hidden title="Back to the list of suggested targets">‹ Back to suggestions</button>
           <div class="found-head">
@@ -170,7 +164,8 @@
           <p class="hint" id="found-hint">The frame on the sky shows what it covers with <span id="found-rig"></span>. Columns, rows and overlap can be changed after adding.</p>
         </div>
         <div class="list-tools" id="target-tools" hidden>
-          <label>Sort <select id="target-sort">
+          <span class="list-count" id="target-count"></span>
+          <label id="target-sort-row">Sort <select id="target-sort">
             <option value="added">As added</option>
             <option value="name">Name</option>
             <option value="fav">Favourites first</option>
@@ -178,10 +173,19 @@
             <option value="alt">Highest now</option>
           </select></label>
           <span class="hint" id="target-sort-note"></span>
+          <button id="menu-lists" type="button" class="icon-tool" aria-label="New list" title="New list: keep targets in separate lists, such as Moon up and Moon down"><svg class="btn-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4h8M2 8h5M2 12h5M12 8v6M9 11h6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
         </div>
         <ul id="target-list" class="list"></ul>
         <div id="list-rows" class="list-rows" role="radiogroup" aria-label="Target lists" hidden></div>
         <button id="open-send" class="send-all" type="button" title="Pick a target, then send it or all targets for its rig" hidden><svg class="btn-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8h9M8 4.5 11.5 8 8 11.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M13.5 3v10" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span id="open-send-label">Send these targets to your rig</span></button>
+        <div id="find-box" hidden>
+        <form id="search-form" class="search" autocomplete="off">
+          <input id="search" type="search" list="name-suggestions" placeholder="M31, Soul Nebula or RA, Dec" aria-label="Find an object" enterkeyhint="search" autocapitalize="off" spellcheck="false">
+          <datalist id="name-suggestions"></datalist>
+          <button type="submit" class="small">Find</button>
+        </form>
+        <p id="search-status" class="hint" role="status"></p>
+        </div>
         <section id="later-card" class="later" hidden aria-labelledby="later-title">
           <h3 id="later-title">Waiting to send</h3>
           <p class="hint">Press Send now when the rig is powered up and online.</p>

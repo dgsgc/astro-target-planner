@@ -947,7 +947,21 @@ html.night .sw::after { background: #000; }
 .folder-mark { width: 12px; height: 9px; flex: none; border: 1.5px solid currentColor; border-radius: 2px; border-top-left-radius: 0; opacity: 0.8; display: inline-block; }
 .image-names-toggle { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; }
 
-/* ---- Suggest a target ---- */
+/* ---- Find a target ---- */
+.suggest-progress[hidden] { display: none; }
+#find-box { padding-bottom: 14px; margin-bottom: 14px; border-bottom: 1px solid var(--line); }
+#find-box[hidden] { display: none; }
+#find-box input { font-size: 16px; height: 44px; padding-right: 72px; }
+#find-box #search-status:empty { display: none; }
+#find-box #search-status { margin: 8px 0 0; }
+.find-last { align-self: flex-start; }
+.icon-tool { flex: none; display: inline-grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 6px; background: transparent; color: var(--muted); cursor: pointer; }
+.icon-tool:hover, .icon-tool:focus-visible { background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent); }
+.icon-tool .btn-icon { width: 17px; height: 17px; margin: 0; }
+.list-tools .icon-tool { margin-left: auto; }
+.list-count { color: var(--muted); }
+.list-count:empty, #target-sort-row[hidden], #target-sort-note[hidden], .list-tools[hidden] { display: none; }
+@media (pointer: coarse) { .icon-tool { width: 40px; height: 40px; } .icon-tool .btn-icon { width: 20px; height: 20px; } }
 .suggest-open {
   color: #e9eefc; border: 1px solid #34406a; background:
     radial-gradient(1px 1px at 12% 30%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 28% 70%, #cfd8ff 50%, transparent 51%),

@@ -176,7 +176,7 @@ function renderMain(s) {
     li.addEventListener('dragend', () => li.classList.remove('drag'));
     return li;
   }) : [el('li', { class: 'empty' }, inUse
-    ? 'No targets yet. Find an object or use Suggest a target in the sidebar, and it’s added here.'
+    ? 'No targets yet. Press Find a target in the sidebar, and what you add goes here.'
     : 'No targets yet. Tick targets in another list and move or copy them here, or press Use this list, then add targets from the sidebar.')];
 
   main.replaceChildren(

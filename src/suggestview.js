@@ -1,4 +1,4 @@
-// The Suggest a target pop-up: a few quick questions, then four targets that
+// The Find a target pop-up: a search by name or coordinates, or a few quick questions, then four targets that
 // suit the rig, the filters and the night, each with why it was picked and a
 // button to show it on the sky. The picking itself is in suggest.js; the list
 // (data/suggest.json) is only loaded when the pop-up first opens.
@@ -112,10 +112,14 @@ export function setupSuggest(h) {
   bits.status = el('p', { class: 'hint', role: 'status' });
   bits.results = el('ol', { class: 'suggest-results' });
   bits.more = el('button', { type: 'button', class: 'ghost small', hidden: true, onclick: () => showPicks() }, 'Show more');
+  // The page's own search form, shown above the first question.
+  bits.search = hooks.search;
+  bits.search.hidden = false;
+  bits.last = el('button', { type: 'button', class: 'ghost small find-last', onclick: () => openSuggest({ back: true }) }, 'Back to your last suggestions');
   dialog.append(
-    el('div', { class: 'dialog-head' }, el('h2', { id: 'suggest-title' }, 'Suggest a target'), bits.close),
+    el('div', { class: 'dialog-head' }, el('h2', { id: 'suggest-title' }, 'Find a target'), bits.close),
     bits.progress,
-    el('div', { class: 'suggest-body' }, bits.page),
+    el('div', { class: 'suggest-body' }, bits.search, bits.page),
     el('div', { class: 'suggest-foot' }, bits.back, bits.count, bits.next),
   );
   // ← and → step through the pages, except while a list or field has the keys.
@@ -131,17 +135,20 @@ export function setupSuggest(h) {
 const LAST = QUESTIONS.length + 1;
 let step = 0;
 let advanceTimer = 0;
-// After Show on the sky, opening again goes back to the same suggestions.
+// After Show on the sky, the last suggestions can be gone back to.
 let resume = false;
 
-export function openSuggest() {
+export const finderOpen = () => !!dialog?.open;
+export const closeFinder = () => dialog?.close();
+
+export function openSuggest({ back = false } = {}) {
   if (!dialog) return;
-  if (resume && step === LAST && bits.results.childElementCount) {
+  if (back && resume && bits.results.childElementCount) {
+    step = LAST;
     renderStep();
-    dialog.showModal();
+    if (!dialog.open) dialog.showModal();
     return;
   }
-  resume = false;
   const rigs = hooks.rigs();
   const active = hooks.activeRig();
   bits.rig.replaceChildren(...rigs.map((r) => el('option', { value: r.id }, r.name || 'Rig')));
@@ -158,7 +165,10 @@ export function openSuggest() {
   bits.skipNote.textContent = ` (${pics.length} solved picture${pics.length === 1 ? '' : 's'} in Your images)`;
   step = 0;
   renderStep();
+  bits.search.querySelector('[role="status"]').textContent = '';
   dialog.showModal();
+  // Straight to typing with a mouse and keyboard; on a touch screen the keyboard would cover the rest.
+  if (matchMedia('(pointer: fine)').matches) bits.search.querySelector('input').select();
   loadData(); // start fetching the list while the questions are answered
 }
 
@@ -180,22 +190,25 @@ function renderStep() {
   const rig = currentRig();
   const site = rig && hooks.site(rig);
   primeGuess(rig);
-  bits.progress.replaceChildren(...Array.from({ length: LAST }, (_, i) => el('span', { class: i <= step ? 'on' : '' })));
+  bits.progress.replaceChildren(...Array.from({ length: LAST - 1 }, (_, i) => el('span', { class: i < step ? 'on' : '' })));
+  bits.search.hidden = step !== 0;
+  bits.progress.hidden = step === 0;
   bits.back.disabled = step === 0;
   bits.back.style.visibility = step === 0 ? 'hidden' : '';
-  bits.count.textContent = step < LAST ? `${step + 1} of ${LAST}` : '';
+  bits.count.textContent = step && step < LAST ? `${step} of ${LAST - 1}` : '';
   bits.next.hidden = step === LAST;
-  bits.next.textContent = step === LAST - 1 ? 'Suggest ›' : 'Next ›';
-  bits.next.setAttribute('aria-label', step === LAST - 1 ? 'Suggest' : 'Next');
+  bits.next.textContent = step === LAST - 1 ? 'Suggest ›' : step ? 'Next ›' : 'Suggest targets ›';
+  bits.next.setAttribute('aria-label', step === LAST - 1 ? 'Suggest' : step ? 'Next' : 'Suggest targets');
   bits.next.disabled = !site;
   if (step === 0) {
     const note = el('p', { class: 'hint suggest-note', hidden: !!site },
       rig ? `${rig.name || 'This rig'} has no location yet. Set its latitude and longitude in the rig’s settings, so the suggestions are for your sky.` : 'Add a rig first.');
     bits.page.replaceChildren(
-      el('h3', {}, 'Which rig, and when?'),
+      el('h3', {}, 'Or get suggestions'),
       el('p', { class: 'hint' }, 'Targets are picked for the rig’s frame and site, up in the dark on that night (or mid-month), and away from the Moon when it matters.'),
       el('div', { class: 'suggest-row' }, el('label', {}, 'Rig', bits.rig), el('label', {}, 'When', bits.when)),
       note,
+      resume && bits.results.childElementCount ? bits.last : '',
     );
     return;
   }

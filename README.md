@@ -24,7 +24,7 @@ in your browser carry on as they were.
 focal length and sensor size fill in by themselves. Set **Sends to** to how the rig is run: ASIAIR app, N.I.N.A.
 Target Scheduler or Star Tracker Controller. Each rig gets its own colour.
 
-**2. Find a target.** Type a name or catalogue number (Soul Nebula, M31, Sh2-155, NGC 7000) and press **Find**,
+**2. Find a target.** Press **Find a target**, type a name or catalogue number (Soul Nebula, M31, Sh2-155, NGC 7000) and press **Find**,
 or click a labelled object on the sky. Your rig's frame is drawn on it. The card under it gives the object's type,
 brightness, size, distance and other names, with links to Wikipedia (when it has a page), **AstroBin images** (other
 people's pictures of it, to see what it looks like with real kit), SIMBAD, NED for galaxies and the Legacy Survey
