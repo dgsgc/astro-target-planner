@@ -227,18 +227,22 @@
           <div class="time-night-label" id="time-night-label"></div>
           <div class="time-play-row">
             <button type="button" id="time-play" class="time-play" aria-label="Play the night" title="Play the night: the sky moves on through it"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="i-play" d="M5 3.5v9l7.5-4.5z"/><path class="i-pause" d="M4.5 3.5h2.4v9H4.5zM9.1 3.5h2.4v9H9.1z"/></svg></button>
-            <div class="time-track"><div id="time-shade" class="time-shade"></div><input type="range" id="time-slider" min="0" max="1000" step="1" aria-label="Time through the night"></div>
+            <div class="time-track"><div id="time-shade" class="time-shade"></div><input type="range" id="time-slider" min="0" max="1000" step="1" aria-label="Time through the night"><div class="time-ticks" id="time-ticks" aria-hidden="true"></div></div>
             <button type="button" id="time-speed" class="time-speed" title="How fast the night plays: sky time per second">1 h/s</button>
-            <button type="button" id="time-lock" class="time-play time-lock" aria-label="Lock the view" aria-pressed="false"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="i-open" d="M4.5 7V5a3.5 3.5 0 0 1 6.8-1.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path class="i-shut" d="M4.5 7V5a3.5 3.5 0 0 1 7 0v2" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="3" y="7" width="10" height="7" rx="1.5"/></svg></button>
           </div>
-          <div class="time-ticks" id="time-ticks" aria-hidden="true"></div>
+          <div class="time-lock-row"><span id="time-lock-label">Lock view to</span>
+            <div class="time-lock" role="group" aria-labelledby="time-lock-label">
+              <button type="button" id="time-lock-target" title="The view stays on the same stars, so your target stays in view while the time changes">Target</button>
+              <button type="button" id="time-lock-horizon">Horizon</button>
+            </div>
+          </div>
           <div class="time-row time-steps">
             <button type="button" class="ghost small" data-step="-1440" title="The same time the night before">−1 day</button>
             <button type="button" class="ghost small" data-step="-60">−1 h</button>
             <button type="button" class="ghost small" data-step="60">+1 h</button>
             <button type="button" class="ghost small" data-step="1440" title="The same time the night after">+1 day</button>
           </div>
-          <div class="time-hint">The solar system, horizon views and When charts follow this time. Play runs the night on; click a When chart to pick a time from it.</div>
+          <div class="time-hint">The solar system, horizon views and When charts follow this time. Play runs the night on; click a When chart to pick a time from it. Locked to Horizon, the view keeps still and the sky moves past.</div>
         </div>
       </div>
       <div id="solar-time" class="sky-note" hidden></div>

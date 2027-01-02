@@ -4706,7 +4706,7 @@ function setSkyTime(date, fromPlay = false) {
     if (nightKey() !== wasNight) renderInfo(); else moveNightMarker();
   }
 }
-// Lock the view (time bar): the view keeps pointing at the same altitude and
+// Lock view to Horizon (time bar): the view keeps pointing at the same altitude and
 // azimuth from the rig's site as the time changes, so the sky drifts across it
 // as it would past a fixed camera, instead of the view following the stars.
 function holdView(before, after) {
@@ -4717,16 +4717,19 @@ function holdView(before, after) {
   const { alt, az } = altAz(p.ra, p.dec, rig.lat, rig.lon, before);
   const q = raDecAt(alt, az, rig.lat, rig.lon, after);
   const j = toJ2000(q.ra, q.dec, after);
+  ignoreMovesUntil = Date.now() + 100;   // the sky moving on isn't a drag: an unlocked target stays where it is
   aladin.gotoRaDec(j.ra, j.dec);
 }
 function showLockView() {
-  const b = $('#time-lock');
-  const on = !!state.lockView;
-  b.classList.toggle('on', on);
-  b.setAttribute('aria-pressed', String(on));
-  b.title = on
-    ? 'View locked: it stays pointing the same way from the rig’s site and the sky moves across it. Click to follow the stars instead'
-    : 'Lock the view: it stays pointing the same way from the rig’s site while the time changes, and the sky moves across it (best with As seen from the rig). Needs the rig’s latitude and longitude';
+  const site = hasSite(activeRig());
+  const horizon = !!state.lockView && site;
+  const b = $('#time-lock-horizon');
+  b.disabled = !site;
+  b.title = site
+    ? 'The view keeps pointing the same way from the rig’s site while the time changes, and the sky moves past (best with As seen from the rig)'
+    : 'Needs the rig’s latitude and longitude (rig settings)';
+  b.setAttribute('aria-pressed', String(horizon));
+  $('#time-lock-target').setAttribute('aria-pressed', String(!horizon));
 }
 // The night (its starting noon, in the rig's zone) holding a moment at the active rig.
 const nightOf = (date, rig = activeRig()) => siteNoon(date, rigZone(rig));
@@ -4766,6 +4769,7 @@ function barNight(date) {
   return barNights.get(key);
 }
 let barShadeKey = '';
+let sliding = false;   // the time slider is being dragged
 function renderTimeBar() {
   const pill = $('#time-pill');
   if (!pill) return;
@@ -4779,6 +4783,7 @@ function renderTimeBar() {
     ? `The sky, the solar system and the When charts are shown for ${whenText(now)}, not now. Click to change it.`
     : `The sky is shown for now. Click to pick another time or night.`;
   if ($('#time-panel').hidden) return;
+  showLockView();
   const p = zoneParts(now, tz);
   const pad = (v) => String(v).padStart(2, '0');
   const dateIn = $('#time-date');
@@ -4788,7 +4793,7 @@ function renderTimeBar() {
   $('#time-zone').textContent = tz === HOME_ZONE ? '' : `${rig?.name ?? 'The rig'}’s time: ${zoneLabel(tz)}`;
   const night = barNight(now);
   const slider = $('#time-slider');
-  if (document.activeElement !== slider || !slider.dataset.t0) {
+  if (!sliding) {   // the same night for the whole of a drag
     slider.dataset.t0 = night.t0;
     slider.dataset.t1 = night.t1;
   }
@@ -4858,7 +4863,9 @@ const speedText = (h) => (h < 1 ? `${Math.round(h * 60)} min/s` : `${h} h/s`);
 
 function setupTimeBar() {
   $('#time-play').addEventListener('click', () => (playing ? playStop() : playStart()));
-  $('#time-lock').addEventListener('click', () => { state.lockView = !state.lockView; save(); showLockView(); });
+  const lockTo = (horizon) => { state.lockView = horizon; save(); showLockView(); };
+  $('#time-lock-target').addEventListener('click', () => lockTo(false));
+  $('#time-lock-horizon').addEventListener('click', () => lockTo(true));
   showLockView();
   const speed = $('#time-speed');
   speed.addEventListener('click', () => {
@@ -4887,14 +4894,61 @@ function setupTimeBar() {
   $('#time-date').addEventListener('change', fromInputs);
   $('#time-time').addEventListener('change', fromInputs);
   const slider = $('#time-slider');
-  slider.addEventListener('input', () => {
+  const STEP = 300000;   // five minutes
+  const slideTo = (time) => {
     const t0 = Number(slider.dataset.t0);
     const t1 = Number(slider.dataset.t1);
-    // To the nearest five minutes.
-    const t = Math.round((t0 + (Number(slider.value) / 1000) * (t1 - t0)) / 300000) * 300000;
-    setSkyTime(new Date(t));
+    // To the nearest five minutes, and never on into the next night.
+    setSkyTime(new Date(Math.max(t0, Math.min(t1 - 60000, Math.round(time / STEP) * STEP))));
+  };
+  const slideShare = (f) => slideTo(Number(slider.dataset.t0) + f * (Number(slider.dataset.t1) - Number(slider.dataset.t0)));
+  slider.addEventListener('input', () => slideShare(Number(slider.value) / 1000));
+  // The arrow keys go five minutes at a time (a step of the slider is less, and would round back).
+  slider.addEventListener('blur', () => slider.classList.remove('by-pointer'));
+  slider.addEventListener('keydown', (e) => {
+    slider.classList.remove('by-pointer');
+    const by = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1 }[e.key];
+    if (!by) return;
+    e.preventDefault();
+    slideTo(skyNow().getTime() + by * STEP);
   });
-  slider.addEventListener('change', () => { barShadeKey = ''; renderTimeBar(); });
+  // Dragging is done here, not by the browser's own slider, whose handle could
+  // stay stuck to the mouse after letting go. The handle is thin, so a press
+  // near it takes hold of it; anywhere else it jumps to the press.
+  const track = slider.parentElement;
+  const HANDLE = 6;
+  let grab = null;   // { id, off }: the pointer, and how far from the handle's middle it took hold
+  const shareAt = (x) => { const r = track.getBoundingClientRect(); return Math.max(0, Math.min(1, (x - r.left - HANDLE / 2) / (r.width - HANDLE))); };
+  track.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0 || !e.isPrimary) return;
+    const r = track.getBoundingClientRect();
+    const off = e.clientX - (r.left + HANDLE / 2 + (Number(slider.value) / 1000) * (r.width - HANDLE));
+    const near = Math.abs(off) <= (e.pointerType === 'mouse' ? 8 : 18);
+    grab = { id: e.pointerId, off: near ? off : 0 };
+    sliding = true;
+    playStop();
+    slider.classList.add('by-pointer');   // no keyboard outline until a key is used
+    slider.focus({ preventScroll: true });
+    try { track.setPointerCapture(e.pointerId); } catch { /* the window's own events still end it */ }
+    if (!near) slideShare(shareAt(e.clientX));
+  });
+  track.addEventListener('mousedown', (e) => e.preventDefault());   // no text selecting or dragging instead
+  const letGo = (e) => {
+    if (!grab || (e.pointerId !== undefined && e.pointerId !== grab.id)) return;
+    grab = null;
+    sliding = false;
+    barShadeKey = '';
+    renderTimeBar();
+  };
+  window.addEventListener('pointermove', (e) => {
+    if (!grab || e.pointerId !== grab.id) return;
+    if (!e.buttons) { letGo(e); return; }   // let go where this page couldn't see it
+    slideShare(shareAt(e.clientX - grab.off));
+  }, true);
+  window.addEventListener('pointerup', letGo, true);
+  window.addEventListener('pointercancel', letGo, true);
+  track.addEventListener('lostpointercapture', letGo);
+  window.addEventListener('blur', letGo);
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !panel.hidden) open(false); });
 }
 

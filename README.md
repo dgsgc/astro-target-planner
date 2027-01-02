@@ -160,9 +160,9 @@ there. It stores the panels and the first Light line; nothing moves until you st
   (moving on by itself), or any date and time you pick. Its bar has the date and time (in the rig's own time), steps
   of an hour or a day, and a slider across the night from sunset to sunrise, shaded by how dark it is. **Play** runs
   the night on like a time-lapse (15 min, 1 h or 3 h of sky time a second) until an hour after sunrise, with the view
-  staying on the same stars so you can watch targets rise and set past the horizon. The **lock** button beside it
-  holds the view on one place in the rig's sky instead (best with As seen from the rig), so the sky drifts across
-  it as past a fixed camera. While another
+  staying on the same stars so you can watch targets rise and set past the horizon. Under the
+  slider, **Lock view to** chooses what stays still: **Target** keeps the view on the same stars, and **Horizon** keeps
+  it on one place in the rig's sky (best with As seen from the rig), so the sky drifts past as it would a fixed camera. While another
   time is picked the button turns amber, with **Now** beside it to go back. The solar system, the horizon views
   and every target's When chart follow it; a When chart's ‹ › step the sky time by a night (**Tonight** beside them
   goes straight back), hovering it previews a time on the sky, and clicking it picks that time. The planner always opens on now.
