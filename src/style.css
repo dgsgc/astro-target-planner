@@ -884,6 +884,12 @@ main.sky { -webkit-user-select: none; user-select: none; }
 main.sky input, main.sky textarea, main.sky select { -webkit-user-select: auto; user-select: auto; }
 
 /* The apps back up by themselves: Back up and Restore move to Settings (the gear) and, on Mac and iPad, the File menu. */
+/* The apps' first look at iCloud on a device with nothing of its own: nothing to add to yet. */
+.cloud-wait #add-rig, .cloud-wait #add-here, .cloud-wait #add-here-sky { display: none; }
+.cloud-note { display: flex; align-items: center; gap: 9px; color: var(--text); margin: 10px 0 0; }
+.cloud-note[hidden] { display: none; }
+@media (min-width: 761px) { .cloud-note { position: absolute; clip-path: inset(50%); } } /* wide: the Rigs card says it, in view */
+.list .cloud-wait-note { display: flex; align-items: center; gap: 9px; color: var(--text); }
 .in-planner-app .plan-files, .in-planner-app #backup-line { display: none; }
 .in-planner-app #night-mode { display: none; } /* in Settings there */
 /* "Sky view  DSS colour  Night view" on one line, on narrow side panels too. */

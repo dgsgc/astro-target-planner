@@ -4,6 +4,7 @@ import {
   sequenceSeconds, formatDuration, formatRa, formatDec, parseRa, parseDec,
   asiairToPa, paToAsiair, senderFile, panelsToCover, targetSchedulerCsv, orderPanels, PANEL_ORDERS, rigPlanUrl, separation, fitMosaic, panelName, tsPanelName, bridgeUrl, bridgeRequest, fitGrid,
 } from './mosaic.js';
+import { untouchedPlans } from './appcloud.js';
 import { autoBackupSupported, setupAutoBackup, chooseAutoBackup, resumeAutoBackup, stopAutoBackup, autoBackupSoon } from './autobackup.js';
 import { LAYERS, skyLayers, upgradeLayers, catalogueFacts } from './layers.js';
 import { moonOnSky, planetPosition, magText, keepAway } from './planets.js';
@@ -868,6 +869,14 @@ const COG_SVG = '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="tr
 function renderRigs() {
   const list = $('#rig-list');
   list.replaceChildren();
+  if (cloudWait) {
+    $('#cloud-note-text').textContent = cloudWaitText();
+    $('#rig-hint').hidden = true;
+    $('#rig-start').hidden = true;
+    showFold('rigs');
+    list.append(el('li', { class: 'empty cloud-wait-note' }, el('span', { class: 'spin', 'aria-hidden': 'true' }), cloudWaitText()));
+    return;
+  }
   if (!state.rigs.length) list.append(el('li', { class: 'empty' }, 'Add a rig to see its field of view.'));
   const active = activeRig();
   $('#rig-hint').hidden = state.rigs.length < 2;
@@ -1568,7 +1577,7 @@ function placeUnder(box, panels) {
 
 // While browsing (no target selected, nothing found) the rig's frame is
 // drawn at the view centre, with Add this target at the foot of the view.
-const browsing = () => !!(aladin && !selected() && !found && activeRig() && !isPhone());
+const browsing = () => !cloudWait && !!(aladin && !selected() && !found && activeRig() && !isPhone());
 function browseFrame() {
   const rig = activeRig();
   const [ra, dec] = aladin.getRaDec();
@@ -2051,6 +2060,7 @@ function renderTargets() {
   list.hidden = multi;
   renderListRows(multi);
   if (multi) { $('#target-tools').hidden = true; return; }
+  if (cloudWait) { $('#target-tools').hidden = true; list.append(el('li', { class: 'empty' }, 'Your targets will show here in a moment.')); return; }
   if (!state.targets.length) list.append(el('li', { class: 'empty' }, isPhone()
     ? 'No targets yet. Find an object above to see your rig\u2019s frame on it.'
     : 'No targets yet. Find an object above, or move the sky and press Add this target.'));
@@ -5480,9 +5490,39 @@ function appBackupSoon() {
   clearTimeout(appTimer);
   appTimer = setTimeout(appBackupNow, 1500);
 }
+// Nobody has planned anything on this device yet: only the example rig, as it comes.
+const nothingHere = () => !backupInfo().changedAt
+  && untouchedPlans(upgrade(structuredClone(state)), upgrade(defaultState()));
+// On such a device the cards say the saved copy is being looked for, rather than showing the example rig.
+let cloudWait = false;
+function showCloudWait(on) {
+  if (on === cloudWait) return;
+  cloudWait = on;
+  $('#cloud-note').hidden = !on;
+  document.documentElement.classList.toggle('cloud-wait', on);
+  renderRigs();
+  renderTargets();
+  if (aladin) draw();
+}
+const cloudWaitText = () => (appPlace === 'icloud' ? 'Checking iCloud for your rigs and targets…' : 'Checking for your saved rigs and targets…');
+// The copy in iCloud can turn up a little after a new install: look again a few times while there's nothing here.
+const LOOK_AGAIN_MS = [4000, 10000, 30000];
+function lookAgain(n = 0) {
+  if (n >= LOOK_AGAIN_MS.length || appPlace !== 'icloud' || !nothingHere()) return;
+  setTimeout(async () => {
+    if (!nothingHere()) return;
+    // Not while they're setting up a rig or reading something: the plans would change under them.
+    if (editingRigId || document.querySelector('dialog[open]')) { lookAgain(n); return; }
+    await checkAppCloud();
+    lookAgain(n + 1);
+  }, LOOK_AGAIN_MS[n]);
+}
 async function appBackupNow() {
   clearTimeout(appTimer);
   appTimer = null;
+  // The example rig alone is never saved: on a new install whose copy in iCloud hasn't come down yet,
+  // it would replace the person's real plans on every device.
+  if (nothingHere()) return;
   const text = JSON.stringify({ ...state, app: 'asiair-mosaic-planner', backup: { savedAt: Date.now(), device: appPlatform } }, null, 2);
   try {
     const r = await plannerApp.postMessage({ op: 'backup', text });
@@ -5571,6 +5611,8 @@ function appFolderSource(r) {
   };
 }
 async function setupPlannerApp() {
+  showCloudWait(nothingHere());
+  setTimeout(() => showCloudWait(false), 12000);   // if the app never answers
   try {
     const info = await plannerApp.postMessage({ op: 'info' });
     appPlatform = info?.platform || '';
@@ -5615,7 +5657,10 @@ async function setupPlannerApp() {
   $('#settings-restore').addEventListener('click', () => { $('#settings-dialog').close(); $('#import-plan').click(); });
   for (const n of document.querySelectorAll('[data-planner-app]')) n.textContent = n.dataset.plannerApp;
   renderBackup();
+  if (cloudWait) { renderRigs(); renderTargets(); }   // now it's known whether that's iCloud
   await checkAppCloud();
+  showCloudWait(false);
+  lookAgain();
   // Back from another app or device: look again.
   window.plannerAppActive = () => { if (appChecked) checkAppCloud(); };
 }
@@ -6166,5 +6211,11 @@ function setupTour() {
   try { seen = !!localStorage.getItem(TOUR_KEY); } catch { seen = true; }
   // Only for a new visitor, not one arriving with a shared target to add.
   if (seen || !firstVisit || /share=/.test(location.hash)) return;
-  setTimeout(() => { if (!document.querySelector('dialog[open]')) runTour(); }, 900);
+  const start = () => {
+    // In the apps, after the look for saved plans; someone whose plans turn up knows their way round.
+    if (cloudWait) { setTimeout(start, 500); return; }
+    if (inPlannerApp && !nothingHere()) return;
+    if (!document.querySelector('dialog[open]')) runTour();
+  };
+  setTimeout(start, 900);
 }
